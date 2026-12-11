@@ -1641,12 +1641,18 @@
       if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
 
       const removedByIndex = new Map();
-      const consumedIndices = outcome.consumedEntries
-        .filter((entry) => Number.isInteger(entry.idx))
-        .map((entry) => entry.idx)
-        .sort((a, b) => b - a);
+      const survivorHandIdx = Number.isInteger(outcome.survivorEntry?.idx)
+        ? outcome.survivorEntry.idx
+        : null;
+      const handIndicesToRemove = [...new Set([
+        ...outcome.consumedEntries
+          .filter((entry) => Number.isInteger(entry.idx))
+          .map((entry) => entry.idx),
+        ...(survivorHandIdx !== null ? [survivorHandIdx] : [])
+      ])].sort((a, b) => b - a);
 
-      for (const idx of consumedIndices) {
+      // A carta física sobrevivente sai da mão e vai ao campo, não ao GY.
+      for (const idx of handIndicesToRemove) {
         const removed = state.hand.splice(idx, 1)[0];
         if (removed) removedByIndex.set(idx, removed);
       }
