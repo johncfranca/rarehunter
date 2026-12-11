@@ -2118,11 +2118,13 @@
         const cardKind = readKind(cardBeforePlacement);
         const isEquipPlacement = cardKind === "EQUIP";
         const sourcePoint = getHandCardCenter(handIdx);
+        const feedbackSeqBefore = state.animFeedback?.seq;
         const effectiveMode = mode ?? state.pendingPlacement?.mode ?? (isEquipPlacement ? "EQUIP" : null);
         const ok = effectiveMode ? origPlace(handIdx, zone, effectiveMode) : origPlace(handIdx, zone);
         if (!ok) return false;
 
-        const feedback = state.animFeedback || {};
+        const rawFeedback = state.animFeedback || {};
+        const feedback = rawFeedback.seq !== feedbackSeqBefore ? rawFeedback : {};
         const shouldAnimate = isEquipPlacement || feedback.kind === "field-fusion" ||
           feedback.kind === "field-replace" ||
           ["MONSTER", "MAGIC", "TRAP", "RITUAL"].includes(cardKind);
