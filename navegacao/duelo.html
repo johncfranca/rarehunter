@@ -1024,6 +1024,7 @@
       const t = Number(c?.Type ?? c?.type);
       if (t === 21) return "TRAP";
       if (t === 20) return "MAGIC";
+      if (t === 23) return "EQUIP";
       return "MONSTER";
     }
 
@@ -1553,6 +1554,51 @@
       await esperar(220);
       limparCamadaFm();
     }
+
+    async function animarEquipamentoFm(equipCard, monsterCard, targetZone) {
+      if (!el.fmFxLayer || !equipCard || !monsterCard) {
+        await esperar(120);
+        return;
+      }
+
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+
+      const handRect = el.handBar?.getBoundingClientRect();
+      const start = handRect
+        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
+        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+      const equipNode = criarCartaFm(equipCard, start.x, start.y, "selecionada");
+
+      tocarSfx("fusionStep");
+      requestAnimationFrame(() => {
+        equipNode.style.left = target.x + "px";
+        equipNode.style.top = target.y + "px";
+        equipNode.style.transform = "translate(-50%, -50%) scale(.82) rotate(-8deg)";
+      });
+
+      await esperar(380);
+      equipNode.style.opacity = "0";
+      if (el.fmBrilho) {
+        el.fmBrilho.style.left = target.x + "px";
+        el.fmBrilho.style.top = target.y + "px";
+        el.fmBrilho.classList.add("ativo");
+      }
+      tocarSfx("fusionFlash");
+      await esperar(300);
+
+      const monsterNode = criarCartaFm(monsterCard, target.x, target.y, "resultado");
+      const stats = document.createElement("span");
+      stats.textContent = "ATK " + readAtk(monsterCard) + "  /  DEF " + readDef(monsterCard);
+      stats.style.cssText = "position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:94%;padding:3px 2px;background:rgba(5,8,14,.92);border:1px solid rgba(255,230,150,.8);border-radius:3px;color:#fff;font-size:9px;line-height:1.2;white-space:nowrap;text-align:center;z-index:3;";
+      monsterNode.appendChild(stats);
+
+      await esperar(40);
+      monsterNode.classList.add("revelada");
+      await esperar(650);
+      limparCamadaFm();
+    }
     function getFusionIndices() {
       return Array.isArray(state.fusionSelection)
         ? state.fusionSelection.filter((i) => typeof i === "number" && i >= 0 && i < state.hand.length)
@@ -1731,8 +1777,26 @@
           return executeHandFusionAction(zone, handIdx);
         }
 
-        const effectiveMode = mode ?? state.pendingPlacement?.mode ?? null;
+        const cardBeforePlacement = state.hand[handIdx];
+        const isEquipPlacement = cardBeforePlacement && readKind(cardBeforePlacement) === "EQUIP";
+        const effectiveMode = mode ?? state.pendingPlacement?.mode ?? (isEquipPlacement ? "EQUIP" : null);
         const ok = effectiveMode ? origPlace(handIdx, zone, effectiveMode) : origPlace(handIdx, zone);
+        if (ok && isEquipPlacement) {
+          const feedback = state.animFeedback || {};
+          ui.animatingFm = true;
+          renderAll();
+          const animateEquip = feedback.kind === "equip-success"
+            ? animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone)
+            : animarDescarteFm(feedback.equipCard || cardBeforePlacement);
+          animateEquip
+            .catch((error) => console.error("Erro na animação do equipamento:", error))
+            .finally(() => {
+              limparCamadaFm();
+              ui.animatingFm = false;
+              renderAll();
+            });
+          return true;
+        }
         if (ok) tocarSfx("summon");
         return ok;
       };
@@ -2127,6 +2191,10 @@
         addBtn("🛡", "Invocar em DEF", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "DEF", () => {
           selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
         });
+      } else if (kind === "EQUIP") {
+        addBtn("⚔", "Equipar em um monstro", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "EQUIP", () => {
+          selectNormalSummonMode(idx, "EQUIP"); tocarSfx("click"); renderAll();
+        });
       } else {
         addBtn("⬇", "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
@@ -2217,7 +2285,9 @@
       const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
-      const pendingIsST = pendingCard ? readKind(pendingCard) !== "MONSTER" : false;
+      const pendingKind = pendingCard ? readKind(pendingCard) : null;
+      const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP";
+      const pendingIsEquip = pendingKind === "EQUIP";
 
       el.slots.forEach((slot) => {
         const z = slot.dataset.zone;
@@ -2226,8 +2296,11 @@
         slot.classList.remove("occupied", "attacker-selected", "attack-target", "valid-drop");
 
         const item = state.field[z];
-        const canDrop = !state.duelEnded && !ui.animatingFm && !item &&
+        const canPlaceInEmpty = !item &&
           (hasFusionSelection ? z.startsWith("player-m-") : pendingCard && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
+        const canEquipExisting = Boolean(item) && pendingIsEquip &&
+          z.startsWith("player-m-") && readKind(item.card) === "MONSTER";
+        const canDrop = !state.duelEnded && !ui.animatingFm && (canPlaceInEmpty || canEquipExisting);
         if (canDrop) slot.classList.add("valid-drop");
         if (!item) return;
 
@@ -2383,6 +2456,12 @@
         }
 
         const handIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+        const selectedCard = handIdx !== null && handIdx !== undefined ? state.hand[handIdx] : null;
+        if (existing && z.startsWith("player-m-") && selectedCard && readKind(selectedCard) === "EQUIP") {
+          engine.placeCard(handIdx, z, state.pendingPlacement?.mode ?? "EQUIP");
+          if (!ui.animatingFm) renderAll();
+          return;
+        }
         if (handIdx !== null && handIdx !== undefined && z.startsWith("player-") && !existing) {
           engine.placeCard(handIdx, z, state.pendingPlacement?.mode ?? null);
           if (!ui.animatingFm) renderAll();
@@ -2401,7 +2480,12 @@
 
       slot.addEventListener("dragover", (e) => {
         if (state.duelEnded || ui.animatingFm) return;
-        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) || (z.startsWith("player-") && !state.field[z])) {
+        const dragIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+        const dragCard = Number.isInteger(dragIdx) ? state.hand[dragIdx] : null;
+        const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") &&
+          dragCard && readKind(dragCard) === "EQUIP";
+        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) ||
+            (z.startsWith("player-") && !state.field[z]) || equipTarget) {
           e.preventDefault(); slot.classList.add("drag-over");
         }
       });
@@ -2423,7 +2507,10 @@
           return;
         }
         const idx = Number(payload.replace("hand:", ""));
-        if (!Number.isNaN(idx) && z.startsWith("player-") && !state.field[z]) {
+        const draggedCard = !Number.isNaN(idx) ? state.hand[idx] : null;
+        const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") &&
+          draggedCard && readKind(draggedCard) === "EQUIP";
+        if (!Number.isNaN(idx) && z.startsWith("player-") && (!state.field[z] || equipTarget)) {
           engine.placeCard(idx, z, state.pendingPlacement?.mode ?? null);
           if (!ui.animatingFm) renderAll();
         }
