@@ -301,7 +301,17 @@
             .cim-body { grid-template-columns: 1fr; gap: 16px; }
             .cim-art-box { max-width: 190px; margin: 0 auto; }
         }
-    </style>
+    
+        .library-card-art { width:100%; aspect-ratio: 0.70 / 1; overflow:hidden; border-radius:8px; background:#080c15; border:1px solid rgba(212,175,55,.22); display:flex; align-items:center; justify-content:center; }
+        .library-card-art img { width:100%; height:100%; object-fit:contain; display:block; }
+        .library-card-fallback { color:#64748b; font-size:1.5rem; }
+        @media (max-width: 639px) {
+            #cards-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px !important; }
+            .library-card { padding:6px !important; border-radius:10px !important; }
+            .library-card-art { aspect-ratio:.70 / 1; }
+            .library-card-meta { display:none; }
+        }
+</style>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -649,6 +659,25 @@
         ];
         const IMG_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'PNG', 'JPG', 'JPEG', 'WEBP'];
 
+        function getLibraryCardImageCandidates(cardId) {
+            const candidates = [];
+            IMG_DIRS.forEach(dir => IMG_EXTS.forEach(ext => candidates.push(`${dir}/${cardId}.${ext}`)));
+            return candidates;
+        }
+
+        function handleLibraryCardImageError(imgEl) {
+            const paths = JSON.parse(imgEl.dataset.imageCandidates || '[]');
+            const next = Number(imgEl.dataset.imageIndex || 0) + 1;
+            if (next < paths.length) {
+                imgEl.dataset.imageIndex = String(next);
+                imgEl.src = paths[next];
+            } else {
+                imgEl.classList.add('hidden');
+                const fallback = imgEl.nextElementSibling;
+                if (fallback) fallback.classList.remove('hidden');
+            }
+        }
+
         let allCards = [];
         let cardsMap = new Map();
         let materialUsageMap = new Map();
@@ -891,54 +920,24 @@
                 const starB = GUARDIAN_STARS[card.GuardianStarB]?.name || '-';
                 const chestQty = getChestQuantity(card.Id);
 
+                const imageCandidates = getLibraryCardImageCandidates(card.Id);
                 return `
-                    <article onclick="openCardModal(${card.Id})"
-                        data-card-id="${card.Id}"
+                    <article onclick="openCardModal(${card.Id})" data-card-id="${card.Id}"
                         ${chestQty ? `data-qty="${chestQty}"` : ''}
-                        class="relic-card rounded-2xl p-3.5 cursor-pointer hover:border-gold-500/60 transition flex flex-col justify-between group animate-fade">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-1.5">
-                                <span class="font-mono font-bold text-gold-400 bg-obsidian-950 px-2 py-0.5 rounded border border-gold-500/20">
-                                    ${formattedId}
-                                </span>
-                                <span class="text-slate-400 bg-obsidian-950/80 px-2 py-0.5 rounded border border-slate-800">
-                                    ${typeName}
-                                </span>
-                            </div>
-
-                            <h3 class="font-display font-bold text-sm text-slate-100 group-hover:text-gold-400 transition line-clamp-1" title="${card.Name}">
-                                ${card.Name}
-                            </h3>
-
-                            <div class="flex items-center gap-0.5 text-[10px] text-amber-400 mt-1">
-                                ${isSpellOrTrap 
-                                    ? '<span class="text-purple-400 font-medium">Carta Especial</span>' 
-                                    : Array(Math.min(12, card.Level || 1)).fill('<i class="fa-solid fa-star"></i>').join('')
-                                }
-                            </div>
-
-                            <p class="text-[11px] text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                                ${card.Description || 'Sem descrição cadastrada.'}
-                            </p>
+                        class="library-card relic-card rounded-xl p-2 cursor-pointer hover:border-gold-500/60 transition group animate-fade">
+                        <div class="library-card-art">
+                            <img src="${imageCandidates[0]}" alt="${card.Name}" loading="lazy"
+                                data-image-index="0" data-image-candidates='${JSON.stringify(imageCandidates)}'
+                                onerror="handleLibraryCardImageError(this)">
+                            <div class="hidden library-card-fallback"><i class="fa-solid fa-image"></i></div>
                         </div>
-
-                        <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-1.5 text-[11px]">
-                            <div class="flex items-center justify-between">
-                                ${isSpellOrTrap 
-                                    ? '<span class="text-slate-400">Efeito / Campo</span>'
-                                    : `<span class="font-semibold text-slate-200">ATK <strong class="text-gold-400">${card.Attack}</strong> / DEF <strong class="text-blue-400">${card.Defense}</strong></span>`
-                                }
-                                <span class="text-amber-400/90 font-mono text-[10px]" title="Custo em Star Chips">
-                                    ${card.Stars ?? '-'} ★
-                                </span>
+                        <div class="library-card-meta">
+                            <div class="flex items-center justify-between gap-1 mt-2">
+                                <span class="font-mono font-bold text-[10px] text-gold-400">${formattedId}</span>
+                                <span class="text-[9px] text-slate-400 truncate">${typeName}</span>
                             </div>
-
-                            <div class="flex items-center justify-between text-[10px] text-slate-400">
-                                <span><i class="fa-solid fa-sun text-gold-500/80 mr-1"></i>${starA} / ${starB}</span>
-                                <span class="${fusionCount > 0 ? 'text-emerald-400 font-semibold' : 'text-slate-500'}">
-                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>${fusionCount} fusões
-                                </span>
-                            </div>
+                            <h3 class="font-display font-bold text-xs text-slate-100 group-hover:text-gold-400 line-clamp-1 mt-1" title="${card.Name}">${card.Name}</h3>
+                            <p class="text-[10px] text-slate-400 mt-1">${isSpellOrTrap ? 'Carta Especial' : `ATK ${card.Attack} / DEF ${card.Defense}`}</p>
                         </div>
                     </article>
                 `;
