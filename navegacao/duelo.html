@@ -311,6 +311,28 @@
     }
     .grave-slot.has-gy-cards .grave-icon { opacity: 0; }
     .grave-slot .pile-sub { font-size: .39rem; letter-spacing: .025em; color: #aeb6c5; }
+    /* Contador do cemitério discreto: só aparece depois da primeira carta. */
+    .grave-slot .pile-count { display: none; }
+    .grave-slot.has-gy-cards .pile-count {
+      display: flex;
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      z-index: 5;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid rgba(180,190,205,.55);
+      background: rgba(5,8,14,.88);
+      color: #e3e8f0;
+      font-size: .58rem;
+      line-height: 1;
+      box-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+    .grave-slot.has-gy-cards .grave-icon { display: none; }
     .slot.pile-slot.has-gy-cards { border-color: #667386; box-shadow: inset 0 0 14px rgba(0,0,0,.8), 0 0 7px rgba(91,105,126,.2); }
     .slot:hover { border-color: var(--gold); background: rgba(20, 28, 44, 0.8); }
     .slot.drag-over, .slot.valid-drop { border-color: var(--gold); background: rgba(226, 185, 76, 0.22); box-shadow: 0 0 0 1.5px var(--gold); }
@@ -413,17 +435,101 @@
     .modal-box { width: 100%; max-width: 400px; max-height: 82dvh; overflow-y: auto; background: linear-gradient(160deg, rgba(22, 29, 44, 0.98), rgba(9, 13, 21, 0.98)); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 16px; text-align: center; }
     .modal-title { font-size: 0.86rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
     .modal-text { font-size: 0.78rem; line-height: 1.45; margin-bottom: 14px; white-space: pre-line; }
-    .gy-list { display: flex; flex-direction: column; gap: 7px; text-align: left; margin-bottom: 14px; }
-    .gy-item { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 6px; background: rgba(14, 20, 33, 0.92); border: 1px solid rgba(226, 185, 76, 0.25); cursor: pointer; font-size: 0.72rem; transition: 0.14s ease; }
-    .gy-item:hover { border-color: var(--gold); background: rgba(22, 31, 50, 0.96); }
-    .gy-order { min-width: 24px; height: 22px; border-radius: 4px; background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.55); color: #6ee7b7; font-weight: 800; font-size: 0.66rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .gy-thumb { position: relative; width: 38px; aspect-ratio: var(--card-ratio); border-radius: 4px; border: 1px solid rgba(226, 185, 76, 0.5); background: #0b0f17; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .gy-thumb-fallback { font-size: 0.52rem; color: var(--muted); text-align: center; padding: 2px; line-height: 1.05; }
-    .gy-meta { flex: 1; min-width: 0; }
-    .gy-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
-    .gy-sub { font-size: 0.62rem; color: var(--muted); margin-top: 2px; }
-    .gy-info-btn { appearance: none; width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.95); color: #7dd3fc; font-size: 0.74rem; font-weight: 800; font-style: italic; font-family: Georgia, serif; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
-    .gy-info-btn:hover { border-color: #38bdf8; background: rgba(30, 41, 59, 0.95); color: #fff; }
+    .gy-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 14px;
+      max-height: 58dvh;
+      overflow-y: auto;
+      padding: 3px;
+    }
+    .gy-item {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 7px;
+      background: linear-gradient(160deg, rgba(22,29,43,.98), rgba(7,10,17,.98));
+      border: 1px solid rgba(226,185,76,.28);
+      cursor: pointer;
+      transition: .14s ease;
+    }
+    .gy-item:hover { border-color: var(--gold); background: rgba(22,31,50,.98); }
+    .gy-order {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      z-index: 3;
+      min-width: 19px;
+      height: 18px;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: rgba(5,9,16,.88);
+      border: 1px solid rgba(226,185,76,.6);
+      color: #f0d27a;
+      font-weight: 800;
+      font-size: .56rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gy-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: var(--card-ratio);
+      border-radius: 4px;
+      border: 1px solid rgba(226,185,76,.5);
+      background: #0b0f17;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gy-thumb .card-img-layer { object-fit: cover; }
+    .gy-thumb-fallback { font-size: .52rem; color: var(--muted); text-align: center; padding: 2px; line-height: 1.05; }
+    .gy-card-stats {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: 2px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 2px 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(246,218,139,.96), rgba(204,158,49,.98));
+      color: #171108;
+      font-size: clamp(.45rem, 1.8vw, .58rem);
+      font-weight: 900;
+      line-height: 1.1;
+      text-shadow: 0 1px rgba(255,255,255,.25);
+      pointer-events: none;
+    }
+    .gy-meta { min-width: 0; text-align: center; }
+    .gy-name {
+      color: var(--text);
+      font-size: .65rem;
+      line-height: 1.15;
+      font-weight: 800;
+      white-space: normal;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .gy-sub { font-size: .53rem; color: var(--muted); margin-top: 3px; }
+    .gy-info-btn { display: none; }
+    @media (max-width: 420px) {
+      .gy-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .gy-item { padding: 4px; }
+      .gy-name { font-size: .58rem; }
+    }
     .modal-actions { display: flex; gap: 8px; justify-content: center; }
     .modal-btn { appearance: none; padding: 8px 14px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text); }
     .modal-btn.danger { border-color: rgba(235, 82, 82, 0.8); background: rgba(155, 24, 34, 0.88); color: #fff; }
@@ -2290,16 +2396,20 @@
       el.gyModalTitle.textContent = `Cemitério — ${side === "enemy" ? "Oponente" : "Jogador"} (${list.length})`;
       el.gyModalList.innerHTML = "";
       if (!list.length) {
-        el.gyModalList.innerHTML = `<p class="modal-text">Nenhuma carta no cemitério.</p>`;
+        const empty = document.createElement("p");
+        empty.className = "modal-text";
+        empty.textContent = "Nenhuma carta no cemitério.";
+        empty.style.gridColumn = "1 / -1";
+        el.gyModalList.appendChild(empty);
       } else {
         list.forEach((c, idx) => {
           const n = normalizeCard(c);
-          const row = document.createElement("div");
-          row.className = "gy-item";
+          const tile = document.createElement("div");
+          tile.className = "gy-item";
 
           const orderEl = document.createElement("span");
           orderEl.className = "gy-order";
-          orderEl.textContent = `#${idx + 1}`;
+          orderEl.textContent = String(idx + 1);
 
           const thumbEl = document.createElement("div");
           thumbEl.className = "gy-thumb";
@@ -2309,30 +2419,31 @@
           thumbEl.appendChild(thumbFb);
           attachCardArtwork(thumbEl, n, thumbFb);
 
+          const statsEl = document.createElement("div");
+          statsEl.className = "gy-card-stats";
+          if (readKind(n) === "MONSTER") {
+            statsEl.innerHTML = `<span>${readAtk(n)}</span><span>${readDef(n)}</span>`;
+          } else {
+            statsEl.textContent = readKind(n);
+          }
+          thumbEl.appendChild(statsEl);
+
           const metaEl = document.createElement("div");
           metaEl.className = "gy-meta";
-          metaEl.innerHTML = `
-            <div class="gy-name">${getCardName(n)}</div>
-            <div class="gy-sub">${readKind(n)} · ATK ${readAtk(n)} / DEF ${readDef(n)}</div>
-          `;
+          const nameEl = document.createElement("div");
+          nameEl.className = "gy-name";
+          nameEl.textContent = getCardName(n);
+          const kindEl = document.createElement("div");
+          kindEl.className = "gy-sub";
+          kindEl.textContent = readKind(n);
+          metaEl.append(nameEl, kindEl);
 
-          const infoBtn = document.createElement("button");
-          infoBtn.type = "button";
-          infoBtn.className = "gy-info-btn";
-          infoBtn.textContent = "i";
-          infoBtn.title = "Informações da carta";
-          infoBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
+          tile.append(orderEl, thumbEl, metaEl);
+          tile.addEventListener("click", () => {
             tocarSfx("click");
             openCardInfo(n);
           });
-
-          row.append(orderEl, thumbEl, metaEl, infoBtn);
-          row.addEventListener("click", () => {
-            tocarSfx("click");
-            openCardInfo(n);
-          });
-          el.gyModalList.appendChild(row);
+          el.gyModalList.appendChild(tile);
         });
       }
       el.gyModal.classList.add("open");
