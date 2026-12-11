@@ -116,7 +116,15 @@
         .animate-fade {
             animation: fadeIn 0.22s ease-out forwards;
         }
-    </style>
+    
+        @media (max-width: 639px) {
+            #favorite-cards-row { gap:6px !important; }
+            #favorite-cards-row > div { padding:3px !important; gap:3px !important; }
+            #favorite-cards-row > div > div { aspect-ratio:.70 / 1 !important; }
+            #favorite-cards-row img { object-fit:contain !important; }
+            #favorite-cards-row span { font-size:8px !important; }
+        }
+</style>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -868,18 +876,15 @@
         }
 
         function resolveCardImage(cardId) {
-            const padded = String(cardId).padStart(3, '0');
-            return `../assets/cards/${padded}.webp`;
+            return `../imagens/cartas/${cardId}.png`;
         }
 
         function handleCardImgFallback(imgEl, cardId) {
             const step = Number(imgEl.dataset.fallbackStep || 0);
-            const padded = String(cardId).padStart(3, '0');
             const paths = [
-                `../assets/cards/${cardId}.webp`,
-                `../assets/cards/${padded}.png`,
-                `../images/cards/${padded}.webp`,
-                `../cards/${padded}.webp`
+                `../imagens/cartas/${cardId}.jpg`,
+                `../imagens/cartas/${cardId}.jpeg`,
+                `../imagens/cartas/${cardId}.webp`
             ];
             if (step < paths.length) {
                 imgEl.dataset.fallbackStep = String(step + 1);
