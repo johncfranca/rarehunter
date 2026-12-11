@@ -1096,6 +1096,27 @@
       state.playerGy.push(normalizeCard(card));
     }
 
+    function removeHandIndicesToGy(indices) {
+      const uniqueDesc = Array.from(new Set(
+        (Array.isArray(indices) ? indices : [])
+          .filter((i) => typeof i === "number" && i >= 0 && i < state.hand.length)
+      )).sort((a, b) => b - a);
+
+      const movedNames = [];
+      for (const idx of uniqueDesc) {
+        const removed = state.hand.splice(idx, 1)[0];
+        if (removed) {
+          pushCardToPlayerGy(removed);
+          movedNames.push(getCardName(removed));
+        }
+      }
+
+      clearFusionSelection();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      return movedNames.reverse();
+    }
+
     function readSavedMatch() {
       try {
         const raw = sessionStorage.getItem("ygo_rh_current_match") || localStorage.getItem("ygo_rh_current_match");
@@ -1531,21 +1552,11 @@
       if (state.duelEnded || ui.animatingFm) return false;
       if (typeof idx !== "number" || idx < 0 || idx >= state.hand.length) return false;
 
-      const removed = state.hand.splice(idx, 1)[0];
-      if (!removed) return false;
-
-      pushCardToPlayerGy(removed);
-      if (Array.isArray(state.fusionSelection)) {
-        state.fusionSelection = state.fusionSelection
-          .filter((i) => i !== idx)
-          .map((i) => (i > idx ? i - 1 : i));
-      }
-      if (state.selectedHand === idx) state.selectedHand = null;
-      else if (typeof state.selectedHand === "number" && state.selectedHand > idx) state.selectedHand -= 1;
-      if (state.pendingPlacement?.handIdx === idx) state.pendingPlacement = null;
+      const moved = removeHandIndicesToGy([idx]);
+      if (!moved.length) return false;
 
       tocarSfx("click");
-      state.lastEvent = { message: `${getCardName(removed)} descartada para o cemitério.` };
+      state.lastEvent = { message: `${moved[0]} descartada para o cemitério.` };
       renderAll();
       return true;
     }
@@ -1554,8 +1565,8 @@
     // MECÂNICA DE FUSÃO E DESCARTE:
     // - Se houver fusão válida: envia APENAS os 2 materiais da fusão ao GY e
     //   invoca o resultado na zona MON escolhida.
-    // - Se NÃO houver fusão válida: envia APENAS a carta ativa/selecionada
-    //   para o GY (nunca todas as cartas da mão) e permite continuar jogando.
+    // - Se NÃO houver fusão válida: envia as cartas da seleção de fusão (ou a
+    //   carta ativa/clicada) uma a uma para o GY e mantém o duelo ativo.
     // =====================================================================
     function executeHandFusionAction(zone, fallbackHandIdx = null) {
       if (state.duelEnded || ui.animatingFm) return false;
@@ -1568,7 +1579,6 @@
         const materials = [pair.cardA, pair.cardB];
         const fusionResult = pair.result;
 
-        // Remove apenas os 2 índices que compuseram a fusão (maior primeiro)
         const pairIndicesDesc = [pair.idxA, pair.idxB].sort((a, b) => b - a);
         for (const idx of pairIndicesDesc) {
           const removed = state.hand.splice(idx, 1)[0];
@@ -1599,24 +1609,22 @@
         return true;
       }
 
-      // Sem fusão válida: descarta apenas a carta clicada/selecionada (nunca todas da mão)
-      const targetIdx = typeof fallbackHandIdx === "number" && fallbackHandIdx >= 0 && fallbackHandIdx < state.hand.length
-        ? fallbackHandIdx
-        : (selectedIndices.length > 0 ? selectedIndices[selectedIndices.length - 1] : state.selectedHand);
+      // Sem fusão válida: descarta as cartas selecionadas uma a uma para o GY
+      const candidates = selectedIndices.length > 0
+        ? selectedIndices
+        : (typeof fallbackHandIdx === "number" && fallbackHandIdx >= 0 && fallbackHandIdx < state.hand.length
+          ? [fallbackHandIdx]
+          : (typeof state.selectedHand === "number" && state.selectedHand >= 0 && state.selectedHand < state.hand.length
+            ? [state.selectedHand]
+            : []));
 
-      if (typeof targetIdx === "number" && targetIdx >= 0 && targetIdx < state.hand.length) {
-        const discarded = state.hand.splice(targetIdx, 1)[0];
-        if (discarded) pushCardToPlayerGy(discarded);
-        if (Array.isArray(state.fusionSelection)) {
-          state.fusionSelection = state.fusionSelection
-            .filter((i) => i !== targetIdx)
-            .map((i) => (i > targetIdx ? i - 1 : i));
-        }
-        state.selectedHand = null;
-        state.pendingPlacement = null;
+      if (candidates.length > 0) {
+        const discardedNames = removeHandIndicesToGy(candidates);
         tocarSfx("click");
         state.lastEvent = {
-          message: `Sem fusão válida: apenas ${getCardName(discarded)} foi descartada para o GY.`
+          message: discardedNames.length > 1
+            ? `Sem fusão válida: descartadas uma a uma para o GY (${discardedNames.join(" → ")}).`
+            : `Sem fusão válida: ${discardedNames[0]} descartada para o GY.`
         };
         renderAll();
         return true;
@@ -1633,13 +1641,12 @@
         if (ui.animatingFm) return false;
 
         const selectedFusion = getFusionIndices();
-        const isMultiFusion =
-          Boolean(state.fusionModeActive) &&
-          selectedFusion.length >= 2 &&
+        const isFusionAttempt =
+          (Boolean(state.fusionModeActive) || selectedFusion.length >= 2) &&
           !state.pendingPlacement &&
           String(zone || "").startsWith("player-m-");
 
-        if (isMultiFusion) {
+        if (isFusionAttempt) {
           return executeHandFusionAction(zone, handIdx);
         }
 
@@ -1994,7 +2001,7 @@
       if (el.duelLog) {
         const fCount = getFusionIndices().length;
         el.duelLog.textContent = fCount > 0
-          ? `Fusão: ${fCount} carta(s) na seleção — clique em MON para fundir ou escolha ⚔ / 🛡 / 🗑.`
+          ? `Fusão: ${fCount} carta(s) selecionada(s) — clique em MON para fundir (ou descartar uma a uma se não fundir).`
           : (state.lastEvent?.message || "");
       }
       syncLpAnimation();
@@ -2054,8 +2061,20 @@
       addBtn("F", inFusion ? "Remover da fusão" : "Selecionar para fusão", inFusion, () => {
         toggleFusionOnClick(idx); tocarSfx("click"); renderAll();
       });
-      addBtn("🗑", "Descartar esta carta para o GY", false, () => {
-        discardSingleHandCard(idx);
+      addBtn("🗑", "Descartar para o GY", false, () => {
+        const fList = getFusionIndices();
+        if (fList.length > 0 && !state.duelEnded && !ui.animatingFm) {
+          const moved = removeHandIndicesToGy(fList);
+          tocarSfx("click");
+          state.lastEvent = {
+            message: moved.length > 1
+              ? `Descartadas uma a uma para o GY: ${moved.join(" → ")}.`
+              : `${moved[0]} descartada para o cemitério.`
+          };
+          renderAll();
+        } else {
+          discardSingleHandCard(idx);
+        }
       });
       addBtn("i", "Informações", false, () => {
         tocarSfx("click"); openCardInfo(card);
@@ -2114,7 +2133,7 @@
 
     function renderField() {
       const fusionList = getFusionIndices();
-      const hasMultiFusion = fusionList.length >= 2 && !state.pendingPlacement;
+      const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
       const pendingIsST = pendingCard ? readKind(pendingCard) !== "MONSTER" : false;
@@ -2127,7 +2146,7 @@
 
         const item = state.field[z];
         const canDrop = !state.duelEnded && !ui.animatingFm && !item &&
-          (hasMultiFusion ? z.startsWith("player-m-") : pendingCard && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
+          (hasFusionSelection ? z.startsWith("player-m-") : pendingCard && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
         if (canDrop) slot.classList.add("valid-drop");
         if (!item) return;
 
@@ -2276,8 +2295,8 @@
         }
 
         const fusionList = getFusionIndices();
-        const hasMultiFusion = fusionList.length >= 2 && !state.pendingPlacement;
-        if (hasMultiFusion && z.startsWith("player-m-") && !existing) {
+        const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
+        if (hasFusionSelection && z.startsWith("player-m-") && !existing) {
           executeHandFusionAction(z);
           return;
         }
@@ -2317,8 +2336,8 @@
           renderAll(); return;
         }
         const fusionList = getFusionIndices();
-        const hasMultiFusion = fusionList.length >= 2 && !state.pendingPlacement;
-        if (hasMultiFusion && z.startsWith("player-m-") && !state.field[z]) {
+        const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
+        if (hasFusionSelection && z.startsWith("player-m-") && !state.field[z]) {
           executeHandFusionAction(z);
           return;
         }
