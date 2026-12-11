@@ -630,16 +630,17 @@
       }
       const existingCard = targetUnit.card;
       const fusionResult = findPairFusionResult(existingCard, card);
+      const monsterMode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null);
       state.hand.splice(handIdx, 1);
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: fusionResult, position: mode === "DEF" ? "DEF" : "ATK", faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card: fusionResult, position: monsterMode === "DEF" ? "DEF" : "ATK", faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card, position: mode === "DEF" ? "DEF" : "ATK", faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card, position: monsterMode === "DEF" ? "DEF" : "ATK", faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
       }
