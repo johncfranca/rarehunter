@@ -55,6 +55,7 @@
 
   const MAGIC_TYPE_IDS = new Set([20]);
   const TRAP_TYPE_IDS = new Set([21]);
+  const RITUAL_TYPE_IDS = new Set([22]);
   const EQUIP_TYPE_IDS = new Set([23]);
   const EQUIP_BONUS = 500;
   const EQUIP_COMPATIBILITY = new Map([
@@ -125,6 +126,7 @@
     if (numType !== null) {
       if (TRAP_TYPE_IDS.has(numType)) return "TRAP";
       if (MAGIC_TYPE_IDS.has(numType)) return "MAGIC";
+      if (RITUAL_TYPE_IDS.has(numType)) return "RITUAL";
       if (EQUIP_TYPE_IDS.has(numType)) return "EQUIP";
       return "MONSTER";
     }
@@ -430,7 +432,9 @@
       };
     }
 
-    // Resolve os materiais na ordem em que foram selecionados.
+    // Resolve os materiais na ordem de seleção, preservando as fusões cadastradas.
+    // Quando não existe fusão, MONSTRO tem prioridade sobre Magia/Armadilha/Ritual/Equipamento:
+    // a carta não-monstro vai ao GY e o monstro continua na sequência.
     let current = entries[0];
     const consumedEntries = [];
     const generatedDiscardCards = [];
@@ -452,17 +456,28 @@
         current = { idx: null, card: fusionResult, generated: true };
         matchedAny = true;
       } else {
+        const currentIsMonster = getCardKind(current.card) === "MONSTER";
+        const nextIsMonster = getCardKind(next.card) === "MONSTER";
+        let discarded = current;
+        let survivor = next;
+
+        if (currentIsMonster && !nextIsMonster) {
+          discarded = next;
+          survivor = current;
+        }
+
         steps.push({
           kind: "discard",
-          discarded: current.card,
-          survivor: next.card
+          discarded: discarded.card,
+          survivor: survivor.card
         });
-        if (!current.generated) {
-          consumedEntries.push(current);
+
+        if (discarded.generated) {
+          generatedDiscardCards.push(discarded.card);
         } else {
-          generatedDiscardCards.push(current.card);
+          consumedEntries.push(discarded);
         }
-        current = next;
+        current = survivor;
       }
     }
 
@@ -658,7 +673,7 @@
       }
 
       const fusionOutcome = resolveFusionSelection(fusionEntries);
-      if (!fusionOutcome.resultCard) {
+      if (!fusionOutcome.resultCard || getCardKind(fusionOutcome.resultCard) !== "MONSTER") {
         return rejectInvalidFusion();
       }
 
@@ -776,7 +791,7 @@
       return false;
     }
 
-    const isST = kind === "MAGIC" || kind === "TRAP";
+    const isST = kind === "MAGIC" || kind === "TRAP" || kind === "RITUAL";
 
     if (isST && !targetZone.startsWith("player-st-")) {
       setEvent("warn", "Magias e Armadilhas vão na linha M/T (parte de baixo).");

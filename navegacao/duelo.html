@@ -1024,6 +1024,7 @@
       const t = Number(c?.Type ?? c?.type);
       if (t === 21) return "TRAP";
       if (t === 20) return "MAGIC";
+      if (t === 22) return "RITUAL";
       if (t === 23) return "EQUIP";
       return "MONSTER";
     }
@@ -1685,6 +1686,11 @@
 
       const outcome = engine.resolveFusionSelection(orderedEntries);
       if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
+      if (readKind(outcome.resultCard) !== "MONSTER") {
+        if (typeof engine.rejectInvalidFusion === "function") engine.rejectInvalidFusion();
+        renderAll();
+        return false;
+      }
 
       const removedByIndex = new Map();
       const survivorHandIdx = Number.isInteger(outcome.survivorEntry?.idx)
@@ -2286,7 +2292,7 @@
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
       const pendingKind = pendingCard ? readKind(pendingCard) : null;
-      const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP";
+      const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP" || pendingKind === "RITUAL";
       const pendingIsEquip = pendingKind === "EQUIP";
 
       el.slots.forEach((slot) => {
