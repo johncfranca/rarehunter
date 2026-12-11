@@ -405,6 +405,7 @@
     // Resolve os materiais na ordem em que foram selecionados.
     let current = entries[0];
     const consumedEntries = [];
+    const generatedDiscardCards = [];
     const steps = [];
     let matchedAny = false;
 
@@ -428,7 +429,11 @@
           discarded: current.card,
           survivor: next.card
         });
-        if (!current.generated) consumedEntries.push(current);
+        if (!current.generated) {
+          consumedEntries.push(current);
+        } else {
+          generatedDiscardCards.push(current.card);
+        }
         current = next;
       }
     }
@@ -438,6 +443,7 @@
       resultCard: current.card,
       usedIndices: consumedEntries.map((entry) => entry.idx),
       consumedEntries,
+      generatedDiscardCards,
       survivorEntry: current.generated ? null : current,
       survivorGenerated: Boolean(current.generated),
       steps
@@ -625,6 +631,7 @@
       const consumedEntries = Array.isArray(fusionOutcome.consumedEntries)
         ? fusionOutcome.consumedEntries
         : fusionEntries.slice(0, -1);
+      const removedByIndex = new Map();
       const indicesToRemove = consumedEntries
         .filter((entry) => Number.isInteger(entry.idx))
         .map((entry) => entry.idx)
@@ -632,7 +639,14 @@
 
       for (const idx of indicesToRemove) {
         const removed = state.hand.splice(idx, 1)[0];
+        if (removed) removedByIndex.set(idx, removed);
+      }
+      for (const entry of consumedEntries) {
+        const removed = removedByIndex.get(entry.idx);
         if (removed) sendToGraveyard("player", removed);
+      }
+      for (const generatedCard of (fusionOutcome.generatedDiscardCards || [])) {
+        sendToGraveyard("player", generatedCard);
       }
 
       const survivorCard = fusionOutcome.resultCard;
