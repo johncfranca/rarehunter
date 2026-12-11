@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Rare Hunter TCG — Portal do Duelista</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel (Títulos Épicos/Egípcios) & Inter (UI Limpa) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuração Customizada do Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    },
+                    backgroundImage: {
+                        'egypt-pattern': "radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12) 0%, rgba(37, 99, 235, 0.06) 45%, rgba(7, 9, 14, 1) 85%)",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ajustes finos para estética dark/egípcia minimalista */
+        body {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.08) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        /* Borda sutil estilo relíquia dourada */
+        .relic-card {
+            background: rgba(12, 16, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 175, 55, 0.05);
+        }
+
+        /* Brilho no botão principal */
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        /* Input custom focus */
+        .input-relic {
+            background-color: #07090e;
+            border: 1px solid #1c253b;
+            transition: all 0.2s ease;
+        }
+        .input-relic:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
+            outline: none;
+        }
+
+        /* Animação suave de fade */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 flex flex-col justify-between antialiased selection:bg-gold-500 selection:text-obsidian-950">
+
+    <!-- ===================================================================== -->
+    <!-- 1. CABEÇALHO COMPACTO (Logo + Status do Servidor)                      -->
+    <!-- ===================================================================== -->
+    <header class="w-full border-b border-slate-800/70 bg-obsidian-950/60 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+            
+            <!-- Emblema / Logo -->
+            <div class="flex items-center gap-3">
+                <!-- SVG Pirâmide / Relíquia do Milênio Minimalista -->
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center shadow-inner">
+                    <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg sm:text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        RARE HUNTER TCG
+                    </h1>
+                    <p class="text-[11px] text-slate-400 tracking-widest uppercase mt-0.5">Card RPG Online</p>
+                </div>
+            </div>
+
+            <!-- Indicador Sutil de Status do Servidor -->
+            <div class="flex items-center gap-3 bg-obsidian-900/90 border border-slate-800 rounded-full px-3.5 py-1.5 text-xs">
+                <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    Servidor Online
+                </span>
+                <span class="text-slate-600">•</span>
+                <span class="text-gold-400/90 font-medium">Temporada 1</span>
+                <span class="hidden md:inline text-slate-600">•</span>
+                <span class="hidden md:flex items-center gap-1 text-slate-400">
+                    <i class="fa-solid fa-users text-[10px] text-mystic-500"></i>
+                    <strong id="online-count" class="text-slate-200 font-semibold">148</strong> duelistas
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. CONTEÚDO PRINCIPAL (Split Layout Slim: Auth Card + Info Essencial) -->
+    <!-- ===================================================================== -->
+    <main class="w-full max-w-5xl mx-auto px-4 py-6 my-auto">
+        
+        <!-- Banner de Feedback Dinâmico (Substitui alertas intrusivos) -->
+        <div id="feedback-banner" class="hidden mb-4 rounded-xl px-4 py-3 text-sm flex items-center justify-between border animate-fade">
+            <div class="flex items-center gap-2.5">
+                <i id="feedback-icon" class="fa-solid"></i>
+                <span id="feedback-text" class="font-medium"></span>
+            </div>
+            <button onclick="hideFeedback()" class="text-xs opacity-70 hover:opacity-100 p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- COLUNA ESQUERDA (7 cols): Card Central de Login / Cadastro -->
+            <section class="lg:col-span-7 relic-card rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
+                <div>
+                    <!-- Abas de Alternância Rápida (Login vs Criar Conta) -->
+                    <div class="grid grid-cols-2 bg-obsidian-950 p-1 rounded-xl border border-slate-800/80 mb-6">
+                        <button id="tab-login" type="button" onclick="switchTab('login')" 
+                            class="py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm">
+                            <i class="fa-solid fa-right-to-bracket mr-1.5 text-xs"></i>Acessar Conta
+                        </button>
+                        <button id="tab-register" type="button" onclick="switchTab('register')" 
+                            class="py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent">
+                            <i class="fa-solid fa-user-plus mr-1.5 text-xs"></i>Criar Conta
+                        </button>
+                    </div>
+
+                    <!-- FORMULÁRIO 1: LOGIN -->
+                    <form id="form-login" class="space-y-4 animate-fade" novalidate>
+                        <div>
+                            <label for="login-user" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Usuário ou E-mail
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                    <i class="fa-solid fa-user text-xs"></i>
+                                </span>
+                                <input type="text" id="login-user" placeholder="Ex: YamiYugi ou duelista@email.com" required
+                                    class="input-relic w-full rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="login-pass" class="block text-xs font-medium text-slate-300">
+                                    Senha
+                                </label>
+                                <button type="button" onclick="openRecoveryModal()" 
+                                    class="text-xs text-gold-400/90 hover:text-gold-400 hover:underline transition">
+                                    Esqueci a senha
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                    <i class="fa-solid fa-lock text-xs"></i>
+                                </span>
+                                <input type="password" id="login-pass" placeholder="••••••••" required
+                                    class="input-relic w-full rounded-xl pl-9 pr-10 py-2.5 text-sm text-slate-100 placeholder-slate-600">
+                                <button type="button" onclick="togglePassword('login-pass', this)" 
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300">
+                                    <i class="fa-regular fa-eye text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="remember-me" checked
+                                    class="w-4 h-4 rounded bg-obsidian-950 border-slate-700 text-gold-500 focus:ring-gold-500/30 focus:ring-offset-0">
+                                <span class="text-xs text-slate-400">Manter conectado</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-gold w-full py-2.5 px-4 rounded-xl text-obsidian-950 font-bold text-sm tracking-wide uppercase flex items-center justify-center gap-2 mt-2">
+                            <span>ENTRAR</span>
+                            <i class="fa-solid fa-bolt text-xs"></i>
+                        </button>
+                    </form>
+
+                    <!-- FORMULÁRIO 2: CRIAR CONTA (NOVO DUELISTA) -->
+                    <form id="form-register" class="hidden space-y-3.5 animate-fade" novalidate>
+                        <div>
+                            <label for="reg-nick" class="block text-xs font-medium text-slate-300 mb-1">
+                                Nome do Duelista
+                            </label>
+                            <input type="text" id="reg-nick" placeholder="Ex: SetoKaiba" required
+                                class="input-relic w-full rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder-slate-600">
+                        </div>
+
+                        <div>
+                            <label for="reg-email" class="block text-xs font-medium text-slate-300 mb-1">
+                                E-mail
+                            </label>
+                            <input type="email" id="reg-email" placeholder="seuemail@dominio.com" required
+                                class="input-relic w-full rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder-slate-600">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="reg-pass" class="block text-xs font-medium text-slate-300 mb-1">
+                                    Criar Senha (mín. 4 caract.)
+                                </label>
+                                <input type="password" id="reg-pass" placeholder="••••••••" required
+                                    class="input-relic w-full rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder-slate-600">
+                            </div>
+                            <div>
+                                <label for="reg-pass-confirm" class="block text-xs font-medium text-slate-300 mb-1">
+                                    Confirmar Senha
+                                </label>
+                                <input type="password" id="reg-pass-confirm" placeholder="••••••••" required
+                                    class="input-relic w-full rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder-slate-600">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-gold w-full py-2.5 px-4 rounded-xl text-obsidian-950 font-bold text-sm tracking-wide uppercase flex items-center justify-center gap-2 mt-1">
+                            <span>Criar Conta</span>
+                            <i class="fa-solid fa-star text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Rodapé discreto dentro do card de autenticação -->
+                <div class="mt-6 pt-3.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-gold-500/80"></i>
+                        Deck Inicial Padrão incluso ao registrar
+                    </span>
+                    <span class="text-slate-600 font-mono">SSL • Seguro</span>
+                </div>
+            </section>
+
+            <!-- COLUNA DIREITA (5 cols): Painel Lateral Slim (Top 5 Score + Patch Notes) -->
+            <aside class="lg:col-span-5 flex flex-col gap-3.5 justify-between">
+                
+                <!-- Bloco 1: Top 5 Duelistas da Temporada por Score -->
+                <div class="relic-card rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 class="font-display text-sm font-bold text-gold-400 tracking-wide flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-xs"></i>
+                            TOP 5 DUELISTAS
+                        </h2>
+                        <span class="text-[11px] text-gold-400/90 bg-obsidian-950 px-2 py-0.5 rounded-md border border-gold-500/20 font-medium">
+                            Score
+                        </span>
+                    </div>
+
+                    <ul class="space-y-1.5 text-xs">
+                        <!-- Rank 1 -->
+                        <li class="flex items-center justify-between bg-obsidian-950/80 border border-gold-500/25 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-gold-500/20 text-gold-400 font-bold flex items-center justify-center text-[11px]">1</span>
+                                <div>
+                                    <p class="font-semibold text-slate-100 leading-tight">Atem_Farao</p>
+                                    <p class="text-[10px] text-gold-400/80">Grão-Mestre • 94% Win</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-gold-400 flex items-center gap-1">
+                                <i class="fa-solid fa-crown text-[10px]"></i> 9.850
+                            </span>
+                        </li>
+
+                        <!-- Rank 2 -->
+                        <li class="flex items-center justify-between bg-obsidian-950/60 border border-slate-800/80 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-slate-700/50 text-slate-300 font-bold flex items-center justify-center text-[11px]">2</span>
+                                <div>
+                                    <p class="font-semibold text-slate-200 leading-tight">KaibaCorp_CEO</p>
+                                    <p class="text-[10px] text-slate-400">Caçador Raro • 89% Win</p>
+                                </div>
+                            </div>
+                            <span class="font-semibold text-slate-300">9.420</span>
+                        </li>
+
+                        <!-- Rank 3 -->
+                        <li class="flex items-center justify-between bg-obsidian-950/60 border border-slate-800/80 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-amber-900/30 text-amber-500 font-bold flex items-center justify-center text-[11px]">3</span>
+                                <div>
+                                    <p class="font-semibold text-slate-200 leading-tight">Marik_Ishtar</p>
+                                    <p class="text-[10px] text-slate-400">Caçador Raro • 85% Win</p>
+                                </div>
+                            </div>
+                            <span class="font-semibold text-slate-300">8.910</span>
+                        </li>
+
+                        <!-- Rank 4 -->
+                        <li class="flex items-center justify-between bg-obsidian-950/50 border border-slate-800/60 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-slate-800/80 text-slate-400 font-bold flex items-center justify-center text-[11px]">4</span>
+                                <div>
+                                    <p class="font-semibold text-slate-200 leading-tight">Bakura_Ryou</p>
+                                    <p class="text-[10px] text-slate-500">Duelista Elite • 81% Win</p>
+                                </div>
+                            </div>
+                            <span class="font-semibold text-slate-400">8.340</span>
+                        </li>
+
+                        <!-- Rank 5 -->
+                        <li class="flex items-center justify-between bg-obsidian-950/50 border border-slate-800/60 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-md bg-slate-800/80 text-slate-400 font-bold flex items-center justify-center text-[11px]">5</span>
+                                <div>
+                                    <p class="font-semibold text-slate-200 leading-tight">Jounouchi_K</p>
+                                    <p class="text-[10px] text-slate-500">Duelista Elite • 78% Win</p>
+                                </div>
+                            </div>
+                            <span class="font-semibold text-slate-400">7.890</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Bloco 2: Últimas 3 Notas de Atualização (Patch Notes) -->
+                <div class="relic-card rounded-2xl p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="font-display text-sm font-bold text-slate-200 tracking-wide flex items-center gap-2">
+                                <i class="fa-solid fa-scroll text-mystic-500 text-xs"></i>
+                                ÚLTIMAS ATUALIZAÇÕES
+                            </h2>
+                            <span class="text-[10px] font-mono text-mystic-500">v0.1.5-alpha</span>
+                        </div>
+
+                        <ul class="space-y-2 text-xs">
+                            <li class="border-l-2 border-gold-500 pl-2.5 py-0.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                    <span class="text-gold-400 font-semibold">Banco de Cartas</span>
+                                    <span>Hoje</span>
+                                </div>
+                                <p class="text-slate-300 mt-0.5 leading-snug">
+                                    722 cartas clássicas importadas com matriz completa de fusões.
+                                </p>
+                            </li>
+
+                            <li class="border-l-2 border-mystic-500 pl-2.5 py-0.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                    <span class="text-blue-400 font-semibold">Ranking por Score</span>
+                                    <span>Ontem</span>
+                                </div>
+                                <p class="text-slate-300 mt-0.5 leading-snug">
+                                    Pontuação competitiva atualizada conforme vitórias e ranks de duelo.
+                                </p>
+                            </li>
+
+                            <li class="border-l-2 border-slate-600 pl-2.5 py-0.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                    <span class="text-slate-300 font-semibold">Portal Rare Hunter</span>
+                                    <span>07/12</span>
+                                </div>
+                                <p class="text-slate-400 mt-0.5 leading-snug">
+                                    Abertura oficial da Temporada 1 para duelistas cadastrados.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 3. RODAPÉ DISCRETO                                                    -->
+    <!-- ===================================================================== -->
+    <footer class="w-full py-3 px-4 text-center text-[11px] text-slate-500 border-t border-slate-900/80">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
+            <span>Rare Hunter TCG © 2026 — Projeto Fan-Game Browser RPG.</span>
+            <div class="flex items-center gap-3">
+                <a href="#regras" onclick="showFeedback('info', 'Regras baseadas no sistema clássico de fusões em cadeia e Guardian Stars.')" class="hover:text-gold-400 transition">Regras do Duelo</a>
+                <span>•</span>
+                <a href="#discord" onclick="showFeedback('info', 'Comunidade oficial em breve!')" class="hover:text-gold-400 transition">Comunidade</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MODAL RÁPIDO DE RECUPERAÇÃO DE SENHA                               -->
+    <!-- ===================================================================== -->
+    <div id="recovery-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="relic-card w-full max-w-sm rounded-2xl p-5 sm:p-6 animate-fade">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-base text-gold-400">Recuperar Acesso</h3>
+                <button type="button" onclick="closeRecoveryModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                Informe o e-mail cadastrado na sua conta de duelista para enviarmos um código mágico de redefinição.
+            </p>
+            <form id="form-recovery" class="space-y-3">
+                <input type="email" id="recovery-email" placeholder="seuemail@dominio.com" required
+                    class="input-relic w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600">
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeRecoveryModal()" 
+                        class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                        class="btn-gold px-4 py-2 rounded-xl text-xs font-bold text-obsidian-950 uppercase">
+                        Enviar Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. JAVASCRIPT (Interatividade, Validação e Feedback Visual)           -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // BANCO DE CONTAS LOCAL (Inclui conta ativa padrão admin / admin)
+        // =====================================================================
+        const STORAGE_USERS_KEY = 'ygo_rh_users';
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+
+        function initUserDatabase() {
+            const defaultAdmin = {
+                username: 'admin',
+                email: 'admin@ygorarehunter.com',
+                password: 'admin',
+                role: 'Administrador',
+                score: 9999,
+                starChips: 5000000
+            };
+
+            let users = [];
+            try {
+                const stored = localStorage.getItem(STORAGE_USERS_KEY);
+                users = stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                users = [];
+            }
+
+            // Garante que o usuário 'admin' com senha 'admin' sempre exista e esteja ativo
+            const adminIndex = users.findIndex(u => u.username.toLowerCase() === 'admin');
+            if (adminIndex === -1) {
+                users.unshift(defaultAdmin);
+            } else {
+                users[adminIndex].password = 'admin';
+            }
+
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+            return users;
+        }
+
+        // Inicializa o banco de usuários ao carregar a página
+        initUserDatabase();
+
+        // Se já houver sessão ativa salva, redireciona direto para navegacao/home.html
+        if (sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY)) {
+            window.location.href = 'navegacao/home.html';
+        }
+
+        // Referências de elementos do DOM
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+        const formLogin = document.getElementById('form-login');
+        const formRegister = document.getElementById('form-register');
+        const feedbackBanner = document.getElementById('feedback-banner');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const recoveryModal = document.getElementById('recovery-modal');
+
+        /**
+         * Alterna entre as abas 'Acessar Conta' e 'Criar Conta' dentro do mesmo card
+         */
+        function switchTab(tab) {
+            hideFeedback();
+            if (tab === 'login') {
+                tabLogin.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm';
+                tabRegister.className = 'py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent';
+                formLogin.classList.remove('hidden');
+                formRegister.classList.add('hidden');
+            } else {
+                tabRegister.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm';
+                tabLogin.className = 'py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent';
+                formRegister.classList.remove('hidden');
+                formLogin.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Exibe ou oculta a senha digitada
+         */
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        /**
+         * Exibe o banner de feedback visual (erro, sucesso ou aviso informativo)
+         */
+        function showFeedback(type, message) {
+            feedbackBanner.classList.remove(
+                'hidden',
+                'bg-red-950/80', 'border-red-500/40', 'text-red-200',
+                'bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200',
+                'bg-blue-950/80', 'border-blue-500/40', 'text-blue-200'
+            );
+            feedbackIcon.className = 'fa-solid';
+
+            if (type === 'error') {
+                feedbackBanner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                feedbackIcon.classList.add('fa-circle-exclamation', 'text-red-400');
+            } else if (type === 'success') {
+                feedbackBanner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                feedbackIcon.classList.add('fa-circle-check', 'text-emerald-400');
+            } else {
+                feedbackBanner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                feedbackIcon.classList.add('fa-circle-info', 'text-blue-400');
+            }
+
+            feedbackText.textContent = message;
+        }
+
+        function hideFeedback() {
+            feedbackBanner.classList.add('hidden');
+        }
+
+        /**
+         * Validação e envio do formulário de Login (valida admin/admin e contas criadas)
+         */
+        formLogin.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const loginInput = document.getElementById('login-user').value.trim();
+            const passInput = document.getElementById('login-pass').value;
+            const rememberMe = document.getElementById('remember-me').checked;
+
+            if (!loginInput || !passInput) {
+                showFeedback('error', 'Preencha seu usuário/e-mail e sua senha para entrar.');
+                return;
+            }
+
+            const submitBtn = formLogin.querySelector('button[type="submit"]');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando...';
+
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHTML;
+
+                const users = initUserDatabase();
+                const matchedUser = users.find(u => 
+                    (u.username.toLowerCase() === loginInput.toLowerCase() || u.email.toLowerCase() === loginInput.toLowerCase()) &&
+                    u.password === passInput
+                );
+
+                if (!matchedUser) {
+                    showFeedback('error', 'Usuário ou senha inválidos. Verifique suas credenciais e tente novamente.');
+                    return;
+                }
+
+                // Salva a sessão ativa do duelista para ser usada na próxima tela (Lobby/Arena)
+                const sessionPayload = JSON.stringify({
+                    username: matchedUser.username,
+                    email: matchedUser.email,
+                    role: matchedUser.role || 'Duelista',
+                    score: matchedUser.score ?? 1000,
+                    starChips: matchedUser.starChips ?? 50,
+                    loggedAt: new Date().toISOString()
+                });
+
+                sessionStorage.setItem(STORAGE_SESSION_KEY, sessionPayload);
+                if (rememberMe) {
+                    localStorage.setItem(STORAGE_SESSION_KEY, sessionPayload);
+                } else {
+                    localStorage.removeItem(STORAGE_SESSION_KEY);
+                }
+
+                showFeedback('success', `Acesso autorizado! Bem-vindo, ${matchedUser.username}. Redirecionando...`);
+                setTimeout(() => {
+                    window.location.href = 'navegacao/home.html';
+                }, 400);
+            }, 450);
+        });
+
+        /**
+         * Validação e envio do formulário de Cadastro (salva conta nova no localStorage)
+         */
+        formRegister.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nick = document.getElementById('reg-nick').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const passConfirm = document.getElementById('reg-pass-confirm').value;
+
+            if (nick.length < 3) {
+                showFeedback('error', 'O nome do duelista deve ter pelo menos 3 caracteres.');
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                showFeedback('error', 'Insira um endereço de e-mail válido.');
+                return;
+            }
+            if (pass.length < 4) {
+                showFeedback('error', 'A senha precisa ter no mínimo 4 caracteres.');
+                return;
+            }
+            if (pass !== passConfirm) {
+                showFeedback('error', 'As senhas digitadas não coincidem.');
+                return;
+            }
+
+            const users = initUserDatabase();
+            const alreadyExists = users.some(u => 
+                u.username.toLowerCase() === nick.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()
+            );
+
+            if (alreadyExists) {
+                showFeedback('error', 'Este nome de duelista ou e-mail já está em uso.');
+                return;
+            }
+
+            // Registra novo duelista com o Deck Inicial único padrão
+            users.push({
+                username: nick,
+                email: email,
+                password: pass,
+                role: 'Duelista',
+                score: 1000,
+                starChips: 50
+            });
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+
+            formRegister.reset();
+            showFeedback('success', `Conta criada com sucesso para ${nick}! Faça login abaixo para entrar.`);
+            setTimeout(() => {
+                switchTab('login');
+                document.getElementById('login-user').value = nick;
+                document.getElementById('login-pass').focus();
+            }, 1300);
+        });
+
+        /**
+         * Controle do Modal de Recuperação de Senha
+         */
+        function openRecoveryModal() {
+            recoveryModal.classList.remove('hidden');
+            recoveryModal.classList.add('flex');
+            document.getElementById('recovery-email').focus();
+        }
+
+        function closeRecoveryModal() {
+            recoveryModal.classList.add('hidden');
+            recoveryModal.classList.remove('flex');
+        }
+
+        recoveryModal.addEventListener('click', (e) => {
+            if (e.target === recoveryModal) {
+                closeRecoveryModal();
+            }
+        });
+
+        document.getElementById('form-recovery').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('recovery-email').value.trim();
+            if (!email || !email.includes('@')) {
+                showFeedback('error', 'Informe um e-mail válido para recuperação.');
+                return;
+            }
+            closeRecoveryModal();
+            document.getElementById('recovery-email').value = '';
+            showFeedback('success', `Se o e-mail ${email} estiver cadastrado, enviamos as instruções de recuperação.`);
+        });
+
+        // Simulação sutil de oscilação de jogadores online para dar vida ao portal
+        setInterval(() => {
+            const countEl = document.getElementById('online-count');
+            if (countEl) {
+                const current = parseInt(countEl.textContent, 10) || 148;
+                const delta = Math.floor(Math.random() * 5) - 2;
+                countEl.textContent = Math.max(120, current + delta);
+            }
+        }, 7000);
+    </script>
+</body>
+</html>
