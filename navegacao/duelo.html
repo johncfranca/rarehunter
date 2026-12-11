@@ -1983,7 +1983,7 @@
     // =====================================================================
     function executeHandFusionAction(zone, fallbackHandIdx = null) {
       if (state.duelEnded || ui.animatingFm) return false;
-      if (!zone || !zone.startsWith("player-m-") || state.field[zone]) return false;
+      if (!zone || !zone.startsWith("player-m-")) return false;
 
       const selectedIndices = getFusionIndices();
       const orderedEntries = selectedIndices
@@ -2084,11 +2084,16 @@
           }
         }
 
-        const lastStep = outcome.steps[outcome.steps.length - 1];
-        if (lastStep?.kind === "discard" && !outcome.survivorGenerated) {
-          const survivorStart = sourcePoints.get(outcome.survivorEntry?.card) || getDefaultHandCenter();
-          await animarCartaParaCampoFm(finalCard, zone, survivorStart);
-        }
+        // Materiais resolvem primeiro; a carta sobrevivente é revelada e desce ao campo por último.
+        const survivorStart = outcome.survivorEntry?.card
+          ? sourcePoints.get(outcome.survivorEntry.card)
+          : null;
+        const revealStart = survivorStart || {
+          x: targetCenter.x,
+          y: Math.max(70, targetCenter.y - 105)
+        };
+        await esperar(420);
+        await animarCartaParaCampoFm(finalCard, zone, revealStart);
       };
 
       animateSequence()
@@ -2823,7 +2828,7 @@
 
         const fusionList = getFusionIndices();
         const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
-        if (hasFusionSelection && z.startsWith("player-m-") && !existing) {
+        if (hasFusionSelection && z.startsWith("player-m-")) {
           executeHandFusionAction(z);
           return;
         }
@@ -2880,7 +2885,7 @@
         }
         const fusionList = getFusionIndices();
         const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
-        if (hasFusionSelection && z.startsWith("player-m-") && !state.field[z]) {
+        if (hasFusionSelection && z.startsWith("player-m-")) {
           executeHandFusionAction(z);
           return;
         }
