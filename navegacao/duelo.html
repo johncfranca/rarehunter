@@ -2297,7 +2297,7 @@
 
         const item = state.field[z];
         const canPlaceInEmpty = !item &&
-          (hasFusionSelection ? z.startsWith("player-m-") : pendingCard && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
+          (hasFusionSelection ? z.startsWith("player-m-") : pendingCard && !pendingIsEquip && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
         const canEquipExisting = Boolean(item) && pendingIsEquip &&
           z.startsWith("player-m-") && readKind(item.card) === "MONSTER";
         const canDrop = !state.duelEnded && !ui.animatingFm && (canPlaceInEmpty || canEquipExisting);
@@ -2482,10 +2482,10 @@
         if (state.duelEnded || ui.animatingFm) return;
         const dragIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
         const dragCard = Number.isInteger(dragIdx) ? state.hand[dragIdx] : null;
-        const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") &&
-          dragCard && readKind(dragCard) === "EQUIP";
-        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) ||
-            (z.startsWith("player-") && !state.field[z]) || equipTarget) {
+        const dragIsEquip = dragCard && readKind(dragCard) === "EQUIP";
+        const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && dragIsEquip;
+        const emptyTarget = z.startsWith("player-") && !state.field[z] && !dragIsEquip;
+        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) || emptyTarget || equipTarget) {
           e.preventDefault(); slot.classList.add("drag-over");
         }
       });
@@ -2508,9 +2508,10 @@
         }
         const idx = Number(payload.replace("hand:", ""));
         const draggedCard = !Number.isNaN(idx) ? state.hand[idx] : null;
-        const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") &&
-          draggedCard && readKind(draggedCard) === "EQUIP";
-        if (!Number.isNaN(idx) && z.startsWith("player-") && (!state.field[z] || equipTarget)) {
+        const draggedIsEquip = draggedCard && readKind(draggedCard) === "EQUIP";
+        const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && draggedIsEquip;
+        const emptyTarget = !state.field[z] && !draggedIsEquip;
+        if (!Number.isNaN(idx) && z.startsWith("player-") && (emptyTarget || equipTarget)) {
           engine.placeCard(idx, z, state.pendingPlacement?.mode ?? null);
           if (!ui.animatingFm) renderAll();
         }
