@@ -293,7 +293,21 @@
             .cim-body { grid-template-columns: 1fr; gap: 16px; }
             .cim-art-box { max-width: 190px; margin: 0 auto; }
         }
-    </style>
+    
+        .deck-card-art { aspect-ratio: .70 / 1; }
+        .deck-card-art img { object-fit:contain; }
+        .chest-card-art { width:38px; height:54px; }
+        @media (max-width: 639px) {
+            #deck-list { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:7px !important; max-height:520px !important; }
+            .ygo-deck-slot { padding:4px !important; border-radius:7px !important; min-width:0; }
+            .ygo-deck-slot > div:first-child, .ygo-deck-slot > p, .ygo-deck-slot > div:last-child { display:none !important; }
+            .deck-card-art { aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:5px !important; }
+            .deck-card-art img { object-fit:contain !important; }
+            .chest-card-row { padding:6px !important; gap:8px !important; }
+            .chest-card-art { width:34px; height:49px; }
+            .chest-card-row .text-xs { font-size:10px; }
+        }
+</style>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -681,12 +695,15 @@
 
         function handleCardImageError(imgEl, cardId, cardCode) {
             const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-            if (step === 0) {
-                imgEl.dataset.fallbackStep = '1';
-                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
-            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
-                imgEl.dataset.fallbackStep = '2';
-                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
+            const paths = [
+                `../imagens/cartas/${cardId}.jpg`,
+                `../imagens/cartas/${cardId}.jpeg`,
+                `../imagens/cartas/${cardId}.webp`,
+                cardCode && Number(cardCode) > 0 ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg` : null
+            ].filter(Boolean);
+            if (step < paths.length) {
+                imgEl.dataset.fallbackStep = String(step + 1);
+                imgEl.src = paths[step];
             } else {
                 imgEl.classList.add('hidden');
                 const placeholder = imgEl.nextElementSibling;
@@ -1210,13 +1227,13 @@
                                 </div>
                             </div>
 
-                            <div class="relative w-full aspect-square rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center">
                                 <img src="${imgSrc}" 
                                      alt="${card.Name}"
                                      loading="lazy"
                                      data-fallback-step="0"
                                      onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})"
-                                     class="w-full h-full object-cover">
+                                     class="w-full h-full object-contain">
                                 
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
                                     <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
@@ -1285,8 +1302,12 @@
                         <div onclick="addCardToEditingDeck(${id})"
                             data-card-id="${id}"
                             data-qty="${ownedQty}"
-                            class="flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
-                            <div class="min-w-0">
+                            class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
+                            <div class="chest-card-art shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700">
+                                <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
+                                    onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
+                            </div>
+                            <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5">
                                     <span class="font-mono text-[10px] text-blue-400 font-bold">#${String(id).padStart(3, '0')}</span>
                                     <span class="text-[10px] text-slate-500">• ${card.TypeLabel}</span>
