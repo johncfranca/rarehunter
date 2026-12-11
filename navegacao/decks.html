@@ -663,6 +663,9 @@
             302, 306, 334, 340
         ];
 
+        // Versão da distribuição gratuita para testes: 3 cópias de cada carta.
+        const TESTING_CHEST_VERSION = 1;
+
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let masterCardsMap = new Map();
         let accountData = {
@@ -930,6 +933,26 @@
             localStorage.setItem(getAccountStorageKey(), JSON.stringify(accountData));
         }
 
+        // Atualiza uma conta já existente sem apagar seus decks ou sua seleção ativa.
+        // A migração acontece uma única vez para não reabastecer cartas que o jogador
+        // tenha usado ou reorganizado em visitas futuras.
+        function ensureTestingChestInventory() {
+            if (Number(accountData.testingChestVersion || 0) >= TESTING_CHEST_VERSION) return 0;
+            if (!accountData.chest || typeof accountData.chest !== 'object') accountData.chest = {};
+
+            let grantedCount = 0;
+            masterCardsMap.forEach((card, id) => {
+                accountData.chest[id] = 3;
+                grantedCount += 1;
+            });
+
+            if (grantedCount > 0) {
+                accountData.testingChestVersion = TESTING_CHEST_VERSION;
+                persistAccountData();
+            }
+            return grantedCount;
+        }
+
         async function initAccountDecksAndChest() {
             const saved = localStorage.getItem(getAccountStorageKey());
             if (saved) {
@@ -937,28 +960,41 @@
                     accountData = JSON.parse(saved);
                     if (Array.isArray(accountData.decks) && accountData.decks.length > 0) {
                         if (!accountData.selectedDeckId) accountData.selectedDeckId = accountData.decks[0].id;
+                        const grantedCount = ensureTestingChestInventory();
+                        if (grantedCount > 0) {
+                            showFeedback('success', 'Baú de testes atualizado: 3 cópias de cada uma das ' + grantedCount + ' cartas!');
+                        }
                         return;
                     }
                 } catch (e) {}
             }
+
             await restoreStarterDeckAndChest(false);
+            showFeedback('success', 'Baú de testes pronto: 3 cópias de cada uma das ' + masterCardsMap.size + ' cartas!');
         }
 
         async function restoreStarterDeckAndChest(notify = true) {
             const starterIds = await fetchStarterIds();
             const chest = {};
 
-            starterIds.forEach(id => {
-                chest[id] = (chest[id] || 0) + 1;
-            });
-
-            [4, 6, 10, 14, 16, 21, 38, 39, 51, 88].forEach(extraId => {
-                chest[extraId] = (chest[extraId] || 0) + 1;
-            });
+            // O reset inicial também restaura todas as cartas para o teste.
+            if (masterCardsMap.size > 0) {
+                masterCardsMap.forEach((card, id) => {
+                    chest[id] = 3;
+                });
+            } else {
+                starterIds.forEach(id => {
+                    chest[id] = (chest[id] || 0) + 1;
+                });
+                [4, 6, 10, 14, 16, 21, 38, 39, 51, 88].forEach(extraId => {
+                    chest[extraId] = (chest[extraId] || 0) + 1;
+                });
+            }
 
             const initialDeckId = 'deck_' + Date.now();
             accountData = {
                 chest: chest,
+                testingChestVersion: TESTING_CHEST_VERSION,
                 decks: [
                     {
                         id: initialDeckId,
@@ -971,7 +1007,7 @@
             };
             persistAccountData();
             renderAll();
-            if (notify) showFeedback('success', 'Deck Inicial Padrão e Baú restaurados com sucesso!');
+            if (notify) showFeedback('success', 'Deck Inicial Padrão restaurado com 3 cópias de cada carta no Baú!');
         }
 
         function getSelectedDeck() {
