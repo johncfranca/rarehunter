@@ -389,47 +389,66 @@
     }));
   }
 
-  function pickFallbackUnfusedCard(cards) {
-    if (!Array.isArray(cards) || !cards.length) return null;
-    let best = cards[0];
-    let bestAtk = getCardAtk(best);
-    for (let i = 1; i < cards.length; i++) {
-      const atk = getCardAtk(cards[i]);
-      if (atk > bestAtk) {
-        best = cards[i];
-        bestAtk = atk;
-      }
-    }
-    return best;
-  }
-
   function resolveFusionSelection(entries) {
     if (!Array.isArray(entries) || entries.length < 2) {
-      return { matched: false, resultCard: null, usedIndices: [] };
+      return {
+        matched: false,
+        resultCard: null,
+        usedIndices: [],
+        consumedEntries: [],
+        survivorEntry: null,
+        survivorGenerated: false,
+        steps: []
+      };
     }
 
-    const cards = entries.map((e) => e.card);
-    for (let i = 0; i < cards.length; i++) {
-      for (let j = i + 1; j < cards.length; j++) {
-        const pairResult = findPairFusionResult(cards[i], cards[j]);
-        if (pairResult) {
-          return {
-            matched: true,
-            resultCard: pairResult,
-            usedIndices: entries.map((e) => e.idx)
-          };
+    // Resolve os materiais na ordem em que foram selecionados.
+    let current = entries[0];
+    const consumedEntries = [];
+    const generatedDiscardCards = [];
+    const steps = [];
+    let matchedAny = false;
+
+    for (let i = 1; i < entries.length; i++) {
+      const next = entries[i];
+      const fusionResult = findPairFusionResult(current.card, next.card);
+
+      if (fusionResult) {
+        steps.push({
+          kind: "fusion",
+          materials: [current.card, next.card],
+          resultCard: fusionResult
+        });
+        if (!current.generated) consumedEntries.push(current);
+        consumedEntries.push(next);
+        current = { idx: null, card: fusionResult, generated: true };
+        matchedAny = true;
+      } else {
+        steps.push({
+          kind: "discard",
+          discarded: current.card,
+          survivor: next.card
+        });
+        if (!current.generated) {
+          consumedEntries.push(current);
+        } else {
+          generatedDiscardCards.push(current.card);
         }
+        current = next;
       }
     }
 
-    // Mesmo sem receita de fusão cadastrada, permite fundir normalmente
     return {
-      matched: false,
-      resultCard: pickFallbackUnfusedCard(cards),
-      usedIndices: entries.map((e) => e.idx)
+      matched: matchedAny,
+      resultCard: current.card,
+      usedIndices: consumedEntries.map((entry) => entry.idx),
+      consumedEntries,
+      generatedDiscardCards,
+      survivorEntry: current.generated ? null : current,
+      survivorGenerated: Boolean(current.generated),
+      steps
     };
   }
-
   function finishFusionMode() {
     state.fusionModeActive = false;
     state.fusionSelection = [];
@@ -609,14 +628,32 @@
       let mode = explicitMode || state.pendingPlacement?.mode || "ATK";
       if (mode !== "ATK" && mode !== "DEF") mode = "ATK";
 
-      const orderedCardsToGy = fusionEntries.map((e) => e.card);
-      const indicesToRemove = [...fusionEntries.map((e) => e.idx)].sort((a, b) => b - a);
-      for (const idx of indicesToRemove) state.hand.splice(idx, 1);
-      for (const gyCard of orderedCardsToGy) sendToGraveyard("player", gyCard);
+      const consumedEntries = Array.isArray(fusionOutcome.consumedEntries)
+        ? fusionOutcome.consumedEntries
+        : fusionEntries.slice(0, -1);
+      const removedByIndex = new Map();
+      const indicesToRemove = consumedEntries
+        .filter((entry) => Number.isInteger(entry.idx))
+        .map((entry) => entry.idx)
+        .sort((a, b) => b - a);
 
-      const materialsLabel = orderedCardsToGy.map((c) => c.Name).join(" + ");
+      for (const idx of indicesToRemove) {
+        const removed = state.hand.splice(idx, 1)[0];
+        if (removed) removedByIndex.set(idx, removed);
+      }
+      for (const entry of consumedEntries) {
+        const removed = removedByIndex.get(entry.idx);
+        if (removed) sendToGraveyard("player", removed);
+      }
+      for (const generatedCard of (fusionOutcome.generatedDiscardCards || [])) {
+        sendToGraveyard("player", generatedCard);
+      }
+
+      const survivorCard = fusionOutcome.resultCard;
+      if (!survivorCard) return rejectInvalidFusion();
+
       state.field[targetZone] = {
-        card: fusionOutcome.resultCard,
+        card: survivorCard,
         position: mode,
         faceDown: false,
         attackedThisTurn: false,
@@ -624,10 +661,11 @@
       };
 
       pushAnimFeedback({
-        kind: "fusion-combine",
-        materials: orderedCardsToGy,
-        resultCard: fusionOutcome.resultCard,
-        targetZone
+        kind: fusionOutcome.matched ? "fusion-combine" : "fusion-sequence",
+        materials: consumedEntries.map((entry) => entry.card),
+        resultCard: survivorCard,
+        targetZone,
+        steps: fusionOutcome.steps
       });
 
       finishFusionMode();
@@ -635,11 +673,11 @@
       state.pendingPlacement = null;
       state.playedCardThisTurn = true;
 
-      if (fusionOutcome.matched) {
-        setEvent("fusion-success", `Fusão concluída: ${materialsLabel} → ${fusionOutcome.resultCard.Name} em ${mode}!`);
-      } else {
-        setEvent("fusion-unmatched", `Fusão realizada sem receita cadastrada: ${materialsLabel} → ${fusionOutcome.resultCard.Name} em ${mode}.`);
-      }
+      const sequenceLabel = fusionEntries.map((entry) => entry.card.Name).join(" → ");
+      setEvent(
+        fusionOutcome.matched ? "fusion-success" : "fusion-sequence",
+        `Sequência: ${sequenceLabel}. ${survivorCard.Name} permaneceu no campo em ${mode}.`
+      );
       return true;
     }
 
@@ -1037,6 +1075,7 @@
     getCardKind,
     getCardAtk,
     getCardDef,
+    resolveFusionSelection,
     refreshProfiles,
     setCards,
     applyLpChange,

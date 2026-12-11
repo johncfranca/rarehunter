@@ -1065,29 +1065,23 @@
 
     function findFusionPairInIndices(indices) {
       if (!Array.isArray(indices) || indices.length < 2) return null;
-      for (let i = 0; i < indices.length; i++) {
-        for (let j = i + 1; j < indices.length; j++) {
-          const idxA = indices[i];
-          const idxB = indices[j];
-          const cardA = state.hand[idxA];
-          const cardB = state.hand[idxB];
-          if (!cardA || !cardB) continue;
-          const idA = parseNum(getCardId(cardA));
-          const idB = parseNum(getCardId(cardB));
-          if (idA === null || idB === null) continue;
-          const resId = ui.fusionLookup.get(makePairKey(idA, idB));
-          if (resId !== undefined && ui.byIdMap.has(resId)) {
-            return {
-              idxA,
-              idxB,
-              cardA: normalizeCard(cardA),
-              cardB: normalizeCard(cardB),
-              result: normalizeCard(ui.byIdMap.get(resId))
-            };
-          }
-        }
-      }
-      return null;
+      const idxA = indices[0];
+      const idxB = indices[1];
+      const cardA = state.hand[idxA];
+      const cardB = state.hand[idxB];
+      if (!cardA || !cardB) return null;
+      const idA = parseNum(getCardId(cardA));
+      const idB = parseNum(getCardId(cardB));
+      if (idA === null || idB === null) return null;
+      const resId = ui.fusionLookup.get(makePairKey(idA, idB));
+      if (resId === undefined || !ui.byIdMap.has(resId)) return null;
+      return {
+        idxA,
+        idxB,
+        cardA: normalizeCard(cardA),
+        cardB: normalizeCard(cardB),
+        result: normalizeCard(ui.byIdMap.get(resId))
+      };
     }
 
     function pushCardToPlayerGy(card) {
@@ -1505,6 +1499,60 @@
       limparCamadaFm();
     }
 
+    async function animarDescarteFm(card) {
+      if (!el.fmFxLayer || !card) {
+        tocarSfx("click");
+        await esperar(150);
+        return;
+      }
+
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+
+      const handRect = el.handBar?.getBoundingClientRect();
+      const start = handRect
+        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
+        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const target = getCenter(el.playerGySlot) || { x: innerWidth * 0.15, y: innerHeight * 0.5 };
+      const node = criarCartaFm(card, start.x, start.y, "selecionada");
+
+      tocarSfx("click");
+      requestAnimationFrame(() => {
+        node.style.left = `${target.x}px`;
+        node.style.top = `${target.y}px`;
+        node.style.opacity = "0";
+        node.style.transform = "translate(-50%, -50%) scale(.55) rotate(-8deg)";
+      });
+
+      await esperar(360);
+      limparCamadaFm();
+    }
+
+    async function animarCartaParaCampoFm(card, targetZone) {
+      if (!el.fmFxLayer || !card) return;
+
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+
+      const handRect = el.handBar?.getBoundingClientRect();
+      const start = handRect
+        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
+        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+      const node = criarCartaFm(card, start.x, start.y, "resultado");
+
+      tocarSfx("summon");
+      requestAnimationFrame(() => {
+        node.style.left = `${target.x}px`;
+        node.style.top = `${target.y}px`;
+        node.style.transform = "translate(-50%, -50%) scale(1)";
+      });
+
+      await esperar(420);
+      node.classList.add("revelada");
+      await esperar(220);
+      limparCamadaFm();
+    }
     function getFusionIndices() {
       return Array.isArray(state.fusionSelection)
         ? state.fusionSelection.filter((i) => typeof i === "number" && i >= 0 && i < state.hand.length)
@@ -1573,64 +1621,91 @@
       if (!zone || !zone.startsWith("player-m-") || state.field[zone]) return false;
 
       const selectedIndices = getFusionIndices();
-      const pair = findFusionPairInIndices(selectedIndices);
+      const orderedEntries = selectedIndices
+        .map((idx) => ({ idx, card: state.hand[idx] }))
+        .filter((entry) => entry.card);
 
-      if (pair) {
-        const materials = [pair.cardA, pair.cardB];
-        const fusionResult = pair.result;
+      if (orderedEntries.length < 2) {
+        const singleIdx = orderedEntries[0]?.idx ?? fallbackHandIdx ?? state.selectedHand;
+        if (!Number.isInteger(singleIdx) || !state.hand[singleIdx]) return false;
+        state.fusionModeActive = false;
+        state.fusionSelection = [];
+        state.selectedHand = singleIdx;
+        state.pendingPlacement = { handIdx: singleIdx, mode: "ATK" };
+        const ok = engine.placeCard(singleIdx, zone, "ATK");
+        if (ok) tocarSfx("summon");
+        return ok;
+      }
 
-        const pairIndicesDesc = [pair.idxA, pair.idxB].sort((a, b) => b - a);
-        for (const idx of pairIndicesDesc) {
-          const removed = state.hand.splice(idx, 1)[0];
-          if (removed) pushCardToPlayerGy(removed);
+      const outcome = engine.resolveFusionSelection(orderedEntries);
+      if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
+
+      const removedByIndex = new Map();
+      const consumedIndices = outcome.consumedEntries
+        .filter((entry) => Number.isInteger(entry.idx))
+        .map((entry) => entry.idx)
+        .sort((a, b) => b - a);
+
+      for (const idx of consumedIndices) {
+        const removed = state.hand.splice(idx, 1)[0];
+        if (removed) removedByIndex.set(idx, removed);
+      }
+      for (const entry of outcome.consumedEntries) {
+        const removed = removedByIndex.get(entry.idx);
+        if (removed) pushCardToPlayerGy(removed);
+      }
+      for (const generatedCard of (outcome.generatedDiscardCards || [])) {
+        pushCardToPlayerGy(generatedCard);
+      }
+
+      clearFusionSelection();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.playedCardThisTurn = true;
+
+      const finalCard = normalizeCard(outcome.resultCard);
+      state.field[zone] = {
+        card: finalCard,
+        position: "ATK",
+        faceDown: false,
+        attackedThisTurn: false,
+        summonedTurn: ui.turnCounter
+      };
+
+      const fusionSteps = outcome.steps.filter((step) => step.kind === "fusion");
+      const sequenceNames = orderedEntries.map((entry) => getCardName(entry.card)).join(" → ");
+      state.lastEvent = {
+        message: `Sequência ${sequenceNames}: ${getCardName(finalCard)} permaneceu no campo; materiais consumidos enviados ao GY.`
+      };
+
+      ui.animatingFm = true;
+      renderAll();
+
+      const animateSequence = async () => {
+        for (const step of outcome.steps) {
+          if (step.kind === "fusion") {
+            await animarFusaoFm(
+              step.materials.map(normalizeCard),
+              normalizeCard(step.resultCard),
+              zone
+            );
+          } else {
+            await animarDescarteFm(step.discarded);
+          }
         }
+        if (outcome.steps[outcome.steps.length - 1]?.kind === "discard") {
+          await animarCartaParaCampoFm(finalCard, zone);
+        }
+      };
 
-        clearFusionSelection();
-        state.selectedHand = null;
-        state.pendingPlacement = null;
-        state.playedCardThisTurn = true;
-
-        state.field[zone] = {
-          card: fusionResult,
-          position: "ATK",
-          faceDown: false,
-          attackedThisTurn: false,
-          summonedTurn: ui.turnCounter
-        };
-        state.lastEvent = {
-          message: `Fusão concluída: ${getCardName(pair.cardA)} + ${getCardName(pair.cardB)} → ${getCardName(fusionResult)}!`
-        };
-        ui.animatingFm = true;
-        renderAll();
-        animarFusaoFm(materials, fusionResult, zone).finally(() => {
+      animateSequence()
+        .catch((error) => console.error("Erro na animação da sequência:", error))
+        .finally(() => {
+          limparCamadaFm();
           ui.animatingFm = false;
           renderAll();
         });
-        return true;
-      }
-
-      // Sem fusão válida: descarta as cartas selecionadas uma a uma para o GY
-      const candidates = selectedIndices.length > 0
-        ? selectedIndices
-        : (typeof fallbackHandIdx === "number" && fallbackHandIdx >= 0 && fallbackHandIdx < state.hand.length
-          ? [fallbackHandIdx]
-          : (typeof state.selectedHand === "number" && state.selectedHand >= 0 && state.selectedHand < state.hand.length
-            ? [state.selectedHand]
-            : []));
-
-      if (candidates.length > 0) {
-        const discardedNames = removeHandIndicesToGy(candidates);
-        tocarSfx("click");
-        state.lastEvent = {
-          message: discardedNames.length > 1
-            ? `Sem fusão válida: descartadas uma a uma para o GY (${discardedNames.join(" → ")}).`
-            : `Sem fusão válida: ${discardedNames[0]} descartada para o GY.`
-        };
-        renderAll();
-        return true;
-      }
-
-      return false;
+      return true;
     }
 
     if (typeof engine.placeCard === "function" && !engine.__fusionFmWrapped) {
