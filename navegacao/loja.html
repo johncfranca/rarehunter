@@ -282,7 +282,18 @@
             .cim-body { grid-template-columns: 1fr; gap: 16px; }
             .cim-art-box { max-width: 190px; margin: 0 auto; }
         }
-    </style>
+    
+        .weekly-card-art { width:58px; height:82px; }
+        .weekly-card-art img, .store-pulled-art img { width:100%; height:100%; object-fit:contain; display:block; }
+        .store-pulled-art { width:42px; height:60px; }
+        @media (max-width: 639px) {
+            .weekly-card-art { width:48px; height:69px; }
+            #weekly-deals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+            #weekly-deals-grid article { padding:8px !important; }
+            #weekly-deals-grid article .flex.items-start { gap:8px !important; }
+            .store-pulled-art { width:38px; height:54px; }
+        }
+</style>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -504,7 +515,7 @@
                         <div class="w-12 h-12 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
                             <img id="pwd-card-img" src="" alt="" data-fallback-step="0"
                                  onerror="handleCardFallback(this, Number(this.dataset.cardId), Number(this.dataset.cardCode))"
-                                 class="w-full h-full object-cover">
+                                 class="w-full h-full object-contain">
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
@@ -1293,21 +1304,18 @@
             document.getElementById('pulled-cards-list').innerHTML = pulledIds.map(cid => {
                 const c = getCardInfo(cid);
                 return `
-                    <div data-card-id="${c.Id}"
-                        class="flex items-center justify-between gap-2 bg-obsidian-950 border border-gold-500/30 rounded-xl px-3 py-2">
-                        <div class="min-w-0">
+                    <div data-card-id="${c.Id}" class="store-pulled-card flex items-center gap-3 bg-obsidian-950 border border-gold-500/30 rounded-xl px-3 py-2">
+                        <div class="store-pulled-art shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700">
+                            <img src="${getCardImageUrl(c)}" alt="${c.Name}" loading="lazy" data-fallback-step="0"
+                                onerror="handleCardFallback(this, ${c.Id}, ${c.CardCode || 0})" class="w-full h-full object-contain">
+                        </div>
+                        <div class="min-w-0 flex-1">
                             <span class="font-mono text-[10px] text-gold-400 font-bold mr-1.5">#${String(c.Id).padStart(3, '0')}</span>
-                            <strong class="text-slate-100">${c.Name}</strong>
+                            <strong class="text-slate-100 text-xs">${c.Name}</strong>
+                            <p class="text-[10px] text-slate-400">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</p>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[11px] font-mono text-slate-400">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</span>
-                            <button type="button"
-                                onclick="event.stopPropagation(); openCardInfoModal(${c.Id});"
-                                title="Informações da carta"
-                                class="w-5 h-5 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">
-                                i
-                            </button>
-                        </div>
+                        <button type="button" onclick="event.stopPropagation(); openCardInfoModal(${c.Id});"
+                            title="Informações da carta" class="w-5 h-5 shrink-0 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">i</button>
                     </div>
                 `;
             }).join('');
@@ -1336,7 +1344,7 @@
                     <article data-card-id="${card.Id}" data-price="${deal.promoStars}"
                         class="bg-obsidian-950/90 border border-slate-800 hover:border-gold-500/50 rounded-xl p-3 flex flex-col justify-between transition animate-fade">
                         <div class="flex items-start gap-3">
-                            <div class="w-14 h-14 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
+                            <div class="weekly-card-art rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
                                 <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                      onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
                                      class="w-full h-full object-cover">
