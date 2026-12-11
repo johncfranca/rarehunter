@@ -676,19 +676,67 @@
     }
     .btn-back-mode:hover { background: rgba(16, 48, 72, 0.95); color: #ffffff; }
 
+    .pile-preview {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .pile-preview .card-img-layer { object-fit: cover; }
+    .slot.pile-slot .pile-count {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      min-width: 30px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(5, 8, 15, 0.78);
+      text-shadow: 0 1px 4px #000;
+    }
+    .slot.pile-slot .pile-sub { z-index: 3; }
+
     @media (max-width: 900px) {
-      body { grid-template-columns: 1fr; padding: 8px; gap: 8px; }
-      .left-hud { order: 1; flex-direction: row; flex-wrap: wrap; align-items: center; }
-      .phase-banner { flex: 1 1 100%; }
-      .left-controls { flex-direction: row; flex-wrap: wrap; margin: 0; }
+      body { grid-template-columns: 1fr; padding: 6px; gap: 5px; }
+      .left-hud { order: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 5px; }
+      .phase-banner { flex: 1 1 100%; padding: 8px 10px; }
+      .phase-top { font-size: 0.72rem; }
+      .phase-sub { margin-top: 2px; }
+      .duel-log-box { margin-top: 4px; padding-top: 4px; }
+      .left-controls { flex-direction: row; flex-wrap: wrap; margin: 0; gap: 5px; }
+      .icon-btn { width: 36px; height: 36px; }
+      .action-btn { min-width: 90px; height: 36px; padding: 0 8px; }
       .right-hud { order: 2; }
-      .arena-center { order: 3; }
+      .right-hud .duelist-box, .left-hud .duelist-box { padding: 6px 8px; }
+      .arena-center { order: 3; justify-content: flex-start; gap: 4px; }
       .peek-card { width: 30px; height: 22px; }
-      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 52px; column-gap: 4px; }
+      .enemy-hand-peek { min-height: 25px; padding: 2px 8px; gap: 5px; }
+      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 52px; column-gap: 4px; row-gap: 5px; margin: 0; }
+      .board-lanes { row-gap: 5px; }
+      .row-5 { row-gap: 5px; }
+      .field-divider { height: 3px; }
+      .owner-piles-col { gap: 8px; }
+      .pile-group { gap: 5px; }
       .slot { max-width: 52px; }
       .slot.pile-slot { max-width: 48px; }
-      .hand-card-wrap { flex: 0 0 56px; }
+      .hand-bar { min-height: 0; padding: 8px 4px 4px; gap: 4px; }
+      .hand-card-wrap { flex: 0 0 clamp(48px, 15vw, 58px); }
       .reward-card-item { width: 98px; }
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 5px; gap: 4px; }
+      .left-controls { gap: 4px; }
+      .action-btn { min-width: 82px; font-size: 0.62rem; }
+      .duelist-box { gap: 7px; }
+      .avatar-frame { width: 46px; height: 50px; }
+      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 46px; }
+      .slot { max-width: 48px; }
+      .slot.pile-slot { max-width: 44px; }
+      .hand-card-wrap { flex-basis: 52px; }
     }
   </style>
 </head>
@@ -2203,6 +2251,30 @@
       renderAvatar(el.enemyAvatar, el.enemyLevelBadge, opponent.avatar, "FOTO");
     }
 
+    function renderPilePreview(slot, card, faceDown = false) {
+      if (!slot) return;
+      let preview = slot.querySelector(".pile-preview");
+      if (!card && !faceDown) {
+        preview?.remove();
+        return;
+      }
+      if (!preview) {
+        preview = document.createElement("div");
+        preview.className = "pile-preview";
+        slot.prepend(preview);
+      }
+      preview.innerHTML = "";
+      if (faceDown) {
+        attachBackImage(preview);
+      } else {
+        const fallback = document.createElement("span");
+        fallback.className = "gy-thumb-fallback";
+        fallback.textContent = getCardName(card);
+        preview.appendChild(fallback);
+        attachCardArtwork(preview, card, fallback);
+      }
+    }
+
     function renderHud() {
       const currentTurn = Number(ui.turnCounter) || 1;
       el.phaseFullText.innerHTML = `DUEL PHASE - <span id="turnLabel">TURNO ${currentTurn}</span>`;
@@ -2223,6 +2295,13 @@
       el.playerGyCount.textContent = pGyLen;
       el.playerGySlot.classList.toggle("has-gy-cards", pGyLen > 0);
       el.enemyGySlot.classList.toggle("has-gy-cards", eGyLen > 0);
+
+      // A pilha exibe sempre a carta do topo: a última que entrou no GY.
+      renderPilePreview(el.playerGySlot, Array.isArray(state.playerGy) ? state.playerGy[state.playerGy.length - 1] : null);
+      renderPilePreview(el.enemyGySlot, Array.isArray(state.enemyGy) ? state.enemyGy[state.enemyGy.length - 1] : null);
+      // Os decks permanecem com o verso da carta visível enquanto houver cartas.
+      renderPilePreview(el.playerDeckSlot, state.deck.length > 0 ? true : null, state.deck.length > 0);
+      renderPilePreview(el.enemyDeckCount.closest(".pile-slot"), state.enemyDeck > 0 ? true : null, state.enemyDeck > 0);
 
       el.enemyHandPeek.innerHTML = "";
       for (let i = 0; i < state.enemyHand; i++) {
