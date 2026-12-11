@@ -55,6 +55,12 @@
 
   const MAGIC_TYPE_IDS = new Set([20]);
   const TRAP_TYPE_IDS = new Set([21]);
+  const EQUIP_TYPE_IDS = new Set([23]);
+  const EQUIP_BONUS = 500;
+  const EQUIP_COMPATIBILITY = new Map([
+    [301, new Set([12, 15, 26, 27, 29, 33, 38, 41, 43, 64, 66, 78, 92, 93, 100, 110, 118, 120, 131, 133, 138, 147, 151, 156, 160, 161, 165, 166, 172, 185, 196, 199, 212, 224, 231, 235, 250, 252, 256, 262, 265, 266, 286, 290, 291, 293, 299, 352, 354, 362, 389, 399, 434, 456, 479, 502, 511, 553, 572, 601, 609, 701, 704])],
+    [315, new Set([1, 4, 7, 10, 11, 31, 32, 37, 39, 46, 47, 51, 68, 69, 73, 76, 77, 79, 80, 81, 82, 87, 94, 97, 105, 122, 138, 168, 188, 200, 217, 222, 223, 294, 296, 298, 300, 353, 357, 358, 360, 380, 382, 383, 386, 409, 424, 425, 426, 427, 442, 443, 447, 448, 472, 497, 500, 502, 508, 509, 545, 552, 555, 561, 566, 568, 570, 571, 573, 603, 613, 705, 706, 711, 712, 713])]
+  ]);
 
   let cardsById = new Map();
   let fusionLookup = new Map();
@@ -119,6 +125,7 @@
     if (numType !== null) {
       if (TRAP_TYPE_IDS.has(numType)) return "TRAP";
       if (MAGIC_TYPE_IDS.has(numType)) return "MAGIC";
+      if (EQUIP_TYPE_IDS.has(numType)) return "EQUIP";
       return "MONSTER";
     }
 
@@ -127,7 +134,8 @@
     const combined = `${rawType} ${rawCat}`;
 
     if (combined.includes("trap") || combined.includes("armadilha")) return "TRAP";
-    if (/\b(spell|magic|magia|equip|field|ritual)\b/.test(combined)) return "MAGIC";
+    if (/\b(equip|equipment|equipamento)\b/.test(combined)) return "EQUIP";
+    if (/\b(spell|magic|magia|field|ritual)\b/.test(combined)) return "MAGIC";
     return "MONSTER";
   }
 
@@ -137,6 +145,23 @@
 
   function getCardDef(card) {
     return toFiniteNumber(card?.Defense ?? card?.def ?? card?.Def) ?? 0;
+  }
+
+  function getEquipmentCompatibility(equipCardOrId, monsterCardOrId) {
+    const equipId = typeof equipCardOrId === "object"
+      ? toFiniteNumber(equipCardOrId?.Id ?? equipCardOrId?.id)
+      : toFiniteNumber(equipCardOrId);
+    const monsterId = typeof monsterCardOrId === "object"
+      ? toFiniteNumber(monsterCardOrId?.Id ?? monsterCardOrId?.id)
+      : toFiniteNumber(monsterCardOrId);
+    if (equipId === null || monsterId === null) return false;
+    const compatibleIds = EQUIP_COMPATIBILITY.get(equipId);
+    return compatibleIds ? compatibleIds.has(monsterId) : null;
+  }
+
+  function isSupportedEquipment(card) {
+    const id = toFiniteNumber(card?.Id ?? card?.id);
+    return id !== null && EQUIP_COMPATIBILITY.has(id);
   }
 
   function safeParse(raw) {
@@ -291,9 +316,12 @@
   function hasAnyLegalHandPlay() {
     const freeMon = hasFreePlayerMonsterZone();
     const freeSt = hasFreePlayerStZone();
+    const hasPlayerMonster = getPlayerMonsters().length > 0;
     return state.hand.some((card) => {
       const kind = getCardKind(card);
-      return kind === "MONSTER" ? freeMon : freeSt;
+      if (kind === "MONSTER") return freeMon;
+      if (kind === "EQUIP") return hasPlayerMonster && isSupportedEquipment(card);
+      return freeSt;
     });
   }
 
@@ -579,17 +607,30 @@
       setEvent("warn", "Magias podem ser setadas ou ativadas.");
       return false;
     }
+    if (kind === "EQUIP") {
+      if (!isSupportedEquipment(card)) {
+        setEvent("warn", "Este equipamento ainda não possui compatibilidade cadastrada.");
+        return false;
+      }
+      if (mode !== "EQUIP") {
+        setEvent("warn", "Selecione Equipar para escolher um monstro no campo.");
+        return false;
+      }
+    }
 
     finishFusionMode();
     state.selectedHand = handIdx;
     state.selectedAttackerZone = null;
     state.pendingPlacement = { handIdx, mode };
 
-    const destino = kind === "MONSTER" ? "um espaço MON (parte de cima)" : "um espaço M/T (parte de baixo)";
+    const destino = kind === "EQUIP"
+      ? "um monstro seu na linha MON"
+      : kind === "MONSTER" ? "um espaço MON (parte de cima)" : "um espaço M/T (parte de baixo)";
     const acaoLabel =
       mode === "ATK" ? "invocar em ATK" :
       mode === "DEF" ? "invocar em DEF" :
-      mode === "ACTIVATE" ? "ativar" : "setar";
+      mode === "ACTIVATE" ? "ativar" :
+      mode === "EQUIP" ? "equipar" : "setar";
 
     setEvent("target-slot", `Escolha ${destino} para ${acaoLabel} ${card.Name}.`);
     return true;
@@ -606,10 +647,6 @@
       return false;
     }
     if (!targetZone) return false;
-    if (state.field[targetZone]) {
-      setEvent("warn", "Esse espaço já está ocupado.");
-      return false;
-    }
 
     const fusionEntries = getFusionSelectionEntries();
     const hasMultiFusion = state.fusionModeActive && fusionEntries.length >= 2 && !state.pendingPlacement;
@@ -691,6 +728,54 @@
     if (!card) return false;
 
     const kind = getCardKind(card);
+
+    if (kind === "EQUIP") {
+      const targetUnit = state.field[targetZone];
+      if (!targetZone.startsWith("player-m-") || !targetUnit || !targetUnit.card || getCardKind(targetUnit.card) !== "MONSTER") {
+        setEvent("warn", "Escolha um monstro seu que já esteja no campo para equipar.");
+        return false;
+      }
+      if (!isSupportedEquipment(card)) {
+        setEvent("warn", "Este equipamento ainda não possui compatibilidade cadastrada.");
+        return false;
+      }
+
+      const equipCard = card;
+      const monsterCardId = toFiniteNumber(targetUnit.card.Id ?? targetUnit.card.id);
+      const compatible = getEquipmentCompatibility(equipCard, monsterCardId) === true;
+      state.hand.splice(handIdx, 1);
+      sendToGraveyard("player", equipCard);
+
+      if (compatible) {
+        const updatedMonster = {
+          ...targetUnit.card,
+          Attack: getCardAtk(targetUnit.card) + EQUIP_BONUS,
+          Defense: getCardDef(targetUnit.card) + EQUIP_BONUS
+        };
+        updatedMonster.Atk = updatedMonster.Attack;
+        updatedMonster.Def = updatedMonster.Defense;
+        targetUnit.card = updatedMonster;
+        targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), toFiniteNumber(equipCard.Id ?? equipCard.id)];
+        pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: EQUIP_BONUS });
+        setEvent("equip-success", equipCard.Name + " equipada em " + updatedMonster.Name + ". ATK e DEF aumentaram em " + EQUIP_BONUS + ".");
+      } else {
+        pushAnimFeedback({ kind: "equip-fail", equipCard, monsterCard: { ...targetUnit.card }, targetZone, bonus: 0 });
+        setEvent("equip-fail", equipCard.Name + " era incompatível. A tentativa de descartar o monstro falhou; " + targetUnit.card.Name + " permaneceu no campo e o equipamento foi para o GY.");
+      }
+
+      finishFusionMode();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.selectedAttackerZone = null;
+      state.playedCardThisTurn = true;
+      return true;
+    }
+
+    if (state.field[targetZone]) {
+      setEvent("warn", "Esse espaço já está ocupado.");
+      return false;
+    }
+
     const isST = kind === "MAGIC" || kind === "TRAP";
 
     if (isST && !targetZone.startsWith("player-st-")) {
@@ -1081,6 +1166,8 @@
     getCardKind,
     getCardAtk,
     getCardDef,
+    getEquipmentCompatibility,
+    isSupportedEquipment,
     resolveFusionSelection,
     refreshProfiles,
     setCards,
