@@ -445,20 +445,7 @@
       overflow-y: auto;
       padding: 3px;
     }
-    .gy-item {
-      position: relative;
-      display: flex;
-      min-width: 0;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 5px;
-      padding: 5px;
-      border-radius: 7px;
-      background: linear-gradient(160deg, rgba(22,29,43,.98), rgba(7,10,17,.98));
-      border: 1px solid rgba(226,185,76,.28);
-      cursor: pointer;
-      transition: .14s ease;
-    }
+    .gy-item { position:relative; display:block; min-width:0; padding:3px; border-radius:7px; background:linear-gradient(160deg,rgba(22,29,43,.98),rgba(7,10,17,.98)); border:1px solid rgba(226,185,76,.28); cursor:pointer; transition:.14s ease; }
     .gy-item:hover { border-color: var(--gold); background: rgba(22,31,50,.98); }
     .gy-order {
       position: absolute;
@@ -527,7 +514,7 @@
     .gy-info-btn { display: none; }
     @media (max-width: 420px) {
       .gy-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-      .gy-item { padding: 4px; }
+      .gy-item { padding: 2px; }
       .gy-name { font-size: .58rem; }
     }
     .modal-actions { display: flex; gap: 8px; justify-content: center; }
@@ -1032,8 +1019,8 @@
 
       <div class="owner-piles-col">
         <div class="pile-group">
-          <div class="slot pile-slot grave-slot" id="enemyGySlot" data-zone="enemy-gy"><span class="grave-icon" aria-hidden="true">🪦</span><span class="pile-count" id="enemyGyCount">0</span><span class="pile-sub">CEMITÉRIO</span></div>
           <div class="slot pile-slot" data-zone="enemy-deck"><span class="pile-count" id="enemyDeckCount">30</span><span class="pile-sub">DECK</span></div>
+          <div class="slot pile-slot grave-slot" id="enemyGySlot" data-zone="enemy-gy"><span class="grave-icon" aria-hidden="true">🪦</span><span class="pile-count" id="enemyGyCount">0</span><span class="pile-sub">CEMITÉRIO</span></div>
         </div>
         <div class="field-divider"></div>
         <div class="pile-group">
@@ -2075,6 +2062,7 @@
       };
 
       ui.animatingFm = true;
+      ui.animatingResultZone = zone;
       renderAll();
 
       const animateSequence = async () => {
@@ -2107,6 +2095,7 @@
         .catch((error) => console.error("Erro na animação da sequência:", error))
         .finally(() => {
           limparCamadaFm();
+          ui.animatingResultZone = null;
           ui.animatingFm = false;
           renderAll();
         });
@@ -2119,39 +2108,57 @@
 
       engine.placeCard = function (handIdx, zone, mode = null) {
         if (ui.animatingFm) return false;
-
         const selectedFusion = getFusionIndices();
-        const isFusionAttempt =
-          (Boolean(state.fusionModeActive) || selectedFusion.length >= 2) &&
-          !state.pendingPlacement &&
-          String(zone || "").startsWith("player-m-");
-
-        if (isFusionAttempt) {
-          return executeHandFusionAction(zone, handIdx);
-        }
+        const isFusionAttempt = (Boolean(state.fusionModeActive) || selectedFusion.length >= 2) &&
+          !state.pendingPlacement && String(zone || "").startsWith("player-m-");
+        if (isFusionAttempt) return executeHandFusionAction(zone, handIdx);
 
         const cardBeforePlacement = state.hand[handIdx];
-        const isEquipPlacement = cardBeforePlacement && readKind(cardBeforePlacement) === "EQUIP";
+        if (!cardBeforePlacement) return false;
+        const cardKind = readKind(cardBeforePlacement);
+        const isEquipPlacement = cardKind === "EQUIP";
+        const sourcePoint = getHandCardCenter(handIdx);
         const effectiveMode = mode ?? state.pendingPlacement?.mode ?? (isEquipPlacement ? "EQUIP" : null);
         const ok = effectiveMode ? origPlace(handIdx, zone, effectiveMode) : origPlace(handIdx, zone);
-        if (ok && isEquipPlacement) {
-          const feedback = state.animFeedback || {};
-          ui.animatingFm = true;
-          renderAll();
-          const animateEquip = feedback.kind === "equip-success"
-            ? animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone)
-            : animarDescarteFm(feedback.equipCard || cardBeforePlacement);
-          animateEquip
-            .catch((error) => console.error("Erro na animação do equipamento:", error))
-            .finally(() => {
-              limparCamadaFm();
-              ui.animatingFm = false;
-              renderAll();
-            });
-          return true;
+        if (!ok) return false;
+
+        const feedback = state.animFeedback || {};
+        const shouldAnimate = isEquipPlacement || feedback.kind === "field-fusion" ||
+          feedback.kind === "field-replace" ||
+          ["MONSTER", "MAGIC", "TRAP", "RITUAL"].includes(cardKind);
+        if (!shouldAnimate) { tocarSfx("summon"); return true; }
+
+        ui.animatingFm = true;
+        ui.animatingResultZone = zone;
+        renderAll();
+        let animation;
+        if (feedback.kind === "equip-success") {
+          animation = animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone);
+        } else if (feedback.kind === "equip-fail") {
+          animation = animarDescarteFm(feedback.equipCard || cardBeforePlacement);
+        } else if (feedback.kind === "field-fusion") {
+          const target = getCenter(getSlotByZone(zone)) || { x: innerWidth * .5, y: innerHeight * .45 };
+          animation = animarFusaoFm([normalizeCard(feedback.existingCard), normalizeCard(feedback.newCard)],
+            normalizeCard(feedback.resultCard), zone, [target, sourcePoint]);
+        } else if (feedback.kind === "field-replace") {
+          animation = (async () => {
+            const target = getCenter(getSlotByZone(zone)) || sourcePoint;
+            await animarDescarteFm(feedback.discardedCard, target);
+            await animarCartaParaCampoFm(feedback.newCard, zone, sourcePoint);
+          })();
+        } else if (isEquipPlacement) {
+          animation = animarDescarteFm(feedback.equipCard || cardBeforePlacement);
+        } else {
+          animation = animarCartaParaCampoFm(cardBeforePlacement, zone, sourcePoint);
         }
-        if (ok) tocarSfx("summon");
-        return ok;
+        animation.catch((error) => console.error("Erro na animação da jogada:", error))
+          .finally(() => {
+            limparCamadaFm();
+            ui.animatingResultZone = null;
+            ui.animatingFm = false;
+            renderAll();
+          });
+        return true;
       };
     }
 
@@ -2407,10 +2414,6 @@
           const tile = document.createElement("div");
           tile.className = "gy-item";
 
-          const orderEl = document.createElement("span");
-          orderEl.className = "gy-order";
-          orderEl.textContent = String(idx + 1);
-
           const thumbEl = document.createElement("div");
           thumbEl.className = "gy-thumb";
           const thumbFb = document.createElement("div");
@@ -2418,27 +2421,7 @@
           thumbFb.textContent = getCardName(n);
           thumbEl.appendChild(thumbFb);
           attachCardArtwork(thumbEl, n, thumbFb);
-
-          const statsEl = document.createElement("div");
-          statsEl.className = "gy-card-stats";
-          if (readKind(n) === "MONSTER") {
-            statsEl.innerHTML = `<span>${readAtk(n)}</span><span>${readDef(n)}</span>`;
-          } else {
-            statsEl.textContent = readKind(n);
-          }
-          thumbEl.appendChild(statsEl);
-
-          const metaEl = document.createElement("div");
-          metaEl.className = "gy-meta";
-          const nameEl = document.createElement("div");
-          nameEl.className = "gy-name";
-          nameEl.textContent = getCardName(n);
-          const kindEl = document.createElement("div");
-          kindEl.className = "gy-sub";
-          kindEl.textContent = readKind(n);
-          metaEl.append(nameEl, kindEl);
-
-          tile.append(orderEl, thumbEl, metaEl);
+          tile.appendChild(thumbEl);
           tile.addEventListener("click", () => {
             tocarSfx("click");
             openCardInfo(n);
@@ -2693,6 +2676,7 @@
 
         const fieldCard = normalizeCard(item.card);
         slot.classList.add("occupied");
+        if (ui.animatingResultZone === z) return;
         if (state.selectedAttackerZone === z) slot.classList.add("attacker-selected");
         if (state.selectedAttackerZone && z.startsWith("enemy-m-")) slot.classList.add("attack-target");
 
@@ -2849,7 +2833,8 @@
           if (!ui.animatingFm) renderAll();
           return;
         }
-        if (handIdx !== null && handIdx !== undefined && z.startsWith("player-") && !existing) {
+        if (handIdx !== null && handIdx !== undefined && z.startsWith("player-") &&
+            (!existing || (z.startsWith("player-m-") && selectedCard && ["MONSTER", "EQUIP"].includes(readKind(selectedCard))))) {
           const placed = engine.placeCard(handIdx, z, state.pendingPlacement?.mode ?? null);
           if (placed) {
             renderAll();
@@ -2874,8 +2859,9 @@
         const dragCard = Number.isInteger(dragIdx) ? state.hand[dragIdx] : null;
         const dragIsEquip = dragCard && readKind(dragCard) === "EQUIP";
         const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && dragIsEquip;
+        const occupiedMonsterTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && dragCard && readKind(dragCard) === "MONSTER";
         const emptyTarget = z.startsWith("player-") && !state.field[z] && !dragIsEquip;
-        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) || emptyTarget || equipTarget) {
+        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) || emptyTarget || equipTarget || occupiedMonsterTarget) {
           e.preventDefault(); slot.classList.add("drag-over");
         }
       });
@@ -2900,8 +2886,9 @@
         const draggedCard = !Number.isNaN(idx) ? state.hand[idx] : null;
         const draggedIsEquip = draggedCard && readKind(draggedCard) === "EQUIP";
         const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && draggedIsEquip;
+        const occupiedMonsterTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && draggedCard && readKind(draggedCard) === "MONSTER";
         const emptyTarget = !state.field[z] && !draggedIsEquip;
-        if (!Number.isNaN(idx) && z.startsWith("player-") && (emptyTarget || equipTarget)) {
+        if (!Number.isNaN(idx) && z.startsWith("player-") && (emptyTarget || equipTarget || occupiedMonsterTarget)) {
           engine.placeCard(idx, z, state.pendingPlacement?.mode ?? null);
           if (!ui.animatingFm) renderAll();
         }
