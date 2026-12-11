@@ -622,37 +622,6 @@
       setEvent("warn", "Magias podem ser setadas ou ativadas.");
       return false;
     }
-    if (kind === "MONSTER" && targetZone.startsWith("player-m-") && state.field[targetZone]) {
-      const targetUnit = state.field[targetZone];
-      if (!targetUnit.card || getCardKind(targetUnit.card) !== "MONSTER") {
-        setEvent("warn", "A zona escolhida não contém um monstro que possa ser substituído.");
-        return false;
-      }
-      let monsterMode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null);
-      if (monsterMode !== "DEF") monsterMode = "ATK";
-      const existingCard = targetUnit.card;
-      const fusionResult = findPairFusionResult(existingCard, card);
-      state.hand.splice(handIdx, 1);
-      if (fusionResult) {
-        sendToGraveyard("player", existingCard);
-        sendToGraveyard("player", card);
-        state.field[targetZone] = { card: fusionResult, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
-        pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
-        setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
-      } else {
-        sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
-        pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
-        setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
-      }
-      finishFusionMode();
-      state.selectedHand = null;
-      state.pendingPlacement = null;
-      state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
-      return true;
-    }
-
     if (kind === "EQUIP") {
       if (!isSupportedEquipment(card)) {
         setEvent("warn", "Este equipamento ainda não possui compatibilidade cadastrada.");
@@ -774,6 +743,37 @@
     if (!card) return false;
 
     const kind = getCardKind(card);
+
+    if (kind === "MONSTER" && targetZone.startsWith("player-m-") && state.field[targetZone]) {
+      const targetUnit = state.field[targetZone];
+      if (!targetUnit.card || getCardKind(targetUnit.card) !== "MONSTER") {
+        setEvent("warn", "A zona escolhida não contém um monstro que possa ser substituído.");
+        return false;
+      }
+      let monsterMode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null);
+      if (monsterMode !== "DEF") monsterMode = "ATK";
+      const existingCard = targetUnit.card;
+      const fusionResult = findPairFusionResult(existingCard, card);
+      state.hand.splice(handIdx, 1);
+      if (fusionResult) {
+        sendToGraveyard("player", existingCard);
+        sendToGraveyard("player", card);
+        state.field[targetZone] = { card: fusionResult, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
+        setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
+      } else {
+        sendToGraveyard("player", existingCard);
+        state.field[targetZone] = { card, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
+        setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
+      }
+      finishFusionMode();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.selectedAttackerZone = null;
+      state.playedCardThisTurn = true;
+      return true;
+    }
 
     if (kind === "EQUIP") {
       const targetUnit = state.field[targetZone];
