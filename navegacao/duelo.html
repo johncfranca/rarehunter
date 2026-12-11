@@ -1391,6 +1391,18 @@
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     };
 
+    function getDefaultHandCenter() {
+      const handRect = el.handBar?.getBoundingClientRect();
+      return handRect
+        ? { x: handRect.left + handRect.width / 2, y: handRect.top + handRect.height / 2 }
+        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+    }
+
+    function getHandCardCenter(handIdx) {
+      const node = el.handBar?.querySelector(`.hand-card[data-hand-index="${handIdx}"]`);
+      return getCenter(node) || getDefaultHandCenter();
+    }
+
     function attachCardArtwork(container, cardOrId, fallbackNode = null) {
       const id = typeof cardOrId === "object" ? getCardId(cardOrId) : cardOrId;
       if (id === null || id === undefined || id === "") return;
@@ -1458,50 +1470,55 @@
       return div;
     }
 
-    async function animarFusaoFm(materials, resultCard, targetZone) {
-      if (!el.fmFxLayer || !el.fmBrilho) return;
+    async function animarFusaoFm(materials, resultCard, targetZone, sourcePoints = []) {
+      if (!el.fmFxLayer || !el.fmBrilho) {
+        await esperar(120);
+        return;
+      }
+
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
 
       const dest = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-      const handRect = el.handBar?.getBoundingClientRect();
-      const baseX = handRect ? handRect.left + handRect.width * 0.5 : innerWidth * 0.5;
-      const baseY = handRect ? handRect.top + handRect.height * 0.5 : innerHeight * 0.85;
-
       el.fmBrilho.style.left = `${dest.x}px`;
       el.fmBrilho.style.top = `${dest.y}px`;
 
-      const nodes = materials.map((card, i) =>
-        criarCartaFm(card, baseX + (i - (materials.length - 1) / 2) * 76, baseY, "selecionada")
-      );
+      const fallback = getDefaultHandCenter();
+      const nodes = materials.map((card, i) => {
+        const start = sourcePoints[i] || fallback;
+        return criarCartaFm(card, start.x, start.y, "selecionada");
+      });
 
-      for (const n of nodes) {
-        tocarSfx("fusionStep");
-        requestAnimationFrame(() => {
-          n.style.left = `${dest.x}px`;
-          n.style.top = `${dest.y}px`;
-          n.style.transform = "translate(-50%, -50%) scale(1.1)";
-        });
-        await esperar(180);
-      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      tocarSfx("fusionStep");
+      nodes.forEach((node, index) => {
+        node.style.left = `${dest.x}px`;
+        node.style.top = `${dest.y}px`;
+        node.style.opacity = "0.18";
+        node.style.transform = `translate(-50%, -50%) scale(.28) rotate(${index % 2 ? 10 : -10}deg)`;
+      });
 
-      await esperar(260);
+      await esperar(520);
+      nodes.forEach((node) => node.remove());
       tocarSfx("fusionFlash");
       el.fmBrilho.classList.add("ativo");
-      await esperar(300);
-      nodes.forEach((n) => (n.style.opacity = "0"));
+      await esperar(260);
 
       if (resultCard) {
         const nova = criarCartaFm(resultCard, dest.x, dest.y, "resultado");
-        await esperar(50);
+        const stats = document.createElement("span");
+        stats.textContent = `ATK ${readAtk(resultCard)}  /  DEF ${readDef(resultCard)}`;
+        stats.style.cssText = "position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:94%;padding:2px;background:rgba(5,8,14,.92);border:1px solid rgba(255,230,150,.8);border-radius:3px;color:#fff;font-size:8px;line-height:1.2;white-space:nowrap;text-align:center;z-index:3;";
+        nova.appendChild(stats);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
         nova.classList.add("revelada");
       }
-      el.fmBrilho.classList.remove("ativo");
-      await esperar(520);
+
+      await esperar(620);
       limparCamadaFm();
     }
 
-    async function animarDescarteFm(card) {
+    async function animarDescarteFm(card, sourcePoint = null) {
       if (!el.fmFxLayer || !card) {
         tocarSfx("click");
         await esperar(150);
@@ -1511,48 +1528,38 @@
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
 
-      const handRect = el.handBar?.getBoundingClientRect();
-      const start = handRect
-        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
-        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const start = sourcePoint || getDefaultHandCenter();
       const target = getCenter(el.playerGySlot) || { x: innerWidth * 0.15, y: innerHeight * 0.5 };
       const node = criarCartaFm(card, start.x, start.y, "selecionada");
 
       tocarSfx("click");
-      requestAnimationFrame(() => {
-        node.style.left = `${target.x}px`;
-        node.style.top = `${target.y}px`;
-        node.style.opacity = "0";
-        node.style.transform = "translate(-50%, -50%) scale(.55) rotate(-8deg)";
-      });
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      node.style.left = `${target.x}px`;
+      node.style.top = `${target.y}px`;
+      node.style.opacity = "0";
+      node.style.transform = "translate(-50%, -50%) scale(.42) rotate(-12deg)";
 
-      await esperar(360);
+      await esperar(520);
       limparCamadaFm();
     }
 
-    async function animarCartaParaCampoFm(card, targetZone) {
+    async function animarCartaParaCampoFm(card, targetZone, sourcePoint = null) {
       if (!el.fmFxLayer || !card) return;
 
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
 
-      const handRect = el.handBar?.getBoundingClientRect();
-      const start = handRect
-        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
-        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const start = sourcePoint || getDefaultHandCenter();
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
       const node = criarCartaFm(card, start.x, start.y, "resultado");
 
       tocarSfx("summon");
-      requestAnimationFrame(() => {
-        node.style.left = `${target.x}px`;
-        node.style.top = `${target.y}px`;
-        node.style.transform = "translate(-50%, -50%) scale(1)";
-      });
-
-      await esperar(420);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      node.style.left = `${target.x}px`;
+      node.style.top = `${target.y}px`;
       node.classList.add("revelada");
-      await esperar(220);
+
+      await esperar(620);
       limparCamadaFm();
     }
 
@@ -1643,17 +1650,55 @@
       }
     }
 
+    function animateHandDiscards(indices) {
+      if (state.duelEnded || ui.animatingFm) return false;
+
+      const validIndices = Array.from(new Set(
+        (Array.isArray(indices) ? indices : [])
+          .filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < state.hand.length)
+      ));
+      if (!validIndices.length) return false;
+
+      const entries = validIndices.map((idx) => ({
+        idx,
+        card: state.hand[idx],
+        start: getHandCardCenter(idx)
+      }));
+      const names = entries.map((entry) => getCardName(entry.card));
+
+      ui.animatingFm = true;
+      const moved = removeHandIndicesToGy(validIndices);
+      if (!moved.length) {
+        ui.animatingFm = false;
+        return false;
+      }
+
+      state.lastEvent = {
+        message: names.length > 1
+          ? `Descartando uma a uma para o GY: ${names.join(" → ")}.`
+          : `${names[0]} descartada para o cemitério.`
+      };
+      renderAll();
+
+      (async () => {
+        for (const entry of entries) {
+          await animarDescarteFm(entry.card, entry.start);
+        }
+      })()
+        .catch((error) => console.error("Erro na animação de descarte:", error))
+        .finally(() => {
+          limparCamadaFm();
+          ui.animatingFm = false;
+          renderAll();
+        });
+
+      return true;
+    }
+
     function discardSingleHandCard(idx) {
       if (state.duelEnded || ui.animatingFm) return false;
-      if (typeof idx !== "number" || idx < 0 || idx >= state.hand.length) return false;
-
-      const moved = removeHandIndicesToGy([idx]);
-      if (!moved.length) return false;
-
-      tocarSfx("click");
-      state.lastEvent = { message: `${moved[0]} descartada para o cemitério.` };
-      renderAll();
-      return true;
+      if (!Number.isInteger(idx) || idx < 0 || idx >= state.hand.length) return false;
+      return animateHandDiscards([idx]);
     }
 
     // =====================================================================
@@ -1671,6 +1716,8 @@
       const orderedEntries = selectedIndices
         .map((idx) => ({ idx, card: state.hand[idx] }))
         .filter((entry) => entry.card);
+      const sourcePoints = new Map();
+      orderedEntries.forEach((entry) => sourcePoints.set(entry.card, getHandCardCenter(entry.idx)));
 
       if (orderedEntries.length < 2) {
         const singleIdx = orderedEntries[0]?.idx ?? fallbackHandIdx ?? state.selectedHand;
@@ -1740,19 +1787,28 @@
       renderAll();
 
       const animateSequence = async () => {
+        const targetCenter = getCenter(getSlotByZone(zone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+
         for (const step of outcome.steps) {
           if (step.kind === "fusion") {
+            const materialPoints = step.materials.map((card) => sourcePoints.get(card) || targetCenter);
             await animarFusaoFm(
               step.materials.map(normalizeCard),
               normalizeCard(step.resultCard),
-              zone
+              zone,
+              materialPoints
             );
+            sourcePoints.set(step.resultCard, targetCenter);
           } else {
-            await animarDescarteFm(step.discarded);
+            const discardStart = sourcePoints.get(step.discarded) || targetCenter;
+            await animarDescarteFm(step.discarded, discardStart);
           }
         }
-        if (outcome.steps[outcome.steps.length - 1]?.kind === "discard") {
-          await animarCartaParaCampoFm(finalCard, zone);
+
+        const lastStep = outcome.steps[outcome.steps.length - 1];
+        if (lastStep?.kind === "discard" && !outcome.survivorGenerated) {
+          const survivorStart = sourcePoints.get(outcome.survivorEntry?.card) || getDefaultHandCenter();
+          await animarCartaParaCampoFm(finalCard, zone, survivorStart);
         }
       };
 
@@ -2218,15 +2274,8 @@
       });
       addBtn("🗑", "Descartar para o GY", false, () => {
         const fList = getFusionIndices();
-        if (fList.length > 0 && !state.duelEnded && !ui.animatingFm) {
-          const moved = removeHandIndicesToGy(fList);
-          tocarSfx("click");
-          state.lastEvent = {
-            message: moved.length > 1
-              ? `Descartadas uma a uma para o GY: ${moved.join(" → ")}.`
-              : `${moved[0]} descartada para o cemitério.`
-          };
-          renderAll();
+        if (fList.length > 0) {
+          animateHandDiscards(fList);
         } else {
           discardSingleHandCard(idx);
         }
@@ -2255,6 +2304,8 @@
         div.draggable = !state.duelEnded && !ui.animatingFm;
         const cid = getCardId(card);
         if (cid !== null && cid !== undefined) div.dataset.cardId = String(cid);
+
+        div.dataset.handIndex = String(idx);
 
         if (isFusion) {
           div.innerHTML += `<span class="fusion-order-tag">F${fPos + 1}</span>`;
