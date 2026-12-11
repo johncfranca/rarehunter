@@ -632,11 +632,17 @@
         ? fusionOutcome.consumedEntries
         : fusionEntries.slice(0, -1);
       const removedByIndex = new Map();
-      const indicesToRemove = consumedEntries
-        .filter((entry) => Number.isInteger(entry.idx))
-        .map((entry) => entry.idx)
-        .sort((a, b) => b - a);
+      const survivorHandIdx = Number.isInteger(fusionOutcome.survivorEntry?.idx)
+        ? fusionOutcome.survivorEntry.idx
+        : null;
+      const indicesToRemove = [...new Set([
+        ...consumedEntries
+          .filter((entry) => Number.isInteger(entry.idx))
+          .map((entry) => entry.idx),
+        ...(survivorHandIdx !== null ? [survivorHandIdx] : [])
+      ])].sort((a, b) => b - a);
 
+      // Remove também a carta sobrevivente da mão, mas não a envia ao GY.
       for (const idx of indicesToRemove) {
         const removed = state.hand.splice(idx, 1)[0];
         if (removed) removedByIndex.set(idx, removed);
