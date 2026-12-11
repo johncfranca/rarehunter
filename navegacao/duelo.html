@@ -703,12 +703,20 @@
       /* No mobile, os dois duelistas ficam juntos em uma única faixa. */
       body {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
         align-content: start;
         padding: 6px;
         gap: 5px;
       }
-      .left-hud, .right-hud { display: contents; }
+      /* No celular, os dois perfis ficam no mesmo painel e na mesma linha. */
+      .left-hud {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-column: 1 / -1;
+        align-items: stretch;
+        gap: 5px;
+      }
+      .right-hud { display: none; }
       .phase-banner { grid-column: 1 / -1; order: 1; padding: 8px 10px; }
       .phase-top { font-size: 0.72rem; }
       .phase-sub { margin-top: 2px; }
@@ -2855,6 +2863,23 @@
       ui.displayedEnemyLp = state.enemyLp;
       renderAll();
     }
+
+    // Reposiciona o perfil do oponente junto ao perfil do jogador em telas pequenas.
+    const mobileDuelLayout = window.matchMedia("(max-width: 900px)");
+    function syncDuelistProfilesLayout() {
+      if (mobileDuelLayout.matches) {
+        if (el.enemyProfileCard.parentElement !== document.querySelector(".left-hud")) {
+          document.querySelector(".left-hud").appendChild(el.enemyProfileCard);
+        }
+      } else {
+        const rightHud = document.querySelector(".right-hud");
+        if (rightHud && el.enemyProfileCard.parentElement !== rightHud) {
+          rightHud.appendChild(el.enemyProfileCard);
+        }
+      }
+    }
+    syncDuelistProfilesLayout();
+    mobileDuelLayout.addEventListener("change", syncDuelistProfilesLayout);
 
     async function bootDb() {
       applyProfiles();
