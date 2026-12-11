@@ -1499,6 +1499,60 @@
       limparCamadaFm();
     }
 
+    async function animarDescarteFm(card) {
+      if (!el.fmFxLayer || !card) {
+        tocarSfx("click");
+        await esperar(150);
+        return;
+      }
+
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+
+      const handRect = el.handBar?.getBoundingClientRect();
+      const start = handRect
+        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
+        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const target = getCenter(el.playerGySlot) || { x: innerWidth * 0.15, y: innerHeight * 0.5 };
+      const node = criarCartaFm(card, start.x, start.y, "selecionada");
+
+      tocarSfx("click");
+      requestAnimationFrame(() => {
+        node.style.left = `${target.x}px`;
+        node.style.top = `${target.y}px`;
+        node.style.opacity = "0";
+        node.style.transform = "translate(-50%, -50%) scale(.55) rotate(-8deg)";
+      });
+
+      await esperar(360);
+      limparCamadaFm();
+    }
+
+    async function animarCartaParaCampoFm(card, targetZone) {
+      if (!el.fmFxLayer || !card) return;
+
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+
+      const handRect = el.handBar?.getBoundingClientRect();
+      const start = handRect
+        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
+        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
+      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+      const node = criarCartaFm(card, start.x, start.y, "resultado");
+
+      tocarSfx("summon");
+      requestAnimationFrame(() => {
+        node.style.left = `${target.x}px`;
+        node.style.top = `${target.y}px`;
+        node.style.transform = "translate(-50%, -50%) scale(1)";
+      });
+
+      await esperar(420);
+      node.classList.add("revelada");
+      await esperar(220);
+      limparCamadaFm();
+    }
     function getFusionIndices() {
       return Array.isArray(state.fusionSelection)
         ? state.fusionSelection.filter((i) => typeof i === "number" && i >= 0 && i < state.hand.length)
@@ -1636,16 +1690,11 @@
               zone
             );
           } else {
-            tocarSfx("click");
-            await esperar(190);
+            await animarDescarteFm(step.discarded);
           }
         }
-        if (fusionSteps.length === 0) {
-          const center = getCenter(getSlotByZone(zone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-          const survivor = criarCartaFm(finalCard, center.x, center.y, "resultado");
-          survivor.classList.add("revelada");
-          await esperar(250);
-          survivor.remove();
+        if (outcome.steps[outcome.steps.length - 1]?.kind === "discard") {
+          await animarCartaParaCampoFm(finalCard, zone);
         }
       };
 
