@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Livraria de Cartas</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.10) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.20);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .input-relic {
+            background-color: #07090e;
+            border: 1px solid #1c253b;
+            transition: all 0.2s ease;
+        }
+        .input-relic:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
+            outline: none;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        /* ===================================================================== */
+        /* MODAL RICO DE INFORMAÇÕES DA CARTA                                   */
+        /* ===================================================================== */
+        .cim-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(3, 6, 12, 0.84);
+            backdrop-filter: blur(6px);
+        }
+        .cim-backdrop.open { display: flex; }
+
+        .cim-dialog {
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(16, 23, 35, 0.99) 0%, rgba(9, 13, 21, 0.99) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.16);
+            overflow: hidden;
+            color: #e2e8f0;
+            animation: cimPopIn 0.16s ease-out;
+        }
+        @keyframes cimPopIn {
+            from { opacity: 0; transform: scale(0.97) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .cim-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: rgba(11, 16, 26, 0.94);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .cim-title {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.02em;
+        }
+        .cim-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(30, 41, 59, 0.7);
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cim-close:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: #fff;
+        }
+
+        .cim-scroll {
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .cim-body {
+            display: grid;
+            grid-template-columns: 235px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+        .cim-art-box {
+            width: 100%;
+            aspect-ratio: 5 / 7.2;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #0b0f17;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+
+        .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cim-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #cbd5e1;
+        }
+        .cim-tag.attr-dark { background: rgba(88, 28, 135, 0.38); border-color: rgba(192, 132, 252, 0.38); color: #e9d5ff; }
+        .cim-tag.attr-light { background: rgba(161, 98, 7, 0.3); border-color: rgba(250, 204, 21, 0.42); color: #fef08a; }
+        .cim-tag.rarity { background: rgba(126, 34, 206, 0.28); border-color: rgba(192, 132, 252, 0.45); color: #d8b4fe; }
+
+        .cim-stars-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: #94a3b8; }
+        .cim-stars { color: #f59e0b; letter-spacing: 1px; font-size: 0.86rem; }
+
+        .cim-gs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .cim-gs-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            font-size: 0.72rem;
+            line-height: 1.15;
+        }
+        .cim-gs-icon { font-size: 1rem; color: #e2e8f0; }
+        .cim-gs-label { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+        .cim-gs-val { display: block; font-size: 0.76rem; font-weight: 700; color: #f87171; }
+
+        .cim-desc { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+
+        .cim-atkdef {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-top: 4px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+        }
+        .cim-atkdef strong { font-size: 0.95rem; margin-left: 4px; }
+        .cim-atk-val { color: #38bdf8; }
+        .cim-def-val { color: #c084fc; }
+
+        .cim-footer-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .cim-status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(15, 118, 110, 0.25);
+            border: 1px solid rgba(45, 212, 191, 0.45);
+            color: #5eead4;
+        }
+        .cim-qty-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #f8fafc;
+        }
+
+        .cim-fusions-section {
+            border-top: 1px solid rgba(148, 163, 184, 0.14);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.78rem;
+        }
+
+        @media (max-width: 680px) {
+            .cim-body { grid-template-columns: 1fr; gap: 16px; }
+            .cim-art-box { max-width: 190px; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação com Caminhos Prontos -->
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <!-- Item Ativo: Livraria -->
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-book-open w-4 text-center"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DA LIVRARIA                                         -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+        
+        <!-- Barra Superior Compacta -->
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-sm"></i>
+                        <span>LIVRARIA DE CARTAS</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Enciclopédia Oficial & Árvore de Fusões (<code class="text-slate-300">cartamestre.json</code>)</p>
+                </div>
+            </div>
+
+            <!-- Status Rápidos do Jogador -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <strong id="player-stars" class="text-slate-100 font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Central -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-4">
+            
+            <!-- Barra de Pesquisa e Filtros Slim -->
+            <section class="relic-card rounded-2xl p-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                    
+                    <!-- Campo de Busca (Nome, ID ou Código de 8 dígitos) -->
+                    <div class="lg:col-span-5 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="search-input" placeholder="Buscar por nome, ID (#001) ou código..."
+                            class="input-relic w-full rounded-xl pl-9 pr-3.5 py-2 text-xs text-slate-100 placeholder-slate-500">
+                    </div>
+
+                    <!-- Filtro por Tipo -->
+                    <div class="lg:col-span-3">
+                        <select id="filter-type" class="input-relic w-full rounded-xl px-3 py-2 text-xs text-slate-200">
+                            <option value="all">Todos os Tipos</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Guardian Star -->
+                    <div class="lg:col-span-2">
+                        <select id="filter-star" class="input-relic w-full rounded-xl px-3 py-2 text-xs text-slate-200">
+                            <option value="all">Guardian Star</option>
+                        </select>
+                    </div>
+
+                    <!-- Ordenação -->
+                    <div class="lg:col-span-2">
+                        <select id="sort-by" class="input-relic w-full rounded-xl px-3 py-2 text-xs text-slate-200">
+                            <option value="id-asc">ID (001 → 722)</option>
+                            <option value="atk-desc">Maior ATK</option>
+                            <option value="def-desc">Maior DEF</option>
+                            <option value="stars-asc">Menor Custo Stars</option>
+                            <option value="fusions-desc">Mais Fusões</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Contador de Resultados e Aviso de Carregamento -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/70 text-[11px] text-slate-400">
+                    <div class="flex items-center gap-2">
+                        <span id="status-badge" class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                            <i class="fa-solid fa-circle-notch fa-spin" id="loading-spinner"></i>
+                            <span id="results-count">Carregando cartamestre.json...</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="only-fusions" class="rounded bg-obsidian-950 border-slate-700 text-gold-500 focus:ring-0">
+                            <span>Apenas cartas com fusões</span>
+                        </label>
+                        <button onclick="resetFilters()" class="text-gold-400 hover:underline">Limpar filtros</button>
+                        <button id="btn-reload-db" onclick="clearCachedDatabase()" title="Atualizar cache do JSON" class="hidden text-slate-500 hover:text-amber-400 transition">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fallback exibido apenas na 1ª abertura sem servidor local -->
+            <div id="fallback-loader" class="hidden relic-card rounded-2xl p-6 text-center space-y-3 border-amber-500/40">
+                <i class="fa-solid fa-database text-2xl text-gold-400"></i>
+                <h3 class="font-display font-bold text-base text-slate-100">Vincular <code class="text-gold-400">cartamestre.json</code> (Apenas 1 vez)</h3>
+                <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                    Selecione o arquivo <strong class="text-slate-200">basededados/cartamestre.json</strong> uma única vez. O Chrome vai memorizar o banco de dados localmente para abrir <strong class="text-emerald-400">100% automático</strong> nas próximas vezes!
+                </p>
+                <div>
+                    <label class="btn-gold inline-flex items-center gap-2 px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase cursor-pointer">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>Vincular cartamestre.json</span>
+                        <input type="file" id="manual-json-input" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Grid de Cartas -->
+            <section id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                <!-- Preenchido dinamicamente via JS -->
+            </section>
+
+            <!-- Paginação Slim -->
+            <div id="pagination-bar" class="hidden flex items-center justify-between relic-card rounded-xl px-4 py-2.5 text-xs">
+                <button id="btn-prev-page" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-300 hover:border-gold-500/40 disabled:opacity-40 disabled:pointer-events-none transition">
+                    <i class="fa-solid fa-chevron-left mr-1"></i> Anterior
+                </button>
+                <span id="page-indicator" class="text-slate-400 font-medium">Página 1 de 1</span>
+                <button id="btn-next-page" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-300 hover:border-gold-500/40 disabled:opacity-40 disabled:pointer-events-none transition">
+                    Próxima <i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. MODAL RICO DE INFORMAÇÕES DA CARTA + RECEITAS DE FUSÃO            -->
+    <!-- ===================================================================== -->
+    <div id="card-modal" class="cim-backdrop" role="dialog" aria-modal="true" aria-labelledby="cim-title">
+        <div class="cim-dialog" id="cim-dialog">
+            <div class="cim-header">
+                <h2 class="cim-title" id="cim-title">Detalhes da Carta</h2>
+                <button type="button" class="cim-close" onclick="closeCardModal()" aria-label="Fechar">✕</button>
+            </div>
+
+            <div class="cim-scroll custom-scroll">
+                <div class="cim-body">
+                    <div class="cim-art-box" id="cim-art-box">
+                        <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                    </div>
+
+                    <div class="cim-details">
+                        <div class="cim-tags" id="cim-tags"></div>
+                        <div class="cim-stars-row" id="cim-stars-row"></div>
+                        <div class="cim-gs-row" id="cim-gs-row"></div>
+                        <p class="cim-desc" id="cim-desc"></p>
+                        <div class="cim-atkdef" id="cim-atkdef"></div>
+                        <div class="cim-footer-badges" id="cim-footer-badges"></div>
+                    </div>
+                </div>
+
+                <div class="cim-fusions-section">
+                    <div>
+                        <h4 class="font-display font-bold text-xs text-gold-400 uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Como fundir esta carta (<span id="modal-fusion-count">0</span> receitas)</span>
+                        </h4>
+                        <div id="modal-fusions-list" class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
+
+                    <div>
+                        <h4 class="font-display font-bold text-xs text-blue-400 uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                            <i class="fa-solid fa-diagram-project"></i>
+                            <span>Usada como material em (<span id="modal-material-count">0</span> fusões)</span>
+                        </h4>
+                        <div id="modal-materials-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT (Dicionários do Forbidden Memories + Leitor JSON)          -->
+    <!-- ===================================================================== -->
+    <script>
+        const CARD_TYPES = {
+            0: 'Dragon', 1: 'Spellcaster', 2: 'Zombie', 3: 'Warrior',
+            4: 'Beast-Warrior', 5: 'Beast', 6: 'Winged Beast', 7: 'Fiend',
+            8: 'Fairy', 9: 'Insect', 10: 'Dinosaur', 11: 'Reptile',
+            12: 'Fish', 13: 'Sea Serpent', 14: 'Machine', 15: 'Thunder',
+            16: 'Aqua', 17: 'Pyro', 18: 'Rock', 19: 'Plant',
+            20: 'Magic', 21: 'Trap', 22: 'Ritual', 23: 'Equip'
+        };
+
+        const CARD_ATTRIBUTES = {
+            0: 'LUZ', 1: 'TREVAS', 2: 'TERRA', 3: 'ÁGUA',
+            4: 'FOGO', 5: 'VENTO', 6: 'DIVINO', 7: 'MAGIA/ARMADILHA'
+        };
+
+        const GUARDIAN_STARS = {
+            0: { name: 'Nenhum', icon: '✦' },
+            1: { name: 'Marte', icon: '♂' },
+            2: { name: 'Júpiter', icon: '♃' },
+            3: { name: 'Saturno', icon: '♄' },
+            4: { name: 'Urano', icon: '♅' },
+            5: { name: 'Plutão', icon: '♇' },
+            6: { name: 'Netuno', icon: '♆' },
+            7: { name: 'Mercúrio', icon: '☿' },
+            8: { name: 'Sol', icon: '☀' },
+            9: { name: 'Lua', icon: '☽' },
+            10: { name: 'Vênus', icon: '♀' }
+        };
+
+        const IMG_DIRS = [
+            '../imagens/cartas',
+            '../../imagens/cartas',
+            './imagens/cartas'
+        ];
+        const IMG_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'PNG', 'JPG', 'JPEG', 'WEBP'];
+
+        let allCards = [];
+        let cardsMap = new Map();
+        let materialUsageMap = new Map();
+        let filteredCards = [];
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 24;
+
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const STORAGE_ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+
+        function getChestQuantity(cardId) {
+            if (!cardId) return null;
+            try {
+                const rawSession = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                const session = rawSession ? JSON.parse(rawSession) : null;
+                const username = String(session?.username || 'admin').toLowerCase();
+                const rawAcc = localStorage.getItem(STORAGE_ACCOUNT_DATA_PREFIX + username);
+                if (!rawAcc) return null;
+                const acc = JSON.parse(rawAcc);
+                const q = Number(acc?.chest?.[cardId] ?? acc?.chest?.[String(cardId)] ?? 0);
+                return q > 0 ? q : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function loadPlayerSession() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) {
+                    const user = JSON.parse(raw);
+                    document.getElementById('player-score').textContent = (user.score ?? 9999).toLocaleString('pt-BR');
+                    document.getElementById('player-stars').textContent = (user.starChips ?? 500).toLocaleString('pt-BR');
+                }
+            } catch (e) {}
+        }
+
+        function populateSelects() {
+            const typeSelect = document.getElementById('filter-type');
+            Object.entries(CARD_TYPES).forEach(([id, label]) => {
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = label;
+                typeSelect.appendChild(opt);
+            });
+
+            const starSelect = document.getElementById('filter-star');
+            Object.entries(GUARDIAN_STARS).forEach(([id, info]) => {
+                if (id === '0') return;
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = info.name;
+                starSelect.appendChild(opt);
+            });
+        }
+
+        function processCardsDatabase(data) {
+            allCards = Array.isArray(data) ? data : (data.cards || []);
+            cardsMap.clear();
+            materialUsageMap.clear();
+
+            allCards.forEach(card => {
+                cardsMap.set(Number(card.Id), card);
+            });
+
+            allCards.forEach(resultCard => {
+                if (Array.isArray(resultCard.Fusions)) {
+                    resultCard.Fusions.forEach(f => {
+                        const c1 = Number(f._card1);
+                        const c2 = Number(f._card2);
+                        if (!materialUsageMap.has(c1)) materialUsageMap.set(c1, []);
+                        materialUsageMap.get(c1).push({ partnerId: c2, resultId: Number(resultCard.Id) });
+
+                        if (c2 !== c1) {
+                            if (!materialUsageMap.has(c2)) materialUsageMap.set(c2, []);
+                            materialUsageMap.get(c2).push({ partnerId: c1, resultId: Number(resultCard.Id) });
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('loading-spinner').classList.add('hidden');
+            document.getElementById('fallback-loader').classList.add('hidden');
+            document.getElementById('btn-reload-db').classList.remove('hidden');
+            applyFilters();
+        }
+
+        const IDB_NAME = 'YgoRareHunterDB';
+        const IDB_STORE = 'masterData';
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveCardsToChromeCache(jsonData) {
+            try {
+                const db = await openCardsIDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(jsonData, 'cartamestre');
+            } catch (e) {}
+        }
+
+        async function getCardsFromChromeCache() {
+            try {
+                const db = await openCardsIDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get('cartamestre');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function clearCachedDatabase() {
+            try {
+                const db = await openCardsIDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).delete('cartamestre');
+            } catch (e) {}
+            location.reload();
+        }
+
+        async function loadMasterJson() {
+            try {
+                const response = await fetch('../basededados/cartamestre.json');
+                if (response.ok) {
+                    const jsonData = await response.json();
+                    await saveCardsToChromeCache(jsonData);
+                    processCardsDatabase(jsonData);
+                    return;
+                }
+            } catch (err) {}
+
+            const cachedData = await getCardsFromChromeCache();
+            if (cachedData) {
+                processCardsDatabase(cachedData);
+                return;
+            }
+
+            document.getElementById('loading-spinner').classList.add('hidden');
+            document.getElementById('results-count').textContent = 'Vincule cartamestre.json uma vez para salvar no Chrome';
+            document.getElementById('fallback-loader').classList.remove('hidden');
+        }
+
+        document.getElementById('manual-json-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    await saveCardsToChromeCache(parsed);
+                    processCardsDatabase(parsed);
+                } catch (err) {
+                    document.getElementById('results-count').textContent = 'Erro ao ler o arquivo JSON.';
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        function applyFilters() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const typeFilter = document.getElementById('filter-type').value;
+            const starFilter = document.getElementById('filter-star').value;
+            const sortBy = document.getElementById('sort-by').value;
+            const onlyFusions = document.getElementById('only-fusions').checked;
+
+            filteredCards = allCards.filter(card => {
+                if (query) {
+                    const cleanQuery = query.replace('#', '');
+                    const matchName = (card.Name || '').toLowerCase().includes(cleanQuery);
+                    const matchId = String(card.Id).padStart(3, '0').includes(cleanQuery) || String(card.Id) === cleanQuery;
+                    const matchCode = String(card.CardCode || '').includes(cleanQuery);
+                    if (!matchName && !matchId && !matchCode) return false;
+                }
+
+                if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return false;
+
+                if (starFilter !== 'all' && String(card.GuardianStarA) !== starFilter && String(card.GuardianStarB) !== starFilter) {
+                    return false;
+                }
+
+                if (onlyFusions && (!card.Fusions || card.Fusions.length === 0)) return false;
+
+                return true;
+            });
+
+            filteredCards.sort((a, b) => {
+                if (sortBy === 'atk-desc') return (b.Attack || 0) - (a.Attack || 0);
+                if (sortBy === 'def-desc') return (b.Defense || 0) - (a.Defense || 0);
+                if (sortBy === 'stars-asc') return (a.Stars || 999999) - (b.Stars || 999999);
+                if (sortBy === 'fusions-desc') return (b.Fusions?.length || 0) - (a.Fusions?.length || 0);
+                return (a.Id || 0) - (b.Id || 0);
+            });
+
+            currentPage = 1;
+            renderCardsGrid();
+        }
+
+        function renderCardsGrid() {
+            const grid = document.getElementById('cards-grid');
+            const total = filteredCards.length;
+            const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            document.getElementById('results-count').textContent = `${total} carta(s) encontrada(s) de ${allCards.length}`;
+
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = filteredCards.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+            if (pageItems.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full relic-card rounded-2xl p-8 text-center text-slate-400 text-xs">
+                        Nenhuma carta corresponde aos filtros selecionados.
+                    </div>
+                `;
+                document.getElementById('pagination-bar').classList.add('hidden');
+                return;
+            }
+
+            grid.innerHTML = pageItems.map(card => {
+                const formattedId = `#${String(card.Id).padStart(3, '0')}`;
+                const typeName = CARD_TYPES[card.Type] || 'Desconhecido';
+                const isSpellOrTrap = card.Type >= 20;
+                const fusionCount = card.Fusions ? card.Fusions.length : 0;
+                const starA = GUARDIAN_STARS[card.GuardianStarA]?.name || '-';
+                const starB = GUARDIAN_STARS[card.GuardianStarB]?.name || '-';
+                const chestQty = getChestQuantity(card.Id);
+
+                return `
+                    <article onclick="openCardModal(${card.Id})"
+                        data-card-id="${card.Id}"
+                        ${chestQty ? `data-qty="${chestQty}"` : ''}
+                        class="relic-card rounded-2xl p-3.5 cursor-pointer hover:border-gold-500/60 transition flex flex-col justify-between group animate-fade">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-1.5">
+                                <span class="font-mono font-bold text-gold-400 bg-obsidian-950 px-2 py-0.5 rounded border border-gold-500/20">
+                                    ${formattedId}
+                                </span>
+                                <span class="text-slate-400 bg-obsidian-950/80 px-2 py-0.5 rounded border border-slate-800">
+                                    ${typeName}
+                                </span>
+                            </div>
+
+                            <h3 class="font-display font-bold text-sm text-slate-100 group-hover:text-gold-400 transition line-clamp-1" title="${card.Name}">
+                                ${card.Name}
+                            </h3>
+
+                            <div class="flex items-center gap-0.5 text-[10px] text-amber-400 mt-1">
+                                ${isSpellOrTrap 
+                                    ? '<span class="text-purple-400 font-medium">Carta Especial</span>' 
+                                    : Array(Math.min(12, card.Level || 1)).fill('<i class="fa-solid fa-star"></i>').join('')
+                                }
+                            </div>
+
+                            <p class="text-[11px] text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                                ${card.Description || 'Sem descrição cadastrada.'}
+                            </p>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-1.5 text-[11px]">
+                            <div class="flex items-center justify-between">
+                                ${isSpellOrTrap 
+                                    ? '<span class="text-slate-400">Efeito / Campo</span>'
+                                    : `<span class="font-semibold text-slate-200">ATK <strong class="text-gold-400">${card.Attack}</strong> / DEF <strong class="text-blue-400">${card.Defense}</strong></span>`
+                                }
+                                <span class="text-amber-400/90 font-mono text-[10px]" title="Custo em Star Chips">
+                                    ${card.Stars ?? '-'} ★
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span><i class="fa-solid fa-sun text-gold-500/80 mr-1"></i>${starA} / ${starB}</span>
+                                <span class="${fusionCount > 0 ? 'text-emerald-400 font-semibold' : 'text-slate-500'}">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>${fusionCount} fusões
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            const paginationBar = document.getElementById('pagination-bar');
+            paginationBar.classList.remove('hidden');
+            document.getElementById('page-indicator').textContent = `Página ${currentPage} de ${totalPages}`;
+            document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+            document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+        }
+
+        function changePage(delta) {
+            currentPage += delta;
+            renderCardsGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-type').value = 'all';
+            document.getElementById('filter-star').value = 'all';
+            document.getElementById('sort-by').value = 'id-asc';
+            document.getElementById('only-fusions').checked = false;
+            applyFilters();
+        }
+
+        function setModalArt(card, fallbackTitle) {
+            const box = document.getElementById('cim-art-box');
+            const fallback = document.getElementById('cim-art-fallback');
+            if (!box) return;
+
+            box.querySelectorAll('img').forEach(img => img.remove());
+            if (fallback) {
+                fallback.style.display = '';
+                fallback.textContent = fallbackTitle || 'Sem imagem';
+            }
+
+            const id = Number(card?.Id);
+            const cardCode = Number(card?.CardCode);
+            if (!id && !cardCode) return;
+
+            const paths = [];
+            if (id) {
+                for (const dir of IMG_DIRS) {
+                    for (const ext of IMG_EXTS) paths.push(`${dir}/${id}.${ext}`);
+                }
+            }
+            if (cardCode) {
+                paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+            }
+
+            const img = document.createElement('img');
+            img.alt = fallbackTitle || 'Carta';
+            let idx = 0;
+
+            const next = () => {
+                if (idx >= paths.length) {
+                    img.remove();
+                    if (fallback) fallback.style.display = '';
+                    return;
+                }
+                img.src = paths[idx++];
+            };
+
+            img.addEventListener('load', () => {
+                if (fallback) fallback.style.display = 'none';
+            });
+            img.addEventListener('error', next);
+            box.prepend(img);
+            next();
+        }
+
+        function openCardModal(cardOrId, opts = {}) {
+            let card = cardOrId;
+            if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
+                card = cardsMap.get(Number(cardOrId));
+            }
+            if (!card) return;
+
+            const idNum = Number(card.Id);
+            const ptName = card.NamePt || card.NomePt || null;
+            const enName = card.Name || `Carta #${idNum}`;
+            document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
+
+            setModalArt(card, enName);
+
+            const isSpellOrTrap = Number(card.Type) >= 20;
+            const isTrap = Number(card.Type) === 21 || /trap/i.test(CARD_TYPES[card.Type] || '');
+            const typeTagLabel = isTrap ? 'ARMADILHA' : (isSpellOrTrap ? 'MÁGICA' : 'MONSTRO');
+            const attrLabel = String(CARD_ATTRIBUTES[card.Attribute] || '').toUpperCase();
+            const subtypeLabel = String(CARD_TYPES[card.Type] || '').toUpperCase();
+            const rarityLabel = String(card.Rarity || 'SECRETA').toUpperCase();
+
+            const tags = [`<span class="cim-tag">${typeTagLabel}</span>`];
+            if (!isSpellOrTrap && attrLabel) {
+                const attrClass = attrLabel === 'TREVAS' ? 'attr-dark' : attrLabel === 'LUZ' ? 'attr-light' : '';
+                tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
+            }
+            if (subtypeLabel) tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
+            tags.push(`<span class="cim-tag rarity">${rarityLabel}</span>`);
+            document.getElementById('cim-tags').innerHTML = tags.join('');
+
+            const starsRow = document.getElementById('cim-stars-row');
+            const gsRow = document.getElementById('cim-gs-row');
+
+            if (!isSpellOrTrap) {
+                const level = Math.max(1, Math.min(12, Number(card.Level) || 4));
+                starsRow.style.display = 'flex';
+                starsRow.innerHTML = `<span class="cim-stars">${'★'.repeat(level)}</span><span>Nível ${level}</span>`;
+
+                const gsCodes = [Number(card.GuardianStarA), Number(card.GuardianStarB)].filter(g => g && g > 0 && GUARDIAN_STARS[g]);
+                if (gsCodes.length) {
+                    gsRow.style.display = 'flex';
+                    gsRow.innerHTML = gsCodes.map(code => {
+                        const gs = GUARDIAN_STARS[code];
+                        return `
+                            <div class="cim-gs-pill">
+                                <span class="cim-gs-icon">${gs.icon}</span>
+                                <div>
+                                    <span class="cim-gs-label">GUARDIAN STAR</span>
+                                    <span class="cim-gs-val">${gs.name}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    gsRow.style.display = 'none';
+                    gsRow.innerHTML = '';
+                }
+            } else {
+                starsRow.style.display = 'none';
+                gsRow.style.display = 'none';
+            }
+
+            document.getElementById('cim-desc').textContent = card.Description || 'Sem descrição cadastrada.';
+
+            const atkDefEl = document.getElementById('cim-atkdef');
+            if (!isSpellOrTrap) {
+                atkDefEl.style.display = 'flex';
+                atkDefEl.innerHTML = `
+                    <span>ATK <strong class="cim-atk-val">${card.Attack ?? 0}</strong></span>
+                    <span>DEF <strong class="cim-def-val">${card.Defense ?? 0}</strong></span>
+                `;
+            } else {
+                atkDefEl.style.display = 'none';
+            }
+
+            const statusLabel = String(opts.statusLabel || 'ILIMITADA').toUpperCase();
+            const qty = opts.qty ?? getChestQuantity(idNum);
+            document.getElementById('cim-footer-badges').innerHTML = `
+                <span class="cim-status-badge">${statusLabel}</span>
+                ${qty ? `<span class="cim-qty-badge">x${qty}</span>` : ''}
+                <span class="cim-qty-badge">ID #${String(idNum).padStart(3, '0')}</span>
+                ${card.CardCode ? `<span class="cim-qty-badge">CÓD ${card.CardCode}</span>` : ''}
+            `;
+
+            // Receitas que criam esta carta
+            const fusions = card.Fusions || [];
+            document.getElementById('modal-fusion-count').textContent = fusions.length;
+            const fusionsContainer = document.getElementById('modal-fusions-list');
+
+            if (fusions.length === 0) {
+                fusionsContainer.innerHTML = '<p class="text-slate-500 italic py-1">Esta carta não pode ser obtida por fusão direta.</p>';
+            } else {
+                fusionsContainer.innerHTML = fusions.map(f => {
+                    const c1 = cardsMap.get(Number(f._card1));
+                    const c2 = cardsMap.get(Number(f._card2));
+                    const name1 = c1 ? `#${String(c1.Id).padStart(3, '0')} ${c1.Name}` : `#${f._card1}`;
+                    const name2 = c2 ? `#${String(c2.Id).padStart(3, '0')} ${c2.Name}` : `#${f._card2}`;
+                    return `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-lg px-3 py-1.5">
+                            <button onclick="openCardModal(${f._card1})" class="text-slate-200 hover:text-gold-400 font-medium text-left transition">
+                                ${name1}
+                            </button>
+                            <span class="text-gold-500 font-bold">+</span>
+                            <button onclick="openCardModal(${f._card2})" class="text-slate-200 hover:text-gold-400 font-medium text-right transition">
+                                ${name2}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Fusões onde esta carta é material
+            const usages = materialUsageMap.get(idNum) || [];
+            document.getElementById('modal-material-count').textContent = usages.length;
+            const materialsContainer = document.getElementById('modal-materials-list');
+
+            if (usages.length === 0) {
+                materialsContainer.innerHTML = '<p class="text-slate-500 italic py-1">Não participa como material em nenhuma fusão.</p>';
+            } else {
+                materialsContainer.innerHTML = usages.slice(0, 60).map(u => {
+                    const partner = cardsMap.get(Number(u.partnerId));
+                    const result = cardsMap.get(Number(u.resultId));
+                    const pName = partner ? `#${String(partner.Id).padStart(3, '0')} ${partner.Name}` : `#${u.partnerId}`;
+                    const rName = result ? `#${String(result.Id).padStart(3, '0')} ${result.Name}` : `#${u.resultId}`;
+                    return `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/70 border border-slate-800/70 rounded-lg px-3 py-1.5">
+                            <span class="text-slate-400">+ <button onclick="openCardModal(${u.partnerId})" class="text-slate-200 hover:text-blue-400 transition">${pName}</button></span>
+                            <span class="text-slate-500">→</span>
+                            <button onclick="openCardModal(${u.resultId})" class="text-gold-400 hover:underline font-semibold text-right">
+                                ${rName}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('card-modal').classList.add('open');
+        }
+
+        function closeCardModal() {
+            document.getElementById('card-modal').classList.remove('open');
+        }
+
+        window.CardInfoModal = {
+            open: openCardModal,
+            close: closeCardModal
+        };
+        window.abrirInfoCarta = openCardModal;
+
+        document.getElementById('card-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'card-modal') closeCardModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('card-modal').classList.contains('open')) {
+                closeCardModal();
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            const target = e.target.closest('[data-card-id], [data-id]');
+            if (!target) return;
+            const rawId = target.getAttribute('data-card-id') || target.getAttribute('data-id');
+            const idNum = Number(rawId);
+            if (!idNum) return;
+            e.preventDefault();
+            const qtyAttr = Number(target.getAttribute('data-qty'));
+            openCardModal(idNum, qtyAttr > 0 ? { qty: qtyAttr } : {});
+        });
+
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+        document.getElementById('filter-type').addEventListener('change', applyFilters);
+        document.getElementById('filter-star').addEventListener('change', applyFilters);
+        document.getElementById('sort-by').addEventListener('change', applyFilters);
+        document.getElementById('only-fusions').addEventListener('change', applyFilters);
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        loadPlayerSession();
+        populateSelects();
+        loadMasterJson();
+    </script>
+</body>
+</html>

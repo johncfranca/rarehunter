@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YGO FM — Temple Duel Arena</title>
+  <style>
+    :root {
+      --bg-panel: rgba(11, 15, 24, 0.92);
+      --bg-slot: rgba(12, 17, 29, 0.56);
+      --border-subtle: rgba(226, 185, 76, 0.24);
+      --border-gold: rgba(226, 185, 76, 0.72);
+      --gold: #e2b94c;
+      --cyan: #24e8ff;
+      --text: #eef1f7;
+      --muted: #93a0b6;
+      --radius: 7px;
+      --card-ratio: 5 / 7.2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 92px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 92px),
+        radial-gradient(circle at 50% 48%, rgba(226, 185, 76, 0.09), rgba(6, 9, 15, 0.98) 74%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 210px;
+      gap: 10px;
+      padding: 12px 14px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 5px;
+      border: 1px solid rgba(226, 185, 76, 0.2);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .attack-arrow-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; display: none; }
+    .attack-arrow-layer.active { display: block; }
+
+    .fm-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; display: none; }
+    .fm-fx-layer.ativo { display: block; }
+
+    .fm-carta {
+      position: fixed;
+      width: 70px;
+      aspect-ratio: var(--card-ratio);
+      background: linear-gradient(135deg, #c99b42, #7a581c);
+      border: 2px solid #fff;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 11px;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      transform: translate(-50%, -50%);
+      transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .fm-carta.selecionada { border-color: #00ffcc; box-shadow: 0 0 15px #00ffcc; }
+    .fm-carta.resultado {
+      background: linear-gradient(135deg, #8e44ad, #3498db);
+      border-color: #fef08a;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      z-index: 5;
+    }
+    .fm-carta.resultado.revelada { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+
+    .fm-efeito-fusao {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      box-shadow: 0 0 40px 20px #fff, 0 0 80px 40px #00d2ff;
+      opacity: 0;
+      z-index: 10;
+      transition: all 0.4s ease-out;
+    }
+    .fm-efeito-fusao.ativo { transform: translate(-50%, -50%) scale(15); opacity: 1; }
+
+    .center-lp-popup {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.8);
+      font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.95), 0 0 18px currentColor;
+      transition: opacity 0.2s ease, transform 0.25s ease;
+    }
+    .center-lp-popup.show { opacity: 1; transform: translate(-50%, -54%) scale(1.05); }
+    .center-lp-popup.damage { color: #ff4444; }
+    .center-lp-popup.heal { color: #38e57c; }
+
+    @keyframes panelShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .duelist-box.shake { animation: panelShake 0.35s ease; }
+
+    .left-hud, .right-hud { display: flex; flex-direction: column; gap: 10px; z-index: 1; }
+    .left-hud { justify-content: space-between; }
+    .right-hud { justify-content: flex-start; align-items: flex-end; }
+    .right-hud .duelist-box { width: 100%; }
+
+    .phase-banner {
+      background: linear-gradient(135deg, rgba(22, 29, 44, 0.96), rgba(10, 14, 22, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .phase-top { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
+    .phase-top span { color: var(--text); }
+    .phase-sub { margin-top: 4px; font-size: 0.72rem; color: var(--muted); }
+    .duel-log-box { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(226, 185, 76, 0.18); font-size: 0.68rem; line-height: 1.3; color: #d8e1f2; }
+
+    .left-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: auto 0; }
+
+    .icon-btn {
+      appearance: none;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s ease;
+    }
+    .icon-btn:hover, .icon-btn.active { border-color: var(--border-gold); color: var(--gold); background: rgba(226, 185, 76, 0.14); }
+
+    .action-btn { width: auto; min-width: 102px; height: 36px; padding: 0 12px; border-color: var(--border-gold); color: var(--gold); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .surrender-btn { border-color: rgba(235, 82, 82, 0.68); color: #ff8a8a; background: rgba(34, 11, 16, 0.92); }
+    .surrender-btn:hover { border-color: #ff6464; color: #fff; background: rgba(145, 24, 34, 0.88); }
+
+    .duelist-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .duelist-box.box-player { background: linear-gradient(155deg, rgba(13, 33, 68, 0.96), rgba(7, 17, 38, 0.96)); border-color: rgba(68, 148, 255, 0.55); }
+    .duelist-box.box-enemy { background: linear-gradient(155deg, rgba(68, 13, 20, 0.96), rgba(38, 7, 12, 0.96)); border-color: rgba(235, 74, 84, 0.55); }
+
+    .avatar-frame {
+      position: relative;
+      width: 50px;
+      height: 54px;
+      border-radius: 6px;
+      border: 1px solid var(--border-gold);
+      background: radial-gradient(circle at 50% 35%, rgba(226, 185, 76, 0.22), rgba(14, 19, 30, 0.96) 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--gold);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .lvl-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      background: #0d121d;
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 0.56rem;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .duelist-info { flex: 1; min-width: 0; }
+    .duelist-name { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hp-pill {
+      position: relative;
+      margin-top: 4px;
+      background: rgba(5, 8, 15, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+    }
+    .hp-fill { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width 0.25s ease; z-index: 0; }
+    .hp-pill.hp-player .hp-fill { background: linear-gradient(90deg, #1d6fe8, #3b9eff); }
+    .hp-pill.hp-enemy .hp-fill { background: linear-gradient(90deg, #c92626, #f04848); }
+    .hp-pill span, .hp-pill strong { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+    .hp-pill span { font-size: 0.62rem; font-weight: 700; }
+    .hp-pill strong { font-size: 0.88rem; color: #fff; }
+
+    .arena-center { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; z-index: 1; }
+
+    .enemy-hand-peek {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 32px;
+      padding: 4px 12px;
+      background: rgba(11, 15, 24, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      flex-wrap: wrap;
+    }
+
+    .peek-card {
+      width: 38px;
+      height: 26px;
+      border-radius: 3px 3px 0 0;
+      border: 1px solid rgba(226, 185, 76, 0.65);
+      border-bottom: none;
+      background: repeating-linear-gradient(45deg, rgba(226, 185, 76, 0.16) 0 4px, rgba(14, 20, 32, 0.96) 4px 8px);
+      flex-shrink: 0;
+    }
+
+    .arena-main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 74px; column-gap: 6px; row-gap: 9px; align-items: center; margin: auto 0; }
+    .board-lanes { display: flex; flex-direction: column; row-gap: 9px; }
+    .row-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; row-gap: 9px; justify-items: center; }
+    .field-divider { height: 10px; }
+    .owner-piles-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .pile-group { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+
+    .slot {
+      width: 100%;
+      max-width: 74px;
+      aspect-ratio: var(--card-ratio);
+      background: var(--bg-slot);
+      border: 1px solid rgba(226, 185, 76, 0.3);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: 0.14s ease;
+      text-align: center;
+    }
+    .slot.pile-slot { max-width: 68px; border: 1px solid var(--border-gold); background: radial-gradient(circle at 50% 45%, rgba(226, 185, 76, 0.16), rgba(10, 14, 23, 0.92) 78%); overflow: hidden; }
+    .slot.pile-slot.has-gy-cards { border-color: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.35); }
+    .slot:hover { border-color: var(--gold); background: rgba(20, 28, 44, 0.8); }
+    .slot.drag-over, .slot.valid-drop { border-color: var(--gold); background: rgba(226, 185, 76, 0.22); box-shadow: 0 0 0 1.5px var(--gold); }
+    .slot.attacker-selected { border-color: #4ea8ff; box-shadow: 0 0 0 2px #4ea8ff; }
+    .slot.attack-target { border-color: #ff5454; box-shadow: 0 0 0 2px #ff5454; }
+    .slot.occupied .slot-hint { display: none; }
+
+    .slot-hint { font-size: 0.54rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+    .pile-count { font-size: 1rem; font-weight: 700; pointer-events: none; }
+    .pile-sub { position: absolute; bottom: 3px; font-size: 0.48rem; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; pointer-events: none; }
+
+    .placed-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: repeating-linear-gradient(45deg, rgba(226, 185, 76, 0.12) 0 5px, rgba(14, 20, 32, 0.96) 5px 10px);
+      border: 1px solid rgba(226, 185, 76, 0.75);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transition: transform 0.2s ease;
+    }
+    .placed-card.def-rotated { transform: rotate(90deg) scale(0.76); }
+
+    .field-pos-icons { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; gap: 2px; white-space: nowrap; }
+    .pos-icon-btn { appearance: none; width: 19px; height: 19px; border-radius: 3px; border: 1px solid rgba(226, 185, 76, 0.5); background: rgba(10, 14, 23, 0.94); color: #9ba7bc; font-size: 0.62rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .pos-icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .pos-icon-btn.active-atk { border-color: #38bdf8; color: #38bdf8; }
+    .pos-icon-btn.active-def { border-color: #f59e0b; color: #fbbf24; }
+    .pos-icon-btn.info-btn { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; font-style: italic; font-family: Georgia, serif; }
+    .pos-icon-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+
+    .card-img-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+    .card-fallback-layer { position: relative; z-index: 1; height: 100%; padding: 4px; display: flex; flex-direction: column; justify-content: space-between; background: rgba(10, 14, 22, 0.65); }
+    .placed-name { font-size: 0.56rem; font-weight: 600; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+
+    .placed-stats {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 0.44rem;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #141006;
+      background: linear-gradient(180deg, rgba(242, 205, 92, 0.93), rgba(214, 168, 56, 0.95));
+      border-top: 1px solid rgba(120, 88, 16, 0.65);
+      padding: 1.5px 3px;
+      pointer-events: none;
+    }
+    .stat-line { display: flex; justify-content: space-between; gap: 3px; }
+
+    .hand-bar { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 136px; padding: 30px 6px 6px; overflow-x: auto; overflow-y: visible; }
+    .hand-card-wrap { position: relative; flex: 0 0 72px; display: flex; flex-direction: column; align-items: center; }
+
+    .card-action-popover {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 5px;
+      background: rgba(11, 16, 28, 0.96);
+      border: 1px solid var(--border-gold);
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .act-icon-btn { appearance: none; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 4px; border: 1px solid rgba(226, 185, 76, 0.35); background: rgba(18, 25, 42, 0.95); color: var(--text); font-size: 0.64rem; font-weight: 800; cursor: pointer; }
+    .act-icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .act-icon-btn.active { background: var(--gold); color: #0d111a; border-color: var(--gold); }
+    .act-icon-btn.info-btn { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; font-style: italic; font-family: Georgia, serif; }
+
+    .hand-card {
+      width: 100%;
+      aspect-ratio: var(--card-ratio);
+      background: linear-gradient(165deg, #182030, #0d121b);
+      border: 1px solid rgba(226, 185, 76, 0.35);
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      transition: 0.16s ease;
+    }
+    .hand-card:hover { transform: translateY(-7px); border-color: var(--gold); }
+    .hand-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1.5px var(--gold); }
+    .hand-card.fusion-queued { border-color: #38bdf8; box-shadow: 0 0 0 1.5px #38bdf8; transform: translateY(-6px); }
+
+    .fusion-order-tag { position: absolute; top: 2px; left: 2px; z-index: 4; background: rgba(8, 12, 20, 0.92); border: 1px solid #38bdf8; color: #7dd3fc; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
+    .hand-card-fallback { position: relative; z-index: 1; height: 100%; padding: 5px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .hand-card-name { font-size: 0.56rem; font-weight: 600; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 5, 10, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 400px; max-height: 82dvh; overflow-y: auto; background: linear-gradient(160deg, rgba(22, 29, 44, 0.98), rgba(9, 13, 21, 0.98)); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 16px; text-align: center; }
+    .modal-title { font-size: 0.86rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+    .modal-text { font-size: 0.78rem; line-height: 1.45; margin-bottom: 14px; white-space: pre-line; }
+    .gy-list { display: flex; flex-direction: column; gap: 7px; text-align: left; margin-bottom: 14px; }
+    .gy-item { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 6px; background: rgba(14, 20, 33, 0.92); border: 1px solid rgba(226, 185, 76, 0.25); cursor: pointer; font-size: 0.72rem; transition: 0.14s ease; }
+    .gy-item:hover { border-color: var(--gold); background: rgba(22, 31, 50, 0.96); }
+    .gy-order { min-width: 24px; height: 22px; border-radius: 4px; background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.55); color: #6ee7b7; font-weight: 800; font-size: 0.66rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .gy-thumb { position: relative; width: 38px; aspect-ratio: var(--card-ratio); border-radius: 4px; border: 1px solid rgba(226, 185, 76, 0.5); background: #0b0f17; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .gy-thumb-fallback { font-size: 0.52rem; color: var(--muted); text-align: center; padding: 2px; line-height: 1.05; }
+    .gy-meta { flex: 1; min-width: 0; }
+    .gy-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .gy-sub { font-size: 0.62rem; color: var(--muted); margin-top: 2px; }
+    .gy-info-btn { appearance: none; width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.95); color: #7dd3fc; font-size: 0.74rem; font-weight: 800; font-style: italic; font-family: Georgia, serif; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .gy-info-btn:hover { border-color: #38bdf8; background: rgba(30, 41, 59, 0.95); color: #fff; }
+    .modal-actions { display: flex; gap: 8px; justify-content: center; }
+    .modal-btn { appearance: none; padding: 8px 14px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text); }
+    .modal-btn.danger { border-color: rgba(235, 82, 82, 0.8); background: rgba(155, 24, 34, 0.88); color: #fff; }
+
+    .cim-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(3, 6, 12, 0.84);
+      backdrop-filter: blur(6px);
+    }
+    .cim-backdrop.open { display: flex; }
+
+    .cim-dialog {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, rgba(16, 23, 35, 0.99) 0%, rgba(9, 13, 21, 0.99) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.16);
+      overflow: hidden;
+      color: #e2e8f0;
+      animation: cimPopIn 0.16s ease-out;
+    }
+    @keyframes cimPopIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .cim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(11, 16, 26, 0.94);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .cim-title { font-size: 1.04rem; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; }
+    .cim-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cim-close:hover { background: rgba(239, 68, 68, 0.25); border-color: rgba(248, 113, 113, 0.6); color: #fff; }
+
+    .cim-body { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 22px; padding: 20px; align-items: start; }
+    .cim-art-box {
+      width: 100%;
+      aspect-ratio: var(--card-ratio);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b0f17;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+
+    .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .cim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cim-tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+    }
+    .cim-tag.attr-dark { background: rgba(88, 28, 135, 0.38); border-color: rgba(192, 132, 252, 0.38); color: #e9d5ff; }
+    .cim-tag.attr-light { background: rgba(161, 98, 7, 0.3); border-color: rgba(250, 204, 21, 0.42); color: #fef08a; }
+    .cim-tag.rarity { background: rgba(126, 34, 206, 0.28); border-color: rgba(192, 132, 252, 0.45); color: #d8b4fe; }
+
+    .cim-stars-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: #94a3b8; }
+    .cim-stars { color: #f59e0b; letter-spacing: 1px; font-size: 0.86rem; }
+
+    .cim-gs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cim-gs-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-size: 0.72rem;
+      line-height: 1.15;
+    }
+    .cim-gs-icon { font-size: 1rem; color: #e2e8f0; }
+    .cim-gs-label { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+    .cim-gs-val { display: block; font-size: 0.76rem; font-weight: 700; color: #f87171; }
+
+    .cim-desc { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+
+    .cim-atkdef {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+    .cim-atkdef strong { font-size: 0.95rem; margin-left: 4px; }
+    .cim-atk-val { color: #38bdf8; }
+    .cim-def-val { color: #c084fc; }
+
+    .cim-footer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .cim-status-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: #5eead4;
+    }
+    .cim-qty-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+    }
+
+    @media (max-width: 680px) {
+      .cim-body { grid-template-columns: 1fr; gap: 16px; }
+      .cim-art-box { max-width: 190px; margin: 0 auto; }
+    }
+
+    .victory-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(36, 232, 255, 0.16), rgba(4, 9, 18, 0.94) 68%),
+        rgba(3, 6, 12, 0.92);
+      backdrop-filter: blur(6px);
+    }
+    .victory-screen.open { display: flex; }
+
+    .victory-wrap { width: 100%; max-width: 680px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+
+    .victory-heading {
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      color: #6df5ff;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 18px rgba(36, 232, 255, 0.75),
+        0 0 42px rgba(0, 183, 255, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    .memories-panel {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(7, 22, 34, 0.95), rgba(4, 12, 20, 0.97));
+      border: 1.5px solid rgba(56, 224, 255, 0.55);
+      box-shadow:
+        0 0 28px rgba(36, 232, 255, 0.18),
+        inset 0 0 24px rgba(10, 80, 115, 0.24);
+      padding: 16px 18px 20px;
+      position: relative;
+    }
+
+    .memories-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.18em; color: #bceeff; text-transform: uppercase; margin-bottom: 16px; }
+    .memories-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-height: 52dvh; overflow-y: auto; padding: 4px 6px 8px; }
+    .reward-card-item { width: 122px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+    .reward-card-frame {
+      width: 100%;
+      aspect-ratio: var(--card-ratio);
+      position: relative;
+      border-radius: 5px;
+      border: 2px solid rgba(255, 226, 130, 0.85);
+      background: linear-gradient(160deg, #272011, #12151f);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .reward-card-fallback {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      background: rgba(14, 18, 28, 0.75);
+    }
+
+    .reward-card-mini-name { font-size: 0.56rem; font-weight: 800; color: #ffe28a; line-height: 1.15; }
+    .reward-card-mini-stats { font-size: 0.5rem; font-weight: 800; color: #fff; background: rgba(0, 0, 0, 0.65); padding: 2px 4px; border-radius: 3px; text-align: center; }
+
+    .reward-qty-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      z-index: 4;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(8, 12, 20, 0.92);
+      border: 1px solid #ffd54f;
+      color: #ffe066;
+      font-size: 0.74rem;
+      font-weight: 900;
+      line-height: 1.15;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .reward-card-label { font-size: 0.8rem; font-weight: 700; color: #eef6ff; line-height: 1.25; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95); }
+    .victory-actions { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+
+    .btn-duel-again {
+      appearance: none;
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid #8cf8ff;
+      background: linear-gradient(180deg, #3df2ff, #17b8d8);
+      color: #05131c;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(36, 232, 255, 0.45);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-duel-again:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .btn-back-mode {
+      appearance: none;
+      width: 100%;
+      padding: 11px 18px;
+      border: 1px solid rgba(56, 224, 255, 0.65);
+      background: rgba(6, 20, 32, 0.88);
+      color: #9ceeff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: inset 0 0 14px rgba(36, 232, 255, 0.14);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .btn-back-mode:hover { background: rgba(16, 48, 72, 0.95); color: #ffffff; }
+
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; padding: 8px; gap: 8px; }
+      .left-hud { order: 1; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .phase-banner { flex: 1 1 100%; }
+      .left-controls { flex-direction: row; flex-wrap: wrap; margin: 0; }
+      .right-hud { order: 2; }
+      .arena-center { order: 3; }
+      .peek-card { width: 30px; height: 22px; }
+      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 52px; column-gap: 4px; }
+      .slot { max-width: 52px; }
+      .slot.pile-slot { max-width: 48px; }
+      .hand-card-wrap { flex: 0 0 56px; }
+      .reward-card-item { width: 98px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
+    <defs>
+      <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+        <polygon points="0 0, 8 3.5, 0 7" fill="#ff5454" />
+      </marker>
+    </defs>
+    <line id="attackArrowLine" x1="0" y1="0" x2="0" y2="0" stroke="#ff5454" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrowHead)" />
+  </svg>
+
+  <div class="fm-fx-layer" id="fmFxLayer" aria-hidden="true">
+    <div class="fm-efeito-fusao" id="fmBrilho"></div>
+  </div>
+  <div class="center-lp-popup" id="centerLpPopup" aria-live="polite"></div>
+
+  <aside class="left-hud">
+    <div class="phase-banner">
+      <div class="phase-top" id="phaseFullText">DUEL PHASE - <span id="turnLabel">TURNO 1</span></div>
+      <div class="phase-sub" id="turnOwnerLabel">Turno do Jogador</div>
+      <div class="duel-log-box" id="duelLog"></div>
+    </div>
+
+    <div class="left-controls">
+      <button class="icon-btn active" id="musicBtn" title="Música" aria-label="Música">♪</button>
+      <button class="icon-btn active" id="sfxBtn" title="Efeitos Sonoros" aria-label="Efeitos Sonoros">🔊</button>
+      <button class="icon-btn" id="fsBtn" title="Tela Cheia" aria-label="Tela Cheia">⛶</button>
+      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Turn">END TURN</button>
+      <button class="icon-btn action-btn surrender-btn" id="surrenderBtn" title="Render-se" aria-label="Surrender">SURRENDER</button>
+    </div>
+
+    <div class="duelist-box box-player" id="playerProfileCard">
+      <div class="avatar-frame" id="playerAvatar">FOTO<span class="lvl-badge" id="playerLevelBadge">19</span></div>
+      <div class="duelist-info">
+        <div class="duelist-name" id="playerNameLabel">[CBK] JOHN</div>
+        <div class="hp-pill hp-player"><div class="hp-fill" id="playerHpFill"></div><span>HP</span><strong id="playerLp">8000</strong></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="arena-center">
+    <div class="enemy-hand-peek" id="enemyHandPeek"></div>
+
+    <section class="arena-main-grid">
+      <div class="board-lanes">
+        <div class="row-5">
+          <div class="slot" data-zone="enemy-st-1"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="enemy-st-2"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="enemy-st-3"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="enemy-st-4"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="enemy-st-5"><span class="slot-hint">M/T</span></div>
+        </div>
+        <div class="row-5">
+          <div class="slot" data-zone="enemy-m-1"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="enemy-m-2"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="enemy-m-3"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="enemy-m-4"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="enemy-m-5"><span class="slot-hint">MON</span></div>
+        </div>
+        <div class="field-divider"></div>
+        <div class="row-5">
+          <div class="slot" data-zone="player-m-1"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="player-m-2"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="player-m-3"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="player-m-4"><span class="slot-hint">MON</span></div>
+          <div class="slot" data-zone="player-m-5"><span class="slot-hint">MON</span></div>
+        </div>
+        <div class="row-5">
+          <div class="slot" data-zone="player-st-1"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="player-st-2"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="player-st-3"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="player-st-4"><span class="slot-hint">M/T</span></div>
+          <div class="slot" data-zone="player-st-5"><span class="slot-hint">M/T</span></div>
+        </div>
+      </div>
+
+      <div class="owner-piles-col">
+        <div class="pile-group">
+          <div class="slot pile-slot" id="enemyGySlot" data-zone="enemy-gy"><span class="pile-count" id="enemyGyCount">0</span><span class="pile-sub">GY</span></div>
+          <div class="slot pile-slot" data-zone="enemy-deck"><span class="pile-count" id="enemyDeckCount">30</span><span class="pile-sub">DECK</span></div>
+        </div>
+        <div class="field-divider"></div>
+        <div class="pile-group">
+          <div class="slot pile-slot" id="playerGySlot" data-zone="player-gy"><span class="pile-count" id="playerGyCount">0</span><span class="pile-sub">GY</span></div>
+          <div class="slot pile-slot" id="playerDeckSlot" data-zone="player-deck"><span class="pile-count" id="playerDeckCount">0</span><span class="pile-sub">DECK</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hand-bar" id="handBar"></section>
+  </main>
+
+  <aside class="right-hud">
+    <div class="duelist-box box-enemy" id="enemyProfileCard">
+      <div class="duelist-info">
+        <div class="duelist-name" id="enemyNameLabel">[CDZ] OPONENTE</div>
+        <div class="hp-pill hp-enemy"><div class="hp-fill" id="enemyHpFill"></div><span>HP</span><strong id="enemyLp">8000</strong></div>
+      </div>
+      <div class="avatar-frame" id="enemyAvatar">FOTO<span class="lvl-badge" id="enemyLevelBadge">7</span></div>
+    </div>
+  </aside>
+
+  <!-- MODAL RICO DE INFORMAÇÕES DA CARTA -->
+  <div class="cim-backdrop" id="cimBackdrop" role="dialog" aria-modal="true" aria-labelledby="cimTitle">
+    <div class="cim-dialog" id="cimDialog">
+      <div class="cim-header">
+        <h2 class="cim-title" id="cimTitle">Detalhes da Carta</h2>
+        <button type="button" class="cim-close" id="cimCloseBtn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="cim-body">
+        <div class="cim-art-box" id="cimArtBox">
+          <div class="cim-art-fallback" id="cimArtFallback">Sem imagem</div>
+        </div>
+        <div class="cim-details">
+          <div class="cim-tags" id="cimTags"></div>
+          <div class="cim-stars-row" id="cimStarsRow"></div>
+          <div class="cim-gs-row" id="cimGsRow"></div>
+          <p class="cim-desc" id="cimDesc"></p>
+          <div class="cim-atkdef" id="cimAtkDef"></div>
+          <div class="cim-footer-badges" id="cimFooterBadges"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE VITÓRIA ESTILO MEMORIES -->
+  <section class="victory-screen" id="victoryScreen" aria-live="polite" aria-label="Tela de Vitória">
+    <div class="victory-wrap">
+      <h1 class="victory-heading">VITÓRIA</h1>
+
+      <div class="memories-panel">
+        <div class="memories-title">CARTAS MEMORIES OBTIDAS</div>
+        <div class="memories-grid" id="victoryCardsGrid"></div>
+      </div>
+
+      <div class="victory-actions">
+        <button type="button" class="btn-duel-again" id="duelAgainBtn">DUELAR NOVAMENTE</button>
+        <button type="button" class="btn-back-mode" id="backToModeBtn">VOLTAR AO FREE DUEL</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="surrenderModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title">Confirmar Rendição</div>
+      <p class="modal-text">Você quer realmente se render e encerrar o duelo?</p>
+      <div class="modal-actions">
+        <button class="modal-btn" id="cancelSurrenderBtn">Cancelar</button>
+        <button class="modal-btn danger" id="confirmSurrenderBtn">Render-se</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gyModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title" id="gyModalTitle">Cemitério</div>
+      <div class="gy-list" id="gyModalList"></div>
+      <div class="modal-actions"><button class="modal-btn" id="closeGyModalBtn">Fechar</button></div>
+    </div>
+  </div>
+
+  <script src="../../basededados/engine.js"></script>
+  <script src="../basededados/engine.js"></script>
+  <script src="./basededados/engine.js"></script>
+  <script src="../../basededados/audio.js"></script>
+  <script src="../basededados/audio.js"></script>
+  <script src="./basededados/audio.js"></script>
+
+  <script>
+    const DB_CANDIDATES = [
+      "../basededados/cartamestre.json",
+      "../../basededados/cartamestre.json",
+      "./basededados/cartamestre.json"
+    ];
+    const IMG_DIRS = [
+      "../imagens/cartas",
+      "../../imagens/cartas",
+      "./imagens/cartas",
+      "../imagens",
+      "../../imagens",
+      "./imagens"
+    ];
+    const BACK_CANDIDATES = [
+      "../imagens/cartas/verso1.png",
+      "../../imagens/cartas/verso1.png",
+      "./imagens/cartas/verso1.png"
+    ];
+    const IMG_EXTS = ["png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG", "WEBP"];
+
+    const GUARDIAN_STAR_INFO = {
+      1: { name: "Lua", icon: "☽" },
+      2: { name: "Sol", icon: "☀" },
+      3: { name: "Mercúrio", icon: "☿" },
+      4: { name: "Vênus", icon: "♀" },
+      5: { name: "Marte", icon: "♂" },
+      6: { name: "Júpiter", icon: "♃" },
+      7: { name: "Saturno", icon: "♄" },
+      8: { name: "Urano", icon: "♅" },
+      9: { name: "Netuno", icon: "♆" },
+      10: { name: "Plutão", icon: "♇" }
+    };
+
+    const ATTRIBUTE_NAMES = {
+      1: "LUZ",
+      2: "TREVAS",
+      3: "TERRA",
+      4: "ÁGUA",
+      5: "FOGO",
+      6: "VENTO",
+      7: "DIVINO"
+    };
+
+    const DROP_COUNT_PER_WIN = 1;
+
+    const STORAGE_SESSION_KEY = "ygo_rh_active_session";
+    const STORAGE_ACCOUNT_DATA_PREFIX = "ygo_rh_account_data_";
+
+    const engine = window.DuelEngine;
+    if (!engine) alert("Erro ao carregar basededados/engine.js.");
+    const state = engine.state;
+    const audio = window.DuelAudio;
+    const tocarSfx = (t) => audio?.playSfx(t);
+    const pararMusicaDuelo = () => audio?.stopMusic();
+
+    const ui = {
+      endSoundPlayed: false,
+      animatingFm: false,
+      dragAttackFrom: null,
+      pointerPos: null,
+      displayedPlayerLp: state.playerLp,
+      displayedEnemyLp: state.enemyLp,
+      lastLpSeq: 0,
+      lpAnimRaf: null,
+      popupTimer: null,
+      loadedDbPath: null,
+      allCards: [],
+      byIdMap: new Map(),
+      fusionLookup: new Map(),
+      turnCounter: 1,
+      victoryAwarded: false,
+      lastVictoryDrops: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      phaseFullText: $("phaseFullText"),
+      turnOwnerLabel: $("turnOwnerLabel"),
+      duelLog: $("duelLog"),
+      playerProfileCard: $("playerProfileCard"),
+      playerNameLabel: $("playerNameLabel"),
+      playerLevelBadge: $("playerLevelBadge"),
+      playerAvatar: $("playerAvatar"),
+      enemyProfileCard: $("enemyProfileCard"),
+      enemyNameLabel: $("enemyNameLabel"),
+      enemyLevelBadge: $("enemyLevelBadge"),
+      enemyAvatar: $("enemyAvatar"),
+      playerLp: $("playerLp"),
+      playerHpFill: $("playerHpFill"),
+      enemyLp: $("enemyLp"),
+      enemyHpFill: $("enemyHpFill"),
+      enemyHandPeek: $("enemyHandPeek"),
+      enemyDeckCount: $("enemyDeckCount"),
+      enemyGyCount: $("enemyGyCount"),
+      enemyGySlot: $("enemyGySlot"),
+      playerDeckCount: $("playerDeckCount"),
+      playerGyCount: $("playerGyCount"),
+      playerGySlot: $("playerGySlot"),
+      playerDeckSlot: $("playerDeckSlot"),
+      handBar: $("handBar"),
+      slots: Array.from(document.querySelectorAll(".slot:not(.pile-slot)")),
+      attackArrowSvg: $("attackArrowSvg"),
+      attackArrowLine: $("attackArrowLine"),
+      fmFxLayer: $("fmFxLayer"),
+      fmBrilho: $("fmBrilho"),
+      centerLpPopup: $("centerLpPopup"),
+      musicBtn: $("musicBtn"),
+      sfxBtn: $("sfxBtn"),
+      fsBtn: $("fsBtn"),
+      endTurnBtn: $("endTurnBtn"),
+      surrenderBtn: $("surrenderBtn"),
+      surrenderModal: $("surrenderModal"),
+      cancelSurrenderBtn: $("cancelSurrenderBtn"),
+      confirmSurrenderBtn: $("confirmSurrenderBtn"),
+      gyModal: $("gyModal"),
+      gyModalTitle: $("gyModalTitle"),
+      gyModalList: $("gyModalList"),
+      closeGyModalBtn: $("closeGyModalBtn"),
+      cimBackdrop: $("cimBackdrop"),
+      cimCloseBtn: $("cimCloseBtn"),
+      cimTitle: $("cimTitle"),
+      cimArtBox: $("cimArtBox"),
+      cimArtFallback: $("cimArtFallback"),
+      cimTags: $("cimTags"),
+      cimStarsRow: $("cimStarsRow"),
+      cimGsRow: $("cimGsRow"),
+      cimDesc: $("cimDesc"),
+      cimAtkDef: $("cimAtkDef"),
+      cimFooterBadges: $("cimFooterBadges"),
+      victoryScreen: $("victoryScreen"),
+      victoryCardsGrid: $("victoryCardsGrid"),
+      duelAgainBtn: $("duelAgainBtn"),
+      backToModeBtn: $("backToModeBtn")
+    };
+
+    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+    const getCardId = (c) => c?.Id ?? c?.id ?? c?.CardId ?? c?.card_id ?? c?.number ?? null;
+    const getCardName = (c) => String(c?.Name ?? c?.name ?? c?.Nome ?? c?.nome ?? `Carta ${getCardId(c) ?? ""}`).trim();
+
+    function parseNum(v) {
+      if (typeof v === "number" && Number.isFinite(v)) return v;
+      if (typeof v === "string") {
+        const clean = v.replace(/[^\d-]/g, "");
+        if (clean) return Number(clean);
+      }
+      return null;
+    }
+
+    function readAtk(c) {
+      return parseNum(c?.Attack ?? c?.Atk ?? c?.atk) ?? parseNum(engine.getCardAtk?.(c)) ?? 0;
+    }
+
+    function readDef(c) {
+      return parseNum(c?.Defense ?? c?.Def ?? c?.def) ?? parseNum(engine.getCardDef?.(c)) ?? 0;
+    }
+
+    function readKind(c) {
+      if (typeof engine.getCardKind === "function") {
+        const k = engine.getCardKind(c);
+        if (k) return k;
+      }
+      const t = Number(c?.Type ?? c?.type);
+      if (t === 21) return "TRAP";
+      if (t === 20) return "MAGIC";
+      return "MONSTER";
+    }
+
+    function normalizeCard(raw) {
+      if (!raw || typeof raw !== "object") return raw;
+      return {
+        ...raw,
+        Id: getCardId(raw),
+        Name: getCardName(raw),
+        Attack: readAtk(raw),
+        Defense: readDef(raw),
+        Atk: readAtk(raw),
+        Def: readDef(raw)
+      };
+    }
+
+    function makePairKey(idA, idB) {
+      const a = Number(idA);
+      const b = Number(idB);
+      return a < b ? `${a}:${b}` : `${b}:${a}`;
+    }
+
+    function rebuildLocalFusionIndex(cardList) {
+      ui.fusionLookup = new Map();
+      if (!Array.isArray(cardList)) return;
+      for (const card of cardList) {
+        if (!card || !Array.isArray(card.Fusions)) continue;
+        for (const f of card.Fusions) {
+          if (!f || typeof f !== "object") continue;
+          const c1 = parseNum(f._card1 ?? f.card1 ?? f.Card1 ?? f.a);
+          const c2 = parseNum(f._card2 ?? f.card2 ?? f.Card2 ?? f.b);
+          const res = parseNum(f._result ?? f.result ?? f.Result ?? getCardId(card));
+          if (c1 !== null && c2 !== null && res !== null) {
+            ui.fusionLookup.set(makePairKey(c1, c2), res);
+          }
+        }
+      }
+    }
+
+    function findFusionPairInIndices(indices) {
+      if (!Array.isArray(indices) || indices.length < 2) return null;
+      for (let i = 0; i < indices.length; i++) {
+        for (let j = i + 1; j < indices.length; j++) {
+          const idxA = indices[i];
+          const idxB = indices[j];
+          const cardA = state.hand[idxA];
+          const cardB = state.hand[idxB];
+          if (!cardA || !cardB) continue;
+          const idA = parseNum(getCardId(cardA));
+          const idB = parseNum(getCardId(cardB));
+          if (idA === null || idB === null) continue;
+          const resId = ui.fusionLookup.get(makePairKey(idA, idB));
+          if (resId !== undefined && ui.byIdMap.has(resId)) {
+            return {
+              idxA,
+              idxB,
+              cardA: normalizeCard(cardA),
+              cardB: normalizeCard(cardB),
+              result: normalizeCard(ui.byIdMap.get(resId))
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function pushCardToPlayerGy(card) {
+      if (!card) return;
+      if (!Array.isArray(state.playerGy)) state.playerGy = [];
+      state.playerGy.push(normalizeCard(card));
+    }
+
+    function readSavedMatch() {
+      try {
+        const raw = sessionStorage.getItem("ygo_rh_current_match") || localStorage.getItem("ygo_rh_current_match");
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function readStoryContext() {
+      try {
+        const raw = sessionStorage.getItem("ygo_rh_story_duel_context");
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function getMatchModeInfo() {
+      const params = new URLSearchParams(window.location.search);
+      const match = readSavedMatch();
+      const ctx = readStoryContext();
+
+      const storyChapter = params.get("storyChapter")
+        || ctx?.chapterId
+        || (match?.mode === "story" ? match?.chapterId : null);
+
+      const rawMode = String(params.get("mode") || match?.mode || (storyChapter ? "story" : "freeduel")).toLowerCase();
+
+      if (storyChapter || rawMode === "story" || rawMode === "historia") {
+        return {
+          mode: "story",
+          storyChapter: storyChapter || "cap_01",
+          backLabel: "VOLTAR AO MODO HISTÓRIA"
+        };
+      }
+      if (rawMode === "ranked" || rawMode === "ranqueada" || rawMode === "pvp") {
+        return {
+          mode: "ranked",
+          storyChapter: null,
+          backLabel: "VOLTAR PARA RANQUEADA"
+        };
+      }
+      return {
+        mode: "freeduel",
+        storyChapter: null,
+        backLabel: "VOLTAR AO FREE DUEL"
+      };
+    }
+
+    function getBackUrlForResult(won) {
+      const info = getMatchModeInfo();
+      if (info.mode === "story") {
+        const res = won ? "win" : "loss";
+        return `./historia.html?storyChapter=${encodeURIComponent(info.storyChapter)}&result=${res}`;
+      }
+      if (info.mode === "ranked") {
+        return "./ranqueada.html";
+      }
+      return "./freeduel.html";
+    }
+
+    function getLossRedirectUrl() {
+      const info = getMatchModeInfo();
+      if (info.mode === "story") {
+        return `./historia.html?storyChapter=${encodeURIComponent(info.storyChapter)}&result=loss`;
+      }
+      if (info.mode === "ranked") {
+        return "./ranqueada.html";
+      }
+      return "./freeduel.html";
+    }
+
+    function syncTurnCounterOnPass() {
+      ui.turnCounter = (Number(ui.turnCounter) || 1) + 1;
+      state.turn = ui.turnCounter;
+    }
+
+    if (typeof engine.endTurn === "function" && !engine.__turnFixWrapped) {
+      engine.__turnFixWrapped = true;
+      const origEndTurn = engine.endTurn.bind(engine);
+      engine.endTurn = function (...args) {
+        const prevTurn = Number(state.turn) || ui.turnCounter || 1;
+        const ok = origEndTurn(...args);
+        if (ok) {
+          if (Number(state.turn) <= prevTurn) {
+            ui.turnCounter = prevTurn + 1;
+            state.turn = ui.turnCounter;
+          } else {
+            ui.turnCounter = Number(state.turn);
+          }
+        }
+        return ok;
+      };
+    }
+
+    function getActiveUsername() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.username) return String(parsed.username);
+        }
+      } catch {}
+      return "admin";
+    }
+
+    function getChestCardCount(cardId) {
+      const idNum = parseNum(cardId);
+      if (!idNum) return 0;
+      const key = STORAGE_ACCOUNT_DATA_PREFIX + getActiveUsername().toLowerCase();
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return 0;
+        const acc = JSON.parse(raw);
+        return Number(acc?.chest?.[idNum] ?? acc?.chest?.[String(idNum)] ?? 0) || 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function addDroppedCardToChest(cardId, qty = 1) {
+      const idNum = Number(cardId);
+      if (!idNum) return;
+      const key = STORAGE_ACCOUNT_DATA_PREFIX + getActiveUsername().toLowerCase();
+      try {
+        const raw = localStorage.getItem(key);
+        const acc = raw ? JSON.parse(raw) : { chest: {}, decks: [] };
+        acc.chest = acc.chest || {};
+        acc.chest[idNum] = (Number(acc.chest[idNum]) || 0) + (Number(qty) || 1);
+        localStorage.setItem(key, JSON.stringify(acc));
+      } catch {}
+    }
+
+    function pickRandomDropCandidate() {
+      const match = readSavedMatch();
+      const ctx = readStoryContext();
+      const poolIds = [
+        ...(Array.isArray(ctx?.dropPool) ? ctx.dropPool.map((d) => d?.cardId) : []),
+        ...(Array.isArray(match?.opponent?.dropPool) ? match.opponent.dropPool.map((d) => d?.cardId) : []),
+        ...(Array.isArray(match?.opponent?.deck) ? match.opponent.deck : []),
+        ...(Array.isArray(state.enemyGy) ? state.enemyGy.map((c) => getCardId(c)) : [])
+      ].map((id) => parseNum(id)).filter((id) => id && id > 0);
+
+      if (poolIds.length > 0) {
+        const chosenId = poolIds[Math.floor(Math.random() * poolIds.length)];
+        return resolveCardByIdOrObj(chosenId, ui.byIdMap);
+      }
+
+      if (ui.allCards.length > 0) {
+        const randCard = ui.allCards[Math.floor(Math.random() * ui.allCards.length)];
+        return normalizeCard(randCard);
+      }
+
+      return normalizeCard({
+        Id: 17,
+        Name: "Summoned Skull",
+        Attack: 2500,
+        Defense: 1200,
+        Type: 0
+      });
+    }
+
+    function awardVictoryDrops(dropCount = DROP_COUNT_PER_WIN) {
+      const grouped = new Map();
+      const totalRolls = Math.max(1, Number(dropCount) || 1);
+
+      for (let i = 0; i < totalRolls; i++) {
+        const card = pickRandomDropCandidate();
+        const cid = parseNum(getCardId(card)) ?? (1000 + i);
+        addDroppedCardToChest(cid, 1);
+
+        if (!grouped.has(cid)) {
+          grouped.set(cid, { card, qty: 1 });
+        } else {
+          grouped.get(cid).qty += 1;
+        }
+      }
+
+      return Array.from(grouped.values());
+    }
+
+    function openVictoryScreen() {
+      if (!ui.victoryAwarded) {
+        ui.victoryAwarded = true;
+        ui.lastVictoryDrops = awardVictoryDrops(DROP_COUNT_PER_WIN);
+      }
+
+      const modeInfo = getMatchModeInfo();
+      el.backToModeBtn.textContent = modeInfo.backLabel;
+      el.victoryCardsGrid.innerHTML = "";
+
+      ui.lastVictoryDrops.forEach(({ card, qty }) => {
+        const item = document.createElement("div");
+        item.className = "reward-card-item";
+
+        const frame = document.createElement("div");
+        frame.className = "reward-card-frame";
+
+        const fb = document.createElement("div");
+        fb.className = "reward-card-fallback";
+        fb.innerHTML = `
+          <div class="reward-card-mini-name">${getCardName(card)}</div>
+          <div class="reward-card-mini-stats">ATK ${readAtk(card)} / DEF ${readDef(card)}</div>
+        `;
+        frame.appendChild(fb);
+        attachCardArtwork(frame, card, fb);
+
+        const badge = document.createElement("span");
+        badge.className = "reward-qty-badge";
+        badge.textContent = `x${qty}`;
+        frame.appendChild(badge);
+
+        const label = document.createElement("div");
+        label.className = "reward-card-label";
+        label.textContent = getCardName(card);
+
+        item.append(frame, label);
+        el.victoryCardsGrid.appendChild(item);
+      });
+
+      el.victoryScreen.classList.add("open");
+    }
+
+    function readSavedProfiles() {
+      let session = {};
+      let profile = {};
+      let duelProfiles = {};
+
+      try {
+        const rawS = sessionStorage.getItem("ygo_rh_active_session") || localStorage.getItem("ygo_rh_active_session");
+        if (rawS) session = JSON.parse(rawS);
+      } catch {}
+
+      try {
+        const rawP = localStorage.getItem("ygo_rh_duelist_profile_v1");
+        if (rawP) profile = JSON.parse(rawP);
+      } catch {}
+
+      try {
+        const rawD = sessionStorage.getItem("ygo_fm_duel_profiles") || localStorage.getItem("ygo_fm_duel_profiles");
+        if (rawD) duelProfiles = JSON.parse(rawD);
+      } catch {}
+
+      const match = readSavedMatch();
+      const params = new URLSearchParams(window.location.search);
+
+      const clanTag = profile.clanTag ? `[${String(profile.clanTag).toUpperCase()}] ` : "";
+      const playerName = params.get("playerName")
+        || duelProfiles?.account?.name
+        || `${clanTag}${profile.displayName || session.username || "[CBK] JOHN"}`;
+
+      const playerLv = Number(params.get("playerLv") || duelProfiles?.account?.level || profile.level || 19);
+      const playerAvatar = duelProfiles?.account?.avatar || profile.avatarUrl || session.avatarUrl || "";
+
+      const enemyName = params.get("enemyName")
+        || match?.opponent?.nome
+        || duelProfiles?.opponent?.name
+        || "[CDZ] OPONENTE";
+
+      const enemyLv = Number(params.get("enemyLv") || match?.opponent?.tier || duelProfiles?.opponent?.level || 7);
+      const enemyAvatar = params.get("enemyAvatar")
+        || duelProfiles?.opponent?.avatar
+        || (match?.opponent?.id ? `../imagens/oponentes/${match.opponent.id}.png` : "");
+
+      return {
+        account: { name: playerName, level: playerLv, hp: 8000, avatar: playerAvatar },
+        opponent: { name: enemyName, level: enemyLv, hp: 8000, avatar: enemyAvatar }
+      };
+    }
+
+    const getSlotByZone = (z) => el.slots.find((s) => s.dataset.zone === z) || null;
+    const getCenter = (elem) => {
+      if (!elem) return null;
+      const r = elem.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+
+    function attachCardArtwork(container, cardOrId, fallbackNode = null) {
+      const id = typeof cardOrId === "object" ? getCardId(cardOrId) : cardOrId;
+      if (id === null || id === undefined || id === "") return;
+
+      const img = document.createElement("img");
+      img.className = "card-img-layer";
+      img.alt = `Carta ${id}`;
+
+      const paths = [];
+      for (const dir of IMG_DIRS) {
+        for (const ext of IMG_EXTS) paths.push(`${dir}/${id}.${ext}`);
+      }
+
+      let idx = 0;
+      const next = () => {
+        if (idx >= paths.length) {
+          img.remove();
+          if (fallbackNode) fallbackNode.style.display = "";
+          return;
+        }
+        img.src = paths[idx++];
+      };
+
+      img.addEventListener("load", () => {
+        if (fallbackNode) fallbackNode.style.display = "none";
+      });
+      img.addEventListener("error", next);
+      container.prepend(img);
+      next();
+    }
+
+    function attachBackImage(container) {
+      const img = document.createElement("img");
+      img.className = "card-img-layer";
+      img.alt = "Verso";
+      let idx = 0;
+      const next = () => {
+        if (idx >= BACK_CANDIDATES.length) return img.remove();
+        img.src = BACK_CANDIDATES[idx++];
+      };
+      img.addEventListener("error", next);
+      container.prepend(img);
+      next();
+    }
+
+    function limparCamadaFm() {
+      el.fmBrilho?.classList.remove("ativo");
+      el.fmFxLayer?.classList.remove("ativo");
+      el.fmFxLayer?.querySelectorAll(".fm-carta").forEach((n) => n.remove());
+    }
+
+    function criarCartaFm(card, x, y, cls = "") {
+      const div = document.createElement("div");
+      div.className = `fm-carta ${cls}`.trim();
+      div.style.left = `${x}px`;
+      div.style.top = `${y}px`;
+      const lbl = document.createElement("span");
+      lbl.style.position = "relative";
+      lbl.style.zIndex = "1";
+      lbl.style.padding = "0 4px";
+      lbl.textContent = getCardName(card);
+      div.appendChild(lbl);
+      attachCardArtwork(div, card, lbl);
+      el.fmFxLayer.appendChild(div);
+      return div;
+    }
+
+    async function animarFusaoFm(materials, resultCard, targetZone) {
+      if (!el.fmFxLayer || !el.fmBrilho) return;
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+
+      const dest = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+      const handRect = el.handBar?.getBoundingClientRect();
+      const baseX = handRect ? handRect.left + handRect.width * 0.5 : innerWidth * 0.5;
+      const baseY = handRect ? handRect.top + handRect.height * 0.5 : innerHeight * 0.85;
+
+      el.fmBrilho.style.left = `${dest.x}px`;
+      el.fmBrilho.style.top = `${dest.y}px`;
+
+      const nodes = materials.map((card, i) =>
+        criarCartaFm(card, baseX + (i - (materials.length - 1) / 2) * 76, baseY, "selecionada")
+      );
+
+      for (const n of nodes) {
+        tocarSfx("fusionStep");
+        requestAnimationFrame(() => {
+          n.style.left = `${dest.x}px`;
+          n.style.top = `${dest.y}px`;
+          n.style.transform = "translate(-50%, -50%) scale(1.1)";
+        });
+        await esperar(180);
+      }
+
+      await esperar(260);
+      tocarSfx("fusionFlash");
+      el.fmBrilho.classList.add("ativo");
+      await esperar(300);
+      nodes.forEach((n) => (n.style.opacity = "0"));
+
+      if (resultCard) {
+        const nova = criarCartaFm(resultCard, dest.x, dest.y, "resultado");
+        await esperar(50);
+        nova.classList.add("revelada");
+      }
+      el.fmBrilho.classList.remove("ativo");
+      await esperar(520);
+      limparCamadaFm();
+    }
+
+    function getFusionIndices() {
+      return Array.isArray(state.fusionSelection)
+        ? state.fusionSelection.filter((i) => typeof i === "number" && i >= 0 && i < state.hand.length)
+        : [];
+    }
+
+    function clearFusionSelection() {
+      if (typeof engine.finishFusionMode === "function") engine.finishFusionMode();
+      else {
+        state.fusionSelection = [];
+        state.fusionModeActive = false;
+      }
+    }
+
+    function toggleFusionOnClick(idx) {
+      if (!Array.isArray(state.fusionSelection)) state.fusionSelection = [];
+      state.fusionModeActive = true;
+      state.pendingPlacement = null;
+      state.selectedHand = idx;
+
+      if (typeof engine.toggleFusionCard === "function") {
+        engine.toggleFusionCard(idx);
+        state.fusionModeActive = true;
+        state.selectedHand = idx;
+      } else {
+        const pos = state.fusionSelection.indexOf(idx);
+        if (pos >= 0) state.fusionSelection.splice(pos, 1);
+        else state.fusionSelection.push(idx);
+      }
+    }
+
+    function selectNormalSummonMode(idx, mode) {
+      clearFusionSelection();
+      state.selectedHand = idx;
+      state.pendingPlacement = { handIdx: idx, mode };
+      if (typeof engine.preparePlacement === "function") {
+        engine.preparePlacement(idx, mode);
+        clearFusionSelection();
+        state.selectedHand = idx;
+        state.pendingPlacement = { handIdx: idx, mode };
+      }
+    }
+
+    function discardSingleHandCard(idx) {
+      if (state.duelEnded || ui.animatingFm) return false;
+      if (typeof idx !== "number" || idx < 0 || idx >= state.hand.length) return false;
+
+      const removed = state.hand.splice(idx, 1)[0];
+      if (!removed) return false;
+
+      pushCardToPlayerGy(removed);
+      if (Array.isArray(state.fusionSelection)) {
+        state.fusionSelection = state.fusionSelection
+          .filter((i) => i !== idx)
+          .map((i) => (i > idx ? i - 1 : i));
+      }
+      if (state.selectedHand === idx) state.selectedHand = null;
+      else if (typeof state.selectedHand === "number" && state.selectedHand > idx) state.selectedHand -= 1;
+      if (state.pendingPlacement?.handIdx === idx) state.pendingPlacement = null;
+
+      tocarSfx("click");
+      state.lastEvent = { message: `${getCardName(removed)} descartada para o cemitério.` };
+      renderAll();
+      return true;
+    }
+
+    // =====================================================================
+    // MECÂNICA DE FUSÃO E DESCARTE:
+    // - Se houver fusão válida: envia APENAS os 2 materiais da fusão ao GY e
+    //   invoca o resultado na zona MON escolhida.
+    // - Se NÃO houver fusão válida: envia APENAS a carta ativa/selecionada
+    //   para o GY (nunca todas as cartas da mão) e permite continuar jogando.
+    // =====================================================================
+    function executeHandFusionAction(zone, fallbackHandIdx = null) {
+      if (state.duelEnded || ui.animatingFm) return false;
+      if (!zone || !zone.startsWith("player-m-") || state.field[zone]) return false;
+
+      const selectedIndices = getFusionIndices();
+      const pair = findFusionPairInIndices(selectedIndices);
+
+      if (pair) {
+        const materials = [pair.cardA, pair.cardB];
+        const fusionResult = pair.result;
+
+        // Remove apenas os 2 índices que compuseram a fusão (maior primeiro)
+        const pairIndicesDesc = [pair.idxA, pair.idxB].sort((a, b) => b - a);
+        for (const idx of pairIndicesDesc) {
+          const removed = state.hand.splice(idx, 1)[0];
+          if (removed) pushCardToPlayerGy(removed);
+        }
+
+        clearFusionSelection();
+        state.selectedHand = null;
+        state.pendingPlacement = null;
+        state.playedCardThisTurn = true;
+
+        state.field[zone] = {
+          card: fusionResult,
+          position: "ATK",
+          faceDown: false,
+          attackedThisTurn: false,
+          summonedTurn: ui.turnCounter
+        };
+        state.lastEvent = {
+          message: `Fusão concluída: ${getCardName(pair.cardA)} + ${getCardName(pair.cardB)} → ${getCardName(fusionResult)}!`
+        };
+        ui.animatingFm = true;
+        renderAll();
+        animarFusaoFm(materials, fusionResult, zone).finally(() => {
+          ui.animatingFm = false;
+          renderAll();
+        });
+        return true;
+      }
+
+      // Sem fusão válida: descarta apenas a carta clicada/selecionada (nunca todas da mão)
+      const targetIdx = typeof fallbackHandIdx === "number" && fallbackHandIdx >= 0 && fallbackHandIdx < state.hand.length
+        ? fallbackHandIdx
+        : (selectedIndices.length > 0 ? selectedIndices[selectedIndices.length - 1] : state.selectedHand);
+
+      if (typeof targetIdx === "number" && targetIdx >= 0 && targetIdx < state.hand.length) {
+        const discarded = state.hand.splice(targetIdx, 1)[0];
+        if (discarded) pushCardToPlayerGy(discarded);
+        if (Array.isArray(state.fusionSelection)) {
+          state.fusionSelection = state.fusionSelection
+            .filter((i) => i !== targetIdx)
+            .map((i) => (i > targetIdx ? i - 1 : i));
+        }
+        state.selectedHand = null;
+        state.pendingPlacement = null;
+        tocarSfx("click");
+        state.lastEvent = {
+          message: `Sem fusão válida: apenas ${getCardName(discarded)} foi descartada para o GY.`
+        };
+        renderAll();
+        return true;
+      }
+
+      return false;
+    }
+
+    if (typeof engine.placeCard === "function" && !engine.__fusionFmWrapped) {
+      engine.__fusionFmWrapped = true;
+      const origPlace = engine.placeCard.bind(engine);
+
+      engine.placeCard = function (handIdx, zone, mode = null) {
+        if (ui.animatingFm) return false;
+
+        const selectedFusion = getFusionIndices();
+        const isMultiFusion =
+          Boolean(state.fusionModeActive) &&
+          selectedFusion.length >= 2 &&
+          !state.pendingPlacement &&
+          String(zone || "").startsWith("player-m-");
+
+        if (isMultiFusion) {
+          return executeHandFusionAction(zone, handIdx);
+        }
+
+        const effectiveMode = mode ?? state.pendingPlacement?.mode ?? null;
+        const ok = effectiveMode ? origPlace(handIdx, zone, effectiveMode) : origPlace(handIdx, zone);
+        if (ok) tocarSfx("summon");
+        return ok;
+      };
+    }
+
+    let lossRedirectTimer = null;
+    function verificarFimDeDuelo() {
+      if (!state.duelEnded) return;
+      pararMusicaDuelo();
+      const won = state.enemyLp <= 0 && state.playerLp > 0;
+      if (!ui.endSoundPlayed) {
+        ui.endSoundPlayed = true;
+        tocarSfx(won ? "victory" : "defeat");
+      }
+
+      if (won) {
+        openVictoryScreen();
+      } else if (!lossRedirectTimer) {
+        lossRedirectTimer = setTimeout(() => {
+          window.location.href = getLossRedirectUrl();
+        }, 2200);
+      }
+    }
+
+    function showLpPopup(delta, kind) {
+      if (!el.centerLpPopup) return;
+      el.centerLpPopup.textContent = `${delta > 0 ? "+" : ""}${delta}`;
+      el.centerLpPopup.classList.remove("damage", "heal", "show");
+      el.centerLpPopup.classList.add(kind);
+      void el.centerLpPopup.offsetWidth;
+      el.centerLpPopup.classList.add("show");
+      clearTimeout(ui.popupTimer);
+      ui.popupTimer = setTimeout(() => el.centerLpPopup.classList.remove("show"), 1200);
+    }
+
+    function updateLpBars() {
+      const pLp = Math.max(0, ui.displayedPlayerLp);
+      const eLp = Math.max(0, ui.displayedEnemyLp);
+      el.playerLp.textContent = Math.round(pLp);
+      el.enemyLp.textContent = Math.round(eLp);
+      el.playerHpFill.style.width = `${Math.max(0, Math.min(100, (pLp / (state.playerMaxLp || 8000)) * 100))}%`;
+      el.enemyHpFill.style.width = `${Math.max(0, Math.min(100, (eLp / (state.enemyMaxLp || 8000)) * 100))}%`;
+    }
+
+    function syncLpAnimation() {
+      const fb = state.lpFeedback;
+      if (fb && fb.seq !== ui.lastLpSeq) {
+        ui.lastLpSeq = fb.seq;
+        showLpPopup(fb.delta, fb.kind);
+        if (fb.kind === "damage") {
+          const box = fb.target === "enemy" ? el.enemyProfileCard : el.playerProfileCard;
+          box?.classList.remove("shake");
+          void box?.offsetWidth;
+          box?.classList.add("shake");
+        }
+      }
+
+      const targetP = Math.max(0, state.playerLp);
+      const targetE = Math.max(0, state.enemyLp);
+      cancelAnimationFrame(ui.lpAnimRaf);
+
+      const step = () => {
+        ui.displayedPlayerLp = Math.abs(targetP - ui.displayedPlayerLp) < 1 ? targetP : ui.displayedPlayerLp + (targetP - ui.displayedPlayerLp) * 0.14;
+        ui.displayedEnemyLp = Math.abs(targetE - ui.displayedEnemyLp) < 1 ? targetE : ui.displayedEnemyLp + (targetE - ui.displayedEnemyLp) * 0.14;
+        updateLpBars();
+        if (ui.displayedPlayerLp !== targetP || ui.displayedEnemyLp !== targetE) {
+          ui.lpAnimRaf = requestAnimationFrame(step);
+        }
+      };
+      step();
+    }
+
+    function setCimArt(card, fallbackTitle) {
+      el.cimArtBox.querySelectorAll("img").forEach((img) => img.remove());
+      el.cimArtFallback.style.display = "";
+      el.cimArtFallback.textContent = fallbackTitle || "Sem imagem";
+
+      const id = getCardId(card);
+      const cardCode = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
+      if (!id && !cardCode) return;
+
+      const paths = [];
+      if (id) {
+        for (const dir of IMG_DIRS) {
+          for (const ext of IMG_EXTS) paths.push(`${dir}/${id}.${ext}`);
+        }
+      }
+      if (cardCode) {
+        paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+      }
+
+      const img = document.createElement("img");
+      img.alt = fallbackTitle || "Carta";
+      let idx = 0;
+
+      const next = () => {
+        if (idx >= paths.length) {
+          img.remove();
+          el.cimArtFallback.style.display = "";
+          return;
+        }
+        img.src = paths[idx++];
+      };
+
+      img.addEventListener("load", () => {
+        el.cimArtFallback.style.display = "none";
+      });
+      img.addEventListener("error", next);
+      el.cimArtBox.prepend(img);
+      next();
+    }
+
+    function openCardInfo(cardOrId, opts = {}) {
+      if (!cardOrId) return;
+
+      let resolved = cardOrId;
+      if (typeof cardOrId === "number" || typeof cardOrId === "string") {
+        const idNum = parseNum(cardOrId);
+        resolved = ui.byIdMap.get(idNum) || { Id: idNum, Name: `Carta #${idNum}` };
+      } else {
+        const idNum = parseNum(getCardId(cardOrId));
+        if (idNum !== null && ui.byIdMap.has(idNum)) {
+          resolved = { ...ui.byIdMap.get(idNum), ...cardOrId };
+        }
+      }
+
+      const n = normalizeCard(resolved);
+      const id = getCardId(n);
+      const ptName = n.NamePt || n.NomePt || n.nome_pt || null;
+      const enName = getCardName(n);
+      el.cimTitle.textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
+
+      setCimArt(n, enName);
+
+      const kind = readKind(n);
+      const isMonster = kind === "MONSTER";
+      const attrNum = parseNum(n.Attribute ?? n.attribute);
+      const attrLabel = String(n.AttributeName || ATTRIBUTE_NAMES[attrNum] || (isMonster ? "TREVAS" : "")).toUpperCase();
+      const subtypeLabel = String(n.Race || n.MonsterType || n.SubType || (isMonster ? "GUERREIRO" : kind === "MAGIC" ? "MÁGICA" : "ARMADILHA")).toUpperCase();
+      const rarityLabel = String(n.Rarity || n.rarity || "SECRETA").toUpperCase();
+
+      const tags = [
+        `<span class="cim-tag">${isMonster ? "MONSTRO" : kind === "MAGIC" ? "MÁGICA" : "ARMADILHA"}</span>`
+      ];
+      if (isMonster && attrLabel) {
+        const attrClass = attrLabel === "TREVAS" ? "attr-dark" : attrLabel === "LUZ" ? "attr-light" : "";
+        tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
+      }
+      if (subtypeLabel) tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
+      tags.push(`<span class="cim-tag rarity">${rarityLabel}</span>`);
+      el.cimTags.innerHTML = tags.join("");
+
+      if (isMonster) {
+        const level = Math.max(1, Math.min(12, parseNum(n.Level ?? n.Stars ?? n.level) || 4));
+        el.cimStarsRow.style.display = "flex";
+        el.cimStarsRow.innerHTML = `<span class="cim-stars">${"★".repeat(level)}</span><span>Nível ${level}</span>`;
+
+        const gsCodes = [parseNum(n.GuardianStarA), parseNum(n.GuardianStarB)].filter((g) => g && GUARDIAN_STAR_INFO[g]);
+        if (gsCodes.length) {
+          el.cimGsRow.style.display = "flex";
+          el.cimGsRow.innerHTML = gsCodes.map((code) => {
+            const gs = GUARDIAN_STAR_INFO[code];
+            return `
+              <div class="cim-gs-pill">
+                <span class="cim-gs-icon">${gs.icon}</span>
+                <div>
+                  <span class="cim-gs-label">GUARDIAN STAR</span>
+                  <span class="cim-gs-val">${gs.name}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          el.cimGsRow.style.display = "none";
+          el.cimGsRow.innerHTML = "";
+        }
+      } else {
+        el.cimStarsRow.style.display = "none";
+        el.cimGsRow.style.display = "none";
+      }
+
+      el.cimDesc.textContent = String(
+        n.DescriptionPt || n.Descricao || n.Description || n.description || "Sem descrição disponível."
+      ).replace(/\r\n/g, "\n").trim();
+
+      if (isMonster) {
+        el.cimAtkDef.style.display = "flex";
+        el.cimAtkDef.innerHTML = `
+          <span>ATK <strong class="cim-atk-val">${readAtk(n)}</strong></span>
+          <span>DEF <strong class="cim-def-val">${readDef(n)}</strong></span>
+        `;
+      } else {
+        el.cimAtkDef.style.display = "none";
+      }
+
+      const statusLabel = String(opts.statusLabel || "ILIMITADA").toUpperCase();
+      const qty = opts.qty ?? getChestCardCount(id);
+      el.cimFooterBadges.innerHTML = `
+        <span class="cim-status-badge">${statusLabel}</span>
+        ${qty > 0 ? `<span class="cim-qty-badge">x${qty}</span>` : ""}
+      `;
+
+      el.cimBackdrop.classList.add("open");
+    }
+
+    function closeCardInfoModal() {
+      el.cimBackdrop?.classList.remove("open");
+    }
+
+    window.CardInfoModal = {
+      open: openCardInfo,
+      close: closeCardInfoModal
+    };
+    window.abrirInfoCarta = openCardInfo;
+
+    el.cimCloseBtn.addEventListener("click", () => {
+      tocarSfx("click");
+      closeCardInfoModal();
+    });
+    el.cimBackdrop.addEventListener("click", (e) => {
+      if (e.target === el.cimBackdrop) closeCardInfoModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.cimBackdrop.classList.contains("open")) {
+        closeCardInfoModal();
+      }
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      const target = e.target.closest("[data-card-id], [data-id]");
+      if (!target) return;
+      const rawId = target.getAttribute("data-card-id") || target.getAttribute("data-id");
+      const idNum = parseNum(rawId);
+      if (!idNum) return;
+      e.preventDefault();
+      const qtyAttr = parseNum(target.getAttribute("data-qty"));
+      openCardInfo(idNum, qtyAttr ? { qty: qtyAttr } : {});
+    });
+
+    function openGraveyardModal(side = "player") {
+      const list = Array.isArray(side === "enemy" ? state.enemyGy : state.playerGy)
+        ? (side === "enemy" ? state.enemyGy : state.playerGy)
+        : [];
+      el.gyModalTitle.textContent = `Cemitério — ${side === "enemy" ? "Oponente" : "Jogador"} (${list.length})`;
+      el.gyModalList.innerHTML = "";
+      if (!list.length) {
+        el.gyModalList.innerHTML = `<p class="modal-text">Nenhuma carta no cemitério.</p>`;
+      } else {
+        list.forEach((c, idx) => {
+          const n = normalizeCard(c);
+          const row = document.createElement("div");
+          row.className = "gy-item";
+
+          const orderEl = document.createElement("span");
+          orderEl.className = "gy-order";
+          orderEl.textContent = `#${idx + 1}`;
+
+          const thumbEl = document.createElement("div");
+          thumbEl.className = "gy-thumb";
+          const thumbFb = document.createElement("div");
+          thumbFb.className = "gy-thumb-fallback";
+          thumbFb.textContent = getCardName(n);
+          thumbEl.appendChild(thumbFb);
+          attachCardArtwork(thumbEl, n, thumbFb);
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "gy-meta";
+          metaEl.innerHTML = `
+            <div class="gy-name">${getCardName(n)}</div>
+            <div class="gy-sub">${readKind(n)} · ATK ${readAtk(n)} / DEF ${readDef(n)}</div>
+          `;
+
+          const infoBtn = document.createElement("button");
+          infoBtn.type = "button";
+          infoBtn.className = "gy-info-btn";
+          infoBtn.textContent = "i";
+          infoBtn.title = "Informações da carta";
+          infoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            tocarSfx("click");
+            openCardInfo(n);
+          });
+
+          row.append(orderEl, thumbEl, metaEl, infoBtn);
+          row.addEventListener("click", () => {
+            tocarSfx("click");
+            openCardInfo(n);
+          });
+          el.gyModalList.appendChild(row);
+        });
+      }
+      el.gyModal.classList.add("open");
+    }
+
+    function updateAttackArrow(targetPoint = null) {
+      const activeZone = ui.dragAttackFrom || state.selectedAttackerZone;
+      if (!activeZone || state.duelEnded || ui.turnCounter === 1 || state.activeSide !== "player") {
+        return el.attackArrowSvg.classList.remove("active");
+      }
+      const start = getCenter(getSlotByZone(activeZone));
+      const end = targetPoint || ui.pointerPos;
+      if (!start || !end) return el.attackArrowSvg.classList.remove("active");
+      el.attackArrowLine.setAttribute("x1", start.x);
+      el.attackArrowLine.setAttribute("y1", start.y);
+      el.attackArrowLine.setAttribute("x2", end.x);
+      el.attackArrowLine.setAttribute("y2", end.y);
+      el.attackArrowSvg.classList.add("active");
+    }
+
+    function renderAvatar(frameEl, badgeEl, url, fallbackText) {
+      if (!frameEl) return;
+      frameEl.innerHTML = "";
+      if (url) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = fallbackText;
+        img.addEventListener("error", () => {
+          img.remove();
+          frameEl.prepend(Object.assign(document.createElement("span"), { textContent: fallbackText }));
+        });
+        frameEl.prepend(img);
+      } else {
+        frameEl.prepend(Object.assign(document.createElement("span"), { textContent: fallbackText }));
+      }
+      if (badgeEl) frameEl.appendChild(badgeEl);
+    }
+
+    function applyProfiles() {
+      const merged = readSavedProfiles();
+      if (engine.profiles) {
+        engine.profiles.account = { ...(engine.profiles.account || {}), ...merged.account };
+        engine.profiles.opponent = { ...(engine.profiles.opponent || {}), ...merged.opponent };
+      }
+      const { account, opponent } = merged;
+      el.playerNameLabel.textContent = String(account.name).toUpperCase();
+      el.playerLevelBadge.textContent = String(account.level ?? 19);
+      renderAvatar(el.playerAvatar, el.playerLevelBadge, account.avatar, "FOTO");
+      el.enemyNameLabel.textContent = String(opponent.name).toUpperCase();
+      el.enemyLevelBadge.textContent = String(opponent.level ?? 7);
+      renderAvatar(el.enemyAvatar, el.enemyLevelBadge, opponent.avatar, "FOTO");
+    }
+
+    function renderHud() {
+      const currentTurn = Number(ui.turnCounter) || 1;
+      el.phaseFullText.innerHTML = `DUEL PHASE - <span id="turnLabel">TURNO ${currentTurn}</span>`;
+      el.turnOwnerLabel.textContent = state.duelEnded ? "Duelo encerrado" : state.activeSide === "enemy" ? "Turno do Oponente" : "Turno do Jogador";
+      if (el.duelLog) {
+        const fCount = getFusionIndices().length;
+        el.duelLog.textContent = fCount > 0
+          ? `Fusão: ${fCount} carta(s) na seleção — clique em MON para fundir ou escolha ⚔ / 🛡 / 🗑.`
+          : (state.lastEvent?.message || "");
+      }
+      syncLpAnimation();
+
+      const pGyLen = Array.isArray(state.playerGy) ? state.playerGy.length : state.playerGy;
+      const eGyLen = Array.isArray(state.enemyGy) ? state.enemyGy.length : state.enemyGy;
+      el.enemyDeckCount.textContent = state.enemyDeck;
+      el.enemyGyCount.textContent = eGyLen;
+      el.playerDeckCount.textContent = state.deck.length;
+      el.playerGyCount.textContent = pGyLen;
+      el.playerGySlot.classList.toggle("has-gy-cards", pGyLen > 0);
+      el.enemyGySlot.classList.toggle("has-gy-cards", eGyLen > 0);
+
+      el.enemyHandPeek.innerHTML = "";
+      for (let i = 0; i < state.enemyHand; i++) {
+        el.enemyHandPeek.appendChild(Object.assign(document.createElement("div"), { className: "peek-card" }));
+      }
+    }
+
+    function buildPopover(card, idx) {
+      const pop = document.createElement("div");
+      pop.className = "card-action-popover";
+      const kind = readKind(card);
+
+      const addBtn = (label, title, active, fn, extraClass = "") => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `act-icon-btn ${extraClass}`.trim() + (active ? " active" : "");
+        b.textContent = label;
+        b.title = title;
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          fn();
+        });
+        pop.appendChild(b);
+      };
+
+      if (kind === "MONSTER") {
+        addBtn("⚔", "Invocar em ATK", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ATK", () => {
+          selectNormalSummonMode(idx, "ATK"); tocarSfx("click"); renderAll();
+        });
+        addBtn("🛡", "Invocar em DEF", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "DEF", () => {
+          selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
+        });
+      } else {
+        addBtn("⬇", "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
+          selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
+        });
+        if (kind === "MAGIC") {
+          addBtn("⚡", "Ativar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
+            selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
+          });
+        }
+      }
+
+      const inFusion = getFusionIndices().includes(idx);
+      addBtn("F", inFusion ? "Remover da fusão" : "Selecionar para fusão", inFusion, () => {
+        toggleFusionOnClick(idx); tocarSfx("click"); renderAll();
+      });
+      addBtn("🗑", "Descartar esta carta para o GY", false, () => {
+        discardSingleHandCard(idx);
+      });
+      addBtn("i", "Informações", false, () => {
+        tocarSfx("click"); openCardInfo(card);
+      }, "info-btn");
+      return pop;
+    }
+
+    function renderHand() {
+      el.handBar.innerHTML = "";
+      const fusionList = getFusionIndices();
+
+      state.hand.forEach((raw, idx) => {
+        const card = normalizeCard(raw);
+        const fPos = fusionList.indexOf(idx);
+        const isFusion = fPos !== -1;
+
+        const wrap = document.createElement("div");
+        wrap.className = "hand-card-wrap";
+        if (!state.duelEnded && state.selectedHand === idx) wrap.appendChild(buildPopover(card, idx));
+
+        const div = document.createElement("div");
+        div.className = "hand-card" + (state.selectedHand === idx ? " selected" : "") + (isFusion ? " fusion-queued" : "");
+        div.draggable = !state.duelEnded && !ui.animatingFm;
+        const cid = getCardId(card);
+        if (cid !== null && cid !== undefined) div.dataset.cardId = String(cid);
+
+        if (isFusion) {
+          div.innerHTML += `<span class="fusion-order-tag">F${fPos + 1}</span>`;
+        }
+
+        const fb = document.createElement("div");
+        fb.className = "hand-card-fallback";
+        fb.innerHTML = `<div class="hand-card-name">${getCardName(card)}</div>`;
+        div.appendChild(fb);
+        attachCardArtwork(div, card, fb);
+
+        div.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.duelEnded || ui.animatingFm) return;
+          tocarSfx("click");
+          toggleFusionOnClick(idx);
+          renderAll();
+        });
+
+        div.addEventListener("dragstart", (e) => {
+          if (state.duelEnded || ui.animatingFm) return;
+          state.selectedHand = idx;
+          state.selectedAttackerZone = null;
+          e.dataTransfer.setData("text/plain", `hand:${idx}`);
+        });
+
+        wrap.appendChild(div);
+        el.handBar.appendChild(wrap);
+      });
+    }
+
+    function renderField() {
+      const fusionList = getFusionIndices();
+      const hasMultiFusion = fusionList.length >= 2 && !state.pendingPlacement;
+      const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+      const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
+      const pendingIsST = pendingCard ? readKind(pendingCard) !== "MONSTER" : false;
+
+      el.slots.forEach((slot) => {
+        const z = slot.dataset.zone;
+        const hint = slot.querySelector(".slot-hint")?.textContent || "SLOT";
+        slot.innerHTML = `<span class="slot-hint">${hint}</span>`;
+        slot.classList.remove("occupied", "attacker-selected", "attack-target", "valid-drop");
+
+        const item = state.field[z];
+        const canDrop = !state.duelEnded && !ui.animatingFm && !item &&
+          (hasMultiFusion ? z.startsWith("player-m-") : pendingCard && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
+        if (canDrop) slot.classList.add("valid-drop");
+        if (!item) return;
+
+        const fieldCard = normalizeCard(item.card);
+        slot.classList.add("occupied");
+        if (state.selectedAttackerZone === z) slot.classList.add("attacker-selected");
+        if (state.selectedAttackerZone && z.startsWith("enemy-m-")) slot.classList.add("attack-target");
+
+        const pc = document.createElement("div");
+        pc.className = "placed-card" + (z.includes("-m-") && item.position === "DEF" ? " def-rotated" : "");
+        pc.draggable = !state.duelEnded && !ui.animatingFm && state.activeSide === "player" && z.startsWith("player-m-") && item.position === "ATK" && !item.attackedThisTurn && ui.turnCounter > 1;
+        const cid = getCardId(fieldCard);
+        if (cid !== null && cid !== undefined && !item.faceDown) pc.dataset.cardId = String(cid);
+
+        pc.addEventListener("dragstart", (e) => {
+          if (!pc.draggable) return;
+          clearFusionSelection();
+          state.selectedHand = null;
+          state.pendingPlacement = null;
+          ui.dragAttackFrom = z;
+          state.selectedAttackerZone = z;
+          e.dataTransfer.setData("text/plain", `attack:${z}`);
+          updateAttackArrow({ x: e.clientX, y: e.clientY });
+        });
+        pc.addEventListener("dragend", () => {
+          ui.dragAttackFrom = null;
+          updateAttackArrow();
+        });
+
+        if (z.startsWith("player-m-")) {
+          const bar = document.createElement("div");
+          bar.className = "field-pos-icons";
+
+          const atkBtn = Object.assign(document.createElement("button"), {
+            type: "button",
+            className: "pos-icon-btn" + (item.position === "ATK" ? " active-atk" : ""),
+            textContent: "⚔",
+            title: "Modo ATK / Atacar"
+          });
+          atkBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (state.duelEnded || ui.animatingFm) return;
+            clearFusionSelection();
+            state.selectedHand = null;
+            state.pendingPlacement = null;
+            if (item.position !== "ATK") {
+              if (engine.setMonsterPosition(z, "ATK")) tocarSfx("summon");
+            } else {
+              engine.selectAttacker(z); tocarSfx("click");
+            }
+            renderAll();
+          });
+
+          const defBtn = Object.assign(document.createElement("button"), {
+            type: "button",
+            className: "pos-icon-btn" + (item.position === "DEF" ? " active-def" : ""),
+            textContent: "🛡",
+            title: "Modo DEF",
+            disabled: Boolean(item.attackedThisTurn)
+          });
+          defBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (state.duelEnded || ui.animatingFm) return;
+            clearFusionSelection();
+            state.selectedHand = null;
+            state.pendingPlacement = null;
+            if (engine.setMonsterPosition(z, "DEF")) tocarSfx("summon");
+            renderAll();
+          });
+
+          const infoBtn = Object.assign(document.createElement("button"), {
+            type: "button",
+            className: "pos-icon-btn info-btn",
+            textContent: "i",
+            title: "Informações da carta"
+          });
+          infoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            tocarSfx("click");
+            openCardInfo(fieldCard);
+          });
+
+          bar.append(atkBtn, defBtn, infoBtn);
+          slot.appendChild(bar);
+        }
+
+        if (item.faceDown) {
+          attachBackImage(pc);
+        } else {
+          const fb = document.createElement("div");
+          fb.className = "card-fallback-layer";
+          fb.innerHTML = `<div class="placed-name">${getCardName(fieldCard)}</div>`;
+          const stats = document.createElement("div");
+          stats.className = "placed-stats";
+          stats.innerHTML = `
+            <div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
+            <div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
+          pc.append(fb, stats);
+          attachCardArtwork(pc, fieldCard, fb);
+        }
+
+        slot.appendChild(pc);
+      });
+    }
+
+    function renderAll() {
+      renderHud();
+      renderHand();
+      renderField();
+      updateAttackArrow();
+      verificarFimDeDuelo();
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".hand-card-wrap, .slot, .card-action-popover")) {
+        let changed = false;
+        if (state.selectedHand !== null || state.pendingPlacement !== null) {
+          state.selectedHand = null; state.pendingPlacement = null; changed = true;
+        }
+        if (state.selectedAttackerZone) {
+          engine.clearAttackSelection(); changed = true;
+        }
+        if (changed) renderAll();
+      }
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      ui.pointerPos = { x: e.clientX, y: e.clientY };
+      if (state.selectedAttackerZone || ui.dragAttackFrom) updateAttackArrow({ x: e.clientX, y: e.clientY });
+    });
+
+    el.slots.forEach((slot) => {
+      const z = slot.dataset.zone;
+      slot.addEventListener("click", () => {
+        if (state.duelEnded || ui.animatingFm) return;
+        const existing = state.field[z];
+
+        if (state.selectedAttackerZone && z.startsWith("enemy-m-")) {
+          if (engine.attack(z)) tocarSfx("attack");
+          renderAll();
+          return;
+        }
+
+        if (state.selectedAttackerZone && z.startsWith("player-")) {
+          engine.clearAttackSelection(); tocarSfx("click"); renderAll(); return;
+        }
+
+        const fusionList = getFusionIndices();
+        const hasMultiFusion = fusionList.length >= 2 && !state.pendingPlacement;
+        if (hasMultiFusion && z.startsWith("player-m-") && !existing) {
+          executeHandFusionAction(z);
+          return;
+        }
+
+        const handIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+        if (handIdx !== null && handIdx !== undefined && z.startsWith("player-") && !existing) {
+          engine.placeCard(handIdx, z, state.pendingPlacement?.mode ?? null);
+          if (!ui.animatingFm) renderAll();
+          return;
+        }
+
+        if (existing && z.startsWith("player-m-")) {
+          clearFusionSelection();
+          state.selectedHand = null;
+          state.pendingPlacement = null;
+          engine.selectAttacker(z);
+          tocarSfx("click");
+          renderAll();
+        }
+      });
+
+      slot.addEventListener("dragover", (e) => {
+        if (state.duelEnded || ui.animatingFm) return;
+        if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) || (z.startsWith("player-") && !state.field[z])) {
+          e.preventDefault(); slot.classList.add("drag-over");
+        }
+      });
+      slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+      slot.addEventListener("drop", (e) => {
+        e.preventDefault(); slot.classList.remove("drag-over");
+        if (state.duelEnded || ui.animatingFm) return;
+        const payload = e.dataTransfer.getData("text/plain") || "";
+        if ((payload.startsWith("attack:") || ui.dragAttackFrom) && z.startsWith("enemy-m-")) {
+          const atkZone = ui.dragAttackFrom || payload.replace("attack:", "");
+          ui.dragAttackFrom = null;
+          if (engine.attack(z, atkZone)) tocarSfx("attack");
+          renderAll(); return;
+        }
+        const fusionList = getFusionIndices();
+        const hasMultiFusion = fusionList.length >= 2 && !state.pendingPlacement;
+        if (hasMultiFusion && z.startsWith("player-m-") && !state.field[z]) {
+          executeHandFusionAction(z);
+          return;
+        }
+        const idx = Number(payload.replace("hand:", ""));
+        if (!Number.isNaN(idx) && z.startsWith("player-") && !state.field[z]) {
+          engine.placeCard(idx, z, state.pendingPlacement?.mode ?? null);
+          if (!ui.animatingFm) renderAll();
+        }
+      });
+    });
+
+    el.playerGySlot.addEventListener("click", (e) => { e.stopPropagation(); tocarSfx("click"); openGraveyardModal("player"); });
+    el.enemyGySlot.addEventListener("click", (e) => { e.stopPropagation(); tocarSfx("click"); openGraveyardModal("enemy"); });
+    el.closeGyModalBtn.addEventListener("click", () => { tocarSfx("click"); el.gyModal.classList.remove("open"); });
+
+    el.playerDeckSlot.addEventListener("click", () => {
+      if (!state.duelEnded && !ui.animatingFm && engine.drawCard()) { tocarSfx("draw"); renderAll(); }
+    });
+    el.endTurnBtn.addEventListener("click", () => {
+      if (!ui.animatingFm && engine.endTurn()) {
+        syncTurnCounterOnPass();
+        tocarSfx("draw");
+        renderAll();
+      }
+    });
+    el.surrenderBtn.addEventListener("click", () => { if (!state.duelEnded) { tocarSfx("click"); el.surrenderModal.classList.add("open"); } });
+    el.cancelSurrenderBtn.addEventListener("click", () => { tocarSfx("click"); el.surrenderModal.classList.remove("open"); });
+    el.confirmSurrenderBtn.addEventListener("click", () => { el.surrenderModal.classList.remove("open"); if (engine.surrender()) renderAll(); });
+
+    el.duelAgainBtn.addEventListener("click", () => {
+      tocarSfx("click");
+      restartDuelMatch();
+    });
+
+    el.backToModeBtn.addEventListener("click", () => {
+      tocarSfx("click");
+      window.location.href = getBackUrlForResult(true);
+    });
+
+    el.musicBtn.addEventListener("click", () => {
+      const ativo = audio ? audio.setMusicEnabled(!audio.isMusicEnabled(), state.duelEnded) : false;
+      el.musicBtn.classList.toggle("active", ativo);
+    });
+    el.sfxBtn.addEventListener("click", () => {
+      const ativo = audio ? audio.setSfxEnabled(!audio.isSfxEnabled()) : false;
+      el.sfxBtn.classList.toggle("active", ativo);
+      el.sfxBtn.textContent = ativo ? "🔊" : "🔇";
+    });
+    el.fsBtn.addEventListener("click", () => {
+      tocarSfx("click");
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    function getFallbackDragonThunderCards() {
+      return [
+        normalizeCard({ Id: 70781052, Name: "Petit Dragon", Type: 0, Attribute: 2, Level: 2, Attack: 600, Defense: 700, GuardianStarA: 6, GuardianStarB: 1 }),
+        normalizeCard({ Id: 38916461, Name: "Winged Dragon, Guardian of the Fortress #1", Type: 0, Attribute: 2, Level: 4, Attack: 1400, Defense: 1200, GuardianStarA: 4, GuardianStarB: 5 }),
+        normalizeCard({ Id: 31305911, Name: "Thunder Dragon", Type: 14, Attribute: 5, Level: 5, Attack: 1600, Defense: 1500, GuardianStarA: 3, GuardianStarB: 7 }),
+        normalizeCard({ Id: 44665365, Name: "Twin-Headed Thunder Dragon", Type: 14, Attribute: 5, Level: 7, Attack: 2800, Defense: 2100, GuardianStarA: 1, GuardianStarB: 4 })
+      ];
+    }
+
+    function buildDragonThunderPool(allCards = []) {
+      const filtered = allCards.map(normalizeCard).filter((card) => {
+        if (!card || readKind(card) !== "MONSTER") return false;
+        const typeStr = String(card.Type ?? card.type ?? "").toLowerCase();
+        const nameStr = getCardName(card).toLowerCase();
+        const isThunder = typeStr.includes("14") || typeStr.includes("thunder") || nameStr.includes("thunder");
+        const isDragon = typeStr.includes("0") || typeStr.includes("dragon") || nameStr.includes("dragon");
+        return isThunder || (isDragon && readAtk(card) <= 1600);
+      });
+      return filtered.length >= 2 ? filtered : getFallbackDragonThunderCards();
+    }
+
+    function resolveCardByIdOrObj(item, byIdMap) {
+      if (!item) return null;
+      if (typeof item === "object") {
+        const id = getCardId(item);
+        return normalizeCard(byIdMap.get(Number(id)) || item);
+      }
+      const found = byIdMap.get(Number(item));
+      return found ? normalizeCard(found) : normalizeCard({ Id: Number(item), Name: `Carta #${item}`, Attack: 1000, Defense: 1000, Type: 0 });
+    }
+
+    function applyDeck(allCards = [], fromJson = false) {
+      const normalizedAll = Array.isArray(allCards) ? allCards.map(normalizeCard) : [];
+      if (normalizedAll.length) {
+        ui.allCards = normalizedAll;
+        if (typeof engine.setCards === "function") engine.setCards(normalizedAll);
+      }
+      engine.initDuel();
+
+      state.field = {};
+      ui.turnCounter = 1;
+      state.turn = 1;
+      ui.endSoundPlayed = false;
+      ui.victoryAwarded = false;
+      ui.lastVictoryDrops = [];
+      if (lossRedirectTimer) {
+        clearTimeout(lossRedirectTimer);
+        lossRedirectTimer = null;
+      }
+      el.victoryScreen?.classList.remove("open");
+
+      ui.byIdMap = new Map();
+      for (const c of ui.allCards) {
+        const id = parseNum(c?.Id ?? c?.id);
+        if (id !== null) ui.byIdMap.set(id, c);
+      }
+      rebuildLocalFusionIndex(ui.allCards);
+
+      const match = readSavedMatch();
+      const playerDeckIds = Array.isArray(match?.playerDeck?.cards) && match.playerDeck.cards.length > 0
+        ? match.playerDeck.cards
+        : null;
+
+      if (playerDeckIds) {
+        state.deck = playerDeckIds
+          .map((id) => resolveCardByIdOrObj(id, ui.byIdMap))
+          .filter(Boolean)
+          .sort(() => Math.random() - 0.5);
+      } else {
+        const pool = buildDragonThunderPool(ui.allCards);
+        state.deck = Array.from({ length: 30 }, (_, i) => normalizeCard({ ...pool[i % pool.length] }));
+      }
+
+      const enemyDeckIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
+      if (enemyDeckIds.length > 0) {
+        state.enemyDeck = enemyDeckIds.length;
+      }
+
+      state.hand = [];
+      state.playerGy = [];
+      state.enemyGy = [];
+      clearFusionSelection();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.selectedAttackerZone = null;
+
+      for (let i = 0; i < 5 && state.deck.length > 0; i++) state.hand.push(state.deck.pop());
+
+      state.lastEvent = {
+        message: match?.opponent
+          ? `Duelo contra ${match.opponent.nome} (Tier ${match.opponent.tier || 1}) iniciado!`
+          : (fromJson
+            ? `cartamestre.json carregado (${normalizedAll.length} cartas · ${ui.loadedDbPath || "JSON"}).`
+            : `Sem acesso ao JSON (abra via servidor local, não por file://).`)
+      };
+    }
+
+    function restartDuelMatch() {
+      applyProfiles();
+      applyDeck(ui.allCards, ui.allCards.length > 0);
+      ui.displayedPlayerLp = state.playerLp;
+      ui.displayedEnemyLp = state.enemyLp;
+      renderAll();
+    }
+
+    async function bootDb() {
+      applyProfiles();
+      applyDeck([], false);
+      ui.displayedPlayerLp = state.playerLp;
+      ui.displayedEnemyLp = state.enemyLp;
+      renderAll();
+
+      for (const path of DB_CANDIDATES) {
+        try {
+          const res = await fetch(path, { cache: "no-store" });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const list = Array.isArray(json) ? json : json?.cards || json?.cartas || [];
+          if (list.length) {
+            ui.loadedDbPath = path;
+            applyDeck(list, true);
+            ui.displayedPlayerLp = state.playerLp;
+            ui.displayedEnemyLp = state.enemyLp;
+            renderAll();
+            break;
+          }
+        } catch {}
+      }
+    }
+
+    bootDb();
+  </script>
+</body>
+</html>

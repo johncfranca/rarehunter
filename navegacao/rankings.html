@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Rankings (Geral, Season & Clans)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DE RANKINGS                                        -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star text-sm"></i>
+                        <span>RANKINGS OFICIAIS</span>
+                    </h2>
+                    <p id="ranking-subtitle" class="text-[11px] text-slate-400">
+                        Score Geral (permanente), Score da Season e Top de Clans
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-star text-mystic-500 text-[11px]"></i>
+                    <span class="text-slate-400">Season:</span>
+                    <strong id="season-label-badge" class="text-slate-100 font-semibold">Season 01</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- SELETOR DE RANKING + BUSCA -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setRankingTab('GENERAL')" id="tab-GENERAL"
+                            class="px-4 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-infinity"></i>
+                            <span>Score Geral</span>
+                        </button>
+                        <button onclick="setRankingTab('SEASON')" id="tab-SEASON"
+                            class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-gold-400"></i>
+                            <span>Score da Season</span>
+                        </button>
+                        <button onclick="setRankingTab('CLANS')" id="tab-CLANS"
+                            class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-mystic-500"></i>
+                            <span>Top de Clans</span>
+                        </button>
+                    </div>
+
+                    <div class="relative w-full lg:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input id="ranking-search" type="text" oninput="renderRankingView()"
+                            placeholder="Buscar jogador, clan ou TAG..."
+                            class="w-full pl-9 pr-3 py-2 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 focus:outline-none text-xs text-slate-100 placeholder-slate-500 transition">
+                    </div>
+                </div>
+
+                <!-- Explicação clara da regra do ranking ativo -->
+                <div id="ranking-rule-banner" class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-2.5 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                    <span id="ranking-rule-text">
+                        <strong>Score Geral:</strong> histórico acumulado para manter a marca. Aqui o Top 1, 2 e 3 não recebem taça de premiação.
+                    </span>
+                    <a href="clan.html" class="text-gold-400 hover:text-gold-300 font-semibold inline-flex items-center gap-1 shrink-0">
+                        <span>Abrir Página de Clans</span>
+                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+            </section>
+
+            <!-- PÓDIO TOP 3 (EXIBIDO APENAS NA SEASON E NO TOP DE CLANS; OCULTO NO GERAL) -->
+            <section id="podium-section" class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 id="podium-title" class="font-display font-bold text-sm sm:text-base text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-xs"></i>
+                        <span>TOP 3 — TAÇAS DA SEASON</span>
+                    </h3>
+                    <span id="podium-reward-note" class="text-[11px] text-amber-300/90">
+                        1º, 2º e 3º recebem taça no topo do ranking
+                    </span>
+                </div>
+
+                <div id="podium-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+            <!-- TABELA COMPLETA DO RANKING -->
+            <section class="relic-card rounded-2xl overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+                    <h3 id="list-heading" class="font-display font-bold text-sm text-slate-100">
+                        Classificação Completa
+                    </h3>
+                    <span id="list-count" class="text-xs font-mono text-slate-400">0 posições</span>
+                </div>
+
+                <div id="ranking-rows" class="divide-y divide-slate-800/70">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const CLANS_STORAGE_KEY = 'ygo_rh_clans_state_v1';
+
+        const SEASON_INFO = {
+            name: 'Season 01 • Relíquias do Nilo',
+            trophiesByRank: {
+                1: { label: 'Taça de Ouro', icon: 'fa-trophy', color: 'text-amber-300', bg: 'bg-amber-500/15 border-amber-400/50', rewardText: 'Taça 1º Lugar' },
+                2: { label: 'Taça de Prata', icon: 'fa-trophy', color: 'text-slate-200', bg: 'bg-slate-400/15 border-slate-300/40', rewardText: 'Taça 2º Lugar' },
+                3: { label: 'Taça de Bronze', icon: 'fa-trophy', color: 'text-orange-300', bg: 'bg-orange-500/15 border-orange-400/40', rewardText: 'Taça 3º Lugar' }
+            }
+        };
+
+        const DEFAULT_CLANS_DATA = [
+            {
+                id: 'clan_farao',
+                name: 'Guardioes do Farao',
+                tag: 'GDF',
+                iconClass: 'fa-ankh',
+                avatarUrl: '../imagens/clans/gdf.png',
+                seasonStarsPool: 120,
+                internalTournament: {
+                    active: true,
+                    title: 'Copa Interna do Templo',
+                    prizeStars: 45,
+                    champion: 'KaibaCorp'
+                },
+                members: [
+                    { username: 'YugiRei', role: 'Líder', joinedAt: '2026-01-01', seasonPointsEarnedWhileMember: 1850 },
+                    { username: 'KaibaCorp', role: 'Vice-Líder', joinedAt: '2026-01-05', seasonPointsEarnedWhileMember: 1620 },
+                    { username: 'JoeyWheeler', role: 'Membro', joinedAt: '2026-02-10', seasonPointsEarnedWhileMember: 980 }
+                ]
+            },
+            {
+                id: 'clan_sombra',
+                name: 'Sacerdotes das Sombras',
+                tag: 'SDS',
+                iconClass: 'fa-moon',
+                avatarUrl: '../imagens/clans/sds.png',
+                seasonStarsPool: 90,
+                internalTournament: {
+                    active: true,
+                    title: 'Torneio Noturno das Ruínas',
+                    prizeStars: 30,
+                    champion: 'AtemSombra'
+                },
+                members: [
+                    { username: 'AtemSombra', role: 'Líder', joinedAt: '2026-01-02', seasonPointsEarnedWhileMember: 1540 },
+                    { username: 'MaiValentine', role: 'Membro', joinedAt: '2026-02-18', seasonPointsEarnedWhileMember: 1210 }
+                ]
+            },
+            {
+                id: 'clan_dragao',
+                name: 'Senhores do Dragao Branco',
+                tag: 'SDB',
+                iconClass: 'fa-dragon',
+                avatarUrl: '../imagens/clans/sdb.png',
+                seasonStarsPool: 75,
+                internalTournament: {
+                    active: false,
+                    title: 'Desafio dos Dragões',
+                    prizeStars: 25,
+                    champion: 'MokubaSeto'
+                },
+                members: [
+                    { username: 'MokubaSeto', role: 'Líder', joinedAt: '2026-01-10', seasonPointsEarnedWhileMember: 1320 },
+                    { username: 'RexRaptor', role: 'Membro', joinedAt: '2026-03-01', seasonPointsEarnedWhileMember: 740 }
+                ]
+            },
+            {
+                id: 'clan_exodia',
+                name: 'Ordem do Proibido',
+                tag: 'ODP',
+                iconClass: 'fa-eye',
+                avatarUrl: '../imagens/clans/odp.png',
+                seasonStarsPool: 50,
+                internalTournament: {
+                    active: false,
+                    title: 'Copa Selo Milenar',
+                    prizeStars: 20,
+                    champion: 'SolomonMuto'
+                },
+                members: [
+                    { username: 'SolomonMuto', role: 'Líder', joinedAt: '2026-01-15', seasonPointsEarnedWhileMember: 990 }
+                ]
+            }
+        ];
+
+        const PLAYERS_RANKING_SEED = [
+            { username: 'YugiRei', clanTag: 'GDF', generalScore: 28450, seasonScore: 4450 },
+            { username: 'KaibaCorp', clanTag: 'GDF', generalScore: 26900, seasonScore: 4120 },
+            { username: 'AtemSombra', clanTag: 'SDS', generalScore: 24300, seasonScore: 3780 },
+            { username: 'MaiValentine', clanTag: 'SDS', generalScore: 21150, seasonScore: 3190 },
+            { username: 'MokubaSeto', clanTag: 'SDB', generalScore: 18800, seasonScore: 2850 },
+            { username: 'JoeyWheeler', clanTag: 'GDF', generalScore: 17400, seasonScore: 2410 },
+            { username: 'SolomonMuto', clanTag: 'ODP', generalScore: 15200, seasonScore: 1960 },
+            { username: 'RexRaptor', clanTag: 'SDB', generalScore: 12950, seasonScore: 1540 }
+        ];
+
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let clansData = [];
+        let activeRankingTab = 'GENERAL';
+
+        function loadSessionAndClans() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+
+            document.getElementById('season-label-badge').textContent = SEASON_INFO.name;
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+
+            try {
+                const clansRaw = localStorage.getItem(CLANS_STORAGE_KEY);
+                if (clansRaw) {
+                    const parsed = JSON.parse(clansRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        clansData = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            clansData = structuredClone(DEFAULT_CLANS_DATA);
+            localStorage.setItem(CLANS_STORAGE_KEY, JSON.stringify(clansData));
+        }
+
+        function getClanSeasonPoints(clan) {
+            if (!Array.isArray(clan.members)) return 0;
+            return clan.members.reduce((sum, m) => sum + (Number(m.seasonPointsEarnedWhileMember) || 0), 0);
+        }
+
+        function getPlayerClanTag(username) {
+            for (const c of clansData) {
+                if ((c.members || []).some(m => m.username.toLowerCase() === username.toLowerCase())) {
+                    return c.tag;
+                }
+            }
+            return null;
+        }
+
+        function getPlayersList() {
+            const list = PLAYERS_RANKING_SEED.map(p => ({
+                ...p,
+                clanTag: getPlayerClanTag(p.username) || p.clanTag || null
+            }));
+
+            const hasCurrent = list.some(p => p.username.toLowerCase() === (currentUser.username || '').toLowerCase());
+            if (!hasCurrent && currentUser.username) {
+                list.push({
+                    username: currentUser.username,
+                    clanTag: getPlayerClanTag(currentUser.username),
+                    generalScore: Number(currentUser.score ?? 9999),
+                    seasonScore: Number(currentUser.seasonScore ?? 1250),
+                    isCurrentUser: true
+                });
+            }
+            return list;
+        }
+
+        function setRankingTab(tab) {
+            activeRankingTab = tab;
+            ['GENERAL', 'SEASON', 'CLANS'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'px-4 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition flex items-center gap-2';
+                } else {
+                    btn.className = 'px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-2';
+                }
+            });
+            renderRankingView();
+        }
+
+        function renderTrophyBadge(rank, awardsTrophy) {
+            if (!awardsTrophy || rank > 3) return '';
+            const t = SEASON_INFO.trophiesByRank[rank];
+            return `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${t.bg} ${t.color}">
+                    <i class="fa-solid ${t.icon}"></i>
+                    <span>${t.label}</span>
+                </span>
+            `;
+        }
+
+        function renderClanAvatarHtml(clan, sizeClass = 'w-11 h-11') {
+            return `
+                <div class="relative ${sizeClass} rounded-xl bg-obsidian-950 border border-gold-500/30 flex items-center justify-center overflow-hidden shrink-0">
+                    <i class="fa-solid ${clan.iconClass || 'fa-shield-halved'} text-gold-400 text-base"></i>
+                    <img src="${clan.avatarUrl || ''}" alt="${clan.name}"
+                         onload="this.classList.remove('hidden')"
+                         onerror="this.classList.add('hidden')"
+                         class="hidden absolute inset-0 w-full h-full object-cover">
+                </div>
+            `;
+        }
+
+        function renderPodium(items, mode) {
+            const podiumSection = document.getElementById('podium-section');
+            const podiumGrid = document.getElementById('podium-grid');
+
+            // No Score Geral NÃO há taça nem premiação no topo
+            if (mode === 'GENERAL') {
+                podiumSection.classList.add('hidden');
+                podiumGrid.innerHTML = '';
+                return;
+            }
+
+            podiumSection.classList.remove('hidden');
+            document.getElementById('podium-title').innerHTML = mode === 'CLANS'
+                ? '<i class="fa-solid fa-trophy text-xs"></i><span>TOP 3 CLANS — TAÇAS DA SEASON</span>'
+                : '<i class="fa-solid fa-trophy text-xs"></i><span>TOP 3 JOGADORES — TAÇAS DA SEASON</span>';
+            document.getElementById('podium-reward-note').textContent =
+                'Top 1, 2 e 3 ganham taça na Season';
+
+            const top3 = items.slice(0, 3);
+            if (top3.length === 0) {
+                podiumGrid.innerHTML = '';
+                return;
+            }
+
+            podiumGrid.innerHTML = top3.map((entry, idx) => {
+                const rank = idx + 1;
+                const trophy = SEASON_INFO.trophiesByRank[rank];
+
+                if (mode === 'CLANS') {
+                    return `
+                        <div class="relic-card rounded-2xl p-4 border ${trophy.bg} flex flex-col justify-between animate-fade">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    ${renderClanAvatarHtml(entry, 'w-12 h-12')}
+                                    <div class="min-w-0">
+                                        <span class="font-mono text-[10px] uppercase font-bold ${trophy.color}">#${rank} Lugar</span>
+                                        <h4 class="font-display font-bold text-sm text-slate-100 truncate">
+                                            ${entry.name} <span class="text-gold-400 font-mono text-xs">[${entry.tag}]</span>
+                                        </h4>
+                                        <p class="text-[11px] text-slate-400">${entry.members.length} membros • Bolsa: <strong class="text-amber-300">${entry.seasonStarsPool} ★</strong></p>
+                                    </div>
+                                </div>
+                                <div class="w-9 h-9 rounded-xl border ${trophy.bg} flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-trophy ${trophy.color} text-sm"></i>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                                <span class="${trophy.color} font-bold"><i class="fa-solid fa-trophy mr-1"></i>${trophy.label}</span>
+                                <span class="font-mono font-bold text-gold-300">${entry.seasonPoints.toLocaleString('pt-BR')} pts</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="relic-card rounded-2xl p-4 border ${trophy.bg} flex flex-col justify-between animate-fade">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="font-mono text-[10px] uppercase font-bold ${trophy.color}">#${rank} Lugar</span>
+                                <h4 class="font-display font-bold text-sm text-slate-100 truncate mt-0.5">
+                                    ${entry.username}
+                                    ${entry.clanTag ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-obsidian-950 border border-slate-700 font-mono text-[10px] text-gold-300">[${entry.clanTag}]</span>` : ''}
+                                </h4>
+                                <p class="text-[11px] text-slate-400 mt-0.5">${trophy.rewardText}</p>
+                            </div>
+                            <div class="w-9 h-9 rounded-xl border ${trophy.bg} flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-trophy ${trophy.color} text-sm"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                            <span class="${trophy.color} font-bold"><i class="fa-solid fa-trophy mr-1"></i>${trophy.label}</span>
+                            <span class="font-mono font-bold text-gold-300">${entry.seasonScore.toLocaleString('pt-BR')} pts</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRankingView() {
+            const query = (document.getElementById('ranking-search').value || '').trim().toLowerCase();
+            const ruleText = document.getElementById('ranking-rule-text');
+            const listHeading = document.getElementById('list-heading');
+            const rowsContainer = document.getElementById('ranking-rows');
+
+            if (activeRankingTab === 'GENERAL') {
+                ruleText.innerHTML =
+                    '<strong>Score Geral:</strong> histórico acumulado para manter a marca. Aqui <strong>não</strong> há taça para o Top 1, 2 e 3, pois não há premiação no geral.';
+                listHeading.textContent = 'Ranking de Score Geral (Sem Premiação de Taça)';
+
+                const sorted = getPlayersList()
+                    .sort((a, b) => b.generalScore - a.generalScore)
+                    .filter(p => !query || p.username.toLowerCase().includes(query) || (p.clanTag || '').toLowerCase().includes(query));
+
+                renderPodium([], 'GENERAL');
+                document.getElementById('list-count').textContent = `${sorted.length} jogadores`;
+
+                rowsContainer.innerHTML = sorted.map((p, i) => {
+                    const pos = i + 1;
+                    return `
+                        <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-obsidian-800/40 transition animate-fade">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-7 text-center font-mono text-xs font-bold text-slate-400">#${pos}</span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <strong class="text-xs sm:text-sm text-slate-100 truncate">${p.username}</strong>
+                                        ${p.clanTag ? `<span class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-slate-800 font-mono text-[10px] text-gold-300">[${p.clanTag}]</span>` : ''}
+                                    </div>
+                                    <span class="text-[11px] text-slate-500">Pontuação histórica permanente</span>
+                                </div>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm font-bold text-slate-200 shrink-0">
+                                ${p.generalScore.toLocaleString('pt-BR')} pts
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            if (activeRankingTab === 'SEASON') {
+                ruleText.innerHTML =
+                    '<strong>Score da Season:</strong> pontuação da temporada atual. O <strong>Top 1, 2 e 3</strong> recebem taça no topo do ranking.';
+                listHeading.textContent = `Ranking de Score da Season (${SEASON_INFO.name})`;
+
+                const sorted = getPlayersList()
+                    .sort((a, b) => b.seasonScore - a.seasonScore)
+                    .filter(p => !query || p.username.toLowerCase().includes(query) || (p.clanTag || '').toLowerCase().includes(query));
+
+                renderPodium(sorted, 'SEASON');
+                document.getElementById('list-count').textContent = `${sorted.length} jogadores`;
+
+                rowsContainer.innerHTML = sorted.map((p, i) => {
+                    const pos = i + 1;
+                    return `
+                        <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-obsidian-800/40 transition animate-fade">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-7 text-center font-mono text-xs font-bold ${pos <= 3 ? 'text-gold-400' : 'text-slate-400'}">#${pos}</span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <strong class="text-xs sm:text-sm text-slate-100 truncate">${p.username}</strong>
+                                        ${p.clanTag ? `<span class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-slate-800 font-mono text-[10px] text-gold-300">[${p.clanTag}]</span>` : ''}
+                                        ${renderTrophyBadge(pos, true)}
+                                    </div>
+                                    <span class="text-[11px] text-slate-500">Acumulado na season vigente</span>
+                                </div>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm font-bold text-gold-300 shrink-0">
+                                ${p.seasonScore.toLocaleString('pt-BR')} pts
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            // TAB CLANS
+            ruleText.innerHTML =
+                '<strong>Top de Clans:</strong> soma apenas os pontos feitos pelos membros <strong>enquanto fazem parte do clan</strong> na season atual. Top 1, 2 e 3 ganham taça.';
+            listHeading.textContent = 'Top de Clans da Season (Foto, Nome, Abreviatura & Taças)';
+
+            const rankedClans = clansData
+                .map(c => ({ ...c, seasonPoints: getClanSeasonPoints(c) }))
+                .sort((a, b) => b.seasonPoints - a.seasonPoints)
+                .filter(c => !query || c.name.toLowerCase().includes(query) || c.tag.toLowerCase().includes(query));
+
+            renderPodium(rankedClans, 'CLANS');
+            document.getElementById('list-count').textContent = `${rankedClans.length} clans`;
+
+            rowsContainer.innerHTML = rankedClans.map((c, i) => {
+                const pos = i + 1;
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-obsidian-800/40 transition animate-fade">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 text-center font-mono text-xs font-bold ${pos <= 3 ? 'text-gold-400' : 'text-slate-400'}">#${pos}</span>
+                            ${renderClanAvatarHtml(c, 'w-10 h-10')}
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <strong class="text-xs sm:text-sm text-slate-100 truncate">${c.name}</strong>
+                                    <span class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-gold-500/30 font-mono text-[10px] font-bold text-gold-300">[${c.tag}]</span>
+                                    ${renderTrophyBadge(pos, true)}
+                                </div>
+                                <span class="text-[11px] text-slate-400">
+                                    ${c.members.length} membros • Bolsa da Season: <strong class="text-amber-300">${c.seasonStarsPool} ★</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="font-mono text-xs sm:text-sm font-bold text-gold-300">
+                                ${c.seasonPoints.toLocaleString('pt-BR')} pts
+                            </span>
+                            <a href="clan.html?clan=${encodeURIComponent(c.id)}"
+                               class="px-2.5 py-1.5 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
+                                Ver Clan
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (function bootstrapRankings() {
+            loadSessionAndClans();
+            renderRankingView();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Loja de Star Chips</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.11) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.86);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.78);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .input-relic {
+            background-color: #07090e;
+            border: 1px solid #1c253b;
+            transition: all 0.2s ease;
+        }
+        .input-relic:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
+            outline: none;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+
+        /* ===================================================================== */
+        /* MODAL RICO DE INFORMAÇÕES DA CARTA                                   */
+        /* ===================================================================== */
+        .cim-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(3, 6, 12, 0.84);
+            backdrop-filter: blur(6px);
+        }
+        .cim-backdrop.open { display: flex; }
+
+        .cim-dialog {
+            width: 100%;
+            max-width: 780px;
+            background: linear-gradient(180deg, rgba(16, 23, 35, 0.99) 0%, rgba(9, 13, 21, 0.99) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.16);
+            overflow: hidden;
+            color: #e2e8f0;
+            animation: cimPopIn 0.16s ease-out;
+        }
+        @keyframes cimPopIn {
+            from { opacity: 0; transform: scale(0.97) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .cim-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: rgba(11, 16, 26, 0.94);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .cim-title {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.02em;
+        }
+        .cim-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(30, 41, 59, 0.7);
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cim-close:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: #fff;
+        }
+
+        .cim-body {
+            display: grid;
+            grid-template-columns: 235px minmax(0, 1fr);
+            gap: 22px;
+            padding: 20px;
+            align-items: start;
+        }
+        .cim-art-box {
+            width: 100%;
+            aspect-ratio: 5 / 7.2;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #0b0f17;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+
+        .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cim-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #cbd5e1;
+        }
+        .cim-tag.attr-dark { background: rgba(88, 28, 135, 0.38); border-color: rgba(192, 132, 252, 0.38); color: #e9d5ff; }
+        .cim-tag.attr-light { background: rgba(161, 98, 7, 0.3); border-color: rgba(250, 204, 21, 0.42); color: #fef08a; }
+        .cim-tag.rarity { background: rgba(126, 34, 206, 0.28); border-color: rgba(192, 132, 252, 0.45); color: #d8b4fe; }
+
+        .cim-stars-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: #94a3b8; }
+        .cim-stars { color: #f59e0b; letter-spacing: 1px; font-size: 0.86rem; }
+
+        .cim-gs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .cim-gs-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            font-size: 0.72rem;
+            line-height: 1.15;
+        }
+        .cim-gs-icon { font-size: 1rem; color: #e2e8f0; }
+        .cim-gs-label { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+        .cim-gs-val { display: block; font-size: 0.76rem; font-weight: 700; color: #f87171; }
+
+        .cim-desc { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+
+        .cim-atkdef {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-top: 4px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+        }
+        .cim-atkdef strong { font-size: 0.95rem; margin-left: 4px; }
+        .cim-atk-val { color: #38bdf8; }
+        .cim-def-val { color: #c084fc; }
+
+        .cim-footer-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .cim-status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(15, 118, 110, 0.25);
+            border: 1px solid rgba(45, 212, 191, 0.45);
+            color: #5eead4;
+        }
+        .cim-qty-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #f8fafc;
+        }
+
+        @media (max-width: 680px) {
+            .cim-body { grid-template-columns: 1fr; gap: 16px; }
+            .cim-art-box { max-width: 190px; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação -->
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <!-- Item Ativo: Loja -->
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-store w-4 text-center"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DA LOJA                                             -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Barra Superior Compacta -->
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-store text-sm"></i>
+                        <span>LOJA DO CAÇADOR RARO</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Password PS1 / ID • Boosters • Vitrine Semanal (Segunda às 22h)</p>
+                </div>
+            </div>
+
+            <!-- Saldo de Star Chips e Score -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Central -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- SEÇÃO A: COMPRA POR PASSWORD (8 DÍGITOS PS1) OU ID DA CARTA      -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                    <div>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-gold-400 flex items-center gap-2">
+                            <i class="fa-solid fa-key text-xs"></i>
+                            <span>RESGATE / COMPRA POR PASSWORD PS1 OU ID</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Digite o Password de 8 dígitos (ex: <code class="text-slate-200">89631139</code>) ou o ID da carta (ex: <code class="text-slate-200">1</code> ou <code class="text-slate-200">#001</code>). Preço original em Star Chips (<code class="text-amber-400">Stars</code>).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                    <div class="md:col-span-6 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                            <i class="fa-solid fa-hashtag text-xs"></i>
+                        </span>
+                        <input type="text" id="password-lookup-input"
+                            placeholder="Ex: 89631139 (Password PS1) ou 29 (ID da carta)"
+                            class="input-relic w-full rounded-xl pl-9 pr-3.5 py-2.5 text-xs font-mono text-slate-100 placeholder-slate-500">
+                    </div>
+
+                    <div class="md:col-span-6 flex items-center gap-2">
+                        <button onclick="searchCardByPasswordOrId()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Buscar Carta</span>
+                        </button>
+                        <button onclick="buySearchedPasswordCard()" id="btn-buy-password-card" disabled
+                            class="btn-gold flex-1 py-2.5 px-4 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span id="password-buy-label">Comprar Carta</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview da Carta Encontrada pelo Password / ID -->
+                <div id="password-preview-box" class="hidden bg-obsidian-950/90 border border-gold-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
+                            <img id="pwd-card-img" src="" alt="" data-fallback-step="0"
+                                 onerror="handleCardFallback(this, Number(this.dataset.cardId), Number(this.dataset.cardCode))"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="pwd-card-id" class="text-[10px] font-mono text-gold-400 font-bold">#001</span>
+                                <strong id="pwd-card-name" class="text-sm font-display text-slate-100">Nome da Carta</strong>
+                                <button type="button" id="btn-info-password-card"
+                                    title="Informações da carta"
+                                    class="w-4 h-4 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[9px] font-bold inline-flex items-center justify-center transition">
+                                    i
+                                </button>
+                            </div>
+                            <p id="pwd-card-meta" class="text-[11px] text-slate-400 mt-0.5">Password: -------- • ATK --- / DEF ---</p>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right shrink-0">
+                        <span class="text-[10px] uppercase text-slate-500 block">Preço Original</span>
+                        <strong id="pwd-card-price" class="text-sm font-mono font-bold text-amber-400">0 ★</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- SEÇÃO B: 3 BOOSTERS (INICIANTE, INTERMEDIÁRIO E LENDÁRIO)      -->
+            <!-- =============================================================== -->
+            <section class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                            <i class="fa-solid fa-box-tissue text-sm"></i>
+                            <span>BOOSTERS DE CARTAS</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Abra pacotes para enviar cartas ao seu Baú. Clique em <strong>Ver Cartas & Chances</strong> para inspecionar o conteúdo de cada booster.
+                        </p>
+                    </div>
+                </div>
+
+                <div id="boosters-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Renderizado via JS a partir de BOOSTERS_CONFIG -->
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- SEÇÃO C: VITRINE PROMOCIONAL SEMANAL (9 CARTAS • SEGUNDA 22H)   -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                Promoção Semanal
+                            </span>
+                            <span class="text-[11px] text-slate-400">Rotação toda Segunda-feira às 22:00</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-100 mt-1 flex items-center gap-2">
+                            <i class="fa-solid fa-tags text-gold-400 text-sm"></i>
+                            <span>OFERTAS ESPECIAIS DA SEMANA (9 CARTAS)</span>
+                        </h3>
+                    </div>
+
+                    <!-- Relógio Regressivo até Segunda-feira às 22h -->
+                    <div class="bg-obsidian-950/95 border border-gold-500/40 rounded-xl px-4 py-2.5 flex items-center gap-3 shrink-0">
+                        <i class="fa-solid fa-hourglass-half text-gold-400 text-sm"></i>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Próxima troca em:</span>
+                            <strong id="weekly-countdown" class="font-mono font-bold text-sm text-gold-400">--d --h --m --s</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid de 9 Cartas Promocionais -->
+                <div id="weekly-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Renderizado via JS a partir de WEEKLY_PROMO_CARDS_CONFIG -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: VER CARTAS E CHANCES DO BOOSTER                            -->
+    <!-- ===================================================================== -->
+    <div id="booster-contents-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="relic-card w-full max-w-xl rounded-2xl overflow-hidden flex flex-col max-h-[88vh] animate-fade">
+            <div class="px-5 py-3.5 bg-obsidian-950/90 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <span id="modal-b-tier" class="text-[10px] uppercase tracking-wider font-bold text-gold-400">Booster</span>
+                    <h3 id="modal-b-title" class="font-display font-bold text-base text-slate-100">Conteúdo do Booster</h3>
+                </div>
+                <button onclick="closeBoosterModal()" class="text-slate-400 hover:text-white p-1.5">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto custom-scroll space-y-2 text-xs" id="modal-b-list">
+                <!-- Preenchido via JS -->
+            </div>
+            <div class="px-5 py-3 bg-obsidian-950/90 border-t border-slate-800 flex items-center justify-between">
+                <span id="modal-b-price" class="font-mono font-bold text-amber-400 text-xs">Preço: 0 ★</span>
+                <button id="modal-b-buy-btn" class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
+                    Abrir Booster
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CARTAS SORTIDAS AO ABRIR UM BOOSTER                        -->
+    <!-- ===================================================================== -->
+    <div id="booster-pulled-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="relic-card w-full max-w-lg rounded-2xl p-5 space-y-4 animate-fade border-gold-500/50">
+            <div class="text-center">
+                <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Pacote Aberto • Enviado ao Baú</span>
+                <h3 id="pulled-title" class="font-display font-bold text-lg text-gold-400 mt-0.5">Cartas Conquistadas!</h3>
+            </div>
+            <div id="pulled-cards-list" class="space-y-2 max-h-72 overflow-y-auto custom-scroll text-xs">
+                <!-- Cartas sorteadas -->
+            </div>
+            <button onclick="closePulledModal()" class="btn-gold w-full py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
+                Guardar no Baú
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: MODAL RICO DE INFORMAÇÕES DA CARTA                          -->
+    <!-- ===================================================================== -->
+    <div id="cim-backdrop" class="cim-backdrop" role="dialog" aria-modal="true" aria-labelledby="cim-title">
+        <div class="cim-dialog" id="cim-dialog">
+            <div class="cim-header">
+                <h2 class="cim-title" id="cim-title">Detalhes da Carta</h2>
+                <button type="button" class="cim-close" onclick="closeCardInfoModal()" aria-label="Fechar">✕</button>
+            </div>
+            <div class="cim-body">
+                <div class="cim-art-box" id="cim-art-box">
+                    <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                </div>
+                <div class="cim-details">
+                    <div class="cim-tags" id="cim-tags"></div>
+                    <div class="cim-stars-row" id="cim-stars-row"></div>
+                    <div class="cim-gs-row" id="cim-gs-row"></div>
+                    <p class="cim-desc" id="cim-desc"></p>
+                    <div class="cim-atkdef" id="cim-atkdef"></div>
+                    <div class="cim-footer-badges" id="cim-footer-badges"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT SEPARADO POR BLOCOS PARA FÁCIL MANUTENÇÃO                -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const STORAGE_ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+
+        const CARD_TYPES = {
+            0: 'Dragon', 1: 'Spellcaster', 2: 'Zombie', 3: 'Warrior',
+            4: 'Beast-Warrior', 5: 'Beast', 6: 'Winged Beast', 7: 'Fiend',
+            8: 'Fairy', 9: 'Insect', 10: 'Dinosaur', 11: 'Reptile',
+            12: 'Fish', 13: 'Sea Serpent', 14: 'Machine', 15: 'Thunder',
+            16: 'Aqua', 17: 'Pyro', 18: 'Rock', 19: 'Plant',
+            20: 'Magic', 21: 'Trap', 22: 'Ritual', 23: 'Equip'
+        };
+
+        const CARD_ATTRIBUTES = {
+            0: 'LUZ', 1: 'TREVAS', 2: 'TERRA', 3: 'ÁGUA',
+            4: 'FOGO', 5: 'VENTO', 6: 'DIVINO', 7: 'MAGIA/ARMADILHA'
+        };
+
+        const GUARDIAN_STARS = {
+            0: { name: 'Nenhum', icon: '✦' },
+            1: { name: 'Marte', icon: '♂' },
+            2: { name: 'Júpiter', icon: '♃' },
+            3: { name: 'Saturno', icon: '♄' },
+            4: { name: 'Urano', icon: '♅' },
+            5: { name: 'Plutão', icon: '♇' },
+            6: { name: 'Netuno', icon: '♆' },
+            7: { name: 'Mercúrio', icon: '☿' },
+            8: { name: 'Sol', icon: '☀' },
+            9: { name: 'Lua', icon: '☽' },
+            10: { name: 'Vênus', icon: '♀' }
+        };
+
+        // ===================================================================
+        // BLOCO 1: CONFIGURAÇÃO DOS 3 BOOSTERS (CARTAS + CHANCES / PESOS)
+        // Edite aqui o preço, quantidade sorteada, as cartas e as chances (%)
+        // ===================================================================
+        const BOOSTERS_CONFIG = [
+            {
+                id: 'booster_iniciante',
+                nome: 'Booster Iniciante',
+                subtitulo: 'Focado em monstros base e fusões iniciais',
+                precoStars: 25,
+                cartasPorPacote: 3,
+                badgeColor: 'text-emerald-400 border-emerald-500/30 bg-emerald-950/70',
+                pool: [
+                    { cardId: 4, weight: 20 },
+                    { cardId: 6, weight: 18 },
+                    { cardId: 10, weight: 18 },
+                    { cardId: 14, weight: 22 },
+                    { cardId: 21, weight: 22 },
+                    { cardId: 29, weight: 15 },
+                    { cardId: 39, weight: 20 }
+                ]
+            },
+            {
+                id: 'booster_intermediario',
+                nome: 'Booster Intermediário',
+                subtitulo: 'Monstros mais fortes, equipamentos e fusões médias',
+                precoStars: 60,
+                cartasPorPacote: 3,
+                badgeColor: 'text-blue-400 border-blue-500/30 bg-blue-950/70',
+                pool: [
+                    { cardId: 22, weight: 20 },
+                    { cardId: 24, weight: 18 },
+                    { cardId: 42, weight: 14 },
+                    { cardId: 58, weight: 16 },
+                    { cardId: 74, weight: 15 },
+                    { cardId: 197, weight: 10 },
+                    { cardId: 227, weight: 12 }
+                ]
+            },
+            {
+                id: 'booster_lendario',
+                nome: 'Booster Lendário',
+                subtitulo: 'Cartas icônicas e de alto poder do Forbidden Memories',
+                precoStars: 150,
+                cartasPorPacote: 3,
+                badgeColor: 'text-gold-400 border-gold-500/40 bg-amber-950/70',
+                pool: [
+                    { cardId: 1, weight: 18 },
+                    { cardId: 3, weight: 20 },
+                    { cardId: 11, weight: 22 },
+                    { cardId: 17, weight: 20 },
+                    { cardId: 134, weight: 12 },
+                    { cardId: 380, weight: 8 }
+                ]
+            }
+        ];
+
+        // ===================================================================
+        // BLOCO 2: CONFIGURAÇÃO DAS 9 CARTAS PROMOCIONAIS DA SEMANA
+        // Edite aqui os 9 IDs de cartas e seus preços promocionais em Stars
+        // ===================================================================
+        const WEEKLY_PROMO_CARDS_CONFIG = [
+            { cardId: 1, promoStars: 180 },
+            { cardId: 3, promoStars: 110 },
+            { cardId: 11, promoStars: 95 },
+            { cardId: 17, promoStars: 100 },
+            { cardId: 22, promoStars: 30 },
+            { cardId: 29, promoStars: 25 },
+            { cardId: 42, promoStars: 55 },
+            { cardId: 58, promoStars: 40 },
+            { cardId: 74, promoStars: 35 }
+        ];
+
+        // ===================================================================
+        // BLOCO 3: CONTADOR REGRESSIVO PARA TODA SEGUNDA-FEIRA ÀS 22:00
+        // ===================================================================
+        function getNextMonday22hTimestamp() {
+            const now = new Date();
+            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 22, 0, 0, 0);
+            const dayOfWeek = now.getDay();
+            let daysUntilMonday = (1 - dayOfWeek + 7) % 7;
+
+            if (daysUntilMonday === 0 && now >= target) {
+                daysUntilMonday = 7;
+            }
+
+            target.setDate(target.getDate() + daysUntilMonday);
+            return target.getTime();
+        }
+
+        function updateWeeklyCountdown() {
+            const diffMs = Math.max(0, getNextMonday22hTimestamp() - Date.now());
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('weekly-countdown').textContent =
+                `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+        }
+
+        // ===================================================================
+        // BLOCO 4: SESSÃO, BANCO DE CARTAS E BAÚ DO JOGADOR
+        // ===================================================================
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let masterCardsMap = new Map();
+        let passwordCodeMap = new Map();
+        let searchedPasswordCard = null;
+
+        function getAccountStorageKey() {
+            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+        }
+
+        function getChestQuantity(cardId) {
+            if (!cardId) return null;
+            try {
+                const raw = localStorage.getItem(getAccountStorageKey());
+                if (!raw) return null;
+                const acc = JSON.parse(raw);
+                const q = Number(acc?.chest?.[cardId] ?? acc?.chest?.[String(cardId)] ?? 0);
+                return q > 0 ? q : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+            if (typeof currentUser.starChips !== 'number') currentUser.starChips = 500;
+            refreshPlayerHeader();
+        }
+
+        function refreshPlayerHeader() {
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 0).toLocaleString('pt-BR');
+        }
+
+        function savePlayerStarChips() {
+            try {
+                const payload = JSON.stringify(currentUser);
+                sessionStorage.setItem(STORAGE_SESSION_KEY, payload);
+                if (localStorage.getItem(STORAGE_SESSION_KEY)) {
+                    localStorage.setItem(STORAGE_SESSION_KEY, payload);
+                }
+            } catch (e) {}
+        }
+
+        function addCardToPlayerChest(cardId, qty = 1) {
+            const key = getAccountStorageKey();
+            try {
+                const raw = localStorage.getItem(key);
+                const acc = raw ? JSON.parse(raw) : { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+                acc.chest = acc.chest || {};
+                acc.chest[cardId] = (acc.chest[cardId] || 0) + qty;
+                localStorage.setItem(key, JSON.stringify(acc));
+            } catch (e) {}
+        }
+
+        function spendStarChips(cost) {
+            if ((currentUser.starChips ?? 0) < cost) {
+                showFeedback('error', `Star Chips insuficientes! Necessário ${cost} ★, você tem ${currentUser.starChips ?? 0} ★.`);
+                return false;
+            }
+            currentUser.starChips -= cost;
+            savePlayerStarChips();
+            refreshPlayerHeader();
+            return true;
+        }
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('YgoRareHunterDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('masterData')) db.createObjectStore('masterData');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadMasterCards() {
+            let cardsArray = null;
+            try {
+                const resp = await fetch('../basededados/cartamestre.json');
+                if (resp.ok) cardsArray = await resp.json();
+            } catch (e) {}
+
+            if (!cardsArray) {
+                try {
+                    const db = await openCardsIDB();
+                    cardsArray = await new Promise((resolve) => {
+                        const tx = db.transaction('masterData', 'readonly');
+                        const req = tx.objectStore('masterData').get('cartamestre');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {}
+            }
+
+            if (Array.isArray(cardsArray)) {
+                cardsArray.forEach(c => {
+                    masterCardsMap.set(Number(c.Id), c);
+                    if (c.CardCode && Number(c.CardCode) > 0) {
+                        passwordCodeMap.set(String(c.CardCode).padStart(8, '0'), c);
+                        passwordCodeMap.set(String(Number(c.CardCode)), c);
+                    }
+                });
+            }
+        }
+
+        function getCardInfo(cardId) {
+            return masterCardsMap.get(Number(cardId)) || {
+                Id: Number(cardId),
+                Name: `Carta #${cardId}`,
+                Attack: 0,
+                Defense: 0,
+                Stars: 25,
+                CardCode: 0,
+                Type: 0
+            };
+        }
+
+        function getCardImageUrl(card) {
+            return `../imagens/cartas/${card.Id}.png`;
+        }
+
+        function handleCardFallback(imgEl, cardId, cardCode) {
+            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            if (step === 0) {
+                imgEl.dataset.fallbackStep = '1';
+                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
+            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
+                imgEl.dataset.fallbackStep = '2';
+                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
+            } else {
+                imgEl.classList.add('hidden');
+            }
+        }
+
+        // ===================================================================
+        // MODAL RICO DE INFORMAÇÕES DA CARTA
+        // ===================================================================
+        function setModalArt(card, fallbackTitle) {
+            const box = document.getElementById('cim-art-box');
+            const fallback = document.getElementById('cim-art-fallback');
+            if (!box) return;
+
+            box.querySelectorAll('img').forEach(img => img.remove());
+            if (fallback) {
+                fallback.style.display = '';
+                fallback.textContent = fallbackTitle || 'Sem imagem';
+            }
+
+            const id = Number(card?.Id);
+            const cardCode = Number(card?.CardCode);
+            if (!id && !cardCode) return;
+
+            const paths = [];
+            if (id) {
+                paths.push(`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`);
+            }
+            if (cardCode) {
+                paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+            }
+
+            const img = document.createElement('img');
+            img.alt = fallbackTitle || 'Carta';
+            let idx = 0;
+
+            const next = () => {
+                if (idx >= paths.length) {
+                    img.remove();
+                    if (fallback) fallback.style.display = '';
+                    return;
+                }
+                img.src = paths[idx++];
+            };
+
+            img.addEventListener('load', () => {
+                if (fallback) fallback.style.display = 'none';
+            });
+            img.addEventListener('error', next);
+            box.prepend(img);
+            next();
+        }
+
+        function openCardInfoModal(cardOrId, opts = {}) {
+            let card = cardOrId;
+            if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
+                card = getCardInfo(Number(cardOrId));
+            }
+            if (!card) return;
+
+            const idNum = Number(card.Id);
+            const ptName = card.NamePt || card.NomePt || null;
+            const enName = card.Name || `Carta #${idNum}`;
+            document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
+
+            setModalArt(card, enName);
+
+            const isSpellOrTrap = Number(card.Type) >= 20;
+            const isTrap = Number(card.Type) === 21 || /trap/i.test(CARD_TYPES[card.Type] || '');
+            const typeTagLabel = isTrap ? 'ARMADILHA' : (isSpellOrTrap ? 'MÁGICA' : 'MONSTRO');
+            const attrLabel = String(CARD_ATTRIBUTES[card.Attribute] || '').toUpperCase();
+            const subtypeLabel = String(CARD_TYPES[card.Type] || '').toUpperCase();
+            const rarityLabel = String(card.Rarity || 'SECRETA').toUpperCase();
+
+            const tags = [`<span class="cim-tag">${typeTagLabel}</span>`];
+            if (!isSpellOrTrap && attrLabel) {
+                const attrClass = attrLabel === 'TREVAS' ? 'attr-dark' : attrLabel === 'LUZ' ? 'attr-light' : '';
+                tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
+            }
+            if (subtypeLabel) tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
+            tags.push(`<span class="cim-tag rarity">${rarityLabel}</span>`);
+            document.getElementById('cim-tags').innerHTML = tags.join('');
+
+            const starsRow = document.getElementById('cim-stars-row');
+            const gsRow = document.getElementById('cim-gs-row');
+
+            if (!isSpellOrTrap) {
+                const level = Math.max(1, Math.min(12, Number(card.Level) || 4));
+                starsRow.style.display = 'flex';
+                starsRow.innerHTML = `<span class="cim-stars">${'★'.repeat(level)}</span><span>Nível ${level}</span>`;
+
+                const gsCodes = [Number(card.GuardianStarA), Number(card.GuardianStarB)].filter(g => g && g > 0 && GUARDIAN_STARS[g]);
+                if (gsCodes.length) {
+                    gsRow.style.display = 'flex';
+                    gsRow.innerHTML = gsCodes.map(code => {
+                        const gs = GUARDIAN_STARS[code];
+                        return `
+                            <div class="cim-gs-pill">
+                                <span class="cim-gs-icon">${gs.icon}</span>
+                                <div>
+                                    <span class="cim-gs-label">GUARDIAN STAR</span>
+                                    <span class="cim-gs-val">${gs.name}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    gsRow.style.display = 'none';
+                    gsRow.innerHTML = '';
+                }
+            } else {
+                starsRow.style.display = 'none';
+                gsRow.style.display = 'none';
+            }
+
+            document.getElementById('cim-desc').textContent = card.Description || 'Sem descrição cadastrada.';
+
+            const atkDefEl = document.getElementById('cim-atkdef');
+            if (!isSpellOrTrap) {
+                atkDefEl.style.display = 'flex';
+                atkDefEl.innerHTML = `
+                    <span>ATK <strong class="cim-atk-val">${card.Attack ?? 0}</strong></span>
+                    <span>DEF <strong class="cim-def-val">${card.Defense ?? 0}</strong></span>
+                `;
+            } else {
+                atkDefEl.style.display = 'none';
+            }
+
+            const priceStars = opts.priceStars ?? (card.Stars ?? null);
+            const qty = opts.qty ?? getChestQuantity(idNum);
+
+            document.getElementById('cim-footer-badges').innerHTML = `
+                <span class="cim-status-badge">${String(opts.statusLabel || 'ILIMITADA').toUpperCase()}</span>
+                ${priceStars !== null ? `<span class="cim-qty-badge">${priceStars} ★</span>` : ''}
+                ${qty ? `<span class="cim-qty-badge">Baú: x${qty}</span>` : ''}
+                <span class="cim-qty-badge">ID #${String(idNum).padStart(3, '0')}</span>
+            `;
+
+            document.getElementById('cim-backdrop').classList.add('open');
+        }
+
+        function closeCardInfoModal() {
+            document.getElementById('cim-backdrop').classList.remove('open');
+        }
+
+        window.CardInfoModal = {
+            open: openCardInfoModal,
+            close: closeCardInfoModal
+        };
+        window.abrirInfoCarta = openCardInfoModal;
+
+        document.getElementById('cim-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'cim-backdrop') closeCardInfoModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('cim-backdrop').classList.contains('open')) {
+                closeCardInfoModal();
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            const target = e.target.closest('[data-card-id], [data-id]');
+            if (!target) return;
+            const rawId = target.getAttribute('data-card-id') || target.getAttribute('data-id');
+            const idNum = Number(rawId);
+            if (!idNum) return;
+            e.preventDefault();
+            const priceAttr = Number(target.getAttribute('data-price'));
+            const qtyAttr = Number(target.getAttribute('data-qty'));
+            openCardInfoModal(idNum, {
+                ...(priceAttr > 0 ? { priceStars: priceAttr } : {}),
+                ...(qtyAttr > 0 ? { qty: qtyAttr } : {})
+            });
+        });
+
+        // ===================================================================
+        // BLOCO 5: COMPRA POR PASSWORD PS1 OU ID DA CARTA (PREÇO ORIGINAL)
+        // ===================================================================
+        function searchCardByPasswordOrId() {
+            const rawQuery = document.getElementById('password-lookup-input').value.trim().replace('#', '');
+            if (!rawQuery) {
+                showFeedback('error', 'Digite um Password de 8 dígitos ou o ID da carta.');
+                return;
+            }
+
+            let foundCard = null;
+
+            if (passwordCodeMap.has(rawQuery)) {
+                foundCard = passwordCodeMap.get(rawQuery);
+            } else if (/^\d+$/.test(rawQuery)) {
+                const num = parseInt(rawQuery, 10);
+                if (masterCardsMap.has(num)) {
+                    foundCard = masterCardsMap.get(num);
+                }
+            }
+
+            if (!foundCard) {
+                searchedPasswordCard = null;
+                document.getElementById('password-preview-box').classList.add('hidden');
+                document.getElementById('btn-buy-password-card').disabled = true;
+                showFeedback('error', `Nenhuma carta encontrada para "${rawQuery}".`);
+                return;
+            }
+
+            searchedPasswordCard = foundCard;
+            const originalPrice = foundCard.Stars ?? 50;
+            const codeFormatted = foundCard.CardCode && Number(foundCard.CardCode) > 0
+                ? String(foundCard.CardCode).padStart(8, '0')
+                : 'Sem Password';
+
+            const imgEl = document.getElementById('pwd-card-img');
+            imgEl.classList.remove('hidden');
+            imgEl.dataset.fallbackStep = '0';
+            imgEl.dataset.cardId = foundCard.Id;
+            imgEl.dataset.cardCode = foundCard.CardCode || 0;
+            imgEl.src = getCardImageUrl(foundCard);
+
+            const previewBox = document.getElementById('password-preview-box');
+            previewBox.dataset.cardId = foundCard.Id;
+            previewBox.dataset.price = originalPrice;
+
+            document.getElementById('pwd-card-id').textContent = `#${String(foundCard.Id).padStart(3, '0')}`;
+            document.getElementById('pwd-card-name').textContent = foundCard.Name;
+            document.getElementById('pwd-card-meta').textContent =
+                `Password: ${codeFormatted} • ATK ${foundCard.Attack ?? 0} / DEF ${foundCard.Defense ?? 0}`;
+            document.getElementById('pwd-card-price').textContent = `${originalPrice} ★`;
+
+            document.getElementById('btn-info-password-card').onclick = (e) => {
+                e.stopPropagation();
+                openCardInfoModal(foundCard.Id, { priceStars: originalPrice });
+            };
+
+            previewBox.classList.remove('hidden');
+            const buyBtn = document.getElementById('btn-buy-password-card');
+            buyBtn.disabled = false;
+            document.getElementById('password-buy-label').textContent = `Comprar por ${originalPrice} ★`;
+        }
+
+        function buySearchedPasswordCard() {
+            if (!searchedPasswordCard) return;
+            const price = searchedPasswordCard.Stars ?? 50;
+            if (!spendStarChips(price)) return;
+
+            addCardToPlayerChest(searchedPasswordCard.Id, 1);
+            showFeedback('success', `Você comprou #${String(searchedPasswordCard.Id).padStart(3, '0')} ${searchedPasswordCard.Name} por ${price} ★ e enviou para o Baú!`);
+        }
+
+        // ===================================================================
+        // BLOCO 6: RENDERIZAÇÃO, INSPEÇÃO E ABERTURA DOS 3 BOOSTERS
+        // ===================================================================
+        function renderBoostersSection() {
+            const grid = document.getElementById('boosters-grid');
+            grid.innerHTML = BOOSTERS_CONFIG.map(booster => {
+                const previewNames = booster.pool.slice(0, 4).map(item => getCardInfo(item.cardId).Name).join(', ');
+                return `
+                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between animate-fade">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase border ${booster.badgeColor}">
+                                    ${booster.cartasPorPacote} Cartas
+                                </span>
+                                <span class="font-mono font-bold text-sm text-amber-400">${booster.precoStars} ★</span>
+                            </div>
+
+                            <h4 class="font-display font-bold text-base text-slate-100">${booster.nome}</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">${booster.subtitulo}</p>
+
+                            <div class="mt-3 bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-2.5">
+                                <span class="text-[9px] uppercase text-slate-500 block mb-0.5">Destaques no Pacote</span>
+                                <p class="text-[11px] text-slate-300 line-clamp-2">${previewNames}...</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2">
+                            <button onclick="openBoosterContentsModal('${booster.id}')"
+                                class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                                <i class="fa-solid fa-eye text-blue-400 mr-1"></i> Ver Cartas
+                            </button>
+                            <button onclick="openBoosterPack('${booster.id}')"
+                                class="btn-gold px-3 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-box-open"></i> Abrir
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openBoosterContentsModal(boosterId) {
+            const booster = BOOSTERS_CONFIG.find(b => b.id === boosterId);
+            if (!booster) return;
+
+            const totalWeight = booster.pool.reduce((sum, item) => sum + item.weight, 0);
+            document.getElementById('modal-b-tier').textContent = `${booster.cartasPorPacote} Cartas por Pacote`;
+            document.getElementById('modal-b-title').textContent = `${booster.nome} — Cartas e Chances`;
+            document.getElementById('modal-b-price').textContent = `Preço: ${booster.precoStars} ★`;
+
+            document.getElementById('modal-b-list').innerHTML = booster.pool.map(item => {
+                const card = getCardInfo(item.cardId);
+                const chancePct = ((item.weight / totalWeight) * 100).toFixed(1);
+                return `
+                    <div data-card-id="${card.Id}"
+                        class="flex items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-3 py-2">
+                        <div class="min-w-0">
+                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1">#${String(card.Id).padStart(3, '0')}</span>
+                            <strong class="text-slate-100">${card.Name}</strong>
+                            <span class="text-[10px] text-slate-500 ml-1.5">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button"
+                                onclick="event.stopPropagation(); openCardInfoModal(${card.Id});"
+                                title="Informações da carta"
+                                class="w-5 h-5 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">
+                                i
+                            </button>
+                            <span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[11px]">
+                                ${chancePct}%
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('modal-b-buy-btn').onclick = () => {
+                closeBoosterModal();
+                openBoosterPack(booster.id);
+            };
+
+            const modal = document.getElementById('booster-contents-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBoosterModal() {
+            const modal = document.getElementById('booster-contents-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function pickWeightedCardId(pool) {
+            const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
+            let roll = Math.random() * totalWeight;
+            for (const item of pool) {
+                roll -= item.weight;
+                if (roll <= 0) return item.cardId;
+            }
+            return pool[pool.length - 1].cardId;
+        }
+
+        function openBoosterPack(boosterId) {
+            const booster = BOOSTERS_CONFIG.find(b => b.id === boosterId);
+            if (!booster) return;
+            if (!spendStarChips(booster.precoStars)) return;
+
+            const pulledIds = [];
+            for (let i = 0; i < booster.cartasPorPacote; i++) {
+                const cid = pickWeightedCardId(booster.pool);
+                pulledIds.push(cid);
+                addCardToPlayerChest(cid, 1);
+            }
+
+            document.getElementById('pulled-title').textContent = `${booster.nome} Aberto!`;
+            document.getElementById('pulled-cards-list').innerHTML = pulledIds.map(cid => {
+                const c = getCardInfo(cid);
+                return `
+                    <div data-card-id="${c.Id}"
+                        class="flex items-center justify-between gap-2 bg-obsidian-950 border border-gold-500/30 rounded-xl px-3 py-2">
+                        <div class="min-w-0">
+                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1.5">#${String(c.Id).padStart(3, '0')}</span>
+                            <strong class="text-slate-100">${c.Name}</strong>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[11px] font-mono text-slate-400">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</span>
+                            <button type="button"
+                                onclick="event.stopPropagation(); openCardInfoModal(${c.Id});"
+                                title="Informações da carta"
+                                class="w-5 h-5 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">
+                                i
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('booster-pulled-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePulledModal() {
+            const modal = document.getElementById('booster-pulled-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ===================================================================
+        // BLOCO 7: RENDERIZAÇÃO E COMPRA DAS 9 CARTAS PROMOCIONAIS
+        // ===================================================================
+        function renderWeeklyDealsSection() {
+            const grid = document.getElementById('weekly-deals-grid');
+            grid.innerHTML = WEEKLY_PROMO_CARDS_CONFIG.slice(0, 9).map((deal, idx) => {
+                const card = getCardInfo(deal.cardId);
+                const normalPrice = card.Stars ?? deal.promoStars;
+
+                return `
+                    <article data-card-id="${card.Id}" data-price="${deal.promoStars}"
+                        class="bg-obsidian-950/90 border border-slate-800 hover:border-gold-500/50 rounded-xl p-3 flex flex-col justify-between transition animate-fade">
+                        <div class="flex items-start gap-3">
+                            <div class="w-14 h-14 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
+                                <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
+                                     onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
+                                     class="w-full h-full object-cover">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between text-[10px] font-mono gap-1">
+                                    <span class="text-gold-400 font-bold">#${String(card.Id).padStart(3, '0')}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-slate-500">OFERTA #${idx + 1}</span>
+                                        <button type="button"
+                                            onclick="event.stopPropagation(); openCardInfoModal(${card.Id}, { priceStars: ${deal.promoStars} });"
+                                            title="Informações da carta"
+                                            class="w-4 h-4 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[9px] font-bold flex items-center justify-center transition">
+                                            i
+                                        </button>
+                                    </div>
+                                </div>
+                                <h4 class="font-display font-bold text-xs text-slate-100 truncate mt-0.5" title="${card.Name}">${card.Name}</h4>
+                                <p class="text-[10px] font-mono text-slate-400 mt-1">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                            <div class="leading-tight">
+                                <span class="text-[10px] text-slate-500 line-through block font-mono">${normalPrice} ★</span>
+                                <strong class="text-xs font-mono font-bold text-emerald-400">${deal.promoStars} ★</strong>
+                            </div>
+                            <button onclick="buyWeeklyPromoCard(${card.Id}, ${deal.promoStars})"
+                                class="btn-gold px-3 py-1.5 rounded-lg text-obsidian-950 font-bold text-[11px] uppercase">
+                                Comprar
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function buyWeeklyPromoCard(cardId, promoPrice) {
+            const card = getCardInfo(cardId);
+            if (!spendStarChips(promoPrice)) return;
+            addCardToPlayerChest(card.Id, 1);
+            showFeedback('success', `Oferta semanal resgatada: #${String(card.Id).padStart(3, '0')} ${card.Name} por ${promoPrice} ★!`);
+        }
+
+        // ===================================================================
+        // FEEDBACK, SIDEBAR E LOGOUT
+        // ===================================================================
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        document.getElementById('password-lookup-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') searchCardByPasswordOrId();
+        });
+
+        // Inicialização
+        (async function bootstrapStore() {
+            loadSession();
+            await loadMasterCards();
+            renderBoostersSection();
+            renderWeeklyDealsSection();
+            updateWeeklyCountdown();
+            setInterval(updateWeeklyCountdown, 1000);
+        })();
+    </script>
+</body>
+</html>

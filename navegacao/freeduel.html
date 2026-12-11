@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Free Duel</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.10) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.20);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .opponent-card {
+            background: linear-gradient(180deg, rgba(19, 25, 41, 0.92) 0%, rgba(9, 13, 22, 0.95) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            transition: all 0.2s ease;
+        }
+        .opponent-card:hover {
+            border-color: #f5d061;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -10px rgba(212, 175, 55, 0.28);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação -->
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <!-- Item Ativo: Free Duel -->
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-gamepad w-4 text-center"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL: FREE DUEL                                          -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+        
+        <!-- Barra Superior Compacta -->
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad text-sm"></i>
+                        <span>FREE DUEL — ARENA PS1</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Enfrente os duelistas clássicos para farmar cartas raras (Ranks S-POW / S-TEC)</p>
+                </div>
+            </div>
+
+            <!-- Status Rápidos do Jogador -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <strong id="player-stars" class="text-slate-100 font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Central -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-4">
+            
+            <!-- Status do Deck Ativo do Jogador + Filtros de Nível -->
+            <section class="relic-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="deck-status-icon" class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Seu Deck Ativo para Duelo</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <strong id="active-deck-name" class="text-sm text-slate-100">Carregando deck...</strong>
+                            <span id="active-deck-count" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30">40/40</span>
+                            <a href="decks.html" class="text-[11px] text-gold-400 hover:underline ml-1">Trocar deck</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtro por Tier / Dificuldade -->
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <button onclick="setTierFilter('all', this)" class="tier-btn px-3 py-1.5 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/40 transition">
+                        Todos (39)
+                    </button>
+                    <button onclick="setTierFilter('1', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
+                        Iniciante
+                    </button>
+                    <button onclick="setTierFilter('2', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
+                        Intermediário
+                    </button>
+                    <button onclick="setTierFilter('3', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
+                        Avançado
+                    </button>
+                    <button onclick="setTierFilter('4', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
+                        Lendário
+                    </button>
+                </div>
+            </section>
+
+            <!-- Grid de Oponentes do Free Duel -->
+            <section id="opponents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Preenchido via JS -->
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. MODAL DE DETALHES DO OPONENTE (DROPS S-POW / S-TEC + CONFIRMAÇÃO)  -->
+    <!-- ===================================================================== -->
+    <div id="opponent-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="relic-card w-full max-w-xl rounded-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade">
+            
+            <div class="px-5 py-3.5 bg-obsidian-950/90 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <span id="modal-opp-tier" class="text-[10px] uppercase tracking-wider font-bold text-gold-400">Tier 1 • Iniciante</span>
+                    <h3 id="modal-opp-name" class="font-display font-bold text-lg text-slate-100">Nome do Oponente</h3>
+                </div>
+                <button onclick="closeOpponentModal()" class="text-slate-400 hover:text-white p-1.5">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs">
+                <p id="modal-opp-desc" class="text-slate-300 leading-relaxed"></p>
+
+                <!-- Carta Assinatura (Ace Monster) + Retrato do Oponente -->
+                <div class="bg-obsidian-950/90 border border-gold-500/30 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="modal-opp-portrait" class="w-12 aspect-[2/3] rounded-lg bg-obsidian-900 border border-gold-500/40 overflow-hidden shrink-0 shadow-md">
+                            <!-- SVG vertical do personagem injetado via JS -->
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase text-gold-400 font-semibold block">Carta Assinatura (Ace)</span>
+                            <strong id="modal-ace-name" class="text-sm text-slate-100">Blue-Eyes White Dragon</strong>
+                            <p id="modal-ace-stats" class="text-[11px] font-mono text-slate-400 mt-0.5">ATK 3000 / DEF 2500</p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-[10px] text-slate-400 block">Recompensa</span>
+                        <strong id="modal-opp-stars" class="text-amber-400 font-bold text-sm">+15 ★</strong>
+                    </div>
+                </div>
+
+                <!-- Tabela de Drops Possíveis -->
+                <div class="space-y-2.5">
+                    <div>
+                        <span class="text-[11px] font-bold text-gold-400 uppercase flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-fire"></i> Principais Drops S-POW (Vitória Rápida/Força)
+                        </span>
+                        <div id="modal-drops-spow" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <div>
+                        <span class="text-[11px] font-bold text-blue-400 uppercase flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Principais Drops S-TEC (Magias/Armadilhas)
+                        </span>
+                        <div id="modal-drops-stec" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-obsidian-950/90 border-t border-slate-800 flex items-center justify-end gap-2.5">
+                <button onclick="closeOpponentModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition">
+                    Cancelar
+                </button>
+                <button id="modal-duel-btn" class="btn-gold px-5 py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-swords"></i>
+                    <span>Iniciar Duelo</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT (Carregamento dos Oponentes, Histórico e Início de Duelo)  -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const STORAGE_ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+        const STORAGE_FREEDUEL_RECORD_PREFIX = 'ygo_rh_freeduel_stats_';
+        const STORAGE_ACTIVE_MATCH_KEY = 'ygo_rh_current_match';
+        const STORAGE_DUEL_PROFILES_KEY = 'ygo_fm_duel_profiles';
+
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let masterCardsMap = new Map();
+        let opponentsList = [];
+        let activeTierFilter = 'all';
+        let playerActiveDeck = null;
+
+        function getFallback40Deck() {
+            return {
+                id: 'starter-40',
+                name: 'Deck Inicial Padrão',
+                cards: [1, 2, 3, 4, 6, 10, 11, 14, 16, 17, 18, 21, 22, 24, 25, 29, 30, 31, 36, 38, 39, 42, 45, 47, 49, 51, 53, 58, 61, 65, 67, 69, 74, 88, 91, 96, 104, 134, 197, 227]
+            };
+        }
+
+        // =====================================================================
+        // SESSÃO E LEITURA DO BANCO DE DADOS
+        // =====================================================================
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = { ...currentUser, ...JSON.parse(raw) };
+            } catch (e) {}
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+        }
+
+        function checkPlayerActiveDeck() {
+            const key = STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    const found = (data.decks || []).find(d => d.id === data.activeDeckId) || (data.decks || [])[0];
+                    if (found) {
+                        playerActiveDeck = found;
+                    }
+                }
+            } catch (e) {}
+
+            if (!playerActiveDeck || !Array.isArray(playerActiveDeck.cards) || playerActiveDeck.cards.length !== 40) {
+                playerActiveDeck = getFallback40Deck();
+            }
+
+            const nameEl = document.getElementById('active-deck-name');
+            const countEl = document.getElementById('active-deck-count');
+            const iconEl = document.getElementById('deck-status-icon');
+
+            nameEl.textContent = playerActiveDeck.name;
+            countEl.textContent = `${playerActiveDeck.cards.length}/40 PRONTO`;
+            countEl.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30';
+            iconEl.className = 'w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0';
+        }
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('YgoRareHunterDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('masterData')) db.createObjectStore('masterData');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadMasterCards() {
+            let cardsArray = null;
+            try {
+                const resp = await fetch('../basededados/cartamestre.json');
+                if (resp.ok) cardsArray = await resp.json();
+            } catch (e) {}
+
+            if (!cardsArray) {
+                try {
+                    const db = await openCardsIDB();
+                    cardsArray = await new Promise((resolve) => {
+                        const tx = db.transaction('masterData', 'readonly');
+                        const req = tx.objectStore('masterData').get('cartamestre');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {}
+            }
+
+            if (Array.isArray(cardsArray)) {
+                cardsArray.forEach(c => masterCardsMap.set(c.Id, c));
+            }
+        }
+
+        async function loadOpponentsDatabase() {
+            try {
+                const resp = await fetch('../basededados/decksoponentes.json');
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (Array.isArray(data.oponentes) && data.oponentes.length > 0) {
+                        opponentsList = data.oponentes;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            opponentsList = [
+                { id: 'simon_muran', nome: 'Simon Muran', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 29, star_chips_recompensa: 15, descricao: 'Mentor do Faraó. Utiliza monstros de Rocha, Bestas e Guerreiros antigos com defesa sólida.', deck: [29,29,53,53,91,91,124,124,176,209,4,4,21,21,38,38,65,65,81,82,14,14,72,135,36,47,85,149,88,115,162,182,39,111,144,302,303,334,336,340], drops: { spow: [29, 4, 38, 65, 303], stec: [302, 303, 336, 340, 124], bcd: [53, 91, 124] } },
+                { id: 'teana', nome: 'Teana', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 18, star_chips_recompensa: 18, descricao: 'Especialista em Fadas, Magas e criaturas da Luz com foco em cura e suporte mágico.', deck: [18,18,58,88,88,115,115,162,162,182,182,244,244,69,69,102,118,133,152,171,193,214,232,255,270,14,21,38,124,144,304,305,315,333,335,341,342,345,346,347], drops: { spow: [18, 58, 244, 88, 115], stec: [304, 305, 315, 341, 346], bcd: [162, 182, 69] } },
+                { id: 'jono', nome: 'Jono', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 22, star_chips_recompensa: 20, descricao: 'Usa Guerreiros, Bestas-Guerreiras e Dragões jovens em busca de fusões flamejantes.', deck: [22,22,4,4,65,65,81,81,82,82,104,104,129,142,168,188,6,6,14,14,25,25,72,135,21,38,102,156,195,221,301,302,306,310,334,336,340,343,681,682], drops: { spow: [22, 6, 65, 104, 142], stec: [301, 302, 306, 340, 681], bcd: [81, 82, 14] } },
+                { id: 'villager1', nome: 'Villager 1', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 24, star_chips_recompensa: 22, descricao: 'Combina Dragões rastejantes, Plantas e Zumbis para realizar fusões híbridas.', deck: [24,24,6,6,14,25,25,72,135,16,16,31,51,51,96,117,39,39,77,77,111,144,10,36,47,85,53,91,209,236,306,307,309,334,337,338,340,344,681,683], drops: { spow: [24, 31, 6, 16, 96], stec: [306, 307, 334, 337, 338], bcd: [39, 77, 111] } },
+                { id: 'villager2', nome: 'Villager 2', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 31, star_chips_recompensa: 24, descricao: 'Focado em criaturas aquáticas, répteis e mortos-vivos do pântano.', deck: [31,31,16,16,51,51,96,96,88,88,115,115,25,25,135,135,36,36,47,85,124,176,209,236,39,77,111,144,185,211,303,307,309,335,337,338,340,344,681,683], drops: { spow: [31, 16, 96, 88, 25], stec: [307, 309, 335, 338, 344], bcd: [51, 115, 135] } },
+                { id: 'villager3', nome: 'Villager 3', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 10, star_chips_recompensa: 25, descricao: 'Utiliza monstros de Trovão, Pedra e Fogo capazes de gerar fusões elementais.', deck: [10,10,36,36,47,47,85,85,149,149,29,29,53,53,91,91,6,6,24,24,14,72,4,65,21,38,102,156,195,221,301,303,306,310,336,337,340,343,682,684], drops: { spow: [10, 29, 24, 47, 6], stec: [301, 303, 310, 336, 337], bcd: [36, 85, 149] } },
+                { id: 'seto', nome: 'Seto', titulo: 'Iniciais e Vilarejo', tier: 1, dificuldade: 'Iniciante', ace_card_id: 24, star_chips_recompensa: 28, descricao: 'Primeiro encontro com Seto no Egito Antigo. Demonstra táticas agressivas com Dragões e Guerreiros.', deck: [24,24,6,6,25,25,14,14,72,135,4,4,22,22,65,65,104,129,10,10,47,47,149,29,29,91,58,88,18,182,301,306,306,310,336,337,340,343,681,682], drops: { spow: [24, 22, 6, 10, 58], stec: [306, 310, 336, 343, 682], bcd: [25, 4, 65] } },
+                { id: 'heishin', nome: 'Heishin', titulo: 'Iniciais e Vilarejo', tier: 4, dificuldade: 'Lendário', ace_card_id: 1, star_chips_recompensa: 110, descricao: 'O duelo inevitável no início da história. Heishin já possui Dragões supremos e magias devastadoras.', deck: [1,1,3,3,11,11,17,17,30,30,49,49,61,61,134,197,227,253,279,290,298,299,300,306,313,338,343,348,349,686,688,689,24,42,58,74,108,146,181,212], drops: { spow: [1, 3, 11, 17, 49], stec: [313, 348, 349, 688, 689], bcd: [30, 61, 42] } },
+                { id: 'rex_raptor', nome: 'Rex Raptor', titulo: 'Personagens do Torneio', tier: 2, dificuldade: 'Intermediário', ace_card_id: 227, star_chips_recompensa: 38, descricao: 'Força bruta com Dinossauros pré-históricos, Dragões e o terreno Wasteland.', deck: [227,227,27,27,63,63,95,95,131,131,164,164,192,219,248,276,24,24,25,25,6,72,135,166,201,234,261,285,29,91,302,306,311,337,337,340,343,681,682,686], drops: { spow: [227, 27, 63, 95, 131], stec: [302, 306, 311, 337, 682], bcd: [164, 192, 24] } },
+                { id: 'weevil_underwood', nome: 'Weevil Underwood', titulo: 'Personagens do Torneio', tier: 2, dificuldade: 'Intermediário', ace_card_id: 155, star_chips_recompensa: 36, descricao: 'Domina enxames de Insetos, Plantas venenosas e o campo Forest para fortalecer seu exército.', deck: [155,155,44,44,78,78,99,99,121,121,143,143,173,198,224,251,39,39,77,111,144,185,211,239,265,282,291,295,53,91,308,308,334,334,334,343,348,681,684,685], drops: { spow: [155, 44, 78, 99, 121], stec: [308, 334, 348, 684, 685], bcd: [143, 173, 198] } },
+                { id: 'mai_valentine', nome: 'Mai Valentine', titulo: 'Personagens do Torneio', tier: 2, dificuldade: 'Intermediário', ace_card_id: 74, star_chips_recompensa: 45, descricao: 'Velocidade aérea com Harpy Lady, Bestas Aladas e equipamentos que elevam seu poder de ataque.', deck: [74,74,74,127,127,159,159,187,187,216,216,243,269,289,297,58,58,88,115,182,244,69,69,102,138,174,206,237,264,287,305,305,312,312,335,335,343,683,685,687], drops: { spow: [74, 127, 159, 58, 244], stec: [305, 312, 335, 683, 687], bcd: [187, 216, 69] } },
+                { id: 'bandit_keith', nome: 'Bandit Keith', titulo: 'Personagens do Torneio', tier: 2, dificuldade: 'Intermediário', ace_card_id: 197, star_chips_recompensa: 55, descricao: 'Arsenal pesado de Máquinas blindadas, Demônios mecânicos e equipamentos metálicos.', deck: [197,197,67,67,106,106,141,141,175,175,208,208,238,266,288,296,10,10,47,85,149,184,215,247,275,42,42,22,65,96,301,313,313,314,336,343,349,682,686,688], drops: { spow: [197, 67, 106, 141, 42], stec: [313, 314, 343, 349, 688], bcd: [175, 208, 10] } },
+                { id: 'shadi', nome: 'Shadi', titulo: 'Personagens do Torneio', tier: 3, dificuldade: 'Avançado', ace_card_id: 49, star_chips_recompensa: 65, descricao: 'Invoca Magos antigos, Demônios sombrios e magias proibidas de controle e destruição.', deck: [49,49,17,17,45,45,86,86,123,123,161,161,194,225,253,279,18,18,58,58,182,244,29,29,91,124,176,209,240,268,304,304,316,338,338,342,348,349,684,689], drops: { spow: [49, 17, 45, 86, 18], stec: [304, 316, 338, 348, 349], bcd: [123, 161, 58] } },
+                { id: 'yami_bakura', nome: 'Yami Bakura', titulo: 'Personagens do Torneio', tier: 2, dificuldade: 'Intermediário', ace_card_id: 45, star_chips_recompensa: 52, descricao: 'Portador do Anel do Milênio. Invoca Demônios sombrios, Zumbis e espíritos ocultos sob o campo Yami.', deck: [45,45,17,17,86,86,123,123,161,161,194,225,253,279,16,16,31,31,51,51,96,96,117,117,18,58,182,244,49,75,304,309,316,338,338,342,348,684,687,689], drops: { spow: [45, 17, 86, 31, 49], stec: [304, 309, 316, 338, 348], bcd: [123, 161, 16] } },
+                { id: 'pegasus', nome: 'Pegasus', titulo: 'Personagens do Torneio', tier: 3, dificuldade: 'Avançado', ace_card_id: 134, star_chips_recompensa: 85, descricao: 'Mestre das ilusões, Toons, Magos poderosos e cartas mágicas devastadoras como Raigeki e Dark Hole.', deck: [134,134,17,17,49,49,75,75,112,112,151,151,186,217,246,274,58,58,18,18,197,197,227,24,42,42,74,155,253,279,304,313,315,338,342,343,348,349,687,689], drops: { spow: [134, 17, 49, 75, 197], stec: [348, 349, 313, 315, 689], bcd: [112, 151, 42] } },
+                { id: 'isis', nome: 'Isis', titulo: 'Personagens do Torneio', tier: 3, dificuldade: 'Avançado', ace_card_id: 58, star_chips_recompensa: 68, descricao: 'Guardiã do Colar do Milênio. Combina Fadas celestiais, Magas da Luz e criaturas místicas da Água.', deck: [58,58,58,18,18,88,88,115,115,182,182,244,244,49,49,75,112,151,186,217,246,274,133,152,171,193,214,232,255,270,304,305,315,333,335,342,346,348,685,689], drops: { spow: [58, 49, 75, 18, 244], stec: [304, 305, 315, 333, 348], bcd: [88, 115, 182] } },
+                { id: 'kaiba', nome: 'Kaiba', titulo: 'Personagens do Torneio', tier: 3, dificuldade: 'Avançado', ace_card_id: 1, star_chips_recompensa: 90, descricao: 'Campeão moderno do torneio! Comanda Blue-Eyes White Dragon, Dragões de Trovão e Máquinas de ponta.', deck: [1,1,11,11,30,30,61,61,108,108,146,146,197,197,67,67,106,106,42,42,24,24,10,10,47,47,227,227,253,279,306,306,313,336,343,348,349,686,688,689], drops: { spow: [1, 11, 30, 197, 61], stec: [306, 313, 348, 349, 688], bcd: [108, 146, 67] } },
+                { id: 'mage_soldier', nome: 'Mage Soldier', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 17, star_chips_recompensa: 60, descricao: 'Guardião treinado pelos Altos Magos, combinando feitiçaria negra e lâminas encantadas.', deck: [17,17,49,49,75,75,112,112,151,151,42,42,22,22,104,104,45,45,86,86,123,123,18,58,182,244,253,279,29,91,301,304,304,316,338,338,342,348,684,689], drops: { spow: [17, 49, 75, 42, 45], stec: [301, 304, 316, 338, 348], bcd: [112, 151, 86] } },
+                { id: 'jono_2nd', nome: 'Jono 2nd', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 3, star_chips_recompensa: 75, descricao: 'Jono em seu auge, empunhando Red-Eyes B. Dragon, Guerreiros de elite e dragões flamejantes.', deck: [3,3,22,22,42,42,104,104,129,129,142,168,188,24,24,6,6,25,25,10,10,47,47,197,227,74,155,253,279,290,301,302,306,306,310,336,343,348,682,686], drops: { spow: [3, 42, 22, 24, 104], stec: [301, 306, 310, 343, 348], bcd: [129, 142, 6] } },
+                { id: 'teana_2', nome: 'Teana 2', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 58, star_chips_recompensa: 72, descricao: 'Versão avançada de Teana com Fadas superiores, Magas poderosas e equipamentos sagrados.', deck: [58,58,58,18,18,74,74,88,88,115,115,182,182,244,244,49,49,75,112,151,186,217,246,274,133,152,171,193,214,232,304,305,305,312,315,335,342,348,685,689], drops: { spow: [58, 74, 49, 75, 244], stec: [304, 305, 312, 315, 348], bcd: [18, 88, 115] } },
+                { id: 'ocean_mage', nome: 'Ocean Mage', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 61, star_chips_recompensa: 82, descricao: 'Mago dos Mares. Invoca Leviatãs, Dragões aquáticos e criaturas abissais sob o campo Umi.', deck: [61,61,88,88,115,115,133,133,152,152,171,171,193,193,214,214,232,255,270,11,11,30,30,108,146,18,58,182,244,29,307,307,335,335,335,342,348,683,685,689], drops: { spow: [61, 11, 30, 88, 115], stec: [307, 335, 342, 348, 683], bcd: [133, 152, 171] } },
+                { id: 'high_mage_secmeton', nome: 'High Mage Secmeton', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 61, star_chips_recompensa: 105, descricao: 'Alto Mago do Santuário do Oceano. Comanda serpentes marinhas titânicas e dragões aquáticos supremos.', deck: [61,61,61,11,11,30,30,108,108,146,146,181,181,212,242,88,88,115,115,133,152,171,193,214,232,58,58,244,244,49,307,307,335,335,342,348,349,685,688,689], drops: { spow: [61, 11, 30, 108, 146], stec: [307, 335, 348, 349, 689], bcd: [181, 88, 115] } },
+                { id: 'forest_mage', nome: 'Forest Mage', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 155, star_chips_recompensa: 82, descricao: 'Mago da Floresta. Utiliza Insetos gigantes, Plantas e Bestas fortalecidas pelo terreno Forest.', deck: [155,155,44,44,78,78,99,99,121,121,143,143,173,198,224,251,39,39,77,77,111,111,144,185,211,239,21,21,38,102,302,308,308,334,334,334,343,348,684,685], drops: { spow: [155, 44, 78, 99, 121], stec: [302, 308, 334, 343, 348], bcd: [143, 173, 39] } },
+                { id: 'high_mage_anubisius', nome: 'High Mage Anubisius', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 155, star_chips_recompensa: 108, descricao: 'Alto Mago do Santuário da Floresta. Invoca criaturas colossais da selva e enxames imparáveis.', deck: [155,155,155,44,44,78,78,99,99,121,121,143,143,173,173,198,198,224,251,39,39,111,111,185,211,227,227,24,24,102,302,308,308,334,334,343,348,349,684,685], drops: { spow: [155, 44, 78, 99, 121], stec: [302, 308, 334, 348, 349], bcd: [143, 173, 198] } },
+                { id: 'mountain_mage', nome: 'Mountain Mage', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 11, star_chips_recompensa: 85, descricao: 'Mago das Montanhas. Comanda Dragões alados, Trovões e Bestas Aladas sob o campo Mountain.', deck: [11,11,30,30,74,74,127,127,159,159,187,187,216,216,243,269,289,10,10,47,47,149,184,215,247,24,24,6,6,25,306,306,312,336,336,336,343,348,682,686], drops: { spow: [11, 30, 74, 127, 24], stec: [306, 312, 336, 343, 348], bcd: [159, 187, 10] } },
+                { id: 'high_mage_atenza', nome: 'High Mage Atenza', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 11, star_chips_recompensa: 115, descricao: 'Alto Mago do Santuário da Montanha. Especialista em Dragões Supremos e Twin-Headed Thunder Dragon.', deck: [11,11,11,1,1,3,3,30,30,61,61,108,108,146,146,74,74,127,127,159,187,216,10,10,47,47,24,24,197,227,306,306,312,336,336,343,348,349,686,689], drops: { spow: [11, 1, 3, 30, 74], stec: [306, 312, 336, 348, 349], bcd: [108, 146, 127] } },
+                { id: 'desert_mage', nome: 'Desert Mage', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 197, star_chips_recompensa: 84, descricao: 'Mago do Deserto. Controla Máquinas pesadas, Demônios e Zumbis das areias sob o campo Wasteland.', deck: [197,197,67,67,106,106,141,141,175,175,208,208,238,266,288,16,16,31,31,51,51,96,96,45,45,86,86,29,29,91,309,313,313,337,337,337,343,348,686,688], drops: { spow: [197, 67, 106, 31, 45], stec: [309, 313, 337, 343, 348], bcd: [141, 175, 16] } },
+                { id: 'high_mage_martis', nome: 'High Mage Martis', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 197, star_chips_recompensa: 110, descricao: 'Alto Mago do Santuário do Deserto. Comanda colossos mecânicos e Zumbis ancestrais de alto poder.', deck: [197,197,197,67,67,106,106,141,141,175,175,208,208,238,266,31,31,96,96,45,45,86,86,123,123,29,29,227,227,253,309,313,313,337,337,343,348,349,686,688], drops: { spow: [197, 67, 106, 141, 227], stec: [309, 313, 337, 348, 349], bcd: [175, 208, 31] } },
+                { id: 'meadow_mage', nome: 'Meadow Mage', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 17, star_chips_recompensa: 120, descricao: 'O lendário farm do PS1! Utiliza Dark Magician, Meteor B. Dragon, Skull Knight e Guerreiros supremos.', deck: [17,17,17,49,49,49,42,42,22,22,104,104,129,129,142,142,168,188,3,3,11,11,30,30,197,197,227,227,253,279,301,301,304,333,333,343,348,349,686,689], drops: { spow: [17, 49, 3, 11, 42], stec: [301, 304, 333, 348, 349], bcd: [22, 104, 129] } },
+                { id: 'high_mage_kepura', nome: 'High Mage Kepura', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 42, star_chips_recompensa: 112, descricao: 'Alto Mago do Santuário da Campina. Mestre dos Guerreiros de elite e Bestas-Guerreiras no campo Sogen.', deck: [42,42,42,22,22,4,4,65,65,104,104,129,129,142,142,168,168,188,188,17,17,49,49,3,3,11,11,227,227,253,301,301,302,310,333,333,343,348,682,686], drops: { spow: [42, 22, 104, 129, 17], stec: [301, 302, 310, 333, 348], bcd: [4, 65, 168] } },
+                { id: 'labyrinth_mage', nome: 'Labyrinth Mage', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 380, star_chips_recompensa: 125, descricao: 'Protetor do Labirinto Subterrâneo, comandando Labyrinth Tank, Wall Shadow e Gate Guardian.', deck: [380,380,298,298,299,299,300,300,197,197,67,67,106,106,141,141,45,45,86,86,123,123,29,29,91,91,17,17,49,49,304,313,313,316,338,343,348,349,688,689], drops: { spow: [380, 298, 299, 300, 197], stec: [313, 316, 338, 348, 349], bcd: [67, 106, 45] } },
+                { id: 'seto_2nd', nome: 'Seto 2nd', titulo: 'Magos e Guardiões', tier: 3, dificuldade: 'Avançado', ace_card_id: 11, star_chips_recompensa: 88, descricao: 'Enfrentado nas ruínas do templo, trazendo Dragões de Trovão, Máquinas e Guerreiros implacáveis.', deck: [11,11,30,30,61,61,108,108,146,146,17,17,42,42,49,49,197,197,227,227,24,24,10,10,58,58,253,279,290,298,306,306,313,336,343,348,349,686,688,689], drops: { spow: [11, 30, 61, 17, 42], stec: [306, 313, 348, 349, 688], bcd: [108, 146, 197] } },
+                { id: 'guardian_sebek', nome: 'Guardian Sebek', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 197, star_chips_recompensa: 140, descricao: 'Guardião das Sombras I. Usa máquinas colossais como Metalzoa, Zera the Mant e Dragões Supremos.', deck: [197,197,197,67,67,106,106,141,141,175,175,208,208,380,380,1,1,3,3,11,11,45,45,86,86,253,279,290,298,300,306,313,313,338,343,348,349,686,688,689], drops: { spow: [197, 380, 1, 3, 67], stec: [313, 338, 348, 349, 688], bcd: [106, 141, 11] } },
+                { id: 'guardian_neku', nome: 'Guardian Neku', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 134, star_chips_recompensa: 140, descricao: 'Guardião das Sombras II. Mestre de Demônios supremos, Magos negros e feitiços mortais.', deck: [134,134,134,17,17,17,49,49,45,45,86,86,123,123,161,161,380,380,1,1,3,3,11,11,61,61,253,279,298,300,304,316,316,338,343,348,349,687,688,689], drops: { spow: [134, 17, 380, 1, 49], stec: [304, 316, 338, 348, 349], bcd: [45, 86, 3] } },
+                { id: 'heishin_2nd', nome: 'Heishin 2nd', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 380, star_chips_recompensa: 150, descricao: 'A revanche decisiva contra Heishin no altar final, com Gate Guardian, Blue-Eyes e magias de aniquilação.', deck: [380,380,1,1,3,3,11,11,17,17,30,30,49,49,61,61,108,134,134,197,197,227,253,279,290,298,299,300,306,313,313,338,343,348,348,349,349,686,688,689], drops: { spow: [380, 1, 3, 11, 134], stec: [313, 348, 349, 688, 689], bcd: [30, 49, 61] } },
+                { id: 'seto_3rd', nome: 'Seto 3rd', titulo: 'Magos e Guardiões', tier: 4, dificuldade: 'Lendário', ace_card_id: 1, star_chips_recompensa: 155, descricao: 'O lendário duelo no altar do Egito: 3x Blue-Eyes White Dragon, Dragões Supremos e destruição implacável.', deck: [1,1,1,3,3,11,11,30,30,61,61,108,108,146,146,181,212,242,271,290,17,17,42,42,49,134,197,227,253,279,306,306,313,336,343,348,349,686,688,689], drops: { spow: [1, 3, 11, 30, 61], stec: [306, 313, 348, 349, 689], bcd: [108, 146, 17] } },
+                { id: 'darknite', nome: 'DarkNite', titulo: 'Finais / Especiais', tier: 4, dificuldade: 'Lendário', ace_card_id: 380, star_chips_recompensa: 180, descricao: 'O ser invocado pelas Relíquias do Milênio. Joga apenas com as cartas mais poderosas do jogo.', deck: [380,380,380,1,1,1,3,3,11,11,17,17,30,30,49,49,61,61,134,134,197,197,227,253,279,290,298,299,300,306,313,313,338,343,348,348,349,349,688,689], drops: { spow: [380, 1, 3, 11, 134], stec: [313, 348, 349, 688, 689], bcd: [17, 30, 49] } },
+                { id: 'nitemare', nome: 'NiteMare', titulo: 'Finais / Especiais', tier: 4, dificuldade: 'Lendário', ace_card_id: 380, star_chips_recompensa: 220, descricao: 'A forma final absoluta de Yu-Gi-Oh! Forbidden Memories. Possui o deck mais temido de toda a história do PS1.', deck: [380,380,380,1,1,1,3,3,3,11,11,17,17,30,30,49,49,61,61,134,134,197,197,253,279,290,298,299,300,306,313,313,338,343,348,348,349,349,688,689], drops: { spow: [380, 1, 3, 11, 134], stec: [313, 348, 349, 688, 689], bcd: [17, 30, 49] } },
+                { id: 'duel_master_k', nome: 'Duel Master K', titulo: 'Finais / Especiais', tier: 4, dificuldade: 'Lendário', ace_card_id: 17, star_chips_recompensa: 160, mirror_player_deck: true, descricao: 'O oponente secreto nº 39 do PS1! Ele copia exatamente o seu próprio deck de 40 cartas para testar sua habilidade.', deck: [17,17,1,1,3,3,11,11,30,30,49,49,61,61,134,134,197,197,227,227,42,42,58,58,74,74,155,155,301,304,306,313,336,338,343,348,348,349,686,689], drops: { spow: [1, 3, 11, 17, 134], stec: [348, 349, 313, 306, 689], bcd: [30, 49, 61] } }
+            ];
+        }
+
+        function handleOpponentImgFallback(imgEl, oppId) {
+            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            if (step === 0) {
+                imgEl.dataset.fallbackStep = '1';
+                imgEl.src = `../imagens/oponentes/${oppId}.jpg`;
+            } else {
+                imgEl.classList.add('hidden');
+                const svgFallback = imgEl.nextElementSibling;
+                if (svgFallback) svgFallback.classList.remove('hidden');
+            }
+        }
+
+        function renderOpponentVisual(oppId, oppName) {
+            return `
+                <img src="../imagens/oponentes/${oppId}.png"
+                     alt="${oppName}"
+                     loading="lazy"
+                     data-fallback-step="0"
+                     onerror="handleOpponentImgFallback(this, '${oppId}')"
+                     class="w-full h-full object-cover">
+                <div class="hidden w-full h-full">
+                    ${getOpponentCardPortraitSVG(oppId)}
+                </div>
+            `;
+        }
+
+        function getOpponentCardPortraitSVG(oppId) {
+            const basePortraits = {
+                simon_muran: {
+                    bg1: '#292218', bg2: '#0f0c08', accent: '#d4af37', symbol: '𓂀',
+                    art: `<path d="M22 145 C22 85, 35 38, 60 35 C85 38, 98 85, 98 145 Z" fill="#4a3c28" stroke="#d4af37" stroke-width="1.5"/><path d="M32 145 C32 95, 42 48, 60 46 C78 48, 88 95, 88 145 Z" fill="#1e1810"/><ellipse cx="60" cy="76" rx="17" ry="20" fill="#c69c72"/><path d="M44 82 Q60 122 76 82 L68 128 L52 128 Z" fill="#e2e8f0"/><circle cx="53" cy="75" r="1.8" fill="#0f172a"/><circle cx="67" cy="75" r="1.8" fill="#0f172a"/><line x1="92" y1="45" x2="92" y2="145" stroke="#f5d061" stroke-width="3"/><circle cx="92" cy="42" r="6" fill="none" stroke="#f5d061" stroke-width="2"/>`
+                },
+                teana: {
+                    bg1: '#3b1832', bg2: '#120814', accent: '#f472b6', symbol: '✦',
+                    art: `<path d="M30 135 C28 70, 38 38, 60 36 C82 38, 92 70, 90 135 Z" fill="#5c3324"/><path d="M34 145 L42 102 L78 102 L86 145 Z" fill="#f8fafc" stroke="#f5d061" stroke-width="1.5"/><ellipse cx="60" cy="74" rx="16" ry="19" fill="#eab696"/><path d="M44 62 Q60 56 76 62" fill="none" stroke="#f5d061" stroke-width="2.5"/><circle cx="53" cy="74" r="2.3" fill="#3b82f6"/><circle cx="67" cy="74" r="2.3" fill="#3b82f6"/>`
+                },
+                jono: {
+                    bg1: '#3b1d12', bg2: '#140905', accent: '#fb923c', symbol: '🔥',
+                    art: `<polygon points="60,24 46,46 32,38 38,62 26,72 42,80 78,80 94,72 82,62 88,38 74,46" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/><path d="M32 145 L40 100 L80 100 L88 145 Z" fill="#1d4ed8" stroke="#f59e0b" stroke-width="1.5"/><ellipse cx="60" cy="74" rx="16" ry="19" fill="#dfa57e"/><circle cx="53" cy="74" r="2" fill="#422006"/><circle cx="67" cy="74" r="2" fill="#422006"/>`
+                },
+                villager1: {
+                    bg1: '#14332a', bg2: '#071410', accent: '#34d399', symbol: '𓆣',
+                    art: `<path d="M34 65 Q60 36 86 65 L88 110 L32 110 Z" fill="#059669" stroke="#34d399" stroke-width="1.2"/><path d="M32 145 L42 102 L78 102 L88 145 Z" fill="#d6d3d1"/><ellipse cx="60" cy="76" rx="16" ry="18" fill="#c9936b"/><circle cx="53" cy="75" r="2" fill="#064e3b"/><circle cx="67" cy="75" r="2" fill="#064e3b"/>`
+                },
+                villager2: {
+                    bg1: '#142c3b', bg2: '#060f14', accent: '#38bdf8', symbol: '𓆟',
+                    art: `<path d="M34 65 Q60 36 86 65 L88 110 L32 110 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="1.2"/><path d="M32 145 L42 102 L78 102 L88 145 Z" fill="#cbd5e1"/><ellipse cx="60" cy="76" rx="16" ry="18" fill="#b8825a"/><circle cx="53" cy="75" r="2" fill="#0c4a6e"/><circle cx="67" cy="75" r="2" fill="#0c4a6e"/>`
+                },
+                villager3: {
+                    bg1: '#3b2b14', bg2: '#140e06', accent: '#fbbf24', symbol: '𓇳',
+                    art: `<path d="M34 65 Q60 36 86 65 L88 110 L32 110 Z" fill="#d97706" stroke="#fbbf24" stroke-width="1.2"/><path d="M32 145 L42 102 L78 102 L88 145 Z" fill="#e7e5e4"/><ellipse cx="60" cy="76" rx="16" ry="18" fill="#a8734d"/><circle cx="53" cy="75" r="2" fill="#451a03"/><circle cx="67" cy="75" r="2" fill="#451a03"/>`
+                },
+                weevil_underwood: {
+                    bg1: '#163315', bg2: '#081407', accent: '#4ade80', symbol: '🪲',
+                    art: `<path d="M34 74 C34 42, 86 42, 86 74 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/><path d="M34 145 L42 102 L78 102 L86 145 Z" fill="#eab308"/><ellipse cx="60" cy="78" rx="15" ry="17" fill="#eab696"/><circle cx="52" cy="76" r="6.5" fill="#ecfccb" stroke="#1e293b" stroke-width="1.8"/><circle cx="68" cy="76" r="6.5" fill="#ecfccb" stroke="#1e293b" stroke-width="1.8"/>`
+                },
+                rex_raptor: {
+                    bg1: '#3b2610', bg2: '#140c04', accent: '#f59e0b', symbol: '🦖',
+                    art: `<path d="M36 68 C36 42, 84 42, 84 68 Z" fill="#dc2626"/><rect x="44" y="45" width="32" height="7" rx="3" fill="#fef08a"/><path d="M30 145 L38 100 L82 100 L90 145 Z" fill="#78350f" stroke="#f59e0b" stroke-width="1.5"/><ellipse cx="60" cy="76" rx="16" ry="18" fill="#d99b72"/><circle cx="53" cy="75" r="2" fill="#1c1917"/><circle cx="67" cy="75" r="2" fill="#1c1917"/>`
+                },
+                mai_valentine: {
+                    bg1: '#33163b', bg2: '#110614', accent: '#e879f9', symbol: '🪶',
+                    art: `<path d="M24 138 C20 65, 34 32, 60 30 C86 32, 100 65, 96 138 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.2"/><path d="M36 145 L44 102 L76 102 L84 145 Z" fill="#7e22ce" stroke="#f5d061" stroke-width="1.5"/><ellipse cx="60" cy="74" rx="15" ry="18" fill="#f3c6a5"/><circle cx="53" cy="73" r="2.1" fill="#9333ea"/><circle cx="67" cy="73" r="2.1" fill="#9333ea"/>`
+                },
+                bandit_keith: {
+                    bg1: '#1e293b', bg2: '#090d14', accent: '#94a3b8', symbol: '⚙️',
+                    art: `<path d="M35 115 L36 52 L84 52 L85 115 Z" fill="#eab308"/><rect x="37" y="50" width="46" height="12" rx="2" fill="#1d4ed8" stroke="#ef4444" stroke-width="1.5"/><path d="M28 145 L38 98 L82 98 L92 145 Z" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/><ellipse cx="60" cy="76" rx="16" ry="18" fill="#d99b72"/><rect x="44" y="69" width="14" height="8" rx="1.5" fill="#020617"/><rect x="62" y="69" width="14" height="8" rx="1.5" fill="#020617"/>`
+                },
+                bakura: {
+                    bg1: '#1a263b', bg2: '#060a12', accent: '#60a5fa', symbol: '⭕',
+                    art: `<path d="M26 138 C24 62, 36 32, 60 30 C84 32, 96 62, 94 138 Z" fill="#f1f5f9"/><path d="M32 145 L40 98 L80 98 L88 145 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/><ellipse cx="60" cy="74" rx="16" ry="18" fill="#f1c6a7"/><circle cx="60" cy="118" r="7" fill="none" stroke="#f5d061" stroke-width="2.2"/>`
+                },
+                shadi: {
+                    bg1: '#2e1a47', bg2: '#0e0717', accent: '#a855f7', symbol: '🗝️',
+                    art: `<path d="M32 72 C30 36, 90 36, 88 72 Z" fill="#f8fafc" stroke="#d4af37" stroke-width="2"/><circle cx="60" cy="48" r="5" fill="#d4af37"/><path d="M30 145 L40 98 L80 98 L90 145 Z" fill="#4c1d95" stroke="#d4af37" stroke-width="1.5"/><ellipse cx="60" cy="76" rx="15" ry="18" fill="#c6936b"/><circle cx="60" cy="118" r="5" fill="none" stroke="#f5d061" stroke-width="2"/>`
+                },
+                ishizu: {
+                    bg1: '#1e3a4c', bg2: '#07121a', accent: '#38bdf8', symbol: '🔮',
+                    art: `<path d="M26 142 C24 62, 36 32, 60 30 C84 32, 96 62, 94 142 Z" fill="#1e293b"/><path d="M34 145 L42 98 L78 98 L86 145 Z" fill="#f8fafc" stroke="#d4af37" stroke-width="1.8"/><ellipse cx="60" cy="74" rx="15" ry="18" fill="#d49e77"/><path d="M46 105 Q60 118 74 105" fill="none" stroke="#f5d061" stroke-width="2.5"/>`
+                },
+                pegasus: {
+                    bg1: '#421528', bg2: '#14050c', accent: '#fb7185', symbol: '👁️',
+                    art: `<path d="M26 142 C24 62, 36 30, 60 28 C84 30, 96 62, 94 142 Z" fill="#e2e8f0"/><path d="M32 145 L40 98 L80 98 L88 145 Z" fill="#9f1239" stroke="#f5d061" stroke-width="1.5"/><ellipse cx="60" cy="74" rx="16" ry="19" fill="#f1c6a7"/><circle cx="52" cy="73" r="4.5" fill="#f5d061"/>`
+                },
+                seto_3rd: {
+                    bg1: '#102a4c', bg2: '#050d1a', accent: '#38bdf8', symbol: '🐉',
+                    art: `<path d="M26 145 L34 62 L60 36 L86 62 L94 145 Z" fill="#1e3a8a" stroke="#f5d061" stroke-width="2"/><path d="M38 145 L44 96 L76 96 L82 145 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><ellipse cx="60" cy="74" rx="15" ry="18" fill="#eab696"/><line x1="90" y1="44" x2="90" y2="145" stroke="#f5d061" stroke-width="3"/>`
+                },
+                heishin_2nd: {
+                    bg1: '#3b0d1e', bg2: '#0f0308', accent: '#f5d061', symbol: '👑',
+                    art: `<path d="M20 145 L30 55 L60 28 L90 55 L100 145 Z" fill="#450a0a" stroke="#f5d061" stroke-width="2.2"/><ellipse cx="60" cy="72" rx="17" ry="19" fill="#b07d56"/><circle cx="60" cy="122" r="8" fill="none" stroke="#f5d061" stroke-width="2.5"/>`
+                },
+                soldier: {
+                    bg1: '#262626', bg2: '#0a0a0a', accent: '#a3a3a3', symbol: '⚔️',
+                    art: `<path d="M32 76 C32 42, 88 42, 88 76 Z" fill="#525252" stroke="#d4af37" stroke-width="1.5"/><path d="M28 145 L38 98 L82 98 L92 145 Z" fill="#404040" stroke="#a3a3a3" stroke-width="1.5"/><ellipse cx="60" cy="76" rx="15" ry="17" fill="#c6936b"/>`
+                },
+                mage_themed: {
+                    bg1: '#1e1b4b', bg2: '#09071a', accent: '#c084fc', symbol: '✦',
+                    art: `<polygon points="60,24 26,70 94,70" fill="#312e81" stroke="#f5d061" stroke-width="1.8"/><path d="M26 145 L38 92 L82 92 L94 145 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="1.5"/><ellipse cx="60" cy="78" rx="15" ry="17" fill="#c6936b"/>`
+                },
+                dark_boss: {
+                    bg1: '#2e0927', bg2: '#090208', accent: '#f43f5e', symbol: '𓆙',
+                    art: `<path d="M18 145 L30 42 L60 22 L90 42 L102 145 Z" fill="#18181b" stroke="#f43f5e" stroke-width="2"/><ellipse cx="60" cy="74" rx="17" ry="19" fill="#94a3b8"/><circle cx="53" cy="73" r="2.5" fill="#f43f5e"/><circle cx="67" cy="73" r="2.5" fill="#f43f5e"/><polygon points="60,104 72,120 60,136 48,120" fill="none" stroke="#f5d061" stroke-width="2.2"/>`
+                }
+            };
+
+            const aliasMap = {
+                seto: 'seto_3rd',
+                kaiba: 'seto_3rd',
+                seto_2nd: 'seto_3rd',
+                heishin: 'heishin_2nd',
+                yami_bakura: 'bakura',
+                isis: 'ishizu',
+                duel_master_k: 'dark_boss',
+                jono_2nd: 'jono',
+                teana_2: 'teana',
+                mage_soldier: 'soldier',
+                high_mage_secmeton: 'mage_themed',
+                high_mage_atenza: 'mage_themed',
+                high_mage_martis: 'mage_themed',
+                high_mage_kepura: 'mage_themed',
+                high_mage_anubisius: 'mage_themed',
+                ocean_mage: 'mage_themed',
+                mountain_mage: 'mage_themed',
+                desert_mage: 'mage_themed',
+                forest_mage: 'mage_themed',
+                meadow_mage: 'mage_themed',
+                labyrinth_mage: 'mage_themed',
+                guardian_sebek: 'dark_boss',
+                guardian_neku: 'dark_boss',
+                darknite: 'dark_boss',
+                nitemare: 'dark_boss'
+            };
+
+            const resolvedKey = aliasMap[oppId] || oppId;
+            const p = basePortraits[resolvedKey] || basePortraits.simon_muran;
+
+            return `
+                <svg viewBox="0 0 120 180" class="w-full h-full block select-none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bg_${oppId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${p.bg1}"/>
+                            <stop offset="100%" stop-color="${p.bg2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="120" height="180" fill="url(#bg_${oppId})"/>
+                    <rect x="5" y="5" width="110" height="170" rx="6" fill="none" stroke="${p.accent}" stroke-opacity="0.55" stroke-width="1.5"/>
+                    <circle cx="60" cy="78" r="42" fill="${p.accent}" fill-opacity="0.10"/>
+                    <text x="103" y="21" text-anchor="end" font-size="12" fill="${p.accent}" opacity="0.85">${p.symbol}</text>
+                    ${p.art}
+                    <rect x="6" y="146" width="108" height="28" fill="#07090e" fill-opacity="0.82"/>
+                    <line x1="6" y1="146" x2="114" y2="146" stroke="${p.accent}" stroke-opacity="0.5" stroke-width="1"/>
+                </svg>
+            `;
+        }
+
+        function getDuelStats() {
+            const key = STORAGE_FREEDUEL_RECORD_PREFIX + (currentUser.username || 'admin').toLowerCase();
+            try {
+                return JSON.parse(localStorage.getItem(key) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        // =====================================================================
+        // FILTROS E RENDERIZAÇÃO DOS OPONENTES
+        // =====================================================================
+        function setTierFilter(tier, btn) {
+            activeTierFilter = tier;
+            document.querySelectorAll('.tier-btn').forEach(el => {
+                el.className = 'tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition';
+            });
+            btn.className = 'tier-btn px-3 py-1.5 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/40 transition';
+            renderOpponents();
+        }
+
+        function getDifficultyBadge(tier) {
+            if (tier === 1) return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950/90 text-emerald-400 border border-emerald-500/30">Iniciante</span>';
+            if (tier === 2) return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-950/90 text-blue-400 border border-blue-500/30">Intermediário</span>';
+            if (tier === 3) return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-950/90 text-purple-400 border border-purple-500/30">Avançado</span>';
+            return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-950/90 text-gold-400 border border-gold-500/40">Lendário</span>';
+        }
+
+        function renderOpponents() {
+            const grid = document.getElementById('opponents-grid');
+            const stats = getDuelStats();
+            const filtered = opponentsList.filter(opp => activeTierFilter === 'all' || String(opp.tier) === activeTierFilter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-full relic-card rounded-2xl p-8 text-center text-xs text-slate-400">Nenhum oponente encontrado neste nível.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(opp => {
+                const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta #${opp.ace_card_id}`, Attack: '?', Defense: '?', CardCode: 0 };
+                const record = stats[opp.id] || { wins: 0, losses: 0 };
+
+                let monsterCount = 0;
+                let atkSum = 0;
+                opp.deck.forEach(cid => {
+                    const c = masterCardsMap.get(cid);
+                    if (c && c.Type < 20) {
+                        monsterCount++;
+                        atkSum += (c.Attack || 0);
+                    }
+                });
+                const avgAtk = monsterCount > 0 ? Math.round(atkSum / monsterCount) : 1200;
+
+                return `
+                    <article class="opponent-card rounded-2xl p-4 flex flex-col justify-between animate-fade">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                ${getDifficultyBadge(opp.tier)}
+                                <span class="text-[11px] font-mono text-slate-400" title="Vitórias / Derrotas">
+                                    <strong class="text-emerald-400">${record.wins}V</strong> - <strong class="text-red-400">${record.losses}D</strong>
+                                </span>
+                            </div>
+
+                            <div class="flex items-start gap-3.5 mb-3">
+                                <div class="w-20 aspect-[2/3] rounded-xl bg-obsidian-950 border border-gold-500/40 overflow-hidden shrink-0 shadow-lg relative">
+                                    ${renderOpponentVisual(opp.id, opp.nome)}
+                                    <span class="absolute bottom-1 inset-x-0 text-center text-[8px] font-display font-bold tracking-wider text-gold-400 uppercase px-1 truncate bg-obsidian-950/75 py-0.5">
+                                        TIER ${opp.tier}
+                                    </span>
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-display font-bold text-base text-slate-100 leading-tight">${opp.nome}</h3>
+                                    <p class="text-[11px] text-gold-400/90 mt-0.5">${opp.titulo}</p>
+                                    
+                                    <div class="mt-2 bg-obsidian-950/80 border border-slate-800/90 rounded-lg px-2 py-1.5">
+                                        <span class="text-[9px] uppercase text-slate-500 block">Carta Assinatura</span>
+                                        <span class="text-[11px] font-semibold text-slate-200 line-clamp-1">${aceCard.Name}</span>
+                                    </div>
+
+                                    <p class="text-[11px] text-slate-400 line-clamp-3 leading-relaxed mt-2">
+                                        ${opp.descricao}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-slate-400">ATK Médio: <strong class="text-slate-200 font-mono">${avgAtk}</strong></span>
+                                <span class="text-amber-400 font-bold">+${opp.star_chips_recompensa} ★</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="openOpponentModal('${opp.id}')" class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                                    <i class="fa-solid fa-gift text-blue-400 mr-1"></i> Drops
+                                </button>
+                                <button onclick="startFreeDuel('${opp.id}')" class="btn-gold px-3 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-swords"></i> Duelar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // MODAL DE DROPS E INÍCIO DE PARTIDA
+        // =====================================================================
+        function openOpponentModal(oppId) {
+            const opp = opponentsList.find(o => o.id === oppId);
+            if (!opp) return;
+
+            const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta #${opp.ace_card_id}`, Attack: 0, Defense: 0, CardCode: 0 };
+
+            document.getElementById('modal-opp-tier').textContent = `Tier ${opp.tier} • ${opp.dificuldade}`;
+            document.getElementById('modal-opp-name').textContent = `${opp.nome} — ${opp.titulo}`;
+            document.getElementById('modal-opp-desc').textContent = opp.descricao;
+            document.getElementById('modal-opp-stars').textContent = `+${opp.star_chips_recompensa} ★`;
+
+            document.getElementById('modal-ace-name').textContent = `#${String(aceCard.Id).padStart(3, '0')} ${aceCard.Name}`;
+            document.getElementById('modal-ace-stats').textContent = `ATK ${aceCard.Attack} / DEF ${aceCard.Defense}`;
+
+            document.getElementById('modal-opp-portrait').innerHTML = renderOpponentVisual(opp.id, opp.nome);
+
+            const renderDropBadges = (ids, colorClass) => {
+                return (ids || []).map(id => {
+                    const c = masterCardsMap.get(id);
+                    const label = c ? `#${String(c.Id).padStart(3, '0')} ${c.Name}` : `#${id}`;
+                    return `<span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border ${colorClass} text-[11px] font-medium">${label}</span>`;
+                }).join('');
+            };
+
+            document.getElementById('modal-drops-spow').innerHTML = renderDropBadges(opp.drops?.spow, 'border-gold-500/30 text-slate-200');
+            document.getElementById('modal-drops-stec').innerHTML = renderDropBadges(opp.drops?.stec, 'border-blue-500/30 text-blue-200');
+
+            document.getElementById('modal-duel-btn').onclick = () => startFreeDuel(opp.id);
+
+            const modal = document.getElementById('opponent-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeOpponentModal() {
+            const modal = document.getElementById('opponent-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('opponent-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'opponent-modal') closeOpponentModal();
+        });
+
+        function startFreeDuel(oppId) {
+            const opp = opponentsList.find(o => o.id === oppId);
+            if (!opp) return;
+
+            const deckObj = (playerActiveDeck && Array.isArray(playerActiveDeck.cards) && playerActiveDeck.cards.length > 0)
+                ? playerActiveDeck
+                : getFallback40Deck();
+
+            const finalOpponent = opp.mirror_player_deck
+                ? { ...opp, deck: [...deckObj.cards] }
+                : opp;
+
+            const enemyAvatar = `../imagens/oponentes/${finalOpponent.id}.png`;
+            const playerName = currentUser.username || 'admin';
+            const playerLv = currentUser.level || 19;
+
+            const duelProfiles = {
+                account: {
+                    name: playerName,
+                    level: playerLv,
+                    hp: 8000,
+                    avatar: currentUser.avatarUrl || ''
+                },
+                opponent: {
+                    name: finalOpponent.nome,
+                    level: finalOpponent.tier || 1,
+                    hp: 8000,
+                    avatar: enemyAvatar
+                }
+            };
+
+            const matchPayload = JSON.stringify({
+                mode: 'freeduel',
+                opponent: finalOpponent,
+                playerDeck: deckObj,
+                startedAt: new Date().toISOString()
+            });
+
+            sessionStorage.setItem(STORAGE_ACTIVE_MATCH_KEY, matchPayload);
+            localStorage.setItem(STORAGE_ACTIVE_MATCH_KEY, matchPayload);
+            sessionStorage.setItem(STORAGE_DUEL_PROFILES_KEY, JSON.stringify(duelProfiles));
+            localStorage.setItem(STORAGE_DUEL_PROFILES_KEY, JSON.stringify(duelProfiles));
+
+            const params = new URLSearchParams({
+                mode: 'freeduel',
+                playerName,
+                playerLv: String(playerLv),
+                enemyName: finalOpponent.nome,
+                enemyLv: String(finalOpponent.tier || 1),
+                enemyAvatar
+            });
+
+            window.location.href = `duelo.html?${params.toString()}`;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (async function bootstrap() {
+            loadSession();
+            checkPlayerActiveDeck();
+            await loadMasterCards();
+            await loadOpponentsDatabase();
+            renderOpponents();
+        })();
+    </script>
+</body>
+</html>

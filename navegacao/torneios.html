@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Torneios por Faixa de Nível</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-trophy w-4 text-center"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DE TORNEIOS POR NÍVEL EXCLUSIVO                     -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-sm"></i>
+                        <span>TORNEIOS POR FAIXA DE NÍVEL</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">
+                        Chaves exclusivas por nível: <strong class="text-gold-300">Lvl 1</strong> • <strong class="text-gold-300">Lvl 2-5</strong> • <strong class="text-gold-300">Lvl 6-10</strong> • <strong class="text-gold-300">Lvl 10-20</strong> • <strong class="text-gold-300">Lvl 20+</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-gold-500/35 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-medal text-gold-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Seu Nível:</span>
+                    <strong id="player-level-badge" class="text-gold-300 font-mono font-bold">LVL 24</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 1: SELETOR DAS 5 FAIXAS EXCLUSIVAS DE NÍVEL               -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                            Divisão Exclusiva por Nível
+                        </span>
+                        <h3 class="font-display font-bold text-base text-slate-100 mt-1.5">
+                            Escolha a Faixa de Nível do Torneio
+                        </h3>
+                    </div>
+
+                    <!-- Simulador rápido de nível do jogador para testar bloqueio/acesso -->
+                    <div class="flex items-center gap-2 text-xs bg-obsidian-950 border border-slate-800 rounded-xl px-3 py-1.5">
+                        <span class="text-slate-400">Simular Nível:</span>
+                        <button onclick="changePlayerLevel(-1)" class="px-2 py-0.5 rounded bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 font-bold">-</button>
+                        <strong id="sim-level-val" class="font-mono text-gold-300 w-7 text-center">24</strong>
+                        <button onclick="changePlayerLevel(1)" class="px-2 py-0.5 rounded bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 font-bold">+</button>
+                    </div>
+                </div>
+
+                <!-- 5 Faixas Exatas: Lvl 1, Lvl 2-5, Lvl 6-10, Lvl 10-20, Lvl 20+ -->
+                <div id="bracket-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 2: TORNEIOS DA FAIXA SELECIONADA                          -->
+            <!-- =============================================================== -->
+            <section class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 id="active-bracket-title" class="font-display font-bold text-base sm:text-lg text-gold-400">
+                            Torneios Exclusivos — Lvl 20+
+                        </h3>
+                        <p id="active-bracket-desc" class="text-xs text-slate-400">
+                            Apenas duelistas na faixa indicada podem entrar na chave.
+                        </p>
+                    </div>
+                    <span id="active-bracket-eligibility" class="px-3 py-1 rounded-xl text-xs font-bold border">
+                        <!-- Renderizado via JS -->
+                    </span>
+                </div>
+
+                <div id="tournaments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 3: RESUMO DAS 5 FAIXAS & SUAS INSCRIÇÕES ATIVAS          -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                    <h4 class="font-display font-bold text-sm text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-gold-400"></i>
+                        <span>Minhas Inscrições em Torneios (<span id="enrolled-count">0</span>)</span>
+                    </h4>
+                    <span class="text-[11px] text-slate-400">Regras de chave: eliminação simples / MD3</span>
+                </div>
+                <div id="enrolled-tournaments-list" class="space-y-2 text-xs">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const TOURNAMENT_STORAGE_PREFIX = 'ygo_rh_tournaments_v1_';
+
+        const LEVEL_BRACKETS = [
+            {
+                id: 'LVL_1',
+                label: 'Lvl 1',
+                subtitle: 'Novatos Iniciais',
+                desc: 'Torneio exclusivo para duelistas no Nível 1. Ideal para primeiros duelos competitivos.',
+                checkEligible: (lvl) => lvl === 1,
+                ruleText: 'Requisito exato: Nível 1'
+            },
+            {
+                id: 'LVL_2_5',
+                label: 'Lvl 2-5',
+                subtitle: 'Ascensão Inicial',
+                desc: 'Chave exclusiva para duelistas entre os Níveis 2 e 5.',
+                checkEligible: (lvl) => lvl >= 2 && lvl <= 5,
+                ruleText: 'Faixa permitida: Níveis 2 a 5'
+            },
+            {
+                id: 'LVL_6_10',
+                label: 'Lvl 6-10',
+                subtitle: 'Caçadores Intermediários',
+                desc: 'Chave exclusiva para duelistas entre os Níveis 6 e 10.',
+                checkEligible: (lvl) => lvl >= 6 && lvl <= 10,
+                ruleText: 'Faixa permitida: Níveis 6 a 10'
+            },
+            {
+                id: 'LVL_10_20',
+                label: 'Lvl 10-20',
+                subtitle: 'Veteranos da Arena',
+                desc: 'Chave exclusiva para duelistas entre os Níveis 10 e 20.',
+                checkEligible: (lvl) => lvl >= 10 && lvl <= 20,
+                ruleText: 'Faixa permitida: Níveis 10 a 20'
+            },
+            {
+                id: 'LVL_20_PLUS',
+                label: 'Lvl 20+',
+                subtitle: 'Mestres das Relíquias',
+                desc: 'Chave de elite exclusiva para duelistas do Nível 20 em diante.',
+                checkEligible: (lvl) => lvl >= 20,
+                ruleText: 'Faixa permitida: Nível 20 ou superior'
+            }
+        ];
+
+        const TOURNAMENTS_CATALOG = [
+            { id: 't_l1_1', bracketId: 'LVL_1', name: 'Copa do Iniciante • Lvl 1', format: 'MD1 • Mata-Mata', slots: '14/16', prize: '250 Estrelas + Pacote Inicial', startsIn: 'Hoje • 20:00' },
+            { id: 't_l1_2', bracketId: 'LVL_1', name: 'Desafio do Templo • Lvl 1', format: 'MD1 • 8 Jogadores', slots: '6/8', prize: '150 Estrelas + Título Recruta', startsIn: 'Amanhã • 18:00' },
+
+            { id: 't_l2_5_1', bracketId: 'LVL_2_5', name: 'Torneio Escudeiro • Lvl 2-5', format: 'MD3 • Mata-Mata', slots: '11/16', prize: '400 Estrelas + Carta Rara', startsIn: 'Hoje • 21:00' },
+            { id: 't_l2_5_2', bracketId: 'LVL_2_5', name: 'Circuito de Bronze • Lvl 2-5', format: 'MD1 • 16 Jogadores', slots: '9/16', prize: '300 Estrelas', startsIn: 'Sábado • 16:00' },
+
+            { id: 't_l6_10_1', bracketId: 'LVL_6_10', name: 'Arena do Desbravador • Lvl 6-10', format: 'MD3 • Mata-Mata', slots: '13/16', prize: '750 Estrelas + Relíquia', startsIn: 'Hoje • 21:30' },
+            { id: 't_l6_10_2', bracketId: 'LVL_6_10', name: 'Copa Relíquias Médias • Lvl 6-10', format: 'MD3 • 8 Jogadores', slots: '5/8', prize: '550 Estrelas', startsIn: 'Domingo • 19:00' },
+
+            { id: 't_l10_20_1', bracketId: 'LVL_10_20', name: 'Liga dos Veteranos • Lvl 10-20', format: 'MD3 • Mata-Mata', slots: '15/16', prize: '1.200 Estrelas + Verso Exclusivo', startsIn: 'Hoje • 22:00' },
+            { id: 't_l10_20_2', bracketId: 'LVL_10_20', name: 'Grande Duelo da Pirâmide • Lvl 10-20', format: 'MD3 • 16 Jogadores', slots: '10/16', prize: '950 Estrelas', startsIn: 'Sábado • 20:30' },
+
+            { id: 't_l20_1', bracketId: 'LVL_20_PLUS', name: 'Coroa do Faraó • Lvl 20+', format: 'MD3 • Elite 16', slots: '14/16', prize: '2.500 Estrelas + Relíquia Lendária', startsIn: 'Hoje • 22:30' },
+            { id: 't_l20_2', bracketId: 'LVL_20_PLUS', name: 'Masters do Rare Hunter • Lvl 20+', format: 'MD3 • Eliminatória', slots: '7/8', prize: '1.800 Estrelas + Emblema Mestre', startsIn: 'Domingo • 21:00' }
+        ];
+
+        let currentUser = { username: 'John', level: 24, starChips: 500 };
+        let selectedBracketId = 'LVL_20_PLUS';
+        let enrolledIds = [];
+
+        function getStorageKey() {
+            return TOURNAMENT_STORAGE_PREFIX + (currentUser.username || 'john').toLowerCase();
+        }
+
+        function loadSessionAndTournaments() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = { ...currentUser, ...JSON.parse(raw) };
+            } catch (e) {}
+
+            if (!currentUser.level || Number.isNaN(Number(currentUser.level))) {
+                currentUser.level = 24;
+            }
+
+            try {
+                const saved = localStorage.getItem(getStorageKey());
+                if (saved) enrolledIds = JSON.parse(saved) || [];
+            } catch (e) {}
+
+            // Seleciona automaticamente uma faixa compatível com o nível inicial se o usuário preferir
+            const matching = LEVEL_BRACKETS.find(b => b.checkEligible(currentUser.level));
+            if (matching) selectedBracketId = matching.id;
+        }
+
+        function saveEnrolled() {
+            try {
+                localStorage.setItem(getStorageKey(), JSON.stringify(enrolledIds));
+            } catch (e) {}
+        }
+
+        function changePlayerLevel(delta) {
+            currentUser.level = Math.max(1, Math.min(99, Number(currentUser.level || 1) + delta));
+            renderAll();
+            showFeedback('info', `Nível simulado atualizado para Lvl ${currentUser.level}.`);
+        }
+
+        function selectBracket(id) {
+            selectedBracketId = id;
+            renderAll();
+        }
+
+        function toggleTournamentEnrollment(tournamentId) {
+            const tour = TOURNAMENTS_CATALOG.find(t => t.id === tournamentId);
+            const bracket = LEVEL_BRACKETS.find(b => b.id === tour?.bracketId);
+            if (!tour || !bracket) return;
+
+            const alreadyIn = enrolledIds.includes(tournamentId);
+            if (alreadyIn) {
+                enrolledIds = enrolledIds.filter(id => id !== tournamentId);
+                saveEnrolled();
+                renderAll();
+                showFeedback('info', `Você saiu do torneio "${tour.name}".`);
+                return;
+            }
+
+            if (!bracket.checkEligible(currentUser.level)) {
+                showFeedback('error', `Acesso negado: este torneio é exclusivo para ${bracket.label} (${bracket.ruleText}). Seu nível atual é Lvl ${currentUser.level}.`);
+                return;
+            }
+
+            enrolledIds.push(tournamentId);
+            saveEnrolled();
+            renderAll();
+            showFeedback('success', `Inscrição confirmada em "${tour.name}" (${bracket.label})!`);
+        }
+
+        function renderAll() {
+            document.getElementById('player-level-badge').textContent = `LVL ${currentUser.level}`;
+            document.getElementById('sim-level-val').textContent = currentUser.level;
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+
+            // 1. Renderizar as 5 abas de faixa de nível
+            const tabsEl = document.getElementById('bracket-tabs');
+            tabsEl.innerHTML = LEVEL_BRACKETS.map(b => {
+                const isSelected = b.id === selectedBracketId;
+                const isPlayerHere = b.checkEligible(currentUser.level);
+                return `
+                    <button onclick="selectBracket('${b.id}')"
+                        class="rounded-xl p-3 text-left border transition flex flex-col justify-between gap-1.5 ${
+                            isSelected
+                                ? 'bg-obsidian-800 border-gold-500 ring-1 ring-gold-500/30'
+                                : 'bg-obsidian-950/90 hover:bg-obsidian-800/80 border-slate-800'
+                        }">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-display font-bold text-sm ${isSelected ? 'text-gold-300' : 'text-slate-100'}">${b.label}</span>
+                            ${isPlayerHere ? `
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/40 text-[9px] font-bold text-emerald-300">
+                                    SEU NÍVEL
+                                </span>
+                            ` : ''}
+                        </div>
+                        <span class="text-[11px] text-slate-400">${b.subtitle}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. Cabeçalho da faixa ativa
+            const currentBracket = LEVEL_BRACKETS.find(b => b.id === selectedBracketId) || LEVEL_BRACKETS[4];
+            const eligible = currentBracket.checkEligible(currentUser.level);
+
+            document.getElementById('active-bracket-title').textContent = `Torneios Exclusivos — ${currentBracket.label}`;
+            document.getElementById('active-bracket-desc').textContent = `${currentBracket.desc} (${currentBracket.ruleText})`;
+
+            const eligBadge = document.getElementById('active-bracket-eligibility');
+            if (eligible) {
+                eligBadge.textContent = `Liberado para o seu Lvl ${currentUser.level}`;
+                eligBadge.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-emerald-950/80 border border-emerald-500/40 text-emerald-300';
+            } else {
+                eligBadge.textContent = `Exclusivo ${currentBracket.label} (Seu Lvl: ${currentUser.level})`;
+                eligBadge.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-obsidian-900 border border-slate-700 text-slate-400';
+            }
+
+            // 3. Cards de torneios da faixa
+            const bracketTours = TOURNAMENTS_CATALOG.filter(t => t.bracketId === currentBracket.id);
+            document.getElementById('tournaments-grid').innerHTML = bracketTours.map(t => {
+                const isJoined = enrolledIds.includes(t.id);
+                return `
+                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between gap-4 animate-fade">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/35 text-[10px] font-mono font-bold text-gold-300">
+                                    ${currentBracket.label}
+                                </span>
+                                <span class="text-[11px] text-slate-400 font-mono">Vagas: <strong class="text-slate-200">${t.slots}</strong></span>
+                            </div>
+
+                            <h4 class="font-display font-bold text-sm text-slate-100">${t.name}</h4>
+                            <p class="text-[11px] text-slate-400"><i class="fa-solid fa-clock mr-1 text-gold-400"></i>${t.startsIn} • ${t.format}</p>
+
+                            <div class="bg-obsidian-950/90 border border-slate-800/80 rounded-xl p-2.5 text-xs">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Premiação</span>
+                                <strong class="text-amber-300 font-semibold">${t.prize}</strong>
+                            </div>
+                        </div>
+
+                        <button onclick="toggleTournamentEnrollment('${t.id}')"
+                            class="w-full py-2 px-3 rounded-xl font-bold text-xs uppercase transition ${
+                                isJoined
+                                    ? 'bg-emerald-950/80 hover:bg-red-950/70 border border-emerald-500/40 hover:border-red-500/40 text-emerald-300 hover:text-red-300'
+                                    : eligible
+                                        ? 'btn-gold text-obsidian-950'
+                                        : 'bg-obsidian-900 border border-slate-800 text-slate-500 cursor-not-allowed'
+                            }">
+                            ${isJoined ? 'Inscrito (Clique p/ Sair)' : eligible ? 'Inscrever-se na Chave' : `Exclusivo ${currentBracket.label}`}
+                        </button>
+                    </article>
+                `;
+            }).join('');
+
+            // 4. Minhas inscrições
+            document.getElementById('enrolled-count').textContent = enrolledIds.length;
+            const enrolledListEl = document.getElementById('enrolled-tournaments-list');
+            if (!enrolledIds.length) {
+                enrolledListEl.innerHTML = `<p class="text-slate-400 py-2">Você ainda não está inscrito em nenhum torneio.</p>`;
+            } else {
+                const joinedItems = TOURNAMENTS_CATALOG.filter(t => enrolledIds.includes(t.id));
+                enrolledListEl.innerHTML = joinedItems.map(t => {
+                    const br = LEVEL_BRACKETS.find(b => b.id === t.bracketId);
+                    return `
+                        <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                            <div>
+                                <strong class="text-slate-100">${t.name}</strong>
+                                <span class="ml-2 px-2 py-0.5 rounded bg-obsidian-900 border border-gold-500/30 text-[10px] font-mono text-gold-300">${br?.label || ''}</span>
+                                <span class="block text-[11px] text-slate-500">${t.startsIn} • ${t.prize}</span>
+                            </div>
+                            <button onclick="toggleTournamentEnrollment('${t.id}')" class="text-red-400 hover:text-red-300 text-xs font-semibold">
+                                Sair
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (function bootstrapTournaments() {
+            loadSessionAndTournaments();
+            renderAll();
+        })();
+    </script>
+</body>
+</html>

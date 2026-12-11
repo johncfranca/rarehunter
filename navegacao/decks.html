@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Decks & Baú</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.10) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.20);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .input-relic {
+            background-color: #07090e;
+            border: 1px solid #1c253b;
+            transition: all 0.2s ease;
+        }
+        .input-relic:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
+            outline: none;
+        }
+
+        .ygo-deck-slot {
+            background: linear-gradient(180deg, #131929 0%, #090d16 100%);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            transition: all 0.18s ease;
+        }
+        .ygo-deck-slot:hover {
+            border-color: #ef4444;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px rgba(239, 68, 68, 0.35);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        /* ===================================================================== */
+        /* MODAL RICO DE INFORMAÇÕES DA CARTA                                   */
+        /* ===================================================================== */
+        .cim-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(3, 6, 12, 0.84);
+            backdrop-filter: blur(6px);
+        }
+        .cim-backdrop.open { display: flex; }
+
+        .cim-dialog {
+            width: 100%;
+            max-width: 780px;
+            background: linear-gradient(180deg, rgba(16, 23, 35, 0.99) 0%, rgba(9, 13, 21, 0.99) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.16);
+            overflow: hidden;
+            color: #e2e8f0;
+            animation: cimPopIn 0.16s ease-out;
+        }
+        @keyframes cimPopIn {
+            from { opacity: 0; transform: scale(0.97) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .cim-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: rgba(11, 16, 26, 0.94);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .cim-title {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.02em;
+        }
+        .cim-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(30, 41, 59, 0.7);
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cim-close:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: #fff;
+        }
+
+        .cim-body {
+            display: grid;
+            grid-template-columns: 235px minmax(0, 1fr);
+            gap: 22px;
+            padding: 20px;
+            align-items: start;
+        }
+        .cim-art-box {
+            width: 100%;
+            aspect-ratio: 5 / 7.2;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #0b0f17;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+
+        .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cim-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #cbd5e1;
+        }
+        .cim-tag.attr-dark { background: rgba(88, 28, 135, 0.38); border-color: rgba(192, 132, 252, 0.38); color: #e9d5ff; }
+        .cim-tag.attr-light { background: rgba(161, 98, 7, 0.3); border-color: rgba(250, 204, 21, 0.42); color: #fef08a; }
+        .cim-tag.rarity { background: rgba(126, 34, 206, 0.28); border-color: rgba(192, 132, 252, 0.45); color: #d8b4fe; }
+
+        .cim-stars-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: #94a3b8; }
+        .cim-stars { color: #f59e0b; letter-spacing: 1px; font-size: 0.86rem; }
+
+        .cim-gs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .cim-gs-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            font-size: 0.72rem;
+            line-height: 1.15;
+        }
+        .cim-gs-icon { font-size: 1rem; color: #e2e8f0; }
+        .cim-gs-label { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+        .cim-gs-val { display: block; font-size: 0.76rem; font-weight: 700; color: #f87171; }
+
+        .cim-desc { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+
+        .cim-atkdef {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-top: 4px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+        }
+        .cim-atkdef strong { font-size: 0.95rem; margin-left: 4px; }
+        .cim-atk-val { color: #38bdf8; }
+        .cim-def-val { color: #c084fc; }
+
+        .cim-footer-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .cim-status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(15, 118, 110, 0.25);
+            border: 1px solid rgba(45, 212, 191, 0.45);
+            color: #5eead4;
+        }
+        .cim-qty-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #f8fafc;
+        }
+
+        @media (max-width: 680px) {
+            .cim-body { grid-template-columns: 1fr; gap: 16px; }
+            .cim-art-box { max-width: 190px; margin: 0 auto; }
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação -->
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <!-- Item Ativo: Decks -->
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-layer-group w-4 text-center"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL: GERENCIADOR DE MÚLTIPLOS DECKS & BAÚ               -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+        
+        <!-- Barra Superior Compacta -->
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-sm"></i>
+                        <span>DECKS & BAÚ DO DUELISTA</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Conta: <strong id="player-name" class="text-slate-200">admin</strong> • Monte, renomeie e ative seus baralhos</p>
+                </div>
+            </div>
+
+            <!-- Status Rápidos do Jogador -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <strong id="player-stars" class="text-slate-100 font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Central -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-4">
+            
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Painel de Seleção, Criação e Renomeação de Decks -->
+            <section class="relic-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                    <!-- Seletor de Deck -->
+                    <div class="min-w-[200px] flex-1 sm:flex-initial">
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">Deck Selecionado</label>
+                        <select id="deck-selector" onchange="selectDeckToEdit(this.value)" class="input-relic w-full rounded-xl px-3 py-2 text-xs font-semibold text-gold-400">
+                        </select>
+                    </div>
+
+                    <!-- Renomear Deck -->
+                    <div class="flex-1 min-w-[200px]">
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">Nome do Deck</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="deck-name-input" placeholder="Nome do baralho..."
+                                class="input-relic w-full rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <button onclick="renameCurrentDeck()" title="Salvar novo nome" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs text-slate-200 transition shrink-0">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação do Deck -->
+                <div class="flex flex-wrap items-center gap-2 pt-2 md:pt-4">
+                    <button onclick="createNewDeck()" class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus text-gold-400"></i>
+                        <span>Novo Deck</span>
+                    </button>
+
+                    <button onclick="saveCurrentDeckDraft()" class="px-3.5 py-2 rounded-xl bg-blue-950/60 hover:bg-blue-900/60 border border-blue-500/40 text-xs font-semibold text-blue-300 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Salvar Deck</span>
+                    </button>
+
+                    <button id="btn-activate-deck" onclick="activateCurrentDeck()" class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>Ativar para Duelo</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Colunas Principais: Esquerda (Vitrine do Deck com Imagens Agrupadas) | Direita (Lista do Baú) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                
+                <!-- COLUNA ESQUERDA (7 cols): VITRINE DO DECK COM IMAGENS (AGRUPADAS COM SELO x1/x2/x3) -->
+                <section class="lg:col-span-7 relic-card rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-display font-bold text-sm text-slate-100">CARTAS NO DECK</h3>
+                                <span id="active-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold">
+                                    <i class="fa-solid fa-bolt mr-1"></i>ATIVO EM DUELO
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Agrupadas por cópia • Clique para remover 1 • Botão direito ou (i) para detalhes</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span id="deck-counter-badge" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-obsidian-950 border border-gold-500/30 text-gold-400">
+                                40 / 40
+                            </span>
+                            <button onclick="clearEditingDeck()" title="Esvaziar deck em edição" class="p-2 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-400 hover:text-red-400 transition text-xs">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grade Visual das Cartas (5 colunas = cartas grandes e nítidas para print) -->
+                    <div id="deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-[600px] overflow-y-auto custom-scroll pr-1">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </section>
+
+                <!-- COLUNA DIREITA (5 cols): BAÚ DO DUELISTA EM LISTA COMPACTA -->
+                <section class="lg:col-span-5 relic-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-blue-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-box-open"></i>
+                                <span>SEU BAÚ (<span id="chest-total-count">0</span>)</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Lista • Clique para adicionar • Botão direito ou (i) para detalhes</p>
+                        </div>
+                        <button onclick="restoreStarterDeckAndChest()" title="Restaurar Deck Inicial Padrão" class="text-[11px] text-slate-400 hover:text-gold-400 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>Reset Inicial
+                        </button>
+                    </div>
+
+                    <!-- Filtros de Pesquisa no Baú -->
+                    <div class="space-y-2">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="chest-search" placeholder="Pesquisar carta por nome ou #ID..."
+                                class="input-relic w-full rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="chest-type-filter" class="input-relic rounded-xl px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="all">Todos os Tipos</option>
+                            </select>
+                            <select id="chest-sort" class="input-relic rounded-xl px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="id-asc">Ordenar: #ID</option>
+                                <option value="atk-desc">Maior ATK</option>
+                                <option value="def-desc">Maior DEF</option>
+                                <option value="name-asc">Nome (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Lista Compacta do Baú -->
+                    <div id="chest-list" class="space-y-1.5 max-h-[480px] overflow-y-auto custom-scroll pr-1">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. MODAL RICO DE INFORMAÇÕES DA CARTA                                   -->
+    <!-- ===================================================================== -->
+    <div id="cim-backdrop" class="cim-backdrop" role="dialog" aria-modal="true" aria-labelledby="cim-title">
+        <div class="cim-dialog" id="cim-dialog">
+            <div class="cim-header">
+                <h2 class="cim-title" id="cim-title">Detalhes da Carta</h2>
+                <button type="button" class="cim-close" onclick="closeCardInfoModal()" aria-label="Fechar">✕</button>
+            </div>
+            <div class="cim-body">
+                <div class="cim-art-box" id="cim-art-box">
+                    <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                </div>
+                <div class="cim-details">
+                    <div class="cim-tags" id="cim-tags"></div>
+                    <div class="cim-stars-row" id="cim-stars-row"></div>
+                    <div class="cim-gs-row" id="cim-gs-row"></div>
+                    <p class="cim-desc" id="cim-desc"></p>
+                    <div class="cim-atkdef" id="cim-atkdef"></div>
+                    <div class="cim-footer-badges" id="cim-footer-badges"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT (Múltiplos Decks, Imagens Agrupadas, Espada/Escudo e Modal) -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const STORAGE_ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+
+        const CARD_TYPES = {
+            0: 'Dragon', 1: 'Spellcaster', 2: 'Zombie', 3: 'Warrior',
+            4: 'Beast-Warrior', 5: 'Beast', 6: 'Winged Beast', 7: 'Fiend',
+            8: 'Fairy', 9: 'Insect', 10: 'Dinosaur', 11: 'Reptile',
+            12: 'Fish', 13: 'Sea Serpent', 14: 'Machine', 15: 'Thunder',
+            16: 'Aqua', 17: 'Pyro', 18: 'Rock', 19: 'Plant',
+            20: 'Magic', 21: 'Trap', 22: 'Ritual', 23: 'Equip'
+        };
+
+        const CARD_ATTRIBUTES = {
+            0: 'LUZ', 1: 'TREVAS', 2: 'TERRA', 3: 'ÁGUA',
+            4: 'FOGO', 5: 'VENTO', 6: 'DIVINO', 7: 'MAGIA/ARMADILHA'
+        };
+
+        const GUARDIAN_STARS = {
+            0: { name: 'Nenhum', icon: '✦' },
+            1: { name: 'Marte', icon: '♂' },
+            2: { name: 'Júpiter', icon: '♃' },
+            3: { name: 'Saturno', icon: '♄' },
+            4: { name: 'Urano', icon: '♅' },
+            5: { name: 'Plutão', icon: '♇' },
+            6: { name: 'Netuno', icon: '♆' },
+            7: { name: 'Mercúrio', icon: '☿' },
+            8: { name: 'Sol', icon: '☀' },
+            9: { name: 'Lua', icon: '☽' },
+            10: { name: 'Vênus', icon: '♀' }
+        };
+
+        const FALLBACK_STARTER_IDS = [
+            6, 14, 25, 72, 135,
+            10, 36, 47, 85, 149,
+            53, 91, 124, 176, 209,
+            88, 115, 162, 182, 244,
+            16, 51, 96, 117,
+            4, 65, 81, 82,
+            21, 38, 69, 102,
+            39, 77, 111, 144,
+            302, 306, 334, 340
+        ];
+
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let masterCardsMap = new Map();
+        let accountData = {
+            chest: {},
+            decks: [],
+            activeDeckId: null,
+            selectedDeckId: null
+        };
+
+        function getPrimaryCardImage(card) {
+            return `../imagens/cartas/${card.Id}.png`;
+        }
+
+        function handleCardImageError(imgEl, cardId, cardCode) {
+            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            if (step === 0) {
+                imgEl.dataset.fallbackStep = '1';
+                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
+            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
+                imgEl.dataset.fallbackStep = '2';
+                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
+            } else {
+                imgEl.classList.add('hidden');
+                const placeholder = imgEl.nextElementSibling;
+                if (placeholder) placeholder.classList.remove('hidden');
+            }
+        }
+
+        function setModalArt(card, fallbackTitle) {
+            const box = document.getElementById('cim-art-box');
+            const fallback = document.getElementById('cim-art-fallback');
+            if (!box) return;
+
+            box.querySelectorAll('img').forEach(img => img.remove());
+            if (fallback) {
+                fallback.style.display = '';
+                fallback.textContent = fallbackTitle || 'Sem imagem';
+            }
+
+            const id = Number(card?.Id);
+            const cardCode = Number(card?.CardCode);
+            if (!id && !cardCode) return;
+
+            const paths = [];
+            if (id) {
+                paths.push(`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`);
+            }
+            if (cardCode) {
+                paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+            }
+
+            const img = document.createElement('img');
+            img.alt = fallbackTitle || 'Carta';
+            let idx = 0;
+
+            const next = () => {
+                if (idx >= paths.length) {
+                    img.remove();
+                    if (fallback) fallback.style.display = '';
+                    return;
+                }
+                img.src = paths[idx++];
+            };
+
+            img.addEventListener('load', () => {
+                if (fallback) fallback.style.display = 'none';
+            });
+            img.addEventListener('error', next);
+            box.prepend(img);
+            next();
+        }
+
+        function openCardInfoModal(cardOrId, opts = {}) {
+            let card = cardOrId;
+            if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
+                const idNum = Number(cardOrId);
+                card = masterCardsMap.get(idNum) || { Id: idNum, Name: `Carta #${idNum}`, Type: 0, Attack: 0, Defense: 0 };
+            }
+            if (!card) return;
+
+            const idNum = Number(card.Id);
+            const ptName = card.NamePt || card.NomePt || null;
+            const enName = card.Name || `Carta #${idNum}`;
+            document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
+
+            setModalArt(card, enName);
+
+            const isSpellOrTrap = Number(card.Type) >= 20;
+            const isTrap = Number(card.Type) === 21 || /trap/i.test(CARD_TYPES[card.Type] || '');
+            const typeTagLabel = isTrap ? 'ARMADILHA' : (isSpellOrTrap ? 'MÁGICA' : 'MONSTRO');
+            const attrLabel = String(CARD_ATTRIBUTES[card.Attribute] || '').toUpperCase();
+            const subtypeLabel = String(CARD_TYPES[card.Type] || '').toUpperCase();
+            const rarityLabel = String(card.Rarity || 'SECRETA').toUpperCase();
+
+            const tags = [`<span class="cim-tag">${typeTagLabel}</span>`];
+            if (!isSpellOrTrap && attrLabel) {
+                const attrClass = attrLabel === 'TREVAS' ? 'attr-dark' : attrLabel === 'LUZ' ? 'attr-light' : '';
+                tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
+            }
+            if (subtypeLabel) tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
+            tags.push(`<span class="cim-tag rarity">${rarityLabel}</span>`);
+            document.getElementById('cim-tags').innerHTML = tags.join('');
+
+            const starsRow = document.getElementById('cim-stars-row');
+            const gsRow = document.getElementById('cim-gs-row');
+
+            if (!isSpellOrTrap) {
+                const level = Math.max(1, Math.min(12, Number(card.Level) || 4));
+                starsRow.style.display = 'flex';
+                starsRow.innerHTML = `<span class="cim-stars">${'★'.repeat(level)}</span><span>Nível ${level}</span>`;
+
+                const gsCodes = [Number(card.GuardianStarA), Number(card.GuardianStarB)].filter(g => g && g > 0 && GUARDIAN_STARS[g]);
+                if (gsCodes.length) {
+                    gsRow.style.display = 'flex';
+                    gsRow.innerHTML = gsCodes.map(code => {
+                        const gs = GUARDIAN_STARS[code];
+                        return `
+                            <div class="cim-gs-pill">
+                                <span class="cim-gs-icon">${gs.icon}</span>
+                                <div>
+                                    <span class="cim-gs-label">GUARDIAN STAR</span>
+                                    <span class="cim-gs-val">${gs.name}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    gsRow.style.display = 'none';
+                    gsRow.innerHTML = '';
+                }
+            } else {
+                starsRow.style.display = 'none';
+                gsRow.style.display = 'none';
+            }
+
+            document.getElementById('cim-desc').textContent = card.Description || 'Sem descrição cadastrada.';
+
+            const atkDefEl = document.getElementById('cim-atkdef');
+            if (!isSpellOrTrap) {
+                atkDefEl.style.display = 'flex';
+                atkDefEl.innerHTML = `
+                    <span>ATK <strong class="cim-atk-val">${card.Attack ?? 0}</strong></span>
+                    <span>DEF <strong class="cim-def-val">${card.Defense ?? 0}</strong></span>
+                `;
+            } else {
+                atkDefEl.style.display = 'none';
+            }
+
+            const deck = getSelectedDeck();
+            const inDeckQty = deck ? deck.cards.filter(cId => Number(cId) === idNum).length : 0;
+            const ownedQty = Number(accountData.chest?.[idNum] ?? accountData.chest?.[String(idNum)] ?? 0);
+            const qty = opts.qty ?? (ownedQty > 0 ? ownedQty : null);
+
+            document.getElementById('cim-footer-badges').innerHTML = `
+                <span class="cim-status-badge">${String(opts.statusLabel || 'ILIMITADA').toUpperCase()}</span>
+                ${qty ? `<span class="cim-qty-badge">Baú: x${qty}</span>` : ''}
+                <span class="cim-qty-badge">Deck: ${inDeckQty}/3</span>
+                <span class="cim-qty-badge">ID #${String(idNum).padStart(3, '0')}</span>
+            `;
+
+            document.getElementById('cim-backdrop').classList.add('open');
+        }
+
+        function closeCardInfoModal() {
+            document.getElementById('cim-backdrop').classList.remove('open');
+        }
+
+        window.CardInfoModal = {
+            open: openCardInfoModal,
+            close: closeCardInfoModal
+        };
+        window.abrirInfoCarta = openCardInfoModal;
+
+        document.getElementById('cim-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'cim-backdrop') closeCardInfoModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('cim-backdrop').classList.contains('open')) {
+                closeCardInfoModal();
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            const target = e.target.closest('[data-card-id], [data-id]');
+            if (!target) return;
+            const rawId = target.getAttribute('data-card-id') || target.getAttribute('data-id');
+            const idNum = Number(rawId);
+            if (!idNum) return;
+            e.preventDefault();
+            const qtyAttr = Number(target.getAttribute('data-qty'));
+            openCardInfoModal(idNum, qtyAttr > 0 ? { qty: qtyAttr } : {});
+        });
+
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+            document.getElementById('player-name').textContent = currentUser.username || 'admin';
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+        }
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('YgoRareHunterDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('masterData')) db.createObjectStore('masterData');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadMasterCards() {
+            let cardsArray = null;
+            try {
+                const resp = await fetch('../basededados/cartamestre.json');
+                if (resp.ok) cardsArray = await resp.json();
+            } catch (e) {}
+
+            if (!cardsArray) {
+                try {
+                    const db = await openCardsIDB();
+                    cardsArray = await new Promise((resolve) => {
+                        const tx = db.transaction('masterData', 'readonly');
+                        const req = tx.objectStore('masterData').get('cartamestre');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {}
+            }
+
+            if (Array.isArray(cardsArray)) {
+                cardsArray.forEach(c => {
+                    masterCardsMap.set(Number(c.Id), {
+                        ...c,
+                        Id: Number(c.Id),
+                        TypeLabel: CARD_TYPES[c.Type] || 'Outro'
+                    });
+                });
+            }
+        }
+
+        async function fetchStarterIds() {
+            try {
+                const resp = await fetch('../basededados/deckinicial.json');
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (Array.isArray(data.cartas) && data.cartas.length > 0) {
+                        return data.cartas.map(item => Number(item.id));
+                    }
+                }
+            } catch (e) {}
+            return [...FALLBACK_STARTER_IDS];
+        }
+
+        function getAccountStorageKey() {
+            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+        }
+
+        function persistAccountData() {
+            localStorage.setItem(getAccountStorageKey(), JSON.stringify(accountData));
+        }
+
+        async function initAccountDecksAndChest() {
+            const saved = localStorage.getItem(getAccountStorageKey());
+            if (saved) {
+                try {
+                    accountData = JSON.parse(saved);
+                    if (Array.isArray(accountData.decks) && accountData.decks.length > 0) {
+                        if (!accountData.selectedDeckId) accountData.selectedDeckId = accountData.decks[0].id;
+                        return;
+                    }
+                } catch (e) {}
+            }
+            await restoreStarterDeckAndChest(false);
+        }
+
+        async function restoreStarterDeckAndChest(notify = true) {
+            const starterIds = await fetchStarterIds();
+            const chest = {};
+
+            starterIds.forEach(id => {
+                chest[id] = (chest[id] || 0) + 1;
+            });
+
+            [4, 6, 10, 14, 16, 21, 38, 39, 51, 88].forEach(extraId => {
+                chest[extraId] = (chest[extraId] || 0) + 1;
+            });
+
+            const initialDeckId = 'deck_' + Date.now();
+            accountData = {
+                chest: chest,
+                decks: [
+                    {
+                        id: initialDeckId,
+                        name: 'Deck Inicial Padrão',
+                        cards: [...starterIds]
+                    }
+                ],
+                activeDeckId: initialDeckId,
+                selectedDeckId: initialDeckId
+            };
+            persistAccountData();
+            renderAll();
+            if (notify) showFeedback('success', 'Deck Inicial Padrão e Baú restaurados com sucesso!');
+        }
+
+        function getSelectedDeck() {
+            return accountData.decks.find(d => d.id === accountData.selectedDeckId) || accountData.decks[0];
+        }
+
+        function selectDeckToEdit(deckId) {
+            accountData.selectedDeckId = deckId;
+            persistAccountData();
+            renderAll();
+        }
+
+        function createNewDeck() {
+            const nextNum = accountData.decks.length + 1;
+            const newId = 'deck_' + Date.now();
+            accountData.decks.push({
+                id: newId,
+                name: `Novo Deck #${nextNum}`,
+                cards: []
+            });
+            accountData.selectedDeckId = newId;
+            persistAccountData();
+            renderAll();
+            showFeedback('info', `Novo baralho criado! Adicione cartas do seu Baú e salve quando quiser.`);
+        }
+
+        function renameCurrentDeck() {
+            const deck = getSelectedDeck();
+            const newName = document.getElementById('deck-name-input').value.trim();
+            if (!newName) {
+                showFeedback('error', 'Digite um nome válido para o deck.');
+                return;
+            }
+            deck.name = newName;
+            persistAccountData();
+            renderDeckControls();
+            showFeedback('success', `Deck renomeado para "${newName}".`);
+        }
+
+        function saveCurrentDeckDraft() {
+            const deck = getSelectedDeck();
+            const inputName = document.getElementById('deck-name-input').value.trim();
+            if (inputName) deck.name = inputName;
+            persistAccountData();
+            renderDeckControls();
+
+            if (deck.cards.length < 40) {
+                showFeedback('info', `Rascunho "${deck.name}" salvo (${deck.cards.length}/40 cartas). Complete 40 cartas para poder ativá-lo para duelo.`);
+            } else {
+                showFeedback('success', `Deck "${deck.name}" salvo com 40/40 cartas!`);
+            }
+        }
+
+        function activateCurrentDeck() {
+            const deck = getSelectedDeck();
+            if (deck.cards.length !== 40) {
+                showFeedback('error', `Você precisa de exatamente 40 cartas para ativar este deck (atual: ${deck.cards.length}/40).`);
+                return;
+            }
+            const inputName = document.getElementById('deck-name-input').value.trim();
+            if (inputName) deck.name = inputName;
+
+            accountData.activeDeckId = deck.id;
+            persistAccountData();
+            renderAll();
+            showFeedback('success', `"${deck.name}" agora é o seu Deck Ativo para os duelos!`);
+        }
+
+        function addCardToEditingDeck(cardId) {
+            const deck = getSelectedDeck();
+            if (deck.cards.length >= 40) {
+                showFeedback('error', 'Este deck já atingiu o limite máximo de 40 cartas.');
+                return;
+            }
+
+            const ownedQty = accountData.chest[cardId] || 0;
+            const inDeckQty = deck.cards.filter(id => id === cardId).length;
+
+            if (inDeckQty >= 3) {
+                showFeedback('error', 'Limite máximo de 3 cópias iguais por deck.');
+                return;
+            }
+            if (inDeckQty >= ownedQty) {
+                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no seu Baú.');
+                return;
+            }
+
+            deck.cards.push(cardId);
+            persistAccountData();
+            renderAll();
+        }
+
+        function removeOneCopyFromDeck(cardId) {
+            const deck = getSelectedDeck();
+            const idx = deck.cards.lastIndexOf(cardId);
+            if (idx !== -1) {
+                deck.cards.splice(idx, 1);
+                persistAccountData();
+                renderAll();
+            }
+        }
+
+        function clearEditingDeck() {
+            const deck = getSelectedDeck();
+            deck.cards = [];
+            persistAccountData();
+            renderAll();
+            showFeedback('info', `As cartas de "${deck.name}" foram removidas para edição.`);
+        }
+
+        function populateTypeSelect() {
+            const sel = document.getElementById('chest-type-filter');
+            Object.entries(CARD_TYPES).forEach(([id, label]) => {
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = label;
+                sel.appendChild(opt);
+            });
+        }
+
+        function renderDeckControls() {
+            const deck = getSelectedDeck();
+            const selector = document.getElementById('deck-selector');
+            selector.innerHTML = accountData.decks.map(d => {
+                const isActive = d.id === accountData.activeDeckId;
+                return `<option value="${d.id}" ${d.id === deck.id ? 'selected' : ''}>
+                    ${d.name} (${d.cards.length}/40) ${isActive ? '★ ATIVO' : ''}
+                </option>`;
+            }).join('');
+
+            document.getElementById('deck-name-input').value = deck.name;
+
+            const isCurrentActive = deck.id === accountData.activeDeckId;
+            const activeBadge = document.getElementById('active-badge');
+            if (isCurrentActive) {
+                activeBadge.classList.remove('hidden');
+            } else {
+                activeBadge.classList.add('hidden');
+            }
+
+            const counterBadge = document.getElementById('deck-counter-badge');
+            counterBadge.textContent = `${deck.cards.length} / 40`;
+            if (deck.cards.length === 40) {
+                counterBadge.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-950/80 border border-emerald-500/40 text-emerald-400';
+            } else {
+                counterBadge.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold bg-amber-950/80 border border-amber-500/40 text-amber-400';
+            }
+
+            const activateBtn = document.getElementById('btn-activate-deck');
+            activateBtn.disabled = deck.cards.length !== 40;
+            activateBtn.title = deck.cards.length === 40 
+                ? 'Definir este deck como ativo para duelar' 
+                : 'Complete 40 cartas para ativar este deck';
+        }
+
+        function renderAll() {
+            renderDeckControls();
+            const deck = getSelectedDeck();
+
+            const deckContainer = document.getElementById('deck-list');
+            if (deck.cards.length === 0) {
+                deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Clique nas cartas da lista do Baú ao lado para montar seu baralho.</p>';
+            } else {
+                const groupedDeck = [];
+                const groupMap = new Map();
+                deck.cards.forEach(id => {
+                    if (!groupMap.has(id)) {
+                        const entry = { id, count: 1 };
+                        groupMap.set(id, entry);
+                        groupedDeck.push(entry);
+                    } else {
+                        groupMap.get(id).count += 1;
+                    }
+                });
+
+                deckContainer.innerHTML = groupedDeck.map(({ id, count }) => {
+                    const card = masterCardsMap.get(id) || { Id: id, Name: `Carta #${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
+                    const isSpell = card.Type >= 20;
+                    const imgSrc = getPrimaryCardImage(card);
+
+                    return `
+                        <div onclick="removeOneCopyFromDeck(${id})"
+                            data-card-id="${card.Id}"
+                            data-qty="${accountData.chest[id] || count}"
+                            title="${card.Name} (${count}x no deck) — Clique para remover 1 cópia • Botão direito ou (i) para detalhes"
+                            class="ygo-deck-slot rounded-lg p-1.5 cursor-pointer flex flex-col justify-between relative group select-none">
+                            
+                            <div class="flex items-center justify-between text-[9px] leading-none mb-1 gap-1">
+                                <span class="font-mono font-bold text-gold-400">#${String(card.Id).padStart(3, '0')}</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button"
+                                        onclick="event.stopPropagation(); openCardInfoModal(${id});"
+                                        title="Informações da carta"
+                                        class="w-4 h-4 rounded bg-obsidian-950/90 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[9px] font-bold flex items-center justify-center transition">
+                                        i
+                                    </button>
+                                    <span class="px-1.5 py-0.5 rounded font-mono font-extrabold text-[10px] ${count > 1 ? 'bg-gold-500 text-obsidian-950 shadow-xs' : 'bg-obsidian-950/90 text-slate-300 border border-slate-700'} group-hover:bg-red-500 group-hover:text-white transition">
+                                        x${count}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="relative w-full aspect-square rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+                                <img src="${imgSrc}" 
+                                     alt="${card.Name}"
+                                     loading="lazy"
+                                     data-fallback-step="0"
+                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})"
+                                     class="w-full h-full object-cover">
+                                
+                                <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
+                                    <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
+                                    <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
+                                </div>
+                            </div>
+
+                            <p class="text-[10px] font-semibold text-slate-100 truncate mt-1 leading-tight" title="${card.Name}">
+                                ${card.Name}
+                            </p>
+
+                            <div class="mt-1 pt-1 border-t border-slate-800/90 flex items-center justify-between text-[10px] font-mono">
+                                ${isSpell 
+                                    ? '<span class="text-purple-400 font-sans font-semibold w-full text-center">MAGIA / EQUIP</span>'
+                                    : `<span class="text-gold-400 font-bold inline-flex items-center gap-1" title="Ataque"><i class="fa-solid fa-khanda text-[9px]"></i>${card.Attack}</span><span class="text-blue-400 font-bold inline-flex items-center gap-1" title="Defesa"><i class="fa-solid fa-shield-halved text-[9px]"></i>${card.Defense}</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const searchQuery = document.getElementById('chest-search').value.trim().toLowerCase().replace('#', '');
+            const typeFilter = document.getElementById('chest-type-filter').value;
+            const sortBy = document.getElementById('chest-sort').value;
+
+            let totalOwnedSum = 0;
+            const chestEntries = [];
+
+            Object.entries(accountData.chest).forEach(([idStr, ownedQty]) => {
+                const id = Number(idStr);
+                if (ownedQty <= 0) return;
+                totalOwnedSum += ownedQty;
+
+                const card = masterCardsMap.get(id) || { Id: id, Name: `Carta #${id}`, Type: 0, TypeLabel: 'Carta', Attack: 0, Defense: 0 };
+                const inDeckQty = deck.cards.filter(cId => cId === id).length;
+                const availQty = Math.max(0, ownedQty - inDeckQty);
+
+                if (searchQuery) {
+                    const matchName = card.Name.toLowerCase().includes(searchQuery);
+                    const matchId = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery;
+                    if (!matchName && !matchId) return;
+                }
+                if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
+
+                chestEntries.push({ id, card, ownedQty, availQty });
+            });
+
+            document.getElementById('chest-total-count').textContent = totalOwnedSum;
+
+            chestEntries.sort((a, b) => {
+                if (sortBy === 'atk-desc') return (b.card.Attack || 0) - (a.card.Attack || 0);
+                if (sortBy === 'def-desc') return (b.card.Defense || 0) - (a.card.Defense || 0);
+                if (sortBy === 'name-asc') return a.card.Name.localeCompare(b.card.Name);
+                return a.id - b.id;
+            });
+
+            const chestContainer = document.getElementById('chest-list');
+            if (chestEntries.length === 0) {
+                chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no baú com esse filtro.</p>';
+            } else {
+                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty }) => {
+                    const isSpell = card.Type >= 20;
+                    const disabledClass = availQty <= 0 ? 'opacity-45 cursor-not-allowed' : 'hover:border-blue-500/50 cursor-pointer';
+                    return `
+                        <div onclick="addCardToEditingDeck(${id})"
+                            data-card-id="${id}"
+                            data-qty="${ownedQty}"
+                            class="flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-[10px] text-blue-400 font-bold">#${String(id).padStart(3, '0')}</span>
+                                    <span class="text-[10px] text-slate-500">• ${card.TypeLabel}</span>
+                                </div>
+                                <p class="font-semibold text-slate-100 truncate">${card.Name}</p>
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0 text-[11px]">
+                                ${isSpell 
+                                    ? '<span class="text-purple-400 text-[10px]">Magia</span>'
+                                    : `<span class="font-mono font-semibold inline-flex items-center gap-2">
+                                           <span class="text-gold-400 inline-flex items-center gap-1" title="Ataque"><i class="fa-solid fa-khanda text-[9px]"></i>${card.Attack}</span>
+                                           <span class="text-blue-400 inline-flex items-center gap-1" title="Defesa"><i class="fa-solid fa-shield-halved text-[9px]"></i>${card.Defense}</span>
+                                       </span>`
+                                }
+                                <button type="button"
+                                    onclick="event.stopPropagation(); openCardInfoModal(${id});"
+                                    title="Informações da carta"
+                                    class="w-5 h-5 rounded bg-obsidian-900 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">
+                                    i
+                                </button>
+                                <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
+                                    ${availQty}/${ownedQty}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'success') {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        document.getElementById('chest-search').addEventListener('input', renderAll);
+        document.getElementById('chest-type-filter').addEventListener('change', renderAll);
+        document.getElementById('chest-sort').addEventListener('change', renderAll);
+
+        (async function bootstrap() {
+            loadSession();
+            populateTypeSelect();
+            await loadMasterCards();
+            await initAccountDecksAndChest();
+            renderAll();
+        })();
+    </script>
+</body>
+</html>

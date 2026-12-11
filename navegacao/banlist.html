@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Banlist & Restrições de Cartas</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-ban w-4 text-center"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DEDICADA À BANLIST                                  -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-ban text-sm"></i>
+                        <span>BANLIST OFICIAL DO SERVIDOR</span>
+                    </h2>
+                    <p id="banlist-subtitle" class="text-[11px] text-slate-400">
+                        Regras de restrição por cópia para Decks, Ranqueada e Torneios
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-check text-mystic-500 text-[11px]"></i>
+                    <span class="text-slate-400">Formato:</span>
+                    <strong id="banlist-format-badge" class="text-slate-100 font-semibold">Ranked / Geral</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- RESUMO RÁPIDO POR STATUS (BANIDA / LIMITADA A 1 / LIMITADA A 2 / SEMILIMITADA / OBSERVAÇÃO) -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <button onclick="setStatusFilter('BANNED')" class="relic-card rounded-2xl p-3.5 text-left hover:border-red-500/50 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Banidas (0)</span>
+                        <i class="fa-solid fa-circle-xmark text-red-400/80 text-xs"></i>
+                    </div>
+                    <strong id="count-banned" class="font-display text-2xl font-bold text-red-300 block mt-1">0</strong>
+                    <span class="text-[10px] text-slate-400">Proibidas no Deck</span>
+                </button>
+
+                <button onclick="setStatusFilter('LIMITED_1')" class="relic-card rounded-2xl p-3.5 text-left hover:border-amber-500/50 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Limitada a 1</span>
+                        <i class="fa-solid fa-1 text-amber-400/80 text-xs"></i>
+                    </div>
+                    <strong id="count-lim1" class="font-display text-2xl font-bold text-amber-300 block mt-1">0</strong>
+                    <span class="text-[10px] text-slate-400">Máx. 1 cópia por Deck</span>
+                </button>
+
+                <button onclick="setStatusFilter('LIMITED_2')" class="relic-card rounded-2xl p-3.5 text-left hover:border-orange-400/50 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">Limitada a 2</span>
+                        <i class="fa-solid fa-2 text-orange-400/80 text-xs"></i>
+                    </div>
+                    <strong id="count-lim2" class="font-display text-2xl font-bold text-orange-300 block mt-1">0</strong>
+                    <span class="text-[10px] text-slate-400">Máx. 2 cópias por Deck</span>
+                </button>
+
+                <button onclick="setStatusFilter('SEMI_LIMITED')" class="relic-card rounded-2xl p-3.5 text-left hover:border-sky-400/50 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Semilimitada</span>
+                        <i class="fa-solid fa-scale-balanced text-sky-400/80 text-xs"></i>
+                    </div>
+                    <strong id="count-semi" class="font-display text-2xl font-bold text-sky-300 block mt-1">0</strong>
+                    <span class="text-[10px] text-slate-400">Restrição moderada</span>
+                </button>
+
+                <button onclick="setStatusFilter('WATCHLIST')" class="relic-card rounded-2xl p-3.5 text-left hover:border-purple-400/50 transition group col-span-2 sm:col-span-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Em Observação</span>
+                        <i class="fa-solid fa-eye text-purple-400/80 text-xs"></i>
+                    </div>
+                    <strong id="count-watch" class="font-display text-2xl font-bold text-purple-300 block mt-1">0</strong>
+                    <span class="text-[10px] text-slate-400">Monitoradas no meta</span>
+                </button>
+            </section>
+
+            <!-- LEGENDA DAS REGRAS + BARRA DE BUSCA E FILTROS -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="banlist-version-pill" class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                                Temporada Atual
+                            </span>
+                            <span id="banlist-updated-label" class="text-[11px] text-slate-400">
+                                Atualizada em --/--/----
+                            </span>
+                        </div>
+                        <p id="banlist-notes-text" class="text-xs text-slate-300 mt-1.5">
+                            Cartas listadas aqui seguem o limite de cópias exibido em cada categoria ao montar seu Deck.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setFormatScope('ALL')" id="scope-ALL"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-semibold text-gold-300 transition">
+                            Todos os Modos
+                        </button>
+                        <button onclick="setFormatScope('RANKED')" id="scope-RANKED"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-medium text-slate-300 transition">
+                            Ranqueada / Geral
+                        </button>
+                        <button onclick="setFormatScope('TOURNAMENTS')" id="scope-TOURNAMENTS"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-medium text-slate-300 transition">
+                            Torneios
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Busca e Abas de Categoria -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input id="banlist-search" type="text" oninput="renderBanlist()"
+                            placeholder="Buscar por nome, ID (#001) ou motivo..."
+                            class="w-full pl-9 pr-8 py-2 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 focus:outline-none text-xs text-slate-100 placeholder-slate-500 transition">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <button onclick="setStatusFilter('ALL')" id="tab-ALL"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-semibold transition">
+                            Todas
+                        </button>
+                        <button onclick="setStatusFilter('BANNED')" id="tab-BANNED"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Banidas (0)
+                        </button>
+                        <button onclick="setStatusFilter('LIMITED_1')" id="tab-LIMITED_1"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Limitada a 1
+                        </button>
+                        <button onclick="setStatusFilter('LIMITED_2')" id="tab-LIMITED_2"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Limitada a 2
+                        </button>
+                        <button onclick="setStatusFilter('SEMI_LIMITED')" id="tab-SEMI_LIMITED"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Semilimitada
+                        </button>
+                        <button onclick="setStatusFilter('WATCHLIST')" id="tab-WATCHLIST"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Observação
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guia rápido do que cada restrição significa -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 text-[11px]">
+                    <div class="bg-obsidian-950/85 border border-red-500/20 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+                        <span class="text-slate-300"><strong class="text-red-300">Banida:</strong> 0 cópias permitidas no Deck.</span>
+                    </div>
+                    <div class="bg-obsidian-950/85 border border-amber-500/20 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                        <span class="text-slate-300"><strong class="text-amber-300">Limitada a 1:</strong> até 1 cópia por Deck.</span>
+                    </div>
+                    <div class="bg-obsidian-950/85 border border-orange-400/20 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
+                        <span class="text-slate-300"><strong class="text-orange-300">Limitada a 2:</strong> até 2 cópias por Deck.</span>
+                    </div>
+                    <div class="bg-obsidian-950/85 border border-sky-400/20 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                        <span class="text-slate-300"><strong class="text-sky-300">Semilimitada / Obs.:</strong> controle de consistência e meta.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LISTAGEM DE CARTAS DA BANLIST -->
+            <section id="banlist-sections" class="space-y-6">
+                <!-- Renderizado dinamicamente via JS -->
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+
+        // ===================================================================
+        // CONFIGURAÇÃO CENTRAL DA BANLIST
+        // Edite aqui as regras, categorias (BANNED, LIMITED_1, LIMITED_2,
+        // SEMI_LIMITED, WATCHLIST), escopo (RANKED, TOURNAMENTS, ALL) e motivos.
+        // ===================================================================
+        const BANLIST_CONFIG = {
+            versionLabel: 'Temporada Atual • v1.0',
+            updatedAt: '10/12/2026',
+            notes: 'Regras dedicadas exclusivamente à restrição de cópias nas partidas do servidor. Sempre confira aqui antes de montar ou validar seu Deck.',
+            entries: [
+                // BANIDAS (0 cópias)
+                {
+                    cardId: 380,
+                    status: 'BANNED',
+                    maxCopies: 0,
+                    scope: 'ALL',
+                    reason: 'Presença de campo excessiva e difícil remoção nos turnos iniciais.'
+                },
+
+                // LIMITADAS A 1 CÓPIA
+                {
+                    cardId: 1,
+                    status: 'LIMITED_1',
+                    maxCopies: 1,
+                    scope: 'ALL',
+                    reason: 'Poder ofensivo elevado; limitada a 1 cópia para evitar pressão imediata em duplicata.'
+                },
+                {
+                    cardId: 17,
+                    status: 'LIMITED_1',
+                    maxCopies: 1,
+                    scope: 'RANKED',
+                    reason: 'Peça-chave de combos e fusões; restrita a 1 cópia para maior variedade de Decks.'
+                },
+
+                // LIMITADAS A 2 CÓPIAS
+                {
+                    cardId: 3,
+                    status: 'LIMITED_2',
+                    maxCopies: 2,
+                    scope: 'ALL',
+                    reason: 'Alto impacto em rotações ofensivas; limitada a 2 cópias por Deck.'
+                },
+                {
+                    cardId: 11,
+                    status: 'LIMITED_2',
+                    maxCopies: 2,
+                    scope: 'ALL',
+                    reason: 'Força bruta consistente por fusão; teto de 2 cópias mantém o ritmo equilibrado.'
+                },
+
+                // SEMILIMITADAS
+                {
+                    cardId: 134,
+                    status: 'SEMI_LIMITED',
+                    maxCopies: 2,
+                    scope: 'ALL',
+                    reason: 'Versatilidade em campo; em teste de consistência com limite ajustado.'
+                },
+
+                // EM OBSERVAÇÃO
+                {
+                    cardId: 58,
+                    status: 'WATCHLIST',
+                    maxCopies: 3,
+                    scope: 'TOURNAMENTS',
+                    reason: 'Monitorada em torneios por frequência de uso em estratégias específicas.'
+                }
+            ]
+        };
+
+        const STATUS_META = {
+            BANNED: {
+                label: 'Banida',
+                badgeText: '0 Cópias • Banida',
+                pillClass: 'bg-red-950/85 text-red-300 border-red-500/40',
+                cardBorder: 'border-red-500/25 hover:border-red-500/50',
+                headerIcon: 'fa-circle-xmark text-red-400',
+                headerColor: 'text-red-300'
+            },
+            LIMITED_1: {
+                label: 'Limitada a 1',
+                badgeText: 'Máx. 1 Cópia',
+                pillClass: 'bg-amber-950/85 text-amber-300 border-amber-500/40',
+                cardBorder: 'border-amber-500/25 hover:border-amber-500/50',
+                headerIcon: 'fa-1 text-amber-400',
+                headerColor: 'text-amber-300'
+            },
+            LIMITED_2: {
+                label: 'Limitada a 2',
+                badgeText: 'Máx. 2 Cópias',
+                pillClass: 'bg-orange-950/85 text-orange-300 border-orange-400/40',
+                cardBorder: 'border-orange-400/25 hover:border-orange-400/50',
+                headerIcon: 'fa-2 text-orange-400',
+                headerColor: 'text-orange-300'
+            },
+            SEMI_LIMITED: {
+                label: 'Semilimitada',
+                badgeText: 'Semilimitada',
+                pillClass: 'bg-sky-950/85 text-sky-300 border-sky-400/40',
+                cardBorder: 'border-sky-400/25 hover:border-sky-400/50',
+                headerIcon: 'fa-scale-balanced text-sky-400',
+                headerColor: 'text-sky-300'
+            },
+            WATCHLIST: {
+                label: 'Em Observação',
+                badgeText: 'Observação',
+                pillClass: 'bg-purple-950/85 text-purple-300 border-purple-400/40',
+                cardBorder: 'border-purple-400/25 hover:border-purple-400/50',
+                headerIcon: 'fa-eye text-purple-400',
+                headerColor: 'text-purple-300'
+            }
+        };
+
+        const SCOPE_LABELS = {
+            ALL: 'Ranqueada e Torneios',
+            RANKED: 'Ranqueada / Geral',
+            TOURNAMENTS: 'Torneios'
+        };
+
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let masterCardsMap = new Map();
+        let activeStatusFilter = 'ALL';
+        let activeFormatScope = 'ALL';
+
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+        }
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('YgoRareHunterDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('masterData')) db.createObjectStore('masterData');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadMasterCards() {
+            let cardsArray = null;
+            try {
+                const resp = await fetch('../basededados/cartamestre.json');
+                if (resp.ok) cardsArray = await resp.json();
+            } catch (e) {}
+
+            if (!cardsArray) {
+                try {
+                    const db = await openCardsIDB();
+                    cardsArray = await new Promise((resolve) => {
+                        const tx = db.transaction('masterData', 'readonly');
+                        const req = tx.objectStore('masterData').get('cartamestre');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {}
+            }
+
+            if (Array.isArray(cardsArray)) {
+                cardsArray.forEach(c => masterCardsMap.set(c.Id, c));
+            }
+        }
+
+        function getCardInfo(cardId) {
+            return masterCardsMap.get(Number(cardId)) || {
+                Id: Number(cardId),
+                Name: `Carta #${cardId}`,
+                Attack: 0,
+                Defense: 0,
+                CardCode: 0
+            };
+        }
+
+        function getCardImageUrl(card) {
+            return `../imagens/cartas/${card.Id}.png`;
+        }
+
+        function handleCardFallback(imgEl, cardId, cardCode) {
+            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            if (step === 0) {
+                imgEl.dataset.fallbackStep = '1';
+                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
+            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
+                imgEl.dataset.fallbackStep = '2';
+                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
+            } else {
+                imgEl.classList.add('hidden');
+            }
+        }
+
+        function setFormatScope(scope) {
+            activeFormatScope = scope;
+            ['ALL', 'RANKED', 'TOURNAMENTS'].forEach(s => {
+                const btn = document.getElementById(`scope-${s}`);
+                if (!btn) return;
+                if (s === scope) {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-semibold text-gold-300 transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-medium text-slate-300 transition';
+                }
+            });
+            document.getElementById('banlist-format-badge').textContent =
+                scope === 'ALL' ? 'Todos os Modos' : scope === 'RANKED' ? 'Ranqueada / Geral' : 'Torneios';
+            renderBanlist();
+        }
+
+        function setStatusFilter(status) {
+            activeStatusFilter = status;
+            ['ALL', 'BANNED', 'LIMITED_1', 'LIMITED_2', 'SEMI_LIMITED', 'WATCHLIST'].forEach(st => {
+                const btn = document.getElementById(`tab-${st}`);
+                if (!btn) return;
+                if (st === status) {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-semibold transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition';
+                }
+            });
+            renderBanlist();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('banlist-search');
+            input.value = '';
+            renderBanlist();
+        }
+
+        function matchesScope(entryScope) {
+            if (activeFormatScope === 'ALL') return true;
+            if (entryScope === 'ALL') return true;
+            return entryScope === activeFormatScope;
+        }
+
+        function updateCounters() {
+            const scoped = BANLIST_CONFIG.entries.filter(e => matchesScope(e.scope));
+            document.getElementById('count-banned').textContent = scoped.filter(e => e.status === 'BANNED').length;
+            document.getElementById('count-lim1').textContent = scoped.filter(e => e.status === 'LIMITED_1').length;
+            document.getElementById('count-lim2').textContent = scoped.filter(e => e.status === 'LIMITED_2').length;
+            document.getElementById('count-semi').textContent = scoped.filter(e => e.status === 'SEMI_LIMITED').length;
+            document.getElementById('count-watch').textContent = scoped.filter(e => e.status === 'WATCHLIST').length;
+        }
+
+        function renderHeaderInfo() {
+            document.getElementById('banlist-version-pill').textContent = BANLIST_CONFIG.versionLabel || 'Temporada Atual';
+            document.getElementById('banlist-updated-label').textContent = `Atualizada em ${BANLIST_CONFIG.updatedAt || '--/--/----'}`;
+            document.getElementById('banlist-notes-text').textContent =
+                BANLIST_CONFIG.notes || 'Cartas listadas aqui seguem o limite de cópias exibido em cada categoria.';
+        }
+
+        function renderEntryCard(entry) {
+            const card = getCardInfo(entry.cardId);
+            const meta = STATUS_META[entry.status] || STATUS_META.LIMITED_1;
+            const copiesLabel = typeof entry.maxCopies === 'number'
+                ? `${entry.maxCopies} ${entry.maxCopies === 1 ? 'cópia' : 'cópias'}`
+                : meta.badgeText;
+
+            return `
+                <article class="relic-card rounded-2xl p-3.5 flex items-start gap-3.5 transition animate-fade ${meta.cardBorder}">
+                    <div class="w-14 h-20 rounded-lg bg-obsidian-950 border border-slate-800 overflow-hidden shrink-0">
+                        <img src="${getCardImageUrl(card)}" alt="${card.Name}" data-fallback-step="0"
+                             onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
+                             class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <span class="font-mono text-[10px] text-slate-400">#${String(card.Id).padStart(3, '0')}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${meta.pillClass}">
+                                ${copiesLabel}
+                            </span>
+                        </div>
+
+                        <h4 class="font-display font-bold text-sm text-slate-100 truncate mt-0.5">${card.Name}</h4>
+                        <p class="text-[11px] font-mono text-slate-400">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</p>
+
+                        <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">
+                            ${entry.reason || 'Restrição ativa conforme regra da temporada.'}
+                        </p>
+
+                        <div class="mt-2 pt-1.5 border-t border-slate-800/70 flex items-center justify-between text-[10px] text-slate-400">
+                            <span><i class="fa-solid fa-layer-group mr-1 text-slate-500"></i>${SCOPE_LABELS[entry.scope] || 'Todos os Modos'}</span>
+                            <span class="font-semibold ${meta.headerColor}">${meta.label}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderBanlist() {
+            updateCounters();
+
+            const searchInput = document.getElementById('banlist-search');
+            const clearBtn = document.getElementById('clear-search-btn');
+            const query = (searchInput.value || '').trim().toLowerCase();
+            clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filteredEntries = BANLIST_CONFIG.entries.filter(entry => {
+                if (!matchesScope(entry.scope)) return false;
+                if (activeStatusFilter !== 'ALL' && entry.status !== activeStatusFilter) return false;
+                if (!query) return true;
+
+                const card = getCardInfo(entry.cardId);
+                const idFormatted = String(card.Id).padStart(3, '0');
+                const haystack = [
+                    card.Name,
+                    String(card.Id),
+                    idFormatted,
+                    entry.reason || '',
+                    STATUS_META[entry.status]?.label || ''
+                ].join(' ').toLowerCase();
+
+                return haystack.includes(query);
+            });
+
+            const container = document.getElementById('banlist-sections');
+            if (filteredEntries.length === 0) {
+                container.innerHTML = `
+                    <div class="relic-card rounded-2xl p-8 text-center space-y-2 animate-fade">
+                        <i class="fa-solid fa-filter-circle-xmark text-2xl text-slate-500"></i>
+                        <h4 class="font-display font-bold text-sm text-slate-200">Nenhuma carta encontrada com esse filtro</h4>
+                        <p class="text-xs text-slate-400">Tente limpar a busca ou alternar a categoria de restrição.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const order = activeStatusFilter === 'ALL'
+                ? ['BANNED', 'LIMITED_1', 'LIMITED_2', 'SEMI_LIMITED', 'WATCHLIST']
+                : [activeStatusFilter];
+
+            const sectionsHtml = order.map(statusKey => {
+                const groupItems = filteredEntries.filter(e => e.status === statusKey);
+                if (groupItems.length === 0) return '';
+                const meta = STATUS_META[statusKey];
+
+                return `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                            <h3 class="font-display font-bold text-sm sm:text-base flex items-center gap-2 ${meta.headerColor}">
+                                <i class="fa-solid ${meta.headerIcon} text-xs"></i>
+                                <span>${meta.label.toUpperCase()}</span>
+                                <span class="text-xs font-mono text-slate-400 font-normal">(${groupItems.length})</span>
+                            </h3>
+                            <span class="text-[11px] text-slate-400">${meta.badgeText}</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            ${groupItems.map(renderEntryCard).join('')}
+                        </div>
+                    </div>
+                `;
+            }).filter(Boolean).join('');
+
+            container.innerHTML = sectionsHtml;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (async function bootstrapBanlist() {
+            loadSession();
+            renderHeaderInfo();
+            await loadMasterCards();
+            renderBanlist();
+        })();
+    </script>
+</body>
+</html>

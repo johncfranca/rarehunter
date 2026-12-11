@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Recrutamento & Parceria (10% de Comissão)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-user-plus w-4 text-center"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DE RECRUTAMENTO (ESTRUTURA PRÓPRIA / DIFERENTE)     -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-sm"></i>
+                        <span>RECRUTAMENTO DE DUELISTAS</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">
+                        Convide amigos e ganhe <strong class="text-gold-300">10%</strong> sobre o valor gasto no jogo pelos seus recrutados
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-gold-500/35 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
+                    <i class="fa-solid fa-percent text-gold-400 text-[11px]"></i>
+                    <span class="text-slate-400">Comissão:</span>
+                    <strong class="text-gold-300 font-mono font-bold">10%</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 1 (DIFERENTE DA REFERÊNCIA): CENTRAL DE CONVITE & 10%     -->
+            <!-- =============================================================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Coluna Esquerda: Link & Código de Convite -->
+                <div class="lg:col-span-5 relic-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                            Seu Passe de Recrutamento
+                        </span>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-100 mt-2">
+                            Chame a galera para o YGO Rare Hunter
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                            Cada compra feita no game por quem entrou com o seu código gera <strong class="text-gold-300">10%</strong> direto para a sua conta de recrutamento.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Código de Convite</span>
+                                <strong id="referral-code-display" class="font-mono text-base font-bold tracking-widest text-gold-400">RHT-JOHN10</strong>
+                            </div>
+                            <button onclick="copyReferralCode()" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                                <i class="fa-solid fa-copy mr-1"></i> Código
+                            </button>
+                        </div>
+
+                        <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Link Direto</span>
+                            <div class="flex items-center gap-2">
+                                <input id="referral-link-input" type="text" readonly
+                                    class="flex-1 bg-obsidian-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300 focus:outline-none">
+                                <button onclick="copyReferralLink()" class="btn-gold px-3 py-1.5 rounded-lg text-obsidian-950 font-bold text-xs shrink-0">
+                                    Copiar Link
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <button onclick="shareReferralWhatsapp()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp"></i>
+                                <span>Enviar no WhatsApp</span>
+                            </button>
+                            <button onclick="simulateNewReferral()" class="py-2 px-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 font-semibold text-xs transition"
+                                title="Simula um novo duelista entrando pelo seu convite">
+                                + Simular Recruta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Métricas em Grade 2x2 + Saldo Resgatável (R$ 100 mín.) -->
+                <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+                    <div class="grid grid-cols-2 gap-3.5">
+                        <div class="relic-card rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Total Recrutados</span>
+                                <i class="fa-solid fa-users text-mystic-500"></i>
+                            </div>
+                            <strong id="stat-total-referrals" class="font-display text-2xl font-bold text-slate-100 block mt-1.5">0</strong>
+                            <span class="text-[11px] text-slate-500">Contas vinculadas ao seu convite</span>
+                        </div>
+
+                        <div class="relic-card rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Com Compra no Game</span>
+                                <i class="fa-solid fa-cart-shopping text-emerald-400"></i>
+                            </div>
+                            <strong id="stat-paying-referrals" class="font-display text-2xl font-bold text-emerald-300 block mt-1.5">0</strong>
+                            <span class="text-[11px] text-slate-500">Geram 10% do valor gasto</span>
+                        </div>
+
+                        <div class="relic-card rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Sem Compra Ainda</span>
+                                <i class="fa-solid fa-hourglass-half text-amber-400"></i>
+                            </div>
+                            <strong id="stat-nonpaying-referrals" class="font-display text-2xl font-bold text-amber-300 block mt-1.5">0</strong>
+                            <span class="text-[11px] text-slate-500">Aguardando primeira compra</span>
+                        </div>
+
+                        <div class="relic-card rounded-2xl p-4">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>Total Acumulado (10%)</span>
+                                <i class="fa-solid fa-sack-dollar text-gold-400"></i>
+                            </div>
+                            <strong id="stat-total-earned" class="font-display text-2xl font-bold text-gold-400 block mt-1.5">R$ 0,00</strong>
+                            <span class="text-[11px] text-slate-500">Soma histórica das comissões</span>
+                        </div>
+                    </div>
+
+                    <!-- Card de Saldo Disponível & Simulador de Compra de Recrutado -->
+                    <div class="relic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-gold-500/35">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Saldo Disponível de Recrutamento</span>
+                            <div class="flex items-baseline gap-2.5 mt-1">
+                                <strong id="stat-available-balance" class="font-display text-3xl font-bold text-gold-300">R$ 0,00</strong>
+                                <span id="withdraw-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 border border-slate-700 text-slate-400">
+                                    Mínimo R$ 100,00
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">
+                                A partir de <strong>R$ 100,00</strong> você já pode solicitar o resgate com a equipe.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:items-end gap-2 shrink-0">
+                            <button onclick="requestWithdrawal()" id="btn-request-withdraw"
+                                class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase transition">
+                                Solicitar Resgate
+                            </button>
+                            <button onclick="simulateRecruitPurchase()"
+                                class="px-3 py-1.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-emerald-300 transition">
+                                <i class="fa-solid fa-bolt mr-1"></i> Simular Compra de Recruta (+10%)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 2 (DIFERENTE DA REFERÊNCIA): COMO FUNCIONA (3 ETAPAS)     -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-sm sm:text-base text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-route text-xs"></i>
+                        <span>COMO FUNCIONA O PROGRAMA (10% FIXO)</span>
+                    </h3>
+                    <span class="text-[11px] text-slate-400">Simples, direto e transparente</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xs">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </span>
+                            <span class="font-mono text-xs font-bold text-slate-500">01</span>
+                        </div>
+                        <h4 class="font-display font-bold text-sm text-slate-100 pt-1">Envie seu Código</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Compartilhe seu código ou link com amigos, clã ou comunidade para entrarem no jogo.
+                        </p>
+                    </div>
+
+                    <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-mystic-500/15 border border-mystic-500/30 flex items-center justify-center text-mystic-500 text-xs">
+                                <i class="fa-solid fa-user-check"></i>
+                            </span>
+                            <span class="font-mono text-xs font-bold text-slate-500">02</span>
+                        </div>
+                        <h4 class="font-display font-bold text-sm text-slate-100 pt-1">Eles Entram e Jogam</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            O jogador cria sua conta vinculada ao seu convite e participa das partidas e lojas do game.
+                        </p>
+                    </div>
+
+                    <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xs">
+                                <i class="fa-solid fa-percent"></i>
+                            </span>
+                            <span class="font-mono text-xs font-bold text-slate-500">03</span>
+                        </div>
+                        <h4 class="font-display font-bold text-sm text-slate-100 pt-1">Você Recebe 10%</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Sempre que um recrutado gastar no jogo, você acumula <strong>10%</strong> do valor gasto no seu saldo.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 3 (DIFERENTE DA REFERÊNCIA): PAINEL EM ABAS (LISTA / LOG)   -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                    <div class="flex items-center gap-2">
+                        <button onclick="setLowerTab('RECRUITS')" id="lower-tab-RECRUITS"
+                            class="px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Recrutados (<span id="tab-recruits-count">0</span>)</span>
+                        </button>
+                        <button onclick="setLowerTab('COMMISSIONS')" id="lower-tab-COMMISSIONS"
+                            class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>Extrato de 10% (<span id="tab-commissions-count">0</span>)</span>
+                        </button>
+                    </div>
+
+                    <span class="text-[11px] text-slate-400">
+                        <i class="fa-solid fa-circle-info text-gold-400 mr-1"></i>
+                        Regras: 10% sobre compras confirmadas no game • Saque a partir de R$ 100,00
+                    </span>
+                </div>
+
+                <!-- ABA 1: RECRUTADOS -->
+                <div id="panel-RECRUITS" class="space-y-2.5">
+                    <!-- Renderizado via JS -->
+                </div>
+
+                <!-- ABA 2: EXTRATO DE COMISSÕES DE 10% -->
+                <div id="panel-COMMISSIONS" class="hidden space-y-2.5">
+                    <!-- Renderizado via JS -->
+                </div>
+
+                <!-- Regras resumidas discretas no rodapé do painel -->
+                <div class="pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                    <span>• Comissão padrão do recrutamento: <strong>10%</strong> do valor gasto no jogo pelo recrutado.</span>
+                    <span>• Resgate disponível ao atingir <strong>R$ 100,00</strong> de saldo.</span>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const RECRUITMENT_STORAGE_PREFIX = 'ygo_rh_recruitment_v1_';
+
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let activeLowerTab = 'RECRUITS';
+        let recruitState = {
+            code: '',
+            availableBalance: 42.50,
+            totalEarned: 68.00,
+            recruits: [
+                { id: 'r1', username: 'DuelistaNilo', joinedAt: '08/12/2026', totalSpentInGame: 250.00, commissionGenerated: 25.00 },
+                { id: 'r2', username: 'KaibaFiel', joinedAt: '06/12/2026', totalSpentInGame: 430.00, commissionGenerated: 43.00 },
+                { id: 'r3', username: 'MagoNegro99', joinedAt: '04/12/2026', totalSpentInGame: 0, commissionGenerated: 0 }
+            ],
+            commissions: [
+                { id: 'c1', recruitName: 'KaibaFiel', itemLabel: 'Pacote Relíquia Real', spentAmount: 430.00, commissionAmount: 43.00, date: '06/12/2026' },
+                { id: 'c2', recruitName: 'DuelistaNilo', itemLabel: 'Passe de Duelo + Estrelas', spentAmount: 250.00, commissionAmount: 25.00, date: '08/12/2026' }
+            ]
+        };
+
+        function formatBRL(val) {
+            return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',');
+        }
+
+        function getRecruitStorageKey() {
+            return RECRUITMENT_STORAGE_PREFIX + (currentUser.username || 'admin').toLowerCase();
+        }
+
+        function loadSessionAndRecruitState() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+
+            const cleanName = (currentUser.username || 'JOHN').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'JOHN';
+            const defaultCode = `RHT-${cleanName}10`;
+
+            try {
+                const savedRaw = localStorage.getItem(getRecruitStorageKey());
+                if (savedRaw) {
+                    const parsed = JSON.parse(savedRaw);
+                    recruitState = { ...recruitState, ...parsed };
+                }
+            } catch (e) {}
+
+            if (!recruitState.code) recruitState.code = defaultCode;
+
+            document.getElementById('referral-code-display').textContent = recruitState.code;
+            document.getElementById('referral-link-input').value =
+                `https://ygorarehunter.com/cadastro?ref=${encodeURIComponent(recruitState.code)}`;
+        }
+
+        function saveRecruitState() {
+            try {
+                localStorage.setItem(getRecruitStorageKey(), JSON.stringify(recruitState));
+            } catch (e) {}
+        }
+
+        function copyReferralCode() {
+            navigator.clipboard?.writeText(recruitState.code).catch(() => {});
+            showFeedback('success', `Código ${recruitState.code} copiado!`);
+        }
+
+        function copyReferralLink() {
+            const link = document.getElementById('referral-link-input').value;
+            navigator.clipboard?.writeText(link).catch(() => {});
+            showFeedback('success', 'Link de recrutamento copiado para a área de transferência!');
+        }
+
+        function shareReferralWhatsapp() {
+            const link = document.getElementById('referral-link-input').value;
+            const msg = `Bora jogar YGO Rare Hunter! Entre usando meu convite (${recruitState.code}): ${link}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function simulateNewReferral() {
+            const idx = recruitState.recruits.length + 1;
+            const newName = `Duelista_${idx}${Math.floor(10 + Math.random() * 89)}`;
+            recruitState.recruits.unshift({
+                id: 'r_' + Date.now(),
+                username: newName,
+                joinedAt: new Date().toLocaleDateString('pt-BR'),
+                totalSpentInGame: 0,
+                commissionGenerated: 0
+            });
+            saveRecruitState();
+            renderRecruitmentUI();
+            showFeedback('info', `${newName} entrou pelo seu convite (aguardando primeira compra no game).`);
+        }
+
+        function simulateRecruitPurchase() {
+            if (!recruitState.recruits.length) {
+                simulateNewReferral();
+            }
+            const target = recruitState.recruits[0];
+            const spent = 100.00;
+            const commission = Number((spent * 0.10).toFixed(2)); // 10% fixo
+
+            target.totalSpentInGame = Number((Number(target.totalSpentInGame || 0) + spent).toFixed(2));
+            target.commissionGenerated = Number((Number(target.commissionGenerated || 0) + commission).toFixed(2));
+
+            recruitState.availableBalance = Number((Number(recruitState.availableBalance || 0) + commission).toFixed(2));
+            recruitState.totalEarned = Number((Number(recruitState.totalEarned || 0) + commission).toFixed(2));
+
+            recruitState.commissions.unshift({
+                id: 'c_' + Date.now(),
+                recruitName: target.username,
+                itemLabel: 'Compra no Game',
+                spentAmount: spent,
+                commissionAmount: commission,
+                date: new Date().toLocaleDateString('pt-BR')
+            });
+
+            saveRecruitState();
+            renderRecruitmentUI();
+            showFeedback('success', `${target.username} gastou ${formatBRL(spent)} no game — você ganhou 10% (${formatBRL(commission)})!`);
+        }
+
+        function requestWithdrawal() {
+            if (recruitState.availableBalance < 100) {
+                const falta = (100 - recruitState.availableBalance).toFixed(2).replace('.', ',');
+                showFeedback('error', `Saldo mínimo para resgate é R$ 100,00. Faltam R$ ${falta}.`);
+                return;
+            }
+            const withdrawn = recruitState.availableBalance;
+            recruitState.availableBalance = 0;
+            saveRecruitState();
+            renderRecruitmentUI();
+            showFeedback('success', `Solicitação de resgate de ${formatBRL(withdrawn)} registrada com sucesso!`);
+        }
+
+        function setLowerTab(tab) {
+            activeLowerTab = tab;
+            const btnRecruits = document.getElementById('lower-tab-RECRUITS');
+            const btnComm = document.getElementById('lower-tab-COMMISSIONS');
+            const panelRecruits = document.getElementById('panel-RECRUITS');
+            const panelComm = document.getElementById('panel-COMMISSIONS');
+
+            if (tab === 'RECRUITS') {
+                btnRecruits.className = 'px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition flex items-center gap-1.5';
+                btnComm.className = 'px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5';
+                panelRecruits.classList.remove('hidden');
+                panelComm.classList.add('hidden');
+            } else {
+                btnComm.className = 'px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition flex items-center gap-1.5';
+                btnRecruits.className = 'px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5';
+                panelComm.classList.remove('hidden');
+                panelRecruits.classList.add('hidden');
+            }
+        }
+
+        function renderRecruitmentUI() {
+            const total = recruitState.recruits.length;
+            const paying = recruitState.recruits.filter(r => (r.totalSpentInGame || 0) > 0).length;
+            const nonPaying = total - paying;
+
+            document.getElementById('stat-total-referrals').textContent = total;
+            document.getElementById('stat-paying-referrals').textContent = paying;
+            document.getElementById('stat-nonpaying-referrals').textContent = nonPaying;
+            document.getElementById('stat-total-earned').textContent = formatBRL(recruitState.totalEarned);
+            document.getElementById('stat-available-balance').textContent = formatBRL(recruitState.availableBalance);
+
+            document.getElementById('tab-recruits-count').textContent = total;
+            document.getElementById('tab-commissions-count').textContent = recruitState.commissions.length;
+
+            const badge = document.getElementById('withdraw-status-badge');
+            if (recruitState.availableBalance >= 100) {
+                badge.textContent = 'Liberado p/ Resgate';
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 border border-emerald-500/40 text-emerald-300';
+            } else {
+                badge.textContent = 'Mínimo R$ 100,00';
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 border border-slate-700 text-slate-400';
+            }
+
+            document.getElementById('panel-RECRUITS').innerHTML = recruitState.recruits.map(r => {
+                const hasBought = (r.totalSpentInGame || 0) > 0;
+                return `
+                    <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <strong class="text-xs sm:text-sm text-slate-100">${r.username}</strong>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                    hasBought
+                                        ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/35'
+                                        : 'bg-amber-950/70 text-amber-300 border-amber-500/30'
+                                }">
+                                    ${hasBought ? 'COMPROU NO GAME' : 'SEM COMPRA'}
+                                </span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">Entrou em ${r.joinedAt} • Gasto no game: ${formatBRL(r.totalSpentInGame)}</span>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <span class="font-mono text-xs sm:text-sm font-bold text-gold-300 block">+${formatBRL(r.commissionGenerated)}</span>
+                            <span class="text-[10px] text-slate-500">10% de comissão</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('panel-COMMISSIONS').innerHTML = recruitState.commissions.map(c => `
+                <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <strong class="text-xs sm:text-sm text-slate-100">${c.recruitName}</strong>
+                            <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[10px] font-mono text-slate-300">${c.itemLabel}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500">${c.date} • Valor gasto no jogo: ${formatBRL(c.spentAmount)}</span>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="font-mono text-xs sm:text-sm font-bold text-emerald-300 block">+${formatBRL(c.commissionAmount)}</span>
+                        <span class="text-[10px] text-gold-400 font-semibold">10%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (function bootstrapRecruitment() {
+            loadSessionAndRecruitState();
+            renderRecruitmentUI();
+        })();
+    </script>
+</body>
+</html>

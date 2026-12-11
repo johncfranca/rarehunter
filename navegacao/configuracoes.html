@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Configurações Exclusivas Admin</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- ===================================================================== -->
+    <!-- TELA DE BLOQUEIO 404 (CASO UMA CONTA NÃO-ADMIN TENTE ACESSAR)         -->
+    <!-- ===================================================================== -->
+    <div id="not-found-screen" class="hidden fixed inset-0 z-50 bg-obsidian-950 flex items-center justify-center p-6">
+        <div class="max-w-md w-full text-center space-y-4">
+            <div class="font-display text-6xl font-extrabold text-slate-700 tracking-widest">404</div>
+            <h1 class="font-display text-xl font-bold text-slate-200">Página não encontrada</h1>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                O endereço que você tentou acessar não existe ou foi removido.
+            </p>
+            <div class="pt-2">
+                <a href="home.html" class="btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Voltar para a Home</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- CONTAINER PRINCIPAL (SOMENTE VISÍVEL PARA ADMIN)                      -->
+    <!-- ===================================================================== -->
+    <div id="admin-shell" class="flex-1 flex flex-col lg:flex-row min-w-0">
+
+        <!-- OVERLAY MOBILE DA SIDEBAR -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+        <!-- 1. COLUNA LATERAL -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+            <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+                <a href="home.html" class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                            <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                            <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                            YGO RARE HUNTER
+                        </h1>
+                        <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                    </div>
+                </a>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-3 border-b border-slate-800/70">
+                <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-solid fa-swords text-sm"></i>
+                    <span>Ranqueada (PVP)</span>
+                </a>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+                <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                    <span>Home</span>
+                </a>
+
+                <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                    <span>News</span>
+                </a>
+
+                <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+                <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                    <span>Modo História</span>
+                </a>
+
+                <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                    <span>Free Duel</span>
+                </a>
+
+                <a href="torneios.html" data-route-link="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                    <span>Torneios</span>
+                </a>
+
+                <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                    <span>Rankings</span>
+                </a>
+
+                <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+                <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                    <span>Decks</span>
+                </a>
+
+                <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                    <span>Livraria</span>
+                </a>
+
+                <a href="banlist.html" data-route-link="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                    <span>Banlist</span>
+                </a>
+
+                <a href="loja.html" data-route-link="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                    <span>Loja</span>
+                </a>
+
+                <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Admin</div>
+
+                <a href="clan.html" data-route-link="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                    <span>Clan</span>
+                </a>
+
+                <a href="recrutamento.html" data-route-link="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                    <span>Recrutamento</span>
+                </a>
+
+                <a href="doacoes.html" data-route-link="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                    <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                    <span>Doações</span>
+                </a>
+
+                <a href="configuracoes.html" class="w-full flex items-center justify-between px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/35 transition">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-crown w-4 text-center text-gold-400"></i>
+                        <span>Configurações</span>
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded bg-gold-500/20 text-[9px] font-bold text-gold-300">ADMIN</span>
+                </a>
+            </nav>
+
+            <div class="p-3 border-t border-slate-800/80">
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair da Conta</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. ÁREA PRINCIPAL DE CONFIGURAÇÕES ADMIN -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                            <i class="fa-solid fa-crown text-sm"></i>
+                            <span>PAINEL MESTRE & CONFIGURAÇÕES ADMIN</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-400">
+                            Área restrita ao símbolo <strong class="text-gold-300">Administrador</strong> • Controle de Banlist, Visibilidade de Páginas (404), Contas e Economia
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs relative">
+                    <button type="button" onclick="toggleAdminAuthPopover()" id="admin-badge-trigger"
+                        class="bg-obsidian-900/95 hover:bg-obsidian-800 border border-gold-500/45 rounded-xl px-3 py-1.5 flex items-center gap-1.5 transition cursor-pointer"
+                        title="Gerenciar acesso e senha do Modo Admin">
+                        <i id="admin-top-icon" class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                        <span id="admin-account-name" class="text-gold-300 font-bold">admin • Administrador</span>
+                        <i id="admin-mode-pill" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase">ATIVO</i>
+                    </button>
+
+                    <button type="button" id="toggle-admin-mode-btn" onclick="handleAdminModeButtonClick()"
+                        class="px-3 py-1.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-gold-500/35 text-gold-300 font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-key text-[11px]"></i>
+                        <span id="toggle-admin-mode-label">Desativar Admin (Ver como Jogador)</span>
+                    </button>
+
+                    <button type="button" onclick="previewNonAdmin404()"
+                        class="px-3 py-1.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-slate-300 font-semibold transition">
+                        Simular Bloqueio 404
+                    </button>
+
+                    <!-- Popover / Caixa com Senha e Botão para Ativar Modo Admin -->
+                    <div id="admin-auth-popover"
+                        class="hidden absolute right-0 top-full mt-2 z-50 w-80 bg-obsidian-900 border border-gold-500/45 rounded-2xl p-4 shadow-2xl space-y-3 animate-fade">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-display font-bold text-xs text-gold-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>ACESSO MODO ADMIN</span>
+                            </span>
+                            <button type="button" onclick="closeAdminAuthPopover()" class="text-slate-400 hover:text-white">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div id="admin-login-box" class="space-y-2.5">
+                            <p class="text-[11px] text-slate-300 leading-relaxed">
+                                Conta atual no topo: <strong id="popover-current-account" class="text-gold-300">admin</strong>. Digite a senha para entrar no Modo Admin.
+                            </p>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Senha de Admin</label>
+                                <input id="admin-password-input" type="password" placeholder="Digite a senha admin..."
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();activateAdminWithPassword();}"
+                                    class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
+                            </div>
+                            <button type="button" onclick="activateAdminWithPassword()"
+                                class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-unlock"></i>
+                                <span>Ativar Modo Admin</span>
+                            </button>
+                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                                <input id="new-admin-pass-input" type="password" placeholder="Nova senha (opcional)"
+                                    class="flex-1 bg-obsidian-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none">
+                                <button type="button" onclick="changeAdminPassword()"
+                                    class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0">
+                                    Salvar Senha
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="admin-active-box" class="hidden space-y-2.5">
+                            <p class="text-[11px] text-emerald-200 leading-relaxed">
+                                O <strong>Modo Admin</strong> está ativo nesta conta. Você pode sair para testar como jogador comum e voltar com a senha quando quiser.
+                            </p>
+                            <button type="button" onclick="deactivateAdminMode()"
+                                class="w-full py-2 px-3 rounded-xl bg-red-950/80 hover:bg-red-900/80 border border-red-500/45 text-red-200 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-user-slash"></i>
+                                <span>Sair do Modo Admin</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+                <!-- Banner de Feedback -->
+                <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                    <div class="flex items-center gap-2">
+                        <i id="feedback-icon" class="fa-solid"></i>
+                        <span id="feedback-text" class="font-medium"></span>
+                    </div>
+                    <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Navegação por Abas Internas do Painel Admin -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setAdminTab('ROUTES')" id="adm-tab-ROUTES"
+                        class="px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/45 text-xs font-bold text-gold-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye-slash"></i>
+                        <span>Ocultar & Desativar Páginas (404)</span>
+                    </button>
+                    <button onclick="setAdminTab('BANLIST')" id="adm-tab-BANLIST"
+                        class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-ban"></i>
+                        <span>Gerenciar Banlist (<span id="banlist-count-badge">0</span>)</span>
+                    </button>
+                    <button onclick="setAdminTab('ACCOUNTS')" id="adm-tab-ACCOUNTS"
+                        class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Contas & Promover Admin (<span id="accounts-count-badge">0</span>)</span>
+                    </button>
+                    <button onclick="setAdminTab('SYSTEM')" id="adm-tab-SYSTEM"
+                        class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Aviso Global, Economia & Backup</span>
+                    </button>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- ABA 1: CONTROLE DE VISIBILIDADE & KILL SWITCH (404 INVISÍVEL)   -->
+                <!-- =============================================================== -->
+                <section id="panel-ROUTES" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/35 text-[10px] font-bold uppercase tracking-wider text-red-300">
+                                Modo Furtivo / Kill Switch
+                            </span>
+                            <h3 class="font-display font-bold text-base text-slate-100 mt-1.5">
+                                Ocultar Links & Desativar Páginas do Site
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Quando desativada, a página <strong class="text-slate-200">some do menu</strong> para jogadores comuns e qualquer acesso direto exibe <strong class="text-red-300">"404 — Página não encontrada"</strong>.
+                            </p>
+                        </div>
+
+                        <button onclick="copyGuardSnippet()"
+                            class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-gold-500/35 text-xs font-semibold text-gold-300 transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-code"></i>
+                            <span>Copiar Script Guardião p/ Páginas</span>
+                        </button>
+                    </div>
+
+                    <div id="routes-control-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- ABA 2: GERENCIADOR DA BANLIST (BUSCA INTELIGENTE DA LIVRARIA)   -->
+                <!-- =============================================================== -->
+                <section id="panel-BANLIST" class="hidden relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/35 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                                Conectado à Livraria (<span id="library-loaded-count">0</span> cartas) • Sincronizado com a Banlist Geral
+                            </span>
+                            <h3 class="font-display font-bold text-base text-slate-100 mt-1.5">
+                                Pesquisar Carta da Livraria & Adicionar na Banlist
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Digite o <strong class="text-gold-300">Nome</strong> ou o <strong class="text-gold-300">ID</strong> na barra única abaixo, pressione <strong class="text-slate-200">Enter</strong> ou clique em <strong class="text-slate-200">Buscar</strong>.
+                            </p>
+                        </div>
+                        <button type="button" onclick="persistBanlistToSite(true)"
+                            class="btn-gold px-3.5 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase shrink-0 flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Salvar Banlist Geral</span>
+                        </button>
+                    </div>
+
+                    <!-- Barra Única de Pesquisa Inteligente (Nome ou ID) -->
+                    <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-4 space-y-3 relative">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <div class="md:col-span-6 relative">
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                    Buscar Carta (Nome ou ID)
+                                </label>
+                                <div class="flex gap-2">
+                                    <div class="relative flex-1">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                                        <input id="ban-smart-search" type="text" autocomplete="off"
+                                            placeholder="Ex: Blue-Eyes, Raigeki, 348 ou 001..."
+                                            oninput="handleSmartCardInput()"
+                                            onkeydown="handleSmartCardKeydown(event)"
+                                            class="w-full bg-obsidian-900 border border-slate-700 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
+                                        <button id="ban-clear-search-btn" type="button" onclick="clearSmartCardSearch()"
+                                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="triggerSmartCardSearch()"
+                                        class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-xs font-bold text-gold-300 transition shrink-0 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-search"></i>
+                                        <span>Buscar</span>
+                                    </button>
+                                </div>
+
+                                <!-- Dropdown em tempo real com imagens da Livraria -->
+                                <div id="ban-card-suggestions"
+                                    class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-obsidian-900 border border-gold-500/40 rounded-xl shadow-2xl max-h-72 overflow-y-auto custom-scroll">
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-3">
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status na Banlist</label>
+                                <select id="ban-card-status"
+                                    class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
+                                    <option value="FORBIDDEN">Proibida (0 cópias)</option>
+                                    <option value="LIMITED">Limitada (1 cópia)</option>
+                                    <option value="SEMI_LIMITED">Semi-Limitada (2 cópias)</option>
+                                </select>
+                            </div>
+
+                            <div class="md:col-span-3 flex items-end">
+                                <button type="button" onclick="addCardToBanlist()"
+                                    class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Adicionar na Banlist</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Mensagem na barra caso não encontre nada -->
+                        <div id="ban-search-status-msg" class="hidden rounded-xl px-3.5 py-2 text-xs flex items-center gap-2 border"></div>
+
+                        <!-- Pré-visualização da Carta Selecionada da Livraria -->
+                        <div id="ban-selected-preview" class="hidden bg-obsidian-900/90 border border-gold-500/35 rounded-xl p-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img id="ban-preview-img" src="" alt="" class="w-12 h-16 object-cover rounded-lg border border-gold-500/40 bg-obsidian-950 shrink-0">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span id="ban-preview-id" class="font-mono text-xs font-bold text-gold-400">#000</span>
+                                        <strong id="ban-preview-name" class="text-xs sm:text-sm text-slate-100 truncate">Nome da Carta</strong>
+                                    </div>
+                                    <p id="ban-preview-meta" class="text-[11px] text-slate-400 mt-0.5 truncate">Dados da Livraria</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="clearSelectedBanCard()" class="text-xs text-slate-400 hover:text-red-300 px-2 py-1 shrink-0">
+                                <i class="fa-solid fa-xmark mr-1"></i> Limpar seleção
+                            </button>
+                        </div>
+
+                        <div>
+                            <input id="ban-card-reason" type="text" placeholder="Motivo / Nota de balanceamento (opcional)..."
+                                class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-gold-500/60">
+                        </div>
+                    </div>
+
+                    <!-- Lista Atual da Banlist (com imagens da Livraria) -->
+                    <div id="banlist-items-container" class="space-y-2">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- ABA: CONTAS & TRANSFORMAR CONTA EM ADMIN                        -->
+                <!-- =============================================================== -->
+                <section id="panel-ACCOUNTS" class="hidden relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
+                    <div class="border-b border-slate-800/80 pb-3.5">
+                        <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/35 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                            Controle de Permissões
+                        </span>
+                        <h3 class="font-display font-bold text-base text-slate-100 mt-1.5">
+                            Transformar Conta em Admin ou Rebaixar para Jogador
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            Promova qualquer conta pelo nick/usuário para <strong class="text-gold-300">ADMIN</strong> (libera o símbolo de Administrador e o acesso às configurações). Se promover a conta ativa, a sessão é atualizada na hora.
+                        </p>
+                    </div>
+
+                    <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-6">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nick / Usuário da Conta</label>
+                            <input id="acc-username-input" type="text" placeholder="Ex: admin ou KaibaDuel"
+                                class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cargo / Permissão</label>
+                            <select id="acc-role-select"
+                                class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
+                                <option value="admin">Administrador (Acesso Total)</option>
+                                <option value="user">Jogador Comum</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3 flex items-end">
+                            <button onclick="saveAccountRole()" class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
+                                <i class="fa-solid fa-crown mr-1"></i> Aplicar Cargo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="accounts-list-container" class="space-y-2">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- ABA 3: AVISO GLOBAL, ECONOMIA & BACKUP JSON                     -->
+                <!-- =============================================================== -->
+                <section id="panel-SYSTEM" class="hidden space-y-4 animate-fade">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+                        <!-- Banner Global de Aviso / Manutenção -->
+                        <div class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
+                            <h3 class="font-display font-bold text-sm sm:text-base text-gold-400 flex items-center gap-2">
+                                <i class="fa-solid fa-bullhorn"></i>
+                                <span>Aviso Global no Topo do Site</span>
+                            </h3>
+                            <p class="text-xs text-slate-400">
+                                Exibe uma faixa de comunicado urgente em todas as páginas conectadas (manutenção, torneio ao vivo, atualização).
+                            </p>
+                            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                                <input id="global-banner-enabled" type="checkbox" class="accent-amber-400">
+                                <span>Ativar faixa de aviso global</span>
+                            </label>
+                            <input id="global-banner-text" type="text" placeholder="Ex: Manutenção programada hoje às 03:00 (BRT)."
+                                class="w-full bg-obsidian-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none">
+                            <button onclick="saveSystemSettings()" class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
+                                Salvar Aviso Global
+                            </button>
+                        </div>
+
+                        <!-- Parâmetros Rápidos de Economia & Recrutamento -->
+                        <div class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
+                            <h3 class="font-display font-bold text-sm sm:text-base text-gold-400 flex items-center gap-2">
+                                <i class="fa-solid fa-coins"></i>
+                                <span>Regras de Economia & Recrutamento</span>
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Comissão Recrutamento (%)</label>
+                                    <input id="cfg-recruit-pct" type="number" min="1" max="50" value="10"
+                                        class="w-full bg-obsidian-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-gold-300">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase text-slate-400 mb-1">Saque Mínimo (R$)</label>
+                                    <input id="cfg-min-withdraw" type="number" min="10" step="10" value="100"
+                                        class="w-full bg-obsidian-950 border border-slate-800 rounded-xl px-3 py-2 font-mono text-gold-300">
+                                </div>
+                            </div>
+                            <button onclick="saveSystemSettings()" class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
+                                Salvar Parâmetros
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Backup & Exportação JSON -->
+                    <div class="relic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-display font-bold text-sm text-slate-100">Backup Completo das Configurações Admin</h4>
+                            <p class="text-xs text-slate-400">Exporte todas as rotas ocultas, banlist, notícias e parâmetros em um arquivo JSON.</p>
+                        </div>
+                        <button onclick="exportAdminBackup()" class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition shrink-0">
+                            <i class="fa-solid fa-download mr-1.5"></i> Baixar Backup (.json)
+                        </button>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const ROUTES_CONFIG_KEY = 'ygo_rh_routes_config_v1';
+        const BANLIST_STORAGE_KEY = 'ygo_rh_banlist_v1';
+        const SYSTEM_CONFIG_KEY = 'ygo_rh_system_config_v1';
+        const ACCOUNTS_STORAGE_KEY = 'ygo_rh_accounts_roles_v1';
+
+        const DEFAULT_ROUTES = [
+            { file: 'doacoes.html', label: 'Doações & Passes', desc: 'Página de passes e contribuições avulsas.', enabled: true, hiddenInMenu: false },
+            { file: 'torneios.html', label: 'Torneios por Nível', desc: 'Chaves exclusivas Lvl 1 até Lvl 20+.', enabled: true, hiddenInMenu: false },
+            { file: 'recrutamento.html', label: 'Recrutamento (10%)', desc: 'Sistema de afiliados e resgate.', enabled: true, hiddenInMenu: false },
+            { file: 'clan.html', label: 'Clãs & Guerras', desc: 'Gestão de clãs e pontuação.', enabled: true, hiddenInMenu: false },
+            { file: 'loja.html', label: 'Loja & Pacotes', desc: 'Compra de boosters com Estrelas.', enabled: true, hiddenInMenu: false },
+            { file: 'banlist.html', label: 'Banlist Oficial', desc: 'Lista de cartas proibidas e limitadas.', enabled: true, hiddenInMenu: false }
+        ];
+
+        const DEFAULT_BANLIST = [
+            { id: 348, name: 'Raigeki', status: 'FORBIDDEN', reason: 'Remoção total de campo sem custo.' },
+            { id: 334, name: 'Dark Hole', status: 'LIMITED', reason: 'Limitada a 1 cópia por deck.' },
+            { id: 341, name: 'Harpie’s Feather Duster', status: 'FORBIDDEN', reason: 'Destruição total de magias e armadilhas.' },
+            { id: 657, name: 'Megamorph', status: 'SEMI_LIMITED', reason: 'Restrita a 2 cópias para equilibrar fusões.' }
+        ];
+
+        const KNOWN_CARDS_CATALOG = [
+            { id: 1, name: 'Blue-Eyes White Dragon', type: 'Monster', atk: 3000, def: 2500 },
+            { id: 2, name: 'Mystical Elf', type: 'Monster', atk: 800, def: 2000 },
+            { id: 25, name: 'Summoned Skull', type: 'Monster', atk: 2500, def: 1200 },
+            { id: 51, name: 'Dark Magician', type: 'Monster', atk: 2500, def: 2100 },
+            { id: 118, name: 'Blue-Eyes Ultimate Dragon', type: 'Monster', atk: 4500, def: 3800 },
+            { id: 334, name: 'Dark Hole', type: 'Magic', atk: 0, def: 0 },
+            { id: 341, name: 'Harpie’s Feather Duster', type: 'Magic', atk: 0, def: 0 },
+            { id: 348, name: 'Raigeki', type: 'Magic', atk: 0, def: 0 },
+            { id: 356, name: 'Monster Reborn', type: 'Magic', atk: 0, def: 0 },
+            { id: 363, name: 'Pot of Greed', type: 'Magic', atk: 0, def: 0 },
+            { id: 657, name: 'Megamorph', type: 'Equip', atk: 0, def: 0 },
+            { id: 667, name: 'Mirror Force', type: 'Trap', atk: 0, def: 0 },
+            { id: 678, name: 'Solemn Judgment', type: 'Trap', atk: 0, def: 0 },
+            { id: 722, name: 'Exodia the Forbidden One', type: 'Monster', atk: 1000, def: 1000 }
+        ];
+
+        let cardCatalog = [...KNOWN_CARDS_CATALOG];
+        let detectedImageBasePath = '../assets/cards/';
+        let selectedBanCard = null;
+        let currentUser = { username: 'admin', role: 'admin' };
+        let routesState = [];
+        let banlistState = [];
+        let accountsState = [];
+        let systemState = {
+            bannerEnabled: false,
+            bannerText: '',
+            recruitPct: 10,
+            minWithdraw: 100
+        };
+
+        function normalizeText(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[̀-ͯ]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function resolveCardImageUrl(card) {
+            if (!card) return '';
+            if (card.image || card.img || card.imageUrl || card.art) {
+                return card.image || card.img || card.imageUrl || card.art;
+            }
+            const idNum = Number(card.id || card);
+            const padded = String(idNum).padStart(3, '0');
+            return `${detectedImageBasePath}${padded}.webp`;
+        }
+
+        function handleCardImgError(imgEl, cardId) {
+            const step = Number(imgEl.dataset.fallbackStep || 0);
+            const padded = String(cardId).padStart(3, '0');
+            const candidates = [
+                `../assets/cards/${cardId}.webp`,
+                `../assets/cards/${padded}.png`,
+                `../assets/cards/${cardId}.png`,
+                `../assets/cards/${padded}.jpg`,
+                `../assets/cards/${cardId}.jpg`,
+                `../images/cards/${padded}.webp`,
+                `../images/cards/${cardId}.webp`,
+                `../img/cards/${padded}.webp`,
+                `../img/cards/${cardId}.webp`,
+                `../cards/${padded}.webp`,
+                `../cards/${cardId}.webp`
+            ];
+            if (step < candidates.length) {
+                imgEl.dataset.fallbackStep = String(step + 1);
+                imgEl.src = candidates[step];
+            } else {
+                imgEl.onerror = null;
+                imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="110" viewBox="0 0 80 110"><rect width="80" height="110" rx="6" fill="#131929" stroke="#d4af37" stroke-opacity="0.45"/><text x="40" y="52" fill="#f5d061" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">#${padded}</text><text x="40" y="68" fill="#94a3b8" font-family="sans-serif" font-size="8" text-anchor="middle">YGO CARD</text></svg>`
+                );
+            }
+        }
+
+        async function loadLibraryCardsDatabase() {
+            // 1. Tenta ler dados já salvos pela Livraria no localStorage
+            const storageKeys = [
+                'ygo_rh_library_cards_v1',
+                'ygo_rh_cards_db',
+                'ygo_cards_database',
+                'cardsDatabase'
+            ];
+            for (const key of storageKeys) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.cards) ? parsed.cards : []);
+                    if (arr.length > 0) {
+                        const mapped = mapLibraryList(arr);
+                        if (mapped.length > 0) {
+                            cardCatalog = mapped;
+                            updateLibraryCounter();
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Tenta buscar o JSON da Livraria nos caminhos do projeto
+            const candidatePaths = [
+                '../data/cards.json',
+                '../data/cartas.json',
+                '../assets/data/cards.json',
+                '../js/cards.json',
+                '../cards.json',
+                'data/cards.json',
+                'cards.json'
+            ];
+            for (const path of candidatePaths) {
+                try {
+                    const res = await fetch(path, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const list = Array.isArray(data) ? data : (Array.isArray(data.cards) ? data.cards : []);
+                    if (list.length > 0) {
+                        const mapped = mapLibraryList(list);
+                        if (mapped.length > 0) {
+                            cardCatalog = mapped;
+                            updateLibraryCounter();
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 3. Tenta extrair diretamente da própria página livraria.html caso aberta localmente
+            try {
+                const res = await fetch('livraria.html', { cache: 'no-store' });
+                if (res.ok) {
+                    const html = await res.text();
+                    const imgMatch = html.match(/(['"`])([^'"`]+?)(?:\$\{[^}]+\}|001|1)\.(webp|png|jpg)/i);
+                    if (imgMatch && imgMatch[2]) {
+                        detectedImageBasePath = imgMatch[2];
+                    }
+                    const jsonArrayMatch = html.match(/const\s+(?:CARDS_DATA|ALL_CARDS|cardsDatabase|CARDS)\s*=\s*(\[[\s\S]*?\]);/);
+                    if (jsonArrayMatch && jsonArrayMatch[1]) {
+                        const parsed = Function('"use strict";return (' + jsonArrayMatch[1] + ')')();
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            const mapped = mapLibraryList(parsed);
+                            if (mapped.length > 0) {
+                                cardCatalog = mapped;
+                                updateLibraryCounter();
+                                return;
+                            }
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            updateLibraryCounter();
+        }
+
+        function mapLibraryList(list) {
+            return list
+                .map((c, idx) => ({
+                    id: Number(c.id ?? c.cardId ?? c.code ?? c.number ?? (idx + 1)),
+                    name: String(c.name ?? c.nome ?? c.title ?? '').trim(),
+                    type: String(c.type ?? c.tipo ?? c.cardType ?? 'Carta').trim(),
+                    atk: c.atk ?? c.attack ?? null,
+                    def: c.def ?? c.defense ?? null,
+                    image: c.image || c.img || c.imageUrl || c.art || ''
+                }))
+                .filter(c => c.id > 0 && c.name);
+        }
+
+        function updateLibraryCounter() {
+            const el = document.getElementById('library-loaded-count');
+            if (el) el.textContent = cardCatalog.length;
+        }
+
+        function searchCardsInLibrary(query) {
+            const raw = String(query || '').trim();
+            if (!raw) return [];
+            const norm = normalizeText(raw);
+            const numericQuery = /^\d+$/.test(raw) ? Number(raw) : null;
+
+            const exactMatches = [];
+            const startsWithMatches = [];
+            const containsMatches = [];
+
+            for (const card of cardCatalog) {
+                const cardNameNorm = normalizeText(card.name);
+                const idStr = String(card.id);
+                const paddedId = idStr.padStart(3, '0');
+
+                if ((numericQuery !== null && card.id === numericQuery) || cardNameNorm === norm || paddedId === raw) {
+                    exactMatches.push(card);
+                } else if (cardNameNorm.startsWith(norm) || idStr.startsWith(raw) || paddedId.startsWith(raw)) {
+                    startsWithMatches.push(card);
+                } else if (cardNameNorm.includes(norm) || idStr.includes(raw)) {
+                    containsMatches.push(card);
+                }
+            }
+
+            return [...exactMatches, ...startsWithMatches, ...containsMatches];
+        }
+
+        function showBarSearchMessage(type, text) {
+            const msgBox = document.getElementById('ban-search-status-msg');
+            if (!msgBox) return;
+            if (!text) {
+                msgBox.classList.add('hidden');
+                return;
+            }
+            msgBox.className = 'rounded-xl px-3.5 py-2 text-xs flex items-center gap-2 border animate-fade';
+            if (type === 'error') {
+                msgBox.classList.add('bg-red-950/80', 'border-red-500/45', 'text-red-200');
+                msgBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-red-400"></i><span>${text}</span>`;
+            } else if (type === 'warn') {
+                msgBox.classList.add('bg-amber-950/80', 'border-amber-500/45', 'text-amber-200');
+                msgBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400"></i><span>${text}</span>`;
+            } else {
+                msgBox.classList.add('bg-emerald-950/80', 'border-emerald-500/45', 'text-emerald-200');
+                msgBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${text}</span>`;
+            }
+            msgBox.classList.remove('hidden');
+        }
+
+        function hideSuggestionsBox() {
+            const box = document.getElementById('ban-card-suggestions');
+            if (box) box.classList.add('hidden');
+        }
+
+        function selectCardFromLibrary(cardId) {
+            const card = cardCatalog.find(c => Number(c.id) === Number(cardId));
+            if (!card) return;
+            selectedBanCard = card;
+            const input = document.getElementById('ban-smart-search');
+            if (input) input.value = `${card.name} (#${String(card.id).padStart(3, '0')})`;
+            const clearBtn = document.getElementById('ban-clear-search-btn');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+
+            hideSuggestionsBox();
+            showBarSearchMessage(null, '');
+
+            const preview = document.getElementById('ban-selected-preview');
+            const img = document.getElementById('ban-preview-img');
+            img.dataset.fallbackStep = '0';
+            img.onerror = function() { handleCardImgError(this, card.id); };
+            img.src = resolveCardImageUrl(card);
+            document.getElementById('ban-preview-id').textContent = `#${String(card.id).padStart(3, '0')}`;
+            document.getElementById('ban-preview-name').textContent = card.name;
+            const statsText = (card.atk !== null && card.def !== null && (card.atk > 0 || card.def > 0))
+                ? ` • ATK ${card.atk} / DEF ${card.def}`
+                : '';
+            document.getElementById('ban-preview-meta').textContent = `${card.type || 'Carta da Livraria'}${statsText}`;
+            preview.classList.remove('hidden');
+        }
+
+        function clearSelectedBanCard() {
+            selectedBanCard = null;
+            const preview = document.getElementById('ban-selected-preview');
+            if (preview) preview.classList.add('hidden');
+        }
+
+        function clearSmartCardSearch() {
+            const input = document.getElementById('ban-smart-search');
+            if (input) input.value = '';
+            const clearBtn = document.getElementById('ban-clear-search-btn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            clearSelectedBanCard();
+            hideSuggestionsBox();
+            showBarSearchMessage(null, '');
+            input?.focus();
+        }
+
+        function renderSuggestionsDropdown(matches, queryText) {
+            const box = document.getElementById('ban-card-suggestions');
+            if (!box) return;
+
+            if (!matches.length) {
+                box.innerHTML = `
+                    <div class="px-3.5 py-3 text-xs text-amber-200 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-amber-400"></i>
+                        <span>Nenhuma carta encontrada na Livraria para <strong>"${queryText.replace(/</g, '&lt;')}"</strong>.</span>
+                    </div>
+                `;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            box.innerHTML = matches.slice(0, 12).map(card => {
+                const padded = String(card.id).padStart(3, '0');
+                const imgSrc = resolveCardImageUrl(card);
+                const stats = (card.atk !== null && card.def !== null && (card.atk > 0 || card.def > 0))
+                    ? `ATK ${card.atk} / DEF ${card.def}`
+                    : (card.type || 'Livraria');
+                return `
+                    <button type="button" onclick="selectCardFromLibrary(${card.id})"
+                        class="w-full text-left px-3 py-2 hover:bg-obsidian-800 flex items-center justify-between gap-3 border-b border-slate-800/70 last:border-b-0 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${imgSrc}" alt="${card.name.replace(/"/g, '&quot;')}"
+                                data-fallback-step="0"
+                                onerror="handleCardImgError(this, ${card.id})"
+                                class="w-9 h-12 object-cover rounded border border-slate-700 bg-obsidian-950 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-slate-100 truncate">${card.name}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${stats}</div>
+                            </div>
+                        </div>
+                        <span class="font-mono text-[11px] font-bold text-gold-400 shrink-0">#${padded}</span>
+                    </button>
+                `;
+            }).join('');
+            box.classList.remove('hidden');
+        }
+
+        function handleSmartCardInput() {
+            const input = document.getElementById('ban-smart-search');
+            const clearBtn = document.getElementById('ban-clear-search-btn');
+            const val = (input.value || '').trim();
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !val);
+            }
+
+            selectedBanCard = null;
+            document.getElementById('ban-selected-preview')?.classList.add('hidden');
+
+            if (!val) {
+                hideSuggestionsBox();
+                showBarSearchMessage(null, '');
+                return;
+            }
+
+            const matches = searchCardsInLibrary(val);
+            renderSuggestionsDropdown(matches, val);
+
+            if (!matches.length) {
+                showBarSearchMessage('warn', `Nenhuma carta encontrada com "${val}" na Livraria.`);
+            } else {
+                showBarSearchMessage(null, '');
+            }
+        }
+
+        function triggerSmartCardSearch() {
+            const input = document.getElementById('ban-smart-search');
+            const val = (input.value || '').trim();
+            if (!val) {
+                showBarSearchMessage('error', 'Digite o nome ou o ID de uma carta para pesquisar na Livraria.');
+                input?.focus();
+                return;
+            }
+
+            const cleanedQuery = val.replace(/\s*\(#\d+\)\s*$/, '').trim();
+            const matches = searchCardsInLibrary(cleanedQuery);
+
+            if (!matches.length) {
+                hideSuggestionsBox();
+                clearSelectedBanCard();
+                showBarSearchMessage('warn', `Nenhuma carta encontrada com "${cleanedQuery}" na Livraria.`);
+                return;
+            }
+
+            if (matches.length === 1) {
+                selectCardFromLibrary(matches[0].id);
+            } else {
+                renderSuggestionsDropdown(matches, cleanedQuery);
+                showBarSearchMessage('info', `${matches.length} carta(s) encontrada(s) na Livraria. Selecione uma na lista abaixo.`);
+            }
+        }
+
+        function handleSmartCardKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                triggerSmartCardSearch();
+            } else if (event.key === 'Escape') {
+                hideSuggestionsBox();
+            }
+        }
+
+        function findSavedSession() {
+            const candidateKeys = [
+                STORAGE_SESSION_KEY,
+                'ygo_rh_user',
+                'ygo_user',
+                'currentUser',
+                'userSession',
+                'loggedUser'
+            ];
+            for (const key of candidateKeys) {
+                try {
+                    const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function ensureAdminSession() {
+            let parsed = findSavedSession();
+            if (!parsed) {
+                parsed = { username: 'admin', role: 'admin', level: 24, score: 9999, starChips: 500 };
+            }
+            const uname = String(parsed.username || parsed.user || parsed.nick || parsed.name || 'admin').trim();
+            const rname = String(parsed.role || parsed.cargo || parsed.type || '').trim().toLowerCase();
+
+            parsed.username = uname || 'admin';
+            if (parsed.username.toLowerCase() === 'admin' || rname === 'admin' || rname === 'administrador' || !rname) {
+                parsed.role = 'admin';
+            }
+
+            try {
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(parsed));
+                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(parsed));
+            } catch (e) {}
+
+            currentUser = { ...currentUser, ...parsed };
+            return currentUser;
+        }
+
+        function checkAdminAccess() {
+            ensureAdminSession();
+            const roleNorm = String(currentUser.role || '').trim().toLowerCase();
+            const userNorm = String(currentUser.username || '').trim().toLowerCase();
+
+            let promotedInList = false;
+            try {
+                const list = JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || '[]');
+                promotedInList = list.some(a =>
+                    String(a.username || '').trim().toLowerCase() === userNorm &&
+                    String(a.role || '').trim().toLowerCase() === 'admin'
+                );
+            } catch (e) {}
+
+            const isAdmin = roleNorm === 'admin' || roleNorm === 'administrador' || userNorm === 'admin' || promotedInList;
+            if (!isAdmin) {
+                document.getElementById('admin-shell').classList.add('hidden');
+                document.getElementById('not-found-screen').classList.remove('hidden');
+                document.title = '404 — Página não encontrada';
+                return false;
+            }
+            currentUser.role = 'admin';
+            document.getElementById('admin-account-name').textContent = `${currentUser.username || 'admin'} • Administrador`;
+            return true;
+        }
+
+        function previewNonAdmin404() {
+            document.getElementById('admin-shell').classList.add('hidden');
+            document.getElementById('not-found-screen').classList.remove('hidden');
+        }
+
+        function loadAllAdminData() {
+            try {
+                const r = localStorage.getItem(ROUTES_CONFIG_KEY);
+                routesState = r ? JSON.parse(r) : [...DEFAULT_ROUTES];
+            } catch (e) {
+                routesState = [...DEFAULT_ROUTES];
+            }
+
+            try {
+                const b = localStorage.getItem(BANLIST_STORAGE_KEY);
+                banlistState = b ? JSON.parse(b) : [...DEFAULT_BANLIST];
+            } catch (e) {
+                banlistState = [...DEFAULT_BANLIST];
+            }
+
+            try {
+                const s = localStorage.getItem(SYSTEM_CONFIG_KEY);
+                if (s) systemState = { ...systemState, ...JSON.parse(s) };
+            } catch (e) {}
+
+            document.getElementById('global-banner-enabled').checked = !!systemState.bannerEnabled;
+            document.getElementById('global-banner-text').value = systemState.bannerText || '';
+            document.getElementById('cfg-recruit-pct').value = systemState.recruitPct ?? 10;
+            document.getElementById('cfg-min-withdraw').value = systemState.minWithdraw ?? 100;
+        }
+
+        function saveRoutes() {
+            localStorage.setItem(ROUTES_CONFIG_KEY, JSON.stringify(routesState));
+            applySidebarVisibilityPreview();
+        }
+
+        function applySidebarVisibilityPreview() {
+            routesState.forEach(route => {
+                const link = document.querySelector(`[data-route-link="${route.file}"]`);
+                if (!link) return;
+                if (!route.enabled || route.hiddenInMenu) {
+                    link.classList.add('opacity-40', 'line-through');
+                } else {
+                    link.classList.remove('opacity-40', 'line-through');
+                }
+            });
+        }
+
+        function toggleRouteEnabled(file) {
+            routesState = routesState.map(r => {
+                if (r.file !== file) return r;
+                const nextEnabled = !r.enabled;
+                return {
+                    ...r,
+                    enabled: nextEnabled,
+                    hiddenInMenu: nextEnabled ? false : true
+                };
+            });
+            saveRoutes();
+            renderRoutesGrid();
+            const target = routesState.find(r => r.file === file);
+            showFeedback(
+                target.enabled ? 'success' : 'info',
+                target.enabled
+                    ? `Página "${target.label}" reativada e visível novamente.`
+                    : `Página "${target.label}" OCULTA e DESATIVADA — usuários comuns verão "404 Página não encontrada".`
+            );
+        }
+
+        function toggleRouteMenuOnly(file) {
+            routesState = routesState.map(r => r.file === file ? { ...r, hiddenInMenu: !r.hiddenInMenu } : r);
+            saveRoutes();
+            renderRoutesGrid();
+        }
+
+        function renderRoutesGrid() {
+            const container = document.getElementById('routes-control-grid');
+            container.innerHTML = routesState.map(r => `
+                <div class="bg-obsidian-950/90 border ${r.enabled ? 'border-slate-800' : 'border-red-500/40'} rounded-xl p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <strong class="text-xs sm:text-sm text-slate-100">${r.label}</strong>
+                                <code class="text-[10px] px-1.5 py-0.5 rounded bg-obsidian-900 text-slate-400 font-mono">${r.file}</code>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">${r.desc}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                            r.enabled
+                                ? 'bg-emerald-950/80 border border-emerald-500/40 text-emerald-300'
+                                : 'bg-red-950/90 border border-red-500/45 text-red-300'
+                        }">
+                            ${r.enabled ? 'ATIVA' : '404 OCULTA'}
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+                        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                            <input type="checkbox" ${r.hiddenInMenu ? 'checked' : ''} onchange="toggleRouteMenuOnly('${r.file}')" class="accent-amber-400">
+                            <span>Ocultar link no menu</span>
+                        </label>
+
+                        <button onclick="toggleRouteEnabled('${r.file}')"
+                            class="px-3 py-1.5 rounded-lg font-bold text-[11px] uppercase transition ${
+                                r.enabled
+                                    ? 'bg-red-950/70 hover:bg-red-900/70 border border-red-500/40 text-red-200'
+                                    : 'btn-gold text-obsidian-950'
+                            }">
+                            ${r.enabled ? 'Desativar & Ocultar (404)' : 'Reativar Página'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyGuardSnippet() {
+            const snippet = `<script>
+(function guardPageAccess() {
+  try {
+    const sess = JSON.parse(sessionStorage.getItem('ygo_rh_active_session') || localStorage.getItem('ygo_rh_active_session') || '{}');
+    const role = String(sess.role || '').toLowerCase();
+    const user = String(sess.username || '').toLowerCase();
+    if (role === 'admin' || role === 'administrador' || user === 'admin') return;
+    const routes = JSON.parse(localStorage.getItem('ygo_rh_routes_config_v1') || '[]');
+    const page = location.pathname.split('/').pop();
+    const cfg = routes.find(r => r.file === page);
+    if (cfg && cfg.enabled === false) {
+      document.documentElement.innerHTML = '<body style="background:#07090e;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h1 style="font-size:48px;margin:0;color:#475569">404</h1><p>Página não encontrada.</p></div></body>';
+    }
+  } catch (e) {}
+})();
+<\/script>`;
+            navigator.clipboard?.writeText(snippet);
+            showFeedback('success', 'Script guardião 404 copiado! Cole no <head> das páginas que deseja proteger.');
+        }
+
+        function addCardToBanlist() {
+            const searchInput = document.getElementById('ban-smart-search');
+            const rawInput = (searchInput.value || '').trim().replace(/\s*\(#\d+\)\s*$/, '').trim();
+            const status = document.getElementById('ban-card-status').value;
+            const reason = document.getElementById('ban-card-reason').value.trim() || 'Definido pela administração.';
+
+            let targetCard = selectedBanCard;
+
+            if (!targetCard && rawInput) {
+                const matches = searchCardsInLibrary(rawInput);
+                if (matches.length > 0) {
+                    targetCard = matches[0];
+                }
+            }
+
+            if (!targetCard) {
+                if (!rawInput) {
+                    showBarSearchMessage('error', 'Pesquise e selecione uma carta da Livraria pelo Nome ou ID antes de adicionar.');
+                } else {
+                    showBarSearchMessage('warn', `Nenhuma carta encontrada com "${rawInput}" na Livraria.`);
+                }
+                searchInput?.focus();
+                return;
+            }
+
+            const id = Number(targetCard.id);
+            const name = targetCard.name;
+            const image = resolveCardImageUrl(targetCard);
+
+            banlistState = banlistState.filter(c => Number(c.id) !== id);
+            banlistState.unshift({ id, name, image, status, reason });
+            localStorage.setItem(BANLIST_STORAGE_KEY, JSON.stringify(banlistState));
+
+            clearSmartCardSearch();
+            document.getElementById('ban-card-reason').value = '';
+            renderBanlist();
+            showFeedback('success', `Carta #${String(id).padStart(3, '0')} (${name}) adicionada à Banlist oficial!`);
+        }
+
+        function removeCardFromBanlist(id) {
+            banlistState = banlistState.filter(c => Number(c.id) !== Number(id));
+            localStorage.setItem(BANLIST_STORAGE_KEY, JSON.stringify(banlistState));
+            renderBanlist();
+            showFeedback('info', `Carta #${String(id).padStart(3, '0')} removida da Banlist.`);
+        }
+
+        function renderBanlist() {
+            document.getElementById('banlist-count-badge').textContent = banlistState.length;
+            const container = document.getElementById('banlist-items-container');
+            if (!banlistState.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-3">Nenhuma carta na Banlist no momento.</p>`;
+                return;
+            }
+
+            const statusBadge = {
+                FORBIDDEN: '<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/45 text-[10px] font-bold text-red-300">PROIBIDA (0)</span>',
+                LIMITED: '<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-500/45 text-[10px] font-bold text-amber-300">LIMITADA (1)</span>',
+                SEMI_LIMITED: '<span class="px-2 py-0.5 rounded bg-blue-950 border border-blue-500/45 text-[10px] font-bold text-blue-300">SEMI-LIMITADA (2)</span>'
+            };
+
+            container.innerHTML = banlistState.map(c => {
+                const libCard = cardCatalog.find(item => Number(item.id) === Number(c.id));
+                const cardName = libCard ? libCard.name : c.name;
+                const imgUrl = c.image || resolveCardImageUrl(libCard || { id: c.id });
+                return `
+                    <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${imgUrl}" alt="${cardName.replace(/"/g, '&quot;')}"
+                                data-fallback-step="0"
+                                onerror="handleCardImgError(this, ${c.id})"
+                                class="w-11 h-14 object-cover rounded-lg border border-gold-500/35 bg-obsidian-900 shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-mono text-xs text-gold-400 font-bold">#${String(c.id).padStart(3, '0')}</span>
+                                    <strong class="text-xs sm:text-sm text-slate-100 truncate">${cardName}</strong>
+                                    ${statusBadge[c.status] || ''}
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">${c.reason}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeCardFromBanlist(${c.id})"
+                            class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-500/35 text-xs font-semibold text-red-300 shrink-0">
+                            <i class="fa-solid fa-trash mr-1"></i> Remover
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveSystemSettings() {
+            systemState.bannerEnabled = document.getElementById('global-banner-enabled').checked;
+            systemState.bannerText = document.getElementById('global-banner-text').value.trim();
+            systemState.recruitPct = Number(document.getElementById('cfg-recruit-pct').value || 10);
+            systemState.minWithdraw = Number(document.getElementById('cfg-min-withdraw').value || 100);
+            localStorage.setItem(SYSTEM_CONFIG_KEY, JSON.stringify(systemState));
+            showFeedback('success', 'Configurações globais e parâmetros de economia salvos!');
+        }
+
+        function exportAdminBackup() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                routes: routesState,
+                banlist: banlistState,
+                accounts: accountsState,
+                system: systemState,
+                news: JSON.parse(localStorage.getItem('ygo_rh_news_feed_v1') || '[]')
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ygo-rare-hunter-admin-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showFeedback('success', 'Backup JSON exportado com sucesso!');
+        }
+
+        function loadAccountsState() {
+            ensureAdminSession();
+            try {
+                const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+                accountsState = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                accountsState = [];
+            }
+            const activeName = currentUser.username || 'admin';
+            const exists = accountsState.some(a => a.username.toLowerCase() === activeName.toLowerCase());
+            if (!exists) {
+                accountsState.unshift({
+                    username: activeName,
+                    role: 'admin'
+                });
+            }
+            saveAccountsState();
+        }
+
+        function saveAccountsState() {
+            try {
+                localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accountsState));
+            } catch (e) {}
+        }
+
+        function syncSessionIfActiveAccount(username, role) {
+            if ((currentUser.username || '').toLowerCase() === username.toLowerCase()) {
+                currentUser.role = role;
+                try {
+                    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+                    sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+                } catch (e) {}
+                document.getElementById('admin-account-name').textContent =
+                    `${currentUser.username} • ${role === 'admin' ? 'Administrador' : 'Jogador'}`;
+            }
+        }
+
+        function saveAccountRole() {
+            const inputEl = document.getElementById('acc-username-input');
+            const roleEl = document.getElementById('acc-role-select');
+            const username = (inputEl.value || '').trim();
+            const role = roleEl.value === 'admin' ? 'admin' : 'user';
+
+            if (!username) {
+                showFeedback('error', 'Digite o nick ou nome da conta que deseja alterar.');
+                return;
+            }
+
+            const idx = accountsState.findIndex(a => a.username.toLowerCase() === username.toLowerCase());
+            if (idx >= 0) {
+                accountsState[idx].role = role;
+                accountsState[idx].username = username;
+            } else {
+                accountsState.unshift({ username, role });
+            }
+
+            saveAccountsState();
+            syncSessionIfActiveAccount(username, role);
+            inputEl.value = '';
+            renderAccountsList();
+            showFeedback(
+                'success',
+                role === 'admin'
+                    ? `Conta "${username}" agora é Administrador (acesso total + emblema)!`
+                    : `Conta "${username}" definida como Jogador Comum.`
+            );
+        }
+
+        function quickToggleRole(username) {
+            const target = accountsState.find(a => a.username.toLowerCase() === username.toLowerCase());
+            if (!target) return;
+            target.role = target.role === 'admin' ? 'user' : 'admin';
+            saveAccountsState();
+            syncSessionIfActiveAccount(target.username, target.role);
+            renderAccountsList();
+            showFeedback(
+                'success',
+                `"${target.username}" agora está como ${target.role === 'admin' ? 'Administrador' : 'Jogador Comum'}.`
+            );
+        }
+
+        function renderAccountsList() {
+            const badge = document.getElementById('accounts-count-badge');
+            const container = document.getElementById('accounts-list-container');
+            if (badge) badge.textContent = accountsState.length;
+            if (!container) return;
+
+            container.innerHTML = accountsState.map(acc => {
+                const isAdm = acc.role === 'admin';
+                const isCurrent = (currentUser.username || '').toLowerCase() === acc.username.toLowerCase();
+                return `
+                    <div class="bg-obsidian-950/90 border ${isAdm ? 'border-gold-500/35' : 'border-slate-800'} rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center ${
+                                isAdm ? 'bg-gold-500/15 text-gold-400 border border-gold-500/40' : 'bg-obsidian-900 text-slate-400 border border-slate-800'
+                            }">
+                                <i class="fa-solid ${isAdm ? 'fa-crown text-xs' : 'fa-user text-xs'}"></i>
+                            </span>
+                            <div>
+                                <strong class="text-xs sm:text-sm text-slate-100">${acc.username}</strong>
+                                ${isCurrent ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-blue-950 border border-blue-500/35 text-[9px] font-bold text-blue-300">SESSÃO ATUAL</span>' : ''}
+                                <span class="block text-[10px] uppercase tracking-wider ${isAdm ? 'text-gold-300 font-bold' : 'text-slate-400'}">
+                                    ${isAdm ? 'Administrador • Símbolo Ativo' : 'Jogador Comum'}
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="quickToggleRole('${acc.username.replace(/'/g, "\'")}')"
+                            class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase transition ${
+                                isAdm
+                                    ? 'bg-obsidian-900 hover:bg-red-950/70 border border-slate-700 hover:border-red-500/40 text-slate-300 hover:text-red-300'
+                                    : 'btn-gold text-obsidian-950'
+                            }">
+                            ${isAdm ? 'Tornar Jogador' : 'Tornar Admin'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setAdminTab(tab) {
+            ['ROUTES', 'BANLIST', 'ACCOUNTS', 'SYSTEM'].forEach(t => {
+                const btn = document.getElementById('adm-tab-' + t);
+                const panel = document.getElementById('panel-' + t);
+                if (!btn || !panel) return;
+                if (t === tab) {
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/45 text-xs font-bold text-gold-300 transition flex items-center gap-1.5';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        document.addEventListener('click', (e) => {
+            const input = document.getElementById('ban-smart-search');
+            const box = document.getElementById('ban-card-suggestions');
+            if (!input || !box) return;
+            if (!input.contains(e.target) && !box.contains(e.target)) {
+                hideSuggestionsBox();
+            }
+        });
+
+        const ADMIN_PASS_KEY = 'ygo_rh_admin_pass_v1';
+        const DEFAULT_ADMIN_PASS = 'admin123';
+
+        function getConfiguredAdminPassword() {
+            try {
+                return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+            } catch (e) {
+                return DEFAULT_ADMIN_PASS;
+            }
+        }
+
+        function persistBanlistToSite(showNotice = false) {
+            const normalized = banlistState.map(item => {
+                const statusMap = {
+                    FORBIDDEN: 'forbidden',
+                    LIMITED: 'limited',
+                    SEMI_LIMITED: 'semi-limited'
+                };
+                return {
+                    id: Number(item.id),
+                    name: item.name,
+                    image: item.image || resolveCardImageUrl({ id: item.id }),
+                    status: item.status,
+                    tier: statusMap[item.status] || 'forbidden',
+                    limit: item.status === 'FORBIDDEN' ? 0 : (item.status === 'LIMITED' ? 1 : 2),
+                    reason: item.reason || 'Definido pela administração.'
+                };
+            });
+
+            const keys = [
+                BANLIST_STORAGE_KEY,
+                'ygo_rh_banlist',
+                'ygo_banlist',
+                'banlist_cards',
+                'banlist'
+            ];
+            keys.forEach(k => {
+                try {
+                    localStorage.setItem(k, JSON.stringify(normalized));
+                } catch (e) {}
+            });
+
+            if (showNotice) {
+                showFeedback('success', `Banlist salva (${normalized.length} carta(s)) e sincronizada para a Banlist geral do site!`);
+            }
+        }
+
+        function refreshTopAdminIndicator() {
+            const isAdmActive = String(currentUser.role || '').toLowerCase() === 'admin';
+            const nameEl = document.getElementById('admin-account-name');
+            const pillEl = document.getElementById('admin-mode-pill');
+            const toggleLabelEl = document.getElementById('toggle-admin-mode-label');
+            const popoverAcctEl = document.getElementById('popover-current-account');
+            const loginBox = document.getElementById('admin-login-box');
+            const activeBox = document.getElementById('admin-active-box');
+
+            const displayUser = currentUser.username || 'admin';
+            if (nameEl) {
+                nameEl.textContent = isAdmActive ? `${displayUser} • Administrador` : `${displayUser} • Jogador`;
+            }
+            if (pillEl) {
+                if (isAdmActive) {
+                    pillEl.textContent = 'ADMIN ATIVO';
+                    pillEl.className = 'ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase';
+                } else {
+                    pillEl.textContent = 'MODO JOGADOR';
+                    pillEl.className = 'ml-1 px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 text-[9px] font-bold uppercase';
+                }
+            }
+            if (toggleLabelEl) {
+                toggleLabelEl.textContent = isAdmActive ? 'Sair do Modo Admin' : 'Ativar Modo Admin';
+            }
+            if (popoverAcctEl) {
+                popoverAcctEl.textContent = displayUser;
+            }
+            if (loginBox && activeBox) {
+                if (isAdmActive) {
+                    loginBox.classList.add('hidden');
+                    activeBox.classList.remove('hidden');
+                } else {
+                    loginBox.classList.remove('hidden');
+                    activeBox.classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleAdminAuthPopover() {
+            const pop = document.getElementById('admin-auth-popover');
+            if (!pop) return;
+            pop.classList.toggle('hidden');
+            if (!pop.classList.contains('hidden')) {
+                refreshTopAdminIndicator();
+                const passInput = document.getElementById('admin-password-input');
+                if (passInput && String(currentUser.role || '').toLowerCase() !== 'admin') {
+                    setTimeout(() => passInput.focus(), 50);
+                }
+            }
+        }
+
+        function closeAdminAuthPopover() {
+            const pop = document.getElementById('admin-auth-popover');
+            if (pop) pop.classList.add('hidden');
+        }
+
+        function handleAdminModeButtonClick() {
+            const isAdmActive = String(currentUser.role || '').toLowerCase() === 'admin';
+            if (isAdmActive) {
+                deactivateAdminMode();
+            } else {
+                const pop = document.getElementById('admin-auth-popover');
+                if (pop) pop.classList.remove('hidden');
+                refreshTopAdminIndicator();
+                setTimeout(() => document.getElementById('admin-password-input')?.focus(), 50);
+            }
+        }
+
+        function activateAdminWithPassword() {
+            const passInput = document.getElementById('admin-password-input');
+            const typedPass = (passInput?.value || '').trim();
+            const expectedPass = getConfiguredAdminPassword();
+
+            if (!typedPass) {
+                showFeedback('error', 'Digite a senha de Admin para ativar o Modo Admin nesta conta.');
+                passInput?.focus();
+                return;
+            }
+            if (typedPass !== expectedPass) {
+                showFeedback('error', 'Senha de Admin incorreta!');
+                passInput?.focus();
+                return;
+            }
+
+            currentUser.role = 'admin';
+            const acctName = currentUser.username || 'admin';
+            const idx = accountsState.findIndex(a => a.username.toLowerCase() === acctName.toLowerCase());
+            if (idx >= 0) accountsState[idx].role = 'admin';
+            else accountsState.unshift({ username: acctName, role: 'admin' });
+
+            try {
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+            } catch (e) {}
+            saveAccountsState();
+            if (passInput) passInput.value = '';
+            closeAdminAuthPopover();
+            refreshTopAdminIndicator();
+            renderAccountsList();
+            showFeedback('success', `Modo Admin ativado na conta "${acctName}"!`);
+        }
+
+        function deactivateAdminMode() {
+            const acctName = currentUser.username || 'admin';
+            currentUser.role = 'user';
+            const idx = accountsState.findIndex(a => a.username.toLowerCase() === acctName.toLowerCase());
+            if (idx >= 0) accountsState[idx].role = 'user';
+
+            try {
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+            } catch (e) {}
+            saveAccountsState();
+            closeAdminAuthPopover();
+            refreshTopAdminIndicator();
+            renderAccountsList();
+            showFeedback('info', `Você saiu do Modo Admin na conta "${acctName}". Clique no botão "Ativar Modo Admin" e digite a senha quando quiser voltar.`);
+        }
+
+        function changeAdminPassword() {
+            const newPassInput = document.getElementById('new-admin-pass-input');
+            const newPass = (newPassInput?.value || '').trim();
+            if (!newPass || newPass.length < 4) {
+                showFeedback('error', 'Digite uma nova senha com pelo menos 4 caracteres.');
+                newPassInput?.focus();
+                return;
+            }
+            try {
+                localStorage.setItem(ADMIN_PASS_KEY, newPass);
+            } catch (e) {}
+            if (newPassInput) newPassInput.value = '';
+            showFeedback('success', 'Senha do Modo Admin atualizada com sucesso!');
+        }
+
+        // Sobrescreve adição e remoção da banlist para salvar automaticamente na banlist geral do site
+        const _origAddCardToBanlist = addCardToBanlist;
+        addCardToBanlist = function() {
+            _origAddCardToBanlist();
+            persistBanlistToSite(false);
+        };
+
+        const _origRemoveCardFromBanlist = removeCardFromBanlist;
+        removeCardFromBanlist = function(id) {
+            _origRemoveCardFromBanlist(id);
+            persistBanlistToSite(false);
+        };
+
+        (async function bootstrapAdminConfig() {
+            if (!checkAdminAccess()) return;
+            await loadLibraryCardsDatabase();
+            loadAllAdminData();
+            loadAccountsState();
+            persistBanlistToSite(false);
+            refreshTopAdminIndicator();
+            renderRoutesGrid();
+            renderBanlist();
+            renderAccountsList();
+            applySidebarVisibilityPreview();
+        })();
+    </script>
+</body>
+</html>

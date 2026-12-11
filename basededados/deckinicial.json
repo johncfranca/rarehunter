@@ -1,0 +1,57 @@
+{
+"nome": "Deck Inicial - Caçador de Relíquias",
+"descricao": "Deck equilibrado de 40 cartas (máx. 1500 ATK/DEF) focado em fusões clássicas de Dragão, Trovão, Pedra, Mulheres, Zumbi, Guerreiro, Besta e Planta.",
+"total_cartas": 40,
+"cartas": [
+{ "id": 6, "nome": "Koumori Dragon", "categoria": "Dragão", "atk": 1500, "def": 1200 },
+{ "id": 14, "nome": "Petit Dragon", "categoria": "Dragão", "atk": 600, "def": 700 },
+{ "id": 25, "nome": "Armored Lizard", "categoria": "Dragão", "atk": 1500, "def": 1200 },
+{ "id": 72, "nome": "Wicked Dragon with the Ersatz Head", "categoria": "Dragão", "atk": 900, "def": 900 },
+{ "id": 135, "nome": "One-Eyed Shield Dragon", "categoria": "Dragão", "atk": 700, "def": 1300 },
+
+{ "id": 10, "nome": "The Immortal of Thunder", "categoria": "Trovão", "atk": 1500, "def": 1300 },
+{ "id": 36, "nome": "Electric Snake", "categoria": "Trovão", "atk": 800, "def": 900 },
+{ "id": 47, "nome": "Tripwire Beast", "categoria": "Trovão", "atk": 1200, "def": 1300 },
+{ "id": 85, "nome": "Mega Thunderball", "categoria": "Trovão", "atk": 750, "def": 600 },
+{ "id": 149, "nome": "Oscillo Hero #2", "categoria": "Trovão", "atk": 1000, "def": 500 },
+
+{ "id": 53, "nome": "Stone Armadiller", "categoria": "Pedra", "atk": 800, "def": 1200 },
+{ "id": 91, "nome": "Dissolverock", "categoria": "Pedra", "atk": 900, "def": 1000 },
+{ "id": 124, "nome": "Haniwa", "categoria": "Pedra", "atk": 500, "def": 500 },
+{ "id": 176, "nome": "Ancient Jar", "categoria": "Pedra", "atk": 400, "def": 200 },
+{ "id": 209, "nome": "Muka Muka", "categoria": "Pedra", "atk": 600, "def": 300 },
+
+{ "id": 88, "nome": "Water Omotics", "categoria": "Mulheres", "atk": 1400, "def": 1200 },
+{ "id": 115, "nome": "Enchanting Mermaid", "categoria": "Mulheres", "atk": 1200, "def": 900 },
+{ "id": 162, "nome": "Key Mace", "categoria": "Mulheres", "atk": 400, "def": 300 },
+{ "id": 182, "nome": "Doriado", "categoria": "Mulheres", "atk": 1200, "def": 1400 },
+{ "id": 244, "nome": "maiden of the Moonlight", "categoria": "Mulheres", "atk": 1500, "def": 1300 },
+
+{ "id": 16, "nome": "Armored Zombie", "categoria": "Zumbi", "atk": 1500, "def": 0 },
+{ "id": 51, "nome": "Clown Zombie", "categoria": "Zumbi", "atk": 1350, "def": 0 },
+{ "id": 96, "nome": "The Snake Hair", "categoria": "Zumbi", "atk": 1500, "def": 1200 },
+{ "id": 117, "nome": "Fiend's Hand", "categoria": "Zumbi", "atk": 600, "def": 600 },
+
+{ "id": 4, "nome": "Celtic Guardian", "categoria": "Guerreiro", "atk": 1400, "def": 1200 },
+{ "id": 65, "nome": "Kojikocy", "categoria": "Guerreiro", "atk": 1500, "def": 1200 },
+{ "id": 81, "nome": "M-Warrior #1", "categoria": "Guerreiro", "atk": 1000, "def": 500 },
+{ "id": 82, "nome": "M-Warrior #2", "categoria": "Guerreiro", "atk": 500, "def": 1000 },
+
+{ "id": 21, "nome": "Silver Fang", "categoria": "Besta", "atk": 1200, "def": 800 },
+{ "id": 38, "nome": "Beaver Warrior", "categoria": "Besta", "atk": 1200, "def": 1500 },
+{ "id": 69, "nome": "Nekogal #1", "categoria": "Besta", "atk": 1100, "def": 900 },
+{ "id": 102, "nome": "Frenzied Panda", "categoria": "Besta", "atk": 1200, "def": 1000 },
+
+{ "id": 39, "nome": "Bean Soldier", "categoria": "Planta", "atk": 1400, "def": 1300 },
+{ "id": 77, "nome": "Dark Plant", "categoria": "Planta", "atk": 300, "def": 400 },
+{ "id": 111, "nome": "Man-Eating Plant", "categoria": "Planta", "atk": 800, "def": 600 },
+{ "id": 144, "nome": "Firegrass", "categoria": "Planta", "atk": 700, "def": 600 },
+
+{ "id": 302, "nome": "Beast Fangs", "categoria": "Magia/Equip", "atk": 0, "def": 0 },
+{ "id": 306, "nome": "Dragon Treasure", "categoria": "Magia/Equip", "atk": 0, "def": 0 },
+{ "id": 334, "nome": "Forest", "categoria": "Magia/Equip", "atk": 0, "def": 0 },
+{ "id": 340, "nome": "Sparks", "categoria": "Magia/Equip", "atk": 0, "def": 0 }
+
+
+]
+}

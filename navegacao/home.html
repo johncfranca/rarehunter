@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Home</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.10) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.20);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        /* Scrollbar discreta para a barra lateral */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- ===================================================================== -->
+    <!-- OVERLAY MOBILE DA SIDEBAR                                             -->
+    <!-- ===================================================================== -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (SIDEBAR LIMPA E DIRETA)                            -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" 
+                class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação com Caminhos Prontos -->
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            
+            <!-- Principal -->
+            <a href="home.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-house w-4 text-center"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="perfil.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-id-card w-4 text-center text-slate-400"></i>
+                <span>Perfil</span>
+            </a>
+
+            <a href="clan.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar: Sair -->
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL (BARRA SUPERIOR DO JOGADOR + CONTEÚDO SLIM)         -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+        
+        <!-- Barra Superior Compacta do Duelista -->
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <!-- Foto ao lado do Nome (Clicável -> vai para perfil.html) -->
+                <a href="perfil.html" title="Abrir Meu Perfil" class="flex items-center gap-2.5 group rounded-xl p-1 -m-1 hover:bg-obsidian-900/80 transition">
+                    <img id="player-avatar" src="" alt="Foto do Duelista"
+                        class="w-9 h-9 rounded-xl object-cover object-top bg-obsidian-800 border border-gold-500/45 group-hover:border-gold-400 group-hover:scale-105 transition shrink-0">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="player-name" class="text-sm font-bold text-slate-100 group-hover:text-gold-400 transition">admin</span>
+                            <span id="player-role" class="text-[10px] px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400 border border-gold-500/30 font-semibold">
+                                Administrador
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Deck Ativo: <span class="text-slate-200 font-medium">Inicial Padrão (40/40)</span></p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Status Rápidos (Score e Star Chips) -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5" title="Seu Score na Temporada">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Score:</span>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5" title="Star Chips Disponíveis">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Stars:</span>
+                    <strong id="player-stars" class="text-slate-100 font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Central Limpo e Direto -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
+            
+            <!-- Banner de Boas-Vindas -->
+            <div class="relic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-gold-500 animate-fade">
+                <div>
+                    <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider text-gold-400 font-semibold mb-1">
+                        <span>Temporada 1 • Forbidden Memories</span>
+                    </div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-100">
+                        Bem-vindo à Arena, <span id="welcome-user" class="text-gold-400">admin</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Escolha um modo de duelo no menu lateral ou entre diretamente na fila Ranqueada (PVP).
+                    </p>
+                </div>
+                <a href="ranqueada.html" 
+                    class="btn-gold shrink-0 px-5 py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Buscar Duelo PVP</span>
+                </a>
+            </div>
+
+            <!-- Grid Slim de Atalhos Diretos (3 Cards Essenciais) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <!-- Card 1: Modo História -->
+                <a href="historia.html" 
+                    class="relic-card rounded-2xl p-4 cursor-pointer hover:border-gold-500/50 transition group block">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                            <i class="fa-solid fa-monument"></i>
+                        </span>
+                        <span class="text-[11px] text-slate-400 group-hover:text-gold-400 transition">Jogar <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-100">Modo História</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Avance pela campanha clássica e desbloqueie novos duelistas para o Free Duel.
+                    </p>
+                </a>
+
+                <!-- Card 2: Free Duel -->
+                <a href="freeduel.html" 
+                    class="relic-card rounded-2xl p-4 cursor-pointer hover:border-gold-500/50 transition group block">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-9 h-9 rounded-xl bg-mystic-500/15 border border-mystic-500/30 flex items-center justify-center text-blue-400">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </span>
+                        <span class="text-[11px] text-slate-400 group-hover:text-blue-400 transition">Acessar <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-100">Free Duel</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Duele contra NPCs para testar fusões e farmar cartas raras (Ranks S-POW / S-TEC).
+                    </p>
+                </a>
+
+                <!-- Card 3: Meu Deck & Coleção -->
+                <a href="decks.html" 
+                    class="relic-card rounded-2xl p-4 cursor-pointer hover:border-gold-500/50 transition group block">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </span>
+                        <span class="text-[11px] text-slate-400 group-hover:text-purple-400 transition">Editar <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-100">Decks & Coleção</h3>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        Organize suas 40 cartas e gerencie o seu baú com todas as cartas conquistadas.
+                    </p>
+                </a>
+
+            </div>
+
+            <!-- Bloco Inferior Slim: Top 5 Score + Últimas News -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                
+                <!-- Top 5 Score -->
+                <div class="lg:col-span-6 relic-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display text-sm font-bold text-gold-400 flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-xs"></i> TOP 5 SCORE
+                        </h3>
+                        <a href="rankings.html" class="text-[11px] text-slate-400 hover:text-gold-400 transition">
+                            Ver todos
+                        </a>
+                    </div>
+                    <ul class="space-y-1.5 text-xs">
+                        <li class="flex items-center justify-between bg-obsidian-950/80 border border-gold-500/25 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded bg-gold-500/20 text-gold-400 font-bold flex items-center justify-center text-[11px]">1</span>
+                                <span class="font-semibold text-slate-100">Atem_Farao</span>
+                            </div>
+                            <span class="font-bold text-gold-400">9.850</span>
+                        </li>
+                        <li class="flex items-center justify-between bg-obsidian-950/60 border border-slate-800/80 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-[11px]">2</span>
+                                <span class="font-semibold text-slate-200">KaibaCorp_CEO</span>
+                            </div>
+                            <span class="font-semibold text-slate-300">9.420</span>
+                        </li>
+                        <li class="flex items-center justify-between bg-obsidian-950/60 border border-slate-800/80 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-[11px]">3</span>
+                                <span class="font-semibold text-slate-200">Marik_Ishtar</span>
+                            </div>
+                            <span class="font-semibold text-slate-300">8.910</span>
+                        </li>
+                        <li class="flex items-center justify-between bg-obsidian-950/50 border border-slate-800/60 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded bg-slate-800 text-slate-400 font-bold flex items-center justify-center text-[11px]">4</span>
+                                <span class="font-semibold text-slate-200">Bakura_Ryou</span>
+                            </div>
+                            <span class="font-semibold text-slate-400">8.340</span>
+                        </li>
+                        <li class="flex items-center justify-between bg-obsidian-950/50 border border-slate-800/60 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded bg-slate-800 text-slate-400 font-bold flex items-center justify-center text-[11px]">5</span>
+                                <span class="font-semibold text-slate-200">Jounouchi_K</span>
+                            </div>
+                            <span class="font-semibold text-slate-400">7.890</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- News Rápidas -->
+                <div class="lg:col-span-6 relic-card rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display text-sm font-bold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-newspaper text-mystic-500 text-xs"></i> NEWS
+                            </h3>
+                            <span class="text-[10px] font-mono text-mystic-500">v0.1.5-alpha</span>
+                        </div>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="border-l-2 border-gold-500 pl-3 py-0.5">
+                                <span class="text-[11px] font-semibold text-gold-400">Temporada 1 Ativa</span>
+                                <p class="text-slate-300 mt-0.5 leading-snug">
+                                    Partidas Ranqueadas (PVP) já contabilizam pontos de Score para o ranking oficial.
+                                </p>
+                            </div>
+                            <div class="border-l-2 border-mystic-500 pl-3 py-0.5">
+                                <span class="text-[11px] font-semibold text-blue-400">Base de Dados Completa</span>
+                                <p class="text-slate-300 mt-0.5 leading-snug">
+                                    Todas as 722 cartas e matrizes de fusão estão disponíveis para consulta na Livraria.
+                                </p>
+                            </div>
+                            <div class="border-l-2 border-slate-600 pl-3 py-0.5">
+                                <span class="text-[11px] font-semibold text-slate-300">Banlist da Temporada</span>
+                                <p class="text-slate-400 mt-0.5 leading-snug">
+                                    Confira os limites de cópias antes de entrar na fila competitiva.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT (Sessão do Duelista e Menu Mobile)                         -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const PROFILE_STORAGE_KEY = 'ygo_rh_duelist_profile_v1';
+
+        const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                <rect width="120" height="120" rx="22" fill="#131929"/>
+                <circle cx="60" cy="45" r="21" fill="#d4af37" fill-opacity="0.35" stroke="#f5d061" stroke-width="2"/>
+                <path d="M22 108 C28 82, 44 74, 60 74 C76 74, 92 82, 98 108 Z" fill="#d4af37" fill-opacity="0.25" stroke="#f5d061" stroke-width="2"/>
+            </svg>
+        `);
+
+        // Carrega dados da sessão ativa + perfil personalizado (foto e nome)
+        function loadPlayerSession() {
+            let user = {};
+            let profile = {};
+
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) user = JSON.parse(raw);
+            } catch (e) {
+                console.warn('Sessão padrão carregada.');
+            }
+
+            try {
+                const rawProf = localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (rawProf) profile = JSON.parse(rawProf);
+            } catch (e) {}
+
+            const clanTag = profile.clanTag ? `[${String(profile.clanTag).toUpperCase()}] ` : '';
+            const baseName = profile.displayName || user.username || 'admin';
+            const fullName = `${clanTag}${baseName}`;
+
+            document.getElementById('player-name').textContent = fullName;
+            document.getElementById('welcome-user').textContent = baseName;
+            document.getElementById('player-role').textContent = user.role || 'Duelista';
+            document.getElementById('player-score').textContent = (profile.totalScore ?? user.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (user.starChips ?? 500).toLocaleString('pt-BR');
+
+            const avatarEl = document.getElementById('player-avatar');
+            if (avatarEl) {
+                avatarEl.src = profile.avatarUrl || user.avatarUrl || DEFAULT_AVATAR_SVG;
+                avatarEl.onerror = () => { avatarEl.src = DEFAULT_AVATAR_SVG; };
+            }
+        }
+
+        // Abre/Fecha sidebar em telas menores
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // Encerra sessão e volta para a página de login na pasta raiz
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        loadPlayerSession();
+    </script>
+</body>
+</html>

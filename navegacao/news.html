@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — News & Publicações Admin</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-newspaper w-4 text-center"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DE NEWS (PUBLICAÇÃO ADMIN + SYNC COM A HOME)        -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-newspaper text-sm"></i>
+                        <span>CENTRAL DE NOTÍCIAS (NEWS)</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">
+                        Novidades oficiais postadas por <strong class="text-gold-300">Admins</strong> • Sincronizadas automaticamente com a <strong class="text-slate-200">Home</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-gold-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-cat text-gold-400 text-[11px]"></i>
+                    <span id="admin-role-badge" class="text-gold-300 font-bold uppercase text-[11px]">ADMIN ATIVO</span>
+                </div>
+                <a href="home.html"
+                    class="px-3 py-1.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-slate-200 font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-gold-400"></i>
+                    <span>Ver na Home</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 1: ESTÚDIO ADMIN PARA PUBLICAR / EDITAR NOTÍCIA (SYNC HOME) -->
+            <!-- =============================================================== -->
+            <section id="admin-composer-section" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 border-gold-500/35">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/35 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                            Painel Exclusivo de Admin
+                        </span>
+                        <h3 id="composer-heading" class="font-display font-bold text-base text-slate-100 mt-1.5">
+                            Publicar Nova Novidade no Feed & na Home
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-[11px]">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/35 text-emerald-300 font-semibold">
+                            <i class="fa-solid fa-rotate mr-1"></i> Sync Home: Ativo
+                        </span>
+                        <button onclick="toggleAdminModeForTest()"
+                            class="px-2.5 py-1 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-400 hover:text-slate-200 transition">
+                            Alternar Visão (Admin/Jogador)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                    <div class="md:col-span-6">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Título da Notícia
+                        </label>
+                        <input id="news-title-input" type="text" placeholder="Ex: Temporada de Torneios por Nível Liberada!"
+                            class="w-full bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none">
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Categoria
+                        </label>
+                        <select id="news-category-input"
+                            class="w-full bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none">
+                            <option value="ATUALIZAÇÃO">Atualização do Game</option>
+                            <option value="TORNEIOS">Torneios & Eventos</option>
+                            <option value="BANLIST">Banlist & Balanceamento</option>
+                            <option value="COMUNIDADE">Comunidade & Clãs</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-3 flex items-end">
+                        <label class="w-full flex items-center gap-2.5 bg-obsidian-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 cursor-pointer">
+                            <input id="news-pin-home-input" type="checkbox" checked class="accent-amber-400 rounded">
+                            <span>Fixar em destaque na Home</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Conteúdo da Novidade
+                    </label>
+                    <textarea id="news-body-input" rows="3" placeholder="Escreva os detalhes da novidade que aparecerão aqui no News e na Home..."
+                        class="w-full bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none resize-y"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span id="editing-indicator" class="text-[11px] text-amber-300 hidden">
+                        <i class="fa-solid fa-pen mr-1"></i> Editando notícia existente...
+                    </span>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button id="btn-cancel-edit" onclick="cancelEditNews()" class="hidden px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs font-semibold text-slate-300">
+                            Cancelar Edição
+                        </button>
+                        <button onclick="publishNewsItem()" class="btn-gold px-5 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="btn-publish-label">Publicar & Enviar p/ Home</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- BLOCO 2: FILTROS + FEED OFICIAL DE NOTÍCIAS                    -->
+            <!-- =============================================================== -->
+            <section class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-1.5" id="news-filter-bar">
+                        <button onclick="setNewsFilter('ALL')" data-filter="ALL"
+                            class="news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition">
+                            Todas (<span id="count-ALL">0</span>)
+                        </button>
+                        <button onclick="setNewsFilter('ATUALIZAÇÃO')" data-filter="ATUALIZAÇÃO"
+                            class="news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-semibold text-slate-300 transition">
+                            Atualizações
+                        </button>
+                        <button onclick="setNewsFilter('TORNEIOS')" data-filter="TORNEIOS"
+                            class="news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-semibold text-slate-300 transition">
+                            Torneios
+                        </button>
+                        <button onclick="setNewsFilter('BANLIST')" data-filter="BANLIST"
+                            class="news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-semibold text-slate-300 transition">
+                            Banlist
+                        </button>
+                        <button onclick="setNewsFilter('COMUNIDADE')" data-filter="COMUNIDADE"
+                            class="news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-semibold text-slate-300 transition">
+                            Comunidade
+                        </button>
+                    </div>
+
+                    <span class="text-[11px] text-slate-400">
+                        Chave compartilhada com a Home: <code class="text-gold-300 font-mono">ygo_rh_news_feed_v1</code>
+                    </span>
+                </div>
+
+                <div id="news-feed-list" class="space-y-3.5">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const SHARED_NEWS_KEY = 'ygo_rh_news_feed_v1';
+
+        const DEFAULT_NEWS = [
+            {
+                id: 'news_init_1',
+                title: 'Novos Torneios Divididos por Faixa de Nível!',
+                category: 'TORNEIOS',
+                body: 'As inscrições de torneios agora são separadas por nível: Lvl 1, Lvl 2-5, Lvl 6-10, Lvl 10-20 e Lvl 20+. Cada duelista disputa contra adversários da sua faixa.',
+                author: 'John (@johnfranca • Admin)',
+                pinnedOnHome: true,
+                createdAt: '10/12/2026 • 02:00'
+            },
+            {
+                id: 'news_init_2',
+                title: 'Recrutamento 10% e Passes de Relíquia Atualizados',
+                category: 'ATUALIZAÇÃO',
+                body: 'O programa de recrutamento agora garante 10% sobre o valor gasto no game pelos seus recrutados, com resgate a partir de R$ 100,00.',
+                author: 'John (@johnfranca • Admin)',
+                pinnedOnHome: false,
+                createdAt: '09/12/2026 • 21:30'
+            }
+        ];
+
+        let currentUser = { username: 'John', role: 'admin' };
+        let isAdminView = true;
+        let activeFilter = 'ALL';
+        let editingNewsId = null;
+        let newsList = [];
+
+        function loadSessionAndNews() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    currentUser = { ...currentUser, ...parsed };
+                }
+            } catch (e) {}
+
+            // Conta principal do usuário é admin por padrão
+            isAdminView = (currentUser.role || 'admin').toLowerCase() === 'admin';
+            updateAdminUI();
+
+            try {
+                const saved = localStorage.getItem(SHARED_NEWS_KEY);
+                if (saved) {
+                    const parsedNews = JSON.parse(saved);
+                    if (Array.isArray(parsedNews) && parsedNews.length) {
+                        newsList = parsedNews;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            newsList = [...DEFAULT_NEWS];
+            persistNewsToHome();
+        }
+
+        function persistNewsToHome() {
+            try {
+                localStorage.setItem(SHARED_NEWS_KEY, JSON.stringify(newsList));
+                // Dispara evento de armazenamento para abas abertas (ex: home.html)
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: SHARED_NEWS_KEY,
+                    newValue: JSON.stringify(newsList)
+                }));
+            } catch (e) {}
+        }
+
+        function updateAdminUI() {
+            const badge = document.getElementById('admin-role-badge');
+            const composer = document.getElementById('admin-composer-section');
+            if (isAdminView) {
+                badge.textContent = 'ADMIN ATIVO';
+                badge.className = 'text-gold-300 font-bold uppercase text-[11px]';
+                composer.classList.remove('hidden');
+            } else {
+                badge.textContent = 'MODO DUELISTA';
+                badge.className = 'text-slate-300 font-bold uppercase text-[11px]';
+                composer.classList.add('hidden');
+            }
+        }
+
+        function toggleAdminModeForTest() {
+            isAdminView = !isAdminView;
+            updateAdminUI();
+            renderNewsList();
+            showFeedback('info', isAdminView ? 'Visão de Administrador ativada.' : 'Visão de Duelista (somente leitura) ativada.');
+        }
+
+        function publishNewsItem() {
+            if (!isAdminView) {
+                showFeedback('error', 'Apenas contas Admin podem publicar notícias.');
+                return;
+            }
+
+            const title = document.getElementById('news-title-input').value.trim();
+            const category = document.getElementById('news-category-input').value;
+            const body = document.getElementById('news-body-input').value.trim();
+            const pinnedOnHome = document.getElementById('news-pin-home-input').checked;
+
+            if (!title || !body) {
+                showFeedback('error', 'Preencha o título e o conteúdo da novidade antes de publicar.');
+                return;
+            }
+
+            const authorLabel = `${currentUser.username || 'John'} (Admin)`;
+
+            if (editingNewsId) {
+                newsList = newsList.map(item => item.id === editingNewsId
+                    ? { ...item, title, category, body, pinnedOnHome, updatedAt: new Date().toLocaleDateString('pt-BR') }
+                    : item
+                );
+                persistNewsToHome();
+                showFeedback('success', 'Notícia atualizada e sincronizada com a Home!');
+                cancelEditNews();
+            } else {
+                const newEntry = {
+                    id: 'news_' + Date.now(),
+                    title,
+                    category,
+                    body,
+                    author: authorLabel,
+                    pinnedOnHome,
+                    createdAt: new Date().toLocaleDateString('pt-BR') + ' • ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                };
+                newsList.unshift(newEntry);
+                persistNewsToHome();
+                clearComposerForm();
+                showFeedback('success', 'Novidade publicada no News e enviada automaticamente para a Home!');
+            }
+
+            renderNewsList();
+        }
+
+        function startEditNews(id) {
+            const target = newsList.find(n => n.id === id);
+            if (!target) return;
+            editingNewsId = id;
+            document.getElementById('news-title-input').value = target.title;
+            document.getElementById('news-category-input').value = target.category;
+            document.getElementById('news-body-input').value = target.body;
+            document.getElementById('news-pin-home-input').checked = !!target.pinnedOnHome;
+
+            document.getElementById('editing-indicator').classList.remove('hidden');
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('btn-publish-label').textContent = 'Salvar & Atualizar Home';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEditNews() {
+            editingNewsId = null;
+            clearComposerForm();
+            document.getElementById('editing-indicator').classList.add('hidden');
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('btn-publish-label').textContent = 'Publicar & Enviar p/ Home';
+        }
+
+        function clearComposerForm() {
+            document.getElementById('news-title-input').value = '';
+            document.getElementById('news-body-input').value = '';
+            document.getElementById('news-pin-home-input').checked = true;
+        }
+
+        function deleteNewsItem(id) {
+            if (!isAdminView) return;
+            newsList = newsList.filter(n => n.id !== id);
+            persistNewsToHome();
+            renderNewsList();
+            showFeedback('info', 'Notícia removida do News e da Home.');
+        }
+
+        function setNewsFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.news-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition';
+                } else {
+                    btn.className = 'news-filter-btn px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-semibold text-slate-300 transition';
+                }
+            });
+            renderNewsList();
+        }
+
+        function renderNewsList() {
+            document.getElementById('count-ALL').textContent = newsList.length;
+            const filtered = activeFilter === 'ALL'
+                ? newsList
+                : newsList.filter(item => item.category === activeFilter);
+
+            const container = document.getElementById('news-feed-list');
+            if (!filtered.length) {
+                container.innerHTML = `
+                    <div class="relic-card rounded-2xl p-6 text-center text-xs text-slate-400">
+                        Nenhuma notícia encontrada nesta categoria.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <article class="relic-card rounded-2xl p-4 sm:p-5 space-y-2.5 animate-fade">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                                ${item.category}
+                            </span>
+                            ${item.pinnedOnHome ? `
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-500/35 text-[10px] font-bold text-emerald-300">
+                                    <i class="fa-solid fa-thumbtack mr-1"></i> DESTAQUE NA HOME
+                                </span>
+                            ` : `
+                                <span class="px-2 py-0.5 rounded-md bg-obsidian-950 border border-slate-800 text-[10px] font-semibold text-slate-400">
+                                    SINCRONIZADO NA HOME
+                                </span>
+                            `}
+                        </div>
+
+                        <span class="text-[11px] text-slate-500">${item.createdAt} • por <strong class="text-slate-300">${item.author}</strong></span>
+                    </div>
+
+                    <h4 class="font-display font-bold text-base sm:text-lg text-slate-100">${item.title}</h4>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${item.body}</p>
+
+                    ${isAdminView ? `
+                        <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-end gap-2 text-xs">
+                            <button onclick="startEditNews('${item.id}')"
+                                class="px-3 py-1.5 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-slate-200 font-semibold transition">
+                                <i class="fa-solid fa-pen mr-1 text-gold-400"></i> Editar
+                            </button>
+                            <button onclick="deleteNewsItem('${item.id}')"
+                                class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-500/35 text-red-300 font-semibold transition">
+                                <i class="fa-solid fa-trash mr-1"></i> Excluir
+                            </button>
+                        </div>
+                    ` : ''}
+                </article>
+            `).join('');
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (function bootstrapNews() {
+            loadSessionAndNews();
+            renderNewsList();
+        })();
+    </script>
+</body>
+</html>

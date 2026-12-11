@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Clans, Estrelas da Season, Torneios Internos & Ranking</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DE CLANS                                            -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-sm"></i>
+                        <span>CLANS & GESTÃO DE SEASON</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">
+                        Estrelas da season, torneios internos e ranking de membros (conta apenas pontos feitos no clan)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <a href="rankings.html" class="bg-obsidian-900/90 hover:bg-obsidian-800 border border-slate-700 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5 text-gold-300 font-semibold transition">
+                    <i class="fa-solid fa-trophy text-[11px]"></i>
+                    <span>Ver Rankings</span>
+                </a>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- SELETOR DE CLAN ATIVO -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Selecionar Clan</span>
+                        <h3 class="font-display font-bold text-base text-slate-100 mt-0.5">Escolha um Clan para gerenciar ou inspecionar</h3>
+                    </div>
+
+                    <div id="clan-selector-pills" class="flex flex-wrap items-center gap-2">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- CABEÇALHO DO CLAN ATIVO (FOTO, ÍCONE, NOME, ABREVIATURA, ESTRELAS & RESET DE SEASON) -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="relative w-16 h-16 rounded-2xl bg-obsidian-950 border border-gold-500/40 flex items-center justify-center overflow-hidden shrink-0">
+                            <i id="active-clan-icon" class="fa-solid fa-shield-halved text-gold-400 text-2xl"></i>
+                            <img id="active-clan-avatar" src="" alt=""
+                                 onload="this.classList.remove('hidden')"
+                                 onerror="this.classList.add('hidden')"
+                                 class="hidden absolute inset-0 w-full h-full object-cover">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 id="active-clan-name" class="font-display font-bold text-lg sm:text-xl text-slate-100 truncate">Nome do Clan</h3>
+                                <span id="active-clan-tag" class="px-2 py-0.5 rounded-lg bg-obsidian-950 border border-gold-500/40 font-mono text-xs font-bold text-gold-300">[TAG]</span>
+                            </div>
+                            <p id="active-clan-summary" class="text-xs text-slate-400 mt-0.5">
+                                Pontos da Season no Clan: <strong class="text-gold-300">0</strong> • Membros: <strong class="text-slate-200">0</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="claimSeasonStarsForClan()"
+                            class="px-3.5 py-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/70 border border-amber-500/40 text-amber-300 font-bold text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-star"></i>
+                            <span>Receber Estrelas da Season (+30 ★)</span>
+                        </button>
+                        <button onclick="resetClanSeason()"
+                            class="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-500/35 text-red-300 font-bold text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Resetar Ranking da Season</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BOLSA DE ESTRELAS DO CLAN & DISTRIBUIÇÃO PARA MEMBROS -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-5 bg-obsidian-950/90 border border-slate-800/90 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Bolsa de Estrelas do Clan</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <strong id="clan-stars-pool" class="font-display text-3xl font-bold text-amber-300">0</strong>
+                                <span class="text-xs text-slate-400">★ disponíveis para dividir na Season</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1.5">
+                                Toda season o clan acumula estrelas para distribuir entre os membros conforme desempenho, torneios internos ou participação.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                            <label class="block text-[11px] font-semibold text-slate-300">Dividir estrelas para um membro</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <select id="distribute-member-select" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-slate-100">
+                                    <!-- Opções via JS -->
+                                </select>
+                                <input id="distribute-stars-amount" type="number" min="1" value="15"
+                                    class="w-full sm:w-24 px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs font-mono text-amber-300">
+                                <button onclick="distributeStarsToMember()"
+                                    class="btn-gold px-3.5 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase shrink-0">
+                                    Enviar ★
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TORNEIO INTERNO DO CLAN -->
+                    <div class="lg:col-span-7 bg-obsidian-950/90 border border-slate-800/90 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-mystic-500">Torneio Interno do Clan</span>
+                                <h4 id="internal-tourney-title" class="font-display font-bold text-base text-slate-100 mt-0.5">
+                                    Copa Interna
+                                </h4>
+                                <p id="internal-tourney-meta" class="text-[11px] text-slate-400 mt-0.5">
+                                    Premiação: 0 ★ • Último campeão: -
+                                </p>
+                            </div>
+                            <span id="internal-tourney-status" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-emerald-950/70 text-emerald-300 border-emerald-500/40 shrink-0">
+                                Ativo
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                            <input id="new-tourney-name" type="text" placeholder="Nome do torneio interno..."
+                                class="sm:col-span-2 px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-slate-100 placeholder-slate-500">
+                            <input id="new-tourney-prize" type="number" min="5" value="25" placeholder="Prêmio ★"
+                                class="px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs font-mono text-amber-300">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                            <button onclick="createInternalTournament()"
+                                class="px-3.5 py-2 rounded-xl bg-mystic-600 hover:bg-mystic-500 text-white font-bold text-xs transition">
+                                <i class="fa-solid fa-trophy mr-1"></i> Criar / Abrir Torneio Interno
+                            </button>
+
+                            <div class="flex items-center gap-2">
+                                <select id="tourney-winner-select" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-slate-100">
+                                    <!-- Membros via JS -->
+                                </select>
+                                <button onclick="declareInternalTournamentWinner()"
+                                    class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-gold-300 font-bold text-xs transition">
+                                    Premiar Campeão ★
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RANKING INTERNO DO CLAN (SÓ CONTA PONTOS FEITOS ENQUANTO FOR MEMBRO DO CLAN) -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-gold-400 flex items-center gap-2">
+                            <i class="fa-solid fa-ranking-star text-xs"></i>
+                            <span>RANKING DO CLAN (RESETA TODA SEASON)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">
+                            Regra oficial: a contagem dos pontos do membro dentro do clan só contabiliza os pontos conquistados <strong>enquanto ele for membro do clan</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Simulação rápida de entrada de membro / pontos enquanto no clan -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <input id="add-member-name" type="text" placeholder="Novo membro..."
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 w-36">
+                        <button onclick="addMemberToActiveClan()"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                            + Entrar no Clan
+                        </button>
+                    </div>
+                </div>
+
+                <div id="clan-members-ranking" class="space-y-2.5">
+                    <!-- Renderizado via JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const CLANS_STORAGE_KEY = 'ygo_rh_clans_state_v1';
+
+        const DEFAULT_CLANS_DATA = [
+            {
+                id: 'clan_farao',
+                name: 'Guardioes do Farao',
+                tag: 'GDF',
+                iconClass: 'fa-ankh',
+                avatarUrl: '../imagens/clans/gdf.png',
+                seasonStarsPool: 120,
+                internalTournament: {
+                    active: true,
+                    title: 'Copa Interna do Templo',
+                    prizeStars: 45,
+                    champion: 'KaibaCorp'
+                },
+                members: [
+                    { username: 'YugiRei', role: 'Líder', joinedAt: '2026-01-01', seasonPointsEarnedWhileMember: 1850 },
+                    { username: 'KaibaCorp', role: 'Vice-Líder', joinedAt: '2026-01-05', seasonPointsEarnedWhileMember: 1620 },
+                    { username: 'JoeyWheeler', role: 'Membro', joinedAt: '2026-02-10', seasonPointsEarnedWhileMember: 980 }
+                ]
+            },
+            {
+                id: 'clan_sombra',
+                name: 'Sacerdotes das Sombras',
+                tag: 'SDS',
+                iconClass: 'fa-moon',
+                avatarUrl: '../imagens/clans/sds.png',
+                seasonStarsPool: 90,
+                internalTournament: {
+                    active: true,
+                    title: 'Torneio Noturno das Ruínas',
+                    prizeStars: 30,
+                    champion: 'AtemSombra'
+                },
+                members: [
+                    { username: 'AtemSombra', role: 'Líder', joinedAt: '2026-01-02', seasonPointsEarnedWhileMember: 1540 },
+                    { username: 'MaiValentine', role: 'Membro', joinedAt: '2026-02-18', seasonPointsEarnedWhileMember: 1210 }
+                ]
+            },
+            {
+                id: 'clan_dragao',
+                name: 'Senhores do Dragao Branco',
+                tag: 'SDB',
+                iconClass: 'fa-dragon',
+                avatarUrl: '../imagens/clans/sdb.png',
+                seasonStarsPool: 75,
+                internalTournament: {
+                    active: false,
+                    title: 'Desafio dos Dragões',
+                    prizeStars: 25,
+                    champion: 'MokubaSeto'
+                },
+                members: [
+                    { username: 'MokubaSeto', role: 'Líder', joinedAt: '2026-01-10', seasonPointsEarnedWhileMember: 1320 },
+                    { username: 'RexRaptor', role: 'Membro', joinedAt: '2026-03-01', seasonPointsEarnedWhileMember: 740 }
+                ]
+            },
+            {
+                id: 'clan_exodia',
+                name: 'Ordem do Proibido',
+                tag: 'ODP',
+                iconClass: 'fa-eye',
+                avatarUrl: '../imagens/clans/odp.png',
+                seasonStarsPool: 50,
+                internalTournament: {
+                    active: false,
+                    title: 'Copa Selo Milenar',
+                    prizeStars: 20,
+                    champion: 'SolomonMuto'
+                },
+                members: [
+                    { username: 'SolomonMuto', role: 'Líder', joinedAt: '2026-01-15', seasonPointsEarnedWhileMember: 990 }
+                ]
+            }
+        ];
+
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let clansData = [];
+        let activeClanId = null;
+
+        function loadSessionAndClans() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+
+            refreshPlayerHeader();
+
+            try {
+                const clansRaw = localStorage.getItem(CLANS_STORAGE_KEY);
+                if (clansRaw) {
+                    const parsed = JSON.parse(clansRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) clansData = parsed;
+                }
+            } catch (e) {}
+
+            if (!Array.isArray(clansData) || clansData.length === 0) {
+                clansData = structuredClone(DEFAULT_CLANS_DATA);
+                saveClansData();
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const requestedClan = urlParams.get('clan');
+            if (requestedClan && clansData.some(c => c.id === requestedClan)) {
+                activeClanId = requestedClan;
+            } else {
+                activeClanId = clansData[0].id;
+            }
+        }
+
+        function saveClansData() {
+            try {
+                localStorage.setItem(CLANS_STORAGE_KEY, JSON.stringify(clansData));
+            } catch (e) {}
+        }
+
+        function refreshPlayerHeader() {
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+        }
+
+        function savePlayerStars() {
+            try {
+                const payload = JSON.stringify(currentUser);
+                sessionStorage.setItem(STORAGE_SESSION_KEY, payload);
+                if (localStorage.getItem(STORAGE_SESSION_KEY)) {
+                    localStorage.setItem(STORAGE_SESSION_KEY, payload);
+                }
+            } catch (e) {}
+            refreshPlayerHeader();
+        }
+
+        function getActiveClan() {
+            return clansData.find(c => c.id === activeClanId) || clansData[0];
+        }
+
+        function getClanSeasonPoints(clan) {
+            return (clan.members || []).reduce((sum, m) => sum + (Number(m.seasonPointsEarnedWhileMember) || 0), 0);
+        }
+
+        function selectClan(clanId) {
+            activeClanId = clanId;
+            renderClanPage();
+        }
+
+        function claimSeasonStarsForClan() {
+            const clan = getActiveClan();
+            clan.seasonStarsPool = (Number(clan.seasonStarsPool) || 0) + 30;
+            saveClansData();
+            renderClanPage();
+            showFeedback('success', `+30 ★ adicionadas à bolsa de estrelas da season do clan ${clan.name} [${clan.tag}].`);
+        }
+
+        function distributeStarsToMember() {
+            const clan = getActiveClan();
+            const memberName = document.getElementById('distribute-member-select').value;
+            const amount = parseInt(document.getElementById('distribute-stars-amount').value, 10);
+
+            if (!memberName || !amount || amount <= 0) {
+                showFeedback('error', 'Informe uma quantidade válida de estrelas para enviar.');
+                return;
+            }
+            if ((clan.seasonStarsPool || 0) < amount) {
+                showFeedback('error', `O clan possui apenas ${clan.seasonStarsPool || 0} ★ disponíveis na bolsa da season.`);
+                return;
+            }
+
+            clan.seasonStarsPool -= amount;
+            if (memberName.toLowerCase() === (currentUser.username || '').toLowerCase()) {
+                currentUser.starChips = (currentUser.starChips ?? 0) + amount;
+                savePlayerStars();
+            }
+
+            saveClansData();
+            renderClanPage();
+            showFeedback('success', `${amount} ★ enviadas para ${memberName} pelo clan [${clan.tag}].`);
+        }
+
+        function createInternalTournament() {
+            const clan = getActiveClan();
+            const titleInput = document.getElementById('new-tourney-name');
+            const prizeInput = document.getElementById('new-tourney-prize');
+
+            const title = (titleInput.value || '').trim() || `Torneio Interno ${clan.tag}`;
+            const prizeStars = Math.max(5, parseInt(prizeInput.value, 10) || 25);
+
+            clan.internalTournament = {
+                active: true,
+                title,
+                prizeStars,
+                champion: clan.internalTournament?.champion || '-'
+            };
+            titleInput.value = '';
+            saveClansData();
+            renderClanPage();
+            showFeedback('success', `Torneio interno "${title}" aberto no clan [${clan.tag}] com prêmio de ${prizeStars} ★.`);
+        }
+
+        function declareInternalTournamentWinner() {
+            const clan = getActiveClan();
+            const winner = document.getElementById('tourney-winner-select').value;
+            const prize = Number(clan.internalTournament?.prizeStars) || 20;
+
+            if (!winner) return;
+            if ((clan.seasonStarsPool || 0) < prize) {
+                showFeedback('error', `Bolsa do clan sem estrelas suficientes (${prize} ★) para premiar o campeão.`);
+                return;
+            }
+
+            clan.seasonStarsPool -= prize;
+            clan.internalTournament.active = false;
+            clan.internalTournament.champion = winner;
+
+            if (winner.toLowerCase() === (currentUser.username || '').toLowerCase()) {
+                currentUser.starChips = (currentUser.starChips ?? 0) + prize;
+                savePlayerStars();
+            }
+
+            saveClansData();
+            renderClanPage();
+            showFeedback('success', `${winner} venceu o torneio interno "${clan.internalTournament.title}" e recebeu ${prize} ★!`);
+        }
+
+        function addMemberToActiveClan() {
+            const clan = getActiveClan();
+            const input = document.getElementById('add-member-name');
+            const name = (input.value || '').trim();
+            if (!name) {
+                showFeedback('error', 'Digite o nome do jogador para entrar no clan.');
+                return;
+            }
+            if ((clan.members || []).some(m => m.username.toLowerCase() === name.toLowerCase())) {
+                showFeedback('error', `${name} já faz parte do clan [${clan.tag}].`);
+                return;
+            }
+
+            // Pontos conquistados ANTES de entrar no clan não entram na contagem do clan (inicia em 0 enquanto membro)
+            clan.members.push({
+                username: name,
+                role: 'Membro',
+                joinedAt: new Date().toISOString().slice(0, 10),
+                seasonPointsEarnedWhileMember: 0
+            });
+            input.value = '';
+            saveClansData();
+            renderClanPage();
+            showFeedback('info', `${name} entrou no clan [${clan.tag}]. Sua pontuação no clan começa em 0 e só contará os pontos feitos enquanto for membro.`);
+        }
+
+        function addPointsWhileMember(username, delta) {
+            const clan = getActiveClan();
+            const member = (clan.members || []).find(m => m.username === username);
+            if (!member) return;
+            member.seasonPointsEarnedWhileMember = Math.max(0, (Number(member.seasonPointsEarnedWhileMember) || 0) + delta);
+            saveClansData();
+            renderClanPage();
+        }
+
+        function removeMemberFromClan(username) {
+            const clan = getActiveClan();
+            clan.members = (clan.members || []).filter(m => m.username !== username);
+            saveClansData();
+            renderClanPage();
+            showFeedback('info', `${username} saiu do clan [${clan.tag}].`);
+        }
+
+        function resetClanSeason() {
+            const clan = getActiveClan();
+            (clan.members || []).forEach(m => {
+                m.seasonPointsEarnedWhileMember = 0;
+            });
+            saveClansData();
+            renderClanPage();
+            showFeedback('success', `Ranking da season do clan [${clan.tag}] resetado para 0 pontos em todos os membros.`);
+        }
+
+        function renderClanPage() {
+            const clan = getActiveClan();
+
+            // Seletor de clans
+            document.getElementById('clan-selector-pills').innerHTML = clansData.map(c => {
+                const active = c.id === clan.id;
+                return `
+                    <button onclick="selectClan('${c.id}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                            active
+                                ? 'bg-obsidian-800 border-gold-500/50 text-gold-300'
+                                : 'bg-obsidian-950 hover:bg-obsidian-800 border-slate-800 text-slate-300'
+                        }">
+                        <i class="fa-solid ${c.iconClass || 'fa-shield-halved'} text-[11px] text-gold-400"></i>
+                        <span>${c.name}</span>
+                        <span class="font-mono text-[10px] text-slate-400">[${c.tag}]</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Cabeçalho do clan ativo
+            document.getElementById('active-clan-icon').className = `fa-solid ${clan.iconClass || 'fa-shield-halved'} text-gold-400 text-2xl`;
+            const avatarEl = document.getElementById('active-clan-avatar');
+            avatarEl.classList.add('hidden');
+            avatarEl.src = clan.avatarUrl || '';
+
+            document.getElementById('active-clan-name').textContent = clan.name;
+            document.getElementById('active-clan-tag').textContent = `[${clan.tag}]`;
+            const totalSeasonPts = getClanSeasonPoints(clan);
+            document.getElementById('active-clan-summary').innerHTML =
+                `Pontos da Season no Clan: <strong class="text-gold-300">${totalSeasonPts.toLocaleString('pt-BR')}</strong> • Membros: <strong class="text-slate-200">${(clan.members || []).length}</strong>`;
+
+            document.getElementById('clan-stars-pool').textContent = (clan.seasonStarsPool ?? 0).toLocaleString('pt-BR');
+
+            // Selects de membros
+            const memberOptions = (clan.members || [])
+                .map(m => `<option value="${m.username}">${m.username} (${m.role})</option>`)
+                .join('');
+            document.getElementById('distribute-member-select').innerHTML = memberOptions;
+            document.getElementById('tourney-winner-select').innerHTML = memberOptions;
+
+            // Torneio interno
+            const t = clan.internalTournament || { active: false, title: 'Copa Interna', prizeStars: 20, champion: '-' };
+            document.getElementById('internal-tourney-title').textContent = t.title;
+            document.getElementById('internal-tourney-meta').textContent =
+                `Premiação: ${t.prizeStars} ★ • Último campeão: ${t.champion || '-'}`;
+            const statusEl = document.getElementById('internal-tourney-status');
+            if (t.active) {
+                statusEl.textContent = 'Ativo';
+                statusEl.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-emerald-950/70 text-emerald-300 border-emerald-500/40 shrink-0';
+            } else {
+                statusEl.textContent = 'Encerrado';
+                statusEl.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-slate-900 text-slate-400 border-slate-700 shrink-0';
+            }
+
+            // Ranking interno de membros
+            const sortedMembers = [...(clan.members || [])].sort(
+                (a, b) => (Number(b.seasonPointsEarnedWhileMember) || 0) - (Number(a.seasonPointsEarnedWhileMember) || 0)
+            );
+
+            document.getElementById('clan-members-ranking').innerHTML = sortedMembers.map((m, idx) => `
+                <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-7 text-center font-mono text-xs font-bold ${idx < 3 ? 'text-gold-400' : 'text-slate-400'}">#${idx + 1}</span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <strong class="text-xs sm:text-sm text-slate-100">${m.username}</strong>
+                                <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[10px] text-slate-300">${m.role}</span>
+                                <span class="text-[10px] text-slate-500">Desde ${m.joinedAt || '-'}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400">Pontos feitos enquanto no clan: <strong class="text-gold-300 font-mono">${(Number(m.seasonPointsEarnedWhileMember) || 0).toLocaleString('pt-BR')} pts</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="addPointsWhileMember('${m.username}', 100)"
+                            class="px-2.5 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/35 text-[11px] font-mono font-bold text-emerald-300 transition">
+                            +100 pts
+                        </button>
+                        <button onclick="removeMemberFromClan('${m.username}')"
+                            class="px-2.5 py-1 rounded-lg bg-obsidian-900 hover:bg-red-950/50 border border-slate-700 hover:border-red-500/40 text-[11px] text-slate-400 hover:text-red-300 transition"
+                            title="Remover membro do clan">
+                            <i class="fa-solid fa-user-minus"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (function bootstrapClanPage() {
+            loadSessionAndClans();
+            renderClanPage();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGO Rare Hunter — Modo História Completo (Forbidden Memories)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel, VT323 & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                        ps1: ['VT323', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .ps1-stage {
+            position: relative;
+            background: linear-gradient(180deg, #1b130d 0%, #2d1e12 48%, #110e0c 100%);
+            overflow: hidden;
+        }
+
+        .ps1-stone-frame {
+            position: relative;
+            background:
+                linear-gradient(180deg, rgba(24, 28, 38, 0.96) 0%, rgba(12, 15, 22, 0.99) 100%);
+            border: 10px solid #475569;
+            border-image-source: url('../imagens/historia/moldura-pedra.png');
+            border-image-slice: 24 fill;
+            border-image-width: 14px;
+            border-image-repeat: round;
+            box-shadow:
+                inset 0 0 0 2px rgba(15, 23, 42, 0.85),
+                0 18px 40px rgba(0, 0, 0, 0.85);
+        }
+
+        .ps1-dialogue-text {
+            font-family: 'VT323', monospace;
+            letter-spacing: 0.06em;
+            line-height: 1.18;
+            text-shadow: 2px 2px 0px #000000;
+        }
+
+        @keyframes blinkArrow {
+            0%, 49% { opacity: 1; transform: translateY(0px); }
+            50%, 100% { opacity: 0.25; transform: translateY(3px); }
+        }
+
+        .ps1-next-arrow {
+            animation: blinkArrow 0.95s infinite;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
+                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
+                        YGO RARE HUNTER
+                    </h1>
+                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
+                </div>
+            </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-monument w-4 text-center"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+
+            <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Livraria</span>
+            </a>
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DO MODO HISTÓRIA                                    -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-monument text-sm"></i>
+                        <span>MODO HISTÓRIA — FORBIDDEN MEMORIES</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Saga completa do início ao chefe final • Drops centralizados em um único lugar</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
+                    <i class="fa-solid fa-scroll text-mystic-500 text-[11px]"></i>
+                    <span class="text-slate-400">Capítulos:</span>
+                    <strong id="story-progress-badge" class="text-slate-100 font-mono font-bold">0/0</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
+                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
+                </div>
+                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
+                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- SEÇÃO A: PALCO DE CENA + CAIXA DE PEDRA ESTILO FM (PS1)         -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <span id="scene-chapter-tag" class="text-[10px] font-bold uppercase tracking-wider text-gold-400">
+                            Capítulo 01 • Pré-Duelo
+                        </span>
+                        <h3 id="scene-chapter-title" class="font-display font-bold text-base sm:text-lg text-slate-100 mt-0.5">
+                            O Tesouro Proibido dos Feiticeiros Antigos
+                        </h3>
+                        <p id="scene-location-line" class="text-[11px] text-slate-400">
+                            Local: Templo do Faraó • Oponente: Sacerdote das Sombras
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="switchSceneMode('preDuel')" id="btn-mode-pre"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-[11px] font-semibold text-gold-300 transition">
+                            Pré-Duelo
+                        </button>
+                        <button onclick="switchSceneMode('postDuel')" id="btn-mode-post"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">
+                            Pós-Duelo
+                        </button>
+                        <button onclick="replayCurrentScene()" class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Rever Cena
+                        </button>
+                        <button onclick="toggleUnlockAllPreview()" id="btn-toggle-unlock"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-amber-300 transition"
+                            title="Alterna entre progressão normal ou modo teste para inspecionar todos os capítulos até o chefe final">
+                            <i class="fa-solid fa-flask mr-1"></i> <span id="unlock-mode-label">Modo Teste: OFF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tela estilo FM: Cena em cima + Caixa de Pedra Entalhada embaixo -->
+                <div class="rounded-2xl overflow-hidden border border-gold-500/35 bg-obsidian-950 shadow-2xl">
+                    <div id="ps1-stage" class="ps1-stage h-56 sm:h-72 md:h-80 flex items-end justify-center relative select-none">
+                        <img id="scene-bg-img" src="" alt=""
+                             onerror="handleStageBgFallback(this)"
+                             onload="handleStageBgLoad(this)"
+                             class="w-full h-full object-cover object-center transition-opacity duration-300">
+
+                        <div id="scene-art-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center pointer-events-none">
+                            <div class="px-3 py-1 rounded-full bg-black/65 border border-gold-500/40 text-[10px] uppercase tracking-widest text-gold-300 mb-2">
+                                <i class="fa-solid fa-image mr-1"></i> Arte de Cena Pronta para Encaixar
+                            </div>
+                            <p id="scene-art-hint" class="font-display text-sm sm:text-base text-amber-100/95 max-w-xl drop-shadow">
+                                Imagem esperada: <code class="text-gold-300">../imagens/historia/cena-01-sacerdote-reliquia.png</code>
+                            </p>
+                            <span id="scene-art-subhint" class="text-[11px] text-amber-200/70 mt-1 max-w-lg">
+                                Quando você salvar a imagem nesse caminho, ela aparece aqui automaticamente.
+                            </span>
+                        </div>
+
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                            <span id="scene-phase-pill" class="px-2.5 py-1 rounded-lg bg-black/70 border border-gold-500/35 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                                Cena em Português
+                            </span>
+                            <span id="dialogue-counter" class="px-2.5 py-1 rounded-lg bg-black/70 border border-slate-700 text-[11px] font-mono text-slate-200">
+                                Fala 1/4
+                            </span>
+                        </div>
+                    </div>
+
+                    <div onclick="handleDialogueBoxClick()" class="ps1-stone-frame p-4 sm:p-5 cursor-pointer select-none">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span id="speaker-name" class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-gold-400">
+                                Narrador
+                            </span>
+                            <span class="text-[10px] text-slate-400 hidden sm:inline">
+                                Clique na caixa ou use o botão para avançar
+                            </span>
+                        </div>
+
+                        <div class="relative pr-6 min-h-[3.75rem] flex items-center">
+                            <p id="dialogue-text" class="ps1-dialogue-text text-xl sm:text-2xl md:text-[26px] text-slate-100 w-full">
+                                ...
+                            </p>
+
+                            <span id="ps1-next-indicator" class="ps1-next-arrow absolute right-0 bottom-0.5 text-red-500 text-base sm:text-lg" title="Próxima fala">
+                                <i class="fa-solid fa-caret-down"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Ações da Cena e Duelo -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="advanceDialogue()" id="btn-next-dialogue"
+                            class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide flex items-center gap-1.5">
+                            <span id="btn-next-dialogue-label">Avançar Fala</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                        <button onclick="skipToDuelReady()" id="btn-skip-dialogue"
+                            class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-medium text-slate-300 transition">
+                            Pular Cena
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="startChapterDuel()" id="btn-start-duel"
+                            class="px-4 py-2 rounded-xl bg-mystic-600 hover:bg-mystic-500 text-white font-bold text-xs uppercase tracking-wide flex items-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-khanda"></i>
+                            <span>Iniciar Duelo</span>
+                        </button>
+                        <button onclick="completeCurrentChapterDemo()" id="btn-sim-win"
+                            class="px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 font-semibold text-xs transition"
+                            title="Simula vitória no capítulo atual e entrega as recompensas configuradas na tabela central">
+                            <i class="fa-solid fa-trophy mr-1"></i> Simular Vitória
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carta-Chave & Recompensas / Drops do Capítulo Selecionado -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 pt-1">
+                    <div class="lg:col-span-5 bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-3 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
+                            <img id="chapter-key-card-img" src="" alt="" data-fallback-step="0"
+                                 onerror="handleCardFallback(this, Number(this.dataset.cardId), Number(this.dataset.cardCode))"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[9px] uppercase tracking-wider text-gold-400 font-bold block">Carta em Destaque do Capítulo</span>
+                            <strong id="chapter-key-card-name" class="text-xs sm:text-sm font-display text-slate-100 block truncate">Carregando...</strong>
+                            <span id="chapter-key-card-stats" class="text-[11px] font-mono text-slate-400">ATK --- / DEF ---</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-bold block">Drops & Recompensas (Tabela Central)</span>
+                            <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                                <span id="reward-stars-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-950/70 border border-amber-500/30 text-amber-300 font-mono font-bold">
+                                    +0 ★
+                                </span>
+                                <span id="reward-cards-list" class="text-slate-300"></span>
+                            </div>
+                        </div>
+                        <span id="chapter-status-pill" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border self-start sm:self-center shrink-0">
+                            Disponível
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- SEÇÃO B: MAPA DE CAPÍTULOS COM FILTRO POR ATO / FASE            -->
+            <!-- =============================================================== -->
+            <section class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot text-sm"></i>
+                            <span id="chapters-section-heading">SAGA COMPLETA — DO INÍCIO AO CHEFE FINAL</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">
+                            Do Egito Antigo e o Portal do Tempo até o retorno ao presente, os 5 Magos, Seto, o Faraó e Nitemare / Heishin.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <button onclick="setActFilter('ALL')" id="filter-act-ALL"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-semibold transition">
+                            Todos
+                        </button>
+                        <button onclick="setActFilter('ATO I — EGITO ANTIGO')" id="filter-act-ATO I — EGITO ANTIGO"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Ato I
+                        </button>
+                        <button onclick="setActFilter('ATO II — PORTAL & PRESENTE')" id="filter-act-ATO II — PORTAL & PRESENTE"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Ato II
+                        </button>
+                        <button onclick="setActFilter('ATO III — OS 5 MAGOS & SETO')" id="filter-act-ATO III — OS 5 MAGOS & SETO"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Ato III
+                        </button>
+                        <button onclick="setActFilter('ATO IV — FARAÓ & CHEFE FINAL')" id="filter-act-ATO IV — FARAÓ & CHEFE FINAL"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
+                            Ato IV (Final)
+                        </button>
+                    </div>
+                </div>
+
+                <div id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Renderizado via JS a partir de STORY_CHAPTERS_CONFIG + STORY_DROPS_TABLE -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const STORAGE_ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+        const CURRENT_MATCH_KEY = 'ygo_rh_current_match';
+        const STORY_CONTEXT_KEY = 'ygo_rh_story_duel_context';
+
+        // ===================================================================
+        // BLOCO 0: TABELA CENTRAL DE DROPS & RECOMPENSAS DO MODO HISTÓRIA
+        // ===================================================================
+        const STORY_DROPS_TABLE = {
+            cap_01: {
+                duelistaId: 'sacerdote_sombras',
+                cartaDestaqueId: 17,
+                recompensaStars: 40,
+                recompensaCartas: [21, 14],
+                dropPool: [
+                    { cardId: 21, chance: 0.45, qtd: 1 },
+                    { cardId: 14, chance: 0.45, qtd: 1 },
+                    { cardId: 58, chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_02: {
+                duelistaId: 'jovem_seto',
+                cartaDestaqueId: 1,
+                recompensaStars: 65,
+                recompensaCartas: [58, 29],
+                dropPool: [
+                    { cardId: 58, chance: 0.45, qtd: 1 },
+                    { cardId: 29, chance: 0.45, qtd: 1 },
+                    { cardId: 1,  chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_03: {
+                duelistaId: 'guardiao_tempestade',
+                cartaDestaqueId: 11,
+                recompensaStars: 90,
+                recompensaCartas: [227, 22],
+                dropPool: [
+                    { cardId: 227, chance: 0.45, qtd: 1 },
+                    { cardId: 22,  chance: 0.45, qtd: 1 },
+                    { cardId: 11,  chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_04: {
+                duelistaId: 'guardiao_portal',
+                cartaDestaqueId: 134,
+                recompensaStars: 115,
+                recompensaCartas: [42, 74],
+                dropPool: [
+                    { cardId: 42,  chance: 0.45, qtd: 1 },
+                    { cardId: 74,  chance: 0.45, qtd: 1 },
+                    { cardId: 134, chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_05: {
+                duelistaId: 'viajante_eras',
+                cartaDestaqueId: 3,
+                recompensaStars: 140,
+                recompensaCartas: [134, 197],
+                dropPool: [
+                    { cardId: 134, chance: 0.45, qtd: 1 },
+                    { cardId: 197, chance: 0.45, qtd: 1 },
+                    { cardId: 3,   chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_06: {
+                duelistaId: 'cacador_sombras_moderno',
+                cartaDestaqueId: 380,
+                recompensaStars: 165,
+                recompensaCartas: [17, 11],
+                dropPool: [
+                    { cardId: 17,  chance: 0.45, qtd: 1 },
+                    { cardId: 11,  chance: 0.45, qtd: 1 },
+                    { cardId: 380, chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_07: {
+                duelistaId: 'cinco_magos',
+                cartaDestaqueId: 17,
+                recompensaStars: 200,
+                recompensaCartas: [58, 134],
+                dropPool: [
+                    { cardId: 58,  chance: 0.40, qtd: 1 },
+                    { cardId: 134, chance: 0.40, qtd: 1 },
+                    { cardId: 17,  chance: 0.20, qtd: 1 }
+                ]
+            },
+            cap_08: {
+                duelistaId: 'seto_rival',
+                cartaDestaqueId: 1,
+                recompensaStars: 235,
+                recompensaCartas: [3, 1],
+                dropPool: [
+                    { cardId: 3, chance: 0.45, qtd: 1 },
+                    { cardId: 1, chance: 0.55, qtd: 1 }
+                ]
+            },
+            cap_09: {
+                duelistaId: 'farao_real',
+                cartaDestaqueId: 1,
+                recompensaStars: 275,
+                recompensaCartas: [17, 1],
+                dropPool: [
+                    { cardId: 17,  chance: 0.40, qtd: 1 },
+                    { cardId: 1,   chance: 0.40, qtd: 1 },
+                    { cardId: 380, chance: 0.20, qtd: 1 }
+                ]
+            },
+            cap_10: {
+                duelistaId: 'chefe_final_nitemare',
+                cartaDestaqueId: 380,
+                recompensaStars: 400,
+                recompensaCartas: [17, 3, 1],
+                dropPool: [
+                    { cardId: 380, chance: 0.40, qtd: 1 },
+                    { cardId: 1,   chance: 0.35, qtd: 1 },
+                    { cardId: 17,  chance: 0.25, qtd: 1 }
+                ]
+            }
+        };
+
+        function getChapterDropsConfig(chapterId) {
+            return STORY_DROPS_TABLE[chapterId] || {
+                duelistaId: 'sacerdote_sombras',
+                cartaDestaqueId: 17,
+                recompensaStars: 40,
+                recompensaCartas: [],
+                dropPool: []
+            };
+        }
+
+        function rollDropPool(dropPool = []) {
+            if (!Array.isArray(dropPool) || dropPool.length === 0) return null;
+            const totalWeight = dropPool.reduce((acc, item) => acc + (Number(item.chance) || 0), 0);
+            if (totalWeight <= 0) {
+                return dropPool[Math.floor(Math.random() * dropPool.length)];
+            }
+            let r = Math.random() * totalWeight;
+            for (const item of dropPool) {
+                r -= (Number(item.chance) || 0);
+                if (r <= 0) return item;
+            }
+            return dropPool[dropPool.length - 1];
+        }
+
+        // ===================================================================
+        // BLOCO 1: SAGA COMPLETA DO FORBIDDEN MEMORIES
+        // ===================================================================
+        const STORY_CHAPTERS_CONFIG = [
+            {
+                id: 'cap_01',
+                numero: 1,
+                ato: 'ATO I — EGITO ANTIGO',
+                titulo: 'O Tesouro Proibido dos Feiticeiros Antigos',
+                local: 'Templo do Faraó • Antigo Egito',
+                oponente: 'Sacerdote das Sombras',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-01-sacerdote-reliquia.png', artHint: 'Sacerdote egípcio erguendo a relíquia brilhante no salão do templo', text: 'O tesouro proibido dos feiticeiros antigos...' },
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-02-hieroglifos.png', artHint: 'Paredes de pedra com hieróglifos e gravuras de monstros antigos', text: 'Nas câmaras esquecidas do Egito, placas de pedra guardam o segredo das criaturas e das fusões que moldaram o destino do reino.' },
+                    { speaker: 'Sacerdote das Sombras', role: 'rival', sceneBg: '../imagens/historia/cena-03-feiticeiro-sombrio.png', artHint: 'Close dramático do feiticeiro das trevas com manto roxo e dourado', text: 'Hahahahaha... Hahahahaha!!! Você ousa pisar nestas ruínas sem compreender o poder que desperta?' },
+                    { speaker: 'Caçador Raro', role: 'player', sceneBg: '../imagens/historia/cena-01-sacerdote-reliquia.png', artHint: 'Salão antigo iluminado pela luz dourada da relíquia', text: 'Não importa o quanto você ria nas sombras. Meu Deck está pronto para provar a força das minhas cartas!' }
+                ],
+                postDuel: [
+                    { speaker: 'Sacerdote das Sombras', role: 'rival', sceneBg: '../imagens/historia/cena-03-feiticeiro-sombrio.png', artHint: 'Feiticeiro das trevas recuando após a derrota no duelo', text: 'Impossível... a luz do duelo superou as trevas desta câmara. O mistério do antigo Egito apenas começou.' }
+                ]
+            },
+            {
+                id: 'cap_02',
+                numero: 2,
+                ato: 'ATO I — EGITO ANTIGO',
+                titulo: 'O Orgulho do Jovem Seto',
+                local: 'Salão das Colunas • Antigo Egito',
+                oponente: 'Jovem Seto',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-02-hieroglifos.png', artHint: 'Salão de pedra com colunas e relevos do Egito antigo', text: 'Mais adiante no templo, um jovem de olhar altivo observa as inscrições enquanto aguarda um desafiante.' },
+                    { speaker: 'Jovem Seto', role: 'rival', sceneBg: '../imagens/historia/cena-04-seto-templo.png', artHint: 'Jovem Seto em postura imponente no templo egípcio', text: 'Se você veio atrás de poder absoluto, mostre o que sabe fazer em campo sem hesitar.' },
+                    { speaker: 'Caçador Raro', role: 'player', sceneBg: '../imagens/historia/cena-04-seto-templo.png', artHint: 'Confronto no salão das colunas do templo', text: 'Orgulho nenhum vence um duelo sozinho, Seto. Vamos ver quem dita o ritmo desta batalha!' }
+                ],
+                postDuel: [
+                    { speaker: 'Jovem Seto', role: 'rival', sceneBg: '../imagens/historia/cena-04-seto-templo.png', artHint: 'Jovem Seto após o duelo, reconhecendo a estratégia do jogador', text: 'Você segurou o duelo até o fim... mas o verdadeiro teste de força ainda está por vir.' }
+                ]
+            },
+            {
+                id: 'cap_03',
+                numero: 3,
+                ato: 'ATO I — EGITO ANTIGO',
+                titulo: 'A Tempestade de Dois Dragões',
+                local: 'Alta Muralha • Antigo Egito',
+                oponente: 'Guardião da Tempestade',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-05-tempestade-ruinas.png', artHint: 'Ruínas antigas sob céu carregado com raios e tempestade', text: 'Sobre as muralhas do templo, trovões ecoam entre as pedras antigas anunciando uma prova de estratégia.' },
+                    { speaker: 'Guardião da Tempestade', role: 'rival', sceneBg: '../imagens/historia/cena-05-tempestade-ruinas.png', artHint: 'Guardião diante das ruínas sob tempestade mística', text: 'Apenas quem domina as fusões e lê as Estrelas da Guardiã atravessa este portão sem ser fulminado!' }
+                ],
+                postDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-02-hieroglifos.png', artHint: 'Inscrições egípcias revelando o caminho para as câmaras profundas', text: 'A tempestade se dissipa e revela o acesso às câmaras mais profundas do santuário.' }
+                ]
+            },
+            {
+                id: 'cap_04',
+                numero: 4,
+                ato: 'ATO II — PORTAL & PRESENTE',
+                titulo: 'O Despertar do Portal',
+                local: 'Câmara do Portal • Ruínas do Egito',
+                oponente: 'Guardião do Portal',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-06-portal-despertar.png', artHint: 'Anel de pedra ancestral brilhando com energia mística na câmara', text: 'No centro da câmara, um antigo portal de pedra desperta, ligando o passado egípcio a outros tempos.' },
+                    { speaker: 'Guardião do Portal', role: 'rival', sceneBg: '../imagens/historia/cena-06-portal-despertar.png', artHint: 'Guardião protegendo a abertura do portal ancestral', text: 'O portal só responde a quem tem pulso firme no duelo. Prove que você merece atravessá-lo!' }
+                ],
+                postDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-07-viagem-tempo.png', artHint: 'Luzes e runas girando enquanto o tempo se dobra', text: 'O portal se abre por completo e arrasta o duelo através das eras!' }
+                ]
+            },
+            {
+                id: 'cap_05',
+                numero: 5,
+                ato: 'ATO II — PORTAL & PRESENTE',
+                titulo: 'A Travessia do Tempo',
+                local: 'Corredor Temporal • Entre Eras',
+                oponente: 'Viajante das Eras',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-07-viagem-tempo.png', artHint: 'Fluxo temporal com fragmentos de templos e luzes estelares', text: 'Entre o passado esquecido e o mundo moderno, um guardião do fluxo temporal testa a memória das cartas.' },
+                    { speaker: 'Viajante das Eras', role: 'rival', sceneBg: '../imagens/historia/cena-07-viagem-tempo.png', artHint: 'Duelista encapuzado no fluxo luminoso do tempo', text: 'As eras se cruzam, mas a essência de um grande duelista permanece. Mostre o seu valor!' }
+                ],
+                postDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-08-cidade-moderna.png', artHint: 'Horizonte da cidade moderna sob o céu ao entardecer', text: 'A travessia termina no mundo moderno, onde novas pistas sobre o milênio aguardam.' }
+                ]
+            },
+            {
+                id: 'cap_06',
+                numero: 6,
+                ato: 'ATO II — PORTAL & PRESENTE',
+                titulo: 'Sombras na Cidade Moderna',
+                local: 'Distrito Central • Mundo Moderno',
+                oponente: 'Caçador das Sombras',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-08-cidade-moderna.png', artHint: 'Ruas e edifícios da cidade moderna com clima de tensão', text: 'Mesmo na cidade moderna, ecos da magia antiga surgem onde menos se espera.' },
+                    { speaker: 'Caçador das Sombras', role: 'rival', sceneBg: '../imagens/historia/cena-08-cidade-moderna.png', artHint: 'Rival sombrio aguardando o duelo no centro urbano', text: 'Você achou que tinha deixado os antigos mistérios para trás? O duelo começa agora!' }
+                ],
+                postDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-06-portal-despertar.png', artHint: 'O portal reabrindo o caminho de volta ao Egito', text: 'Com a pista revelada, o portal se reacende para o retorno decisivo ao Egito.' }
+                ]
+            },
+            {
+                id: 'cap_07',
+                numero: 7,
+                ato: 'ATO III — OS 5 MAGOS & SETO',
+                titulo: 'O Retorno e os Cinco Magos',
+                local: 'Salão dos Cinco Magos • Antigo Egito',
+                oponente: 'Conselho dos Cinco Magos',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-09-cinco-magos.png', artHint: 'Cinco magos/sacerdotes reunidos em círculo místico no templo', text: 'De volta ao Egito, os cinco mestres da magia ancestral se reúnem para testar quem ousa avançar rumo ao trono.' },
+                    { speaker: 'Conselho dos Cinco Magos', role: 'rival', sceneBg: '../imagens/historia/cena-09-cinco-magos.png', artHint: 'Mestres mágicos erguendo seus cajados e cartas rituais', text: 'A magia antiga exige sabedoria e coragem. Enfrente nossa provação se busca o coração do reino!' }
+                ],
+                postDuel: [
+                    { speaker: 'Conselho dos Cinco Magos', role: 'rival', sceneBg: '../imagens/historia/cena-09-cinco-magos.png', artHint: 'Os cinco magos abrindo passagem após o duelo', text: 'Você superou o conselho mágico. O caminho até Seto e o Faraó está aberto.' }
+                ]
+            },
+            {
+                id: 'cap_08',
+                numero: 8,
+                ato: 'ATO III — OS 5 MAGOS & SETO',
+                titulo: 'Duelo de Rivalidade com Seto',
+                local: 'Arena de Pedra • Antigo Egito',
+                oponente: 'Seto',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-10-duelo-seto.png', artHint: 'Arena egípcia iluminada com Seto em posição de duelo', text: 'Diante da arena sagrada, Seto aguarda com um olhar que mistura rivalidade e determinação.' },
+                    { speaker: 'Seto', role: 'rival', sceneBg: '../imagens/historia/cena-10-duelo-seto.png', artHint: 'Seto preparando sua jogada decisiva na arena', text: 'Desta vez não há espaço para meio-termo. Vamos ver de verdade quem merece chegar ao Faraó!' }
+                ],
+                postDuel: [
+                    { speaker: 'Seto', role: 'rival', sceneBg: '../imagens/historia/cena-10-duelo-seto.png', artHint: 'Seto reconhecendo a vitória do jogador após o duelo', text: 'Hmph... você realmente evoluiu. Vá em frente, o Faraó espera.' }
+                ]
+            },
+            {
+                id: 'cap_09',
+                numero: 9,
+                ato: 'ATO IV — FARAÓ & CHEFE FINAL',
+                titulo: 'O Trono do Faraó',
+                local: 'Salão do Faraó • Templo Real',
+                oponente: 'Faraó',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-11-trono-farao.png', artHint: 'Salão dourado monumental com o trono real do Faraó', text: 'No salão dourado do templo, o Faraó aguarda em postura solene para a prova suprema antes do confronto final.' },
+                    { speaker: 'Faraó', role: 'rival', sceneBg: '../imagens/historia/cena-11-trono-farao.png', artHint: 'Faraó diante do trono dourado iniciando o duelo real', text: 'Você atravessou provações antigas com coragem. Empunhe suas cartas e mostre o espírito de um verdadeiro duelista!' }
+                ],
+                postDuel: [
+                    { speaker: 'Faraó', role: 'rival', sceneBg: '../imagens/historia/cena-11-trono-farao.png', artHint: 'Faraó saudando o vencedor após o duelo real', text: 'Um duelo memorável... agora você está pronto para enfrentar a ameaça final nas sombras.' }
+                ]
+            },
+            {
+                id: 'cap_10',
+                numero: 10,
+                ato: 'ATO IV — FARAÓ & CHEFE FINAL',
+                titulo: 'A Batalha Final Contra o Senhor das Trevas',
+                local: 'Altar das Sombras • Santuário Final',
+                oponente: 'Nitemare (Heishin — Chefe Final)',
+                preDuel: [
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'Altar sombrio com raios roxos e dourados onde aguarda o chefe final', text: 'Nas profundezas do santuário, a sombra suprema se ergue para decidir o destino de todas as memórias e relíquias.' },
+                    { speaker: 'Nitemare (Chefe Final)', role: 'rival', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'Chefe final em pose imponente diante do altar das trevas', text: 'Todas as suas vitórias até aqui culminam neste instante. Nenhuma carta sua escapará do meu domínio!' },
+                    { speaker: 'Caçador Raro', role: 'player', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'O jogador encarando o chefe final no altar decisivo', text: 'Chegamos até aqui juntos, carta por carta. Este é o duelo definitivo!' }
+                ],
+                postDuel: [
+                    { speaker: 'Nitemare (Chefe Final)', role: 'rival', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'As sombras se dissipando após a derrota do chefe final', text: 'Impossível... a luz do seu Deck rompeu até a última sombra...' },
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-13-amanhecer-lenda.png', artHint: 'Amanhecer dourado sobre o templo egípcio encerrando a saga', text: 'Fim da jornada! Você derrotou o chefe final e concluiu toda a história do Forbidden Memories no YGO Rare Hunter.' }
+                ]
+            }
+        ];
+
+        // ===================================================================
+        // BLOCO 2: SESSÃO, PROGRESSO DA HISTÓRIA, BAÚ E BANCO DE CARTAS
+        // ===================================================================
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let masterCardsMap = new Map();
+        let activeActFilter = 'ALL';
+        let storyState = {
+            completedIds: [],
+            currentChapterId: STORY_CHAPTERS_CONFIG[0].id,
+            sceneMode: 'preDuel',
+            dialogueIndex: 0,
+            unlockAllPreview: false
+        };
+
+        function getAccountStorageKey() {
+            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+        }
+
+        function readAccountData() {
+            try {
+                const raw = localStorage.getItem(getAccountStorageKey());
+                return raw ? JSON.parse(raw) : { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+            } catch {
+                return { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+            }
+        }
+
+        function getActivePlayerDeckCards() {
+            const acc = readAccountData();
+            const decks = Array.isArray(acc.decks) ? acc.decks : [];
+            const chosen = decks.find(d => d.id === acc.activeDeckId)
+                || decks.find(d => d.id === acc.selectedDeckId)
+                || decks[0]
+                || null;
+
+            if (chosen && Array.isArray(chosen.cards) && chosen.cards.length > 0) {
+                return {
+                    id: chosen.id || 'story-deck',
+                    name: chosen.name || 'Deck Ativo',
+                    cards: chosen.cards.slice()
+                };
+            }
+
+            const chestEntries = Object.entries(acc.chest || {});
+            const fromChest = [];
+            for (const [cid, qty] of chestEntries) {
+                const count = Math.min(Number(qty) || 0, 3);
+                for (let i = 0; i < count && fromChest.length < 40; i++) {
+                    fromChest.push(Number(cid));
+                }
+            }
+            if (fromChest.length >= 10) {
+                return { id: 'chest-deck', name: 'Deck do Baú', cards: fromChest };
+            }
+
+            return {
+                id: 'starter-deck',
+                name: 'Deck Inicial da História',
+                cards: [17, 21, 14, 58, 29, 227, 22, 42, 74, 134, 197, 11, 3, 1, 380]
+            };
+        }
+
+        function loadSessionAndStoryState() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+
+            if (typeof currentUser.starChips !== 'number') currentUser.starChips = 500;
+            if (typeof currentUser.score !== 'number') currentUser.score = 9999;
+
+            const acc = readAccountData();
+            if (acc.story && Array.isArray(acc.story.completedIds)) {
+                storyState.completedIds = acc.story.completedIds;
+            }
+
+            if (!STORY_CHAPTERS_CONFIG.some(c => c.id === storyState.currentChapterId)) {
+                storyState.currentChapterId = STORY_CHAPTERS_CONFIG[0].id;
+            }
+
+            refreshPlayerHeader();
+        }
+
+        function persistStoryState() {
+            try {
+                const key = getAccountStorageKey();
+                const acc = readAccountData();
+                acc.story = {
+                    completedIds: storyState.completedIds,
+                    lastUpdated: new Date().toISOString()
+                };
+                localStorage.setItem(key, JSON.stringify(acc));
+            } catch (e) {}
+        }
+
+        function refreshPlayerHeader() {
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 0).toLocaleString('pt-BR');
+            document.getElementById('story-progress-badge').textContent =
+                `${storyState.completedIds.length}/${STORY_CHAPTERS_CONFIG.length}`;
+        }
+
+        function savePlayerCurrency() {
+            try {
+                const payload = JSON.stringify(currentUser);
+                sessionStorage.setItem(STORAGE_SESSION_KEY, payload);
+                if (localStorage.getItem(STORAGE_SESSION_KEY)) {
+                    localStorage.setItem(STORAGE_SESSION_KEY, payload);
+                }
+            } catch (e) {}
+            refreshPlayerHeader();
+        }
+
+        function addCardToPlayerChest(cardId, qty = 1) {
+            const key = getAccountStorageKey();
+            try {
+                const acc = readAccountData();
+                acc.chest = acc.chest || {};
+                acc.chest[cardId] = (acc.chest[cardId] || 0) + qty;
+                localStorage.setItem(key, JSON.stringify(acc));
+            } catch (e) {}
+        }
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('YgoRareHunterDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('masterData')) db.createObjectStore('masterData');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadMasterCards() {
+            let cardsArray = null;
+            try {
+                const resp = await fetch('../basededados/cartamestre.json');
+                if (resp.ok) cardsArray = await resp.json();
+            } catch (e) {}
+
+            if (!cardsArray) {
+                try {
+                    const db = await openCardsIDB();
+                    cardsArray = await new Promise((resolve) => {
+                        const tx = db.transaction('masterData', 'readonly');
+                        const req = tx.objectStore('masterData').get('cartamestre');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {}
+            }
+
+            if (Array.isArray(cardsArray)) {
+                cardsArray.forEach(c => masterCardsMap.set(c.Id, c));
+            }
+        }
+
+        function getCardInfo(cardId) {
+            return masterCardsMap.get(Number(cardId)) || {
+                Id: Number(cardId),
+                Name: `Carta #${cardId}`,
+                Attack: 0,
+                Defense: 0,
+                Stars: 25,
+                CardCode: 0
+            };
+        }
+
+        function getCardImageUrl(card) {
+            return `../imagens/cartas/${card.Id}.png`;
+        }
+
+        function handleCardFallback(imgEl, cardId, cardCode) {
+            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            if (step === 0) {
+                imgEl.dataset.fallbackStep = '1';
+                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
+            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
+                imgEl.dataset.fallbackStep = '2';
+                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
+            } else {
+                imgEl.classList.add('hidden');
+            }
+        }
+
+        // ===================================================================
+        // BLOCO 3: CONTROLE DE CAPÍTULOS, DIÁLOGOS, DUELO E RECOMPENSAS
+        // ===================================================================
+        function getChapterById(chapterId) {
+            return STORY_CHAPTERS_CONFIG.find(c => c.id === chapterId) || STORY_CHAPTERS_CONFIG[0];
+        }
+
+        function isChapterUnlocked(chapter) {
+            if (storyState.unlockAllPreview) return true;
+            if (chapter.numero === 1) return true;
+            const prevChapter = STORY_CHAPTERS_CONFIG.find(c => c.numero === chapter.numero - 1);
+            return prevChapter ? storyState.completedIds.includes(prevChapter.id) : false;
+        }
+
+        function isChapterCompleted(chapterId) {
+            return storyState.completedIds.includes(chapterId);
+        }
+
+        function setActFilter(actKey) {
+            activeActFilter = actKey;
+            const allKeys = [
+                'ALL',
+                'ATO I — EGITO ANTIGO',
+                'ATO II — PORTAL & PRESENTE',
+                'ATO III — OS 5 MAGOS & SETO',
+                'ATO IV — FARAÓ & CHEFE FINAL'
+            ];
+            allKeys.forEach(k => {
+                const btn = document.getElementById(`filter-act-${k}`);
+                if (!btn) return;
+                if (k === actKey) {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-semibold transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition';
+                }
+            });
+            renderChaptersGrid();
+        }
+
+        function switchSceneMode(mode) {
+            if (mode !== 'preDuel' && mode !== 'postDuel') return;
+            storyState.sceneMode = mode;
+            storyState.dialogueIndex = 0;
+            renderDialogueBox();
+            updateSceneModeButtons();
+        }
+
+        function updateSceneModeButtons() {
+            const preBtn = document.getElementById('btn-mode-pre');
+            const postBtn = document.getElementById('btn-mode-post');
+            if (storyState.sceneMode === 'preDuel') {
+                preBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-[11px] font-semibold text-gold-300 transition';
+                postBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition';
+            } else {
+                postBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-[11px] font-semibold text-gold-300 transition';
+                preBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition';
+            }
+        }
+
+        function selectChapter(chapterId) {
+            const chapter = getChapterById(chapterId);
+            if (!isChapterUnlocked(chapter)) {
+                showFeedback('error', `Conclua o capítulo anterior para desbloquear "${chapter.titulo}".`);
+                return;
+            }
+            storyState.currentChapterId = chapter.id;
+            storyState.sceneMode = isChapterCompleted(chapter.id) ? 'postDuel' : 'preDuel';
+            storyState.dialogueIndex = 0;
+            renderAllStoryUI();
+        }
+
+        function replayCurrentScene() {
+            storyState.dialogueIndex = 0;
+            renderDialogueBox();
+        }
+
+        function getActiveDialogues(chapter) {
+            const list = chapter[storyState.sceneMode];
+            if (Array.isArray(list) && list.length > 0) return list;
+            return chapter.preDuel || [];
+        }
+
+        function handleDialogueBoxClick() {
+            advanceDialogue();
+        }
+
+        function advanceDialogue() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const lines = getActiveDialogues(chapter);
+            if (storyState.dialogueIndex < lines.length - 1) {
+                storyState.dialogueIndex += 1;
+                renderDialogueBox();
+            } else if (storyState.sceneMode === 'preDuel') {
+                showFeedback('info', `Cena concluída! Clique em "Iniciar Duelo" para enfrentar ${chapter.oponente}.`);
+            } else {
+                const nextChapter = STORY_CHAPTERS_CONFIG.find(c => c.numero === chapter.numero + 1);
+                if (nextChapter && isChapterUnlocked(nextChapter)) {
+                    selectChapter(nextChapter.id);
+                } else {
+                    showFeedback('success', `Você concluiu as cenas de "${chapter.titulo}".`);
+                }
+            }
+        }
+
+        function skipToDuelReady() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const lines = getActiveDialogues(chapter);
+            storyState.dialogueIndex = Math.max(0, lines.length - 1);
+            renderDialogueBox();
+        }
+
+        function buildOpponentDeckForChapter(chapter, drops) {
+            const poolIds = [
+                ...(drops.recompensaCartas || []),
+                ...((drops.dropPool || []).map(d => d.cardId)),
+                drops.cartaDestaqueId
+            ].map(Number).filter(Boolean);
+
+            const uniquePool = poolIds.length > 0 ? poolIds : [17, 21, 14];
+            return Array.from({ length: 30 }, (_, i) => uniquePool[i % uniquePool.length]);
+        }
+
+        function startChapterDuel() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const playerDeck = getActivePlayerDeckCards();
+            const enemyDeck = buildOpponentDeckForChapter(chapter, drops);
+
+            const storyContext = {
+                chapterId: chapter.id,
+                chapterNumber: chapter.numero,
+                duelistaId: drops.duelistaId,
+                opponentName: chapter.oponente,
+                rewardStars: drops.recompensaStars,
+                rewardCards: drops.recompensaCartas,
+                dropPool: drops.dropPool || []
+            };
+
+            const matchPayload = {
+                mode: 'story',
+                chapterId: chapter.id,
+                chapterNumber: chapter.numero,
+                playerDeck,
+                opponent: {
+                    id: drops.duelistaId,
+                    nome: chapter.oponente,
+                    tier: Math.max(1, Math.min(10, chapter.numero)),
+                    deck: enemyDeck,
+                    dropPool: drops.dropPool || [],
+                    rewardStars: drops.recompensaStars,
+                    rewardCards: drops.recompensaCartas || []
+                }
+            };
+
+            try {
+                sessionStorage.setItem(STORY_CONTEXT_KEY, JSON.stringify(storyContext));
+                sessionStorage.setItem(CURRENT_MATCH_KEY, JSON.stringify(matchPayload));
+                localStorage.setItem(CURRENT_MATCH_KEY, JSON.stringify(matchPayload));
+            } catch (e) {}
+
+            const duelUrl = `./duelo.html?storyChapter=${encodeURIComponent(chapter.id)}&duelist=${encodeURIComponent(drops.duelistaId)}`;
+            showFeedback('info', `Preparando duelo contra ${chapter.oponente} (${chapter.titulo})...`);
+            setTimeout(() => {
+                window.location.href = duelUrl;
+            }, 300);
+        }
+
+        function applyChapterVictoryRewards(chapterId, showBanner = true) {
+            const chapter = getChapterById(chapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const firstTime = !isChapterCompleted(chapter.id);
+            const rolledDrop = rollDropPool(drops.dropPool || []);
+
+            if (firstTime) {
+                storyState.completedIds.push(chapter.id);
+                currentUser.starChips = (currentUser.starChips ?? 0) + (drops.recompensaStars || 0);
+                currentUser.score = (currentUser.score ?? 9999) + 200;
+                (drops.recompensaCartas || []).forEach(cid => addCardToPlayerChest(cid, 1));
+                if (rolledDrop?.cardId) {
+                    addCardToPlayerChest(rolledDrop.cardId, rolledDrop.qtd || 1);
+                }
+                savePlayerCurrency();
+                persistStoryState();
+            }
+
+            storyState.currentChapterId = chapter.id;
+            storyState.sceneMode = 'postDuel';
+            storyState.dialogueIndex = 0;
+            renderAllStoryUI();
+
+            if (showBanner) {
+                const cardNames = (drops.recompensaCartas || []).map(id => getCardInfo(id).Name).join(', ');
+                const dropText = rolledDrop?.cardId
+                    ? ` • Drop sorteado: ${getCardInfo(rolledDrop.cardId).Name}`
+                    : '';
+                if (firstTime) {
+                    showFeedback(
+                        'success',
+                        `Vitória em "${chapter.titulo}"! Você ganhou +${drops.recompensaStars} ★ e enviou para o Baú: ${cardNames || 'nenhuma carta'}${dropText}.`
+                    );
+                } else {
+                    showFeedback('info', `"${chapter.titulo}" já estava concluído. Exibindo cena pós-duelo.`);
+                }
+            }
+        }
+
+        function completeCurrentChapterDemo() {
+            applyChapterVictoryRewards(storyState.currentChapterId, true);
+        }
+
+        function checkReturnedStoryDuelResult() {
+            const params = new URLSearchParams(window.location.search);
+            const chapterParam = params.get('storyChapter');
+            const resultParam = params.get('result');
+
+            let ctx = null;
+            try {
+                const rawCtx = sessionStorage.getItem(STORY_CONTEXT_KEY);
+                if (rawCtx) ctx = JSON.parse(rawCtx);
+            } catch {}
+
+            const targetChapterId = chapterParam || ctx?.chapterId;
+            if (targetChapterId && STORY_CHAPTERS_CONFIG.some(c => c.id === targetChapterId)) {
+                storyState.currentChapterId = targetChapterId;
+                if (resultParam === 'win' || resultParam === 'victory') {
+                    applyChapterVictoryRewards(targetChapterId, true);
+                } else if (resultParam === 'loss' || resultParam === 'defeat') {
+                    renderAllStoryUI();
+                    showFeedback('error', `Você foi derrotado em "${getChapterById(targetChapterId).titulo}". Prepare seu Deck e tente novamente!`);
+                }
+            }
+
+            try {
+                sessionStorage.removeItem(STORY_CONTEXT_KEY);
+            } catch {}
+        }
+
+        function toggleUnlockAllPreview() {
+            storyState.unlockAllPreview = !storyState.unlockAllPreview;
+            document.getElementById('unlock-mode-label').textContent =
+                `Modo Teste: ${storyState.unlockAllPreview ? 'ON' : 'OFF'}`;
+            renderChaptersGrid();
+            showFeedback(
+                'info',
+                storyState.unlockAllPreview
+                    ? 'Modo Teste ativado: todos os 10 capítulos até o chefe final liberados para inspeção.'
+                    : 'Modo Teste desativado: progressão padrão restaurada.'
+            );
+        }
+
+        // ===================================================================
+        // BLOCO 4: RENDERIZAÇÃO DA CENA, RECOMPENSAS E GRADE DE CAPÍTULOS
+        // ===================================================================
+        function handleStageBgLoad(imgEl) {
+            if (imgEl.naturalWidth > 0) {
+                imgEl.classList.remove('hidden');
+                document.getElementById('scene-art-placeholder').classList.add('hidden');
+            }
+        }
+
+        function handleStageBgFallback(imgEl) {
+            imgEl.classList.add('hidden');
+            document.getElementById('scene-art-placeholder').classList.remove('hidden');
+        }
+
+        function renderDialogueBox() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const lines = getActiveDialogues(chapter);
+            const line = lines[storyState.dialogueIndex] || lines[0];
+
+            document.getElementById('scene-chapter-tag').textContent =
+                `Capítulo ${String(chapter.numero).padStart(2, '0')} • ${chapter.ato} • ${storyState.sceneMode === 'postDuel' ? 'Pós-Duelo' : 'Pré-Duelo'}`;
+            document.getElementById('scene-chapter-title').textContent = chapter.titulo;
+            document.getElementById('scene-location-line').textContent =
+                `Local: ${chapter.local} • Oponente: ${chapter.oponente}`;
+
+            document.getElementById('scene-phase-pill').textContent =
+                chapter.numero === 10 ? 'Clímax Final • Chefe Final' : 'Cena em Português';
+
+            document.getElementById('speaker-name').textContent = line.speaker;
+            document.getElementById('dialogue-counter').textContent =
+                `Fala ${storyState.dialogueIndex + 1}/${lines.length}`;
+            document.getElementById('dialogue-text').textContent = line.text;
+
+            const bgImg = document.getElementById('scene-bg-img');
+            document.getElementById('scene-art-hint').innerHTML =
+                `Imagem esperada: <code class="text-gold-300">${line.sceneBg || '../imagens/historia/cena-01-sacerdote-reliquia.png'}</code>`;
+            document.getElementById('scene-art-subhint').textContent =
+                line.artHint || 'Quando você salvar a imagem nesse caminho, ela aparece aqui automaticamente.';
+
+            const targetSrc = line.sceneBg || '';
+            if (!targetSrc) {
+                handleStageBgFallback(bgImg);
+            } else {
+                bgImg.src = targetSrc;
+                if (bgImg.complete && bgImg.naturalWidth > 0) {
+                    handleStageBgLoad(bgImg);
+                }
+            }
+
+            const isLastLine = storyState.dialogueIndex >= lines.length - 1;
+            document.getElementById('btn-next-dialogue-label').textContent =
+                isLastLine && storyState.sceneMode === 'preDuel'
+                    ? 'Fim da Cena'
+                    : isLastLine && storyState.sceneMode === 'postDuel'
+                        ? 'Próximo Capítulo'
+                        : 'Avançar Fala';
+
+            updateSceneModeButtons();
+        }
+
+        function renderChapterDetailsAndRewards() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const keyCard = getCardInfo(drops.cartaDestaqueId);
+
+            const keyImg = document.getElementById('chapter-key-card-img');
+            keyImg.classList.remove('hidden');
+            keyImg.dataset.fallbackStep = '0';
+            keyImg.dataset.cardId = keyCard.Id;
+            keyImg.dataset.cardCode = keyCard.CardCode || 0;
+            keyImg.src = getCardImageUrl(keyCard);
+
+            document.getElementById('chapter-key-card-name').textContent =
+                `#${String(keyCard.Id).padStart(3, '0')} ${keyCard.Name}`;
+            document.getElementById('chapter-key-card-stats').textContent =
+                `ATK ${keyCard.Attack ?? 0} / DEF ${keyCard.Defense ?? 0}`;
+
+            document.getElementById('reward-stars-badge').textContent = `+${drops.recompensaStars} ★`;
+
+            const rewardCardItems = (drops.recompensaCartas || []).map(cid => {
+                const c = getCardInfo(cid);
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[11px] text-slate-200 mr-1 mb-1">#${String(c.Id).padStart(3, '0')} ${c.Name}</span>`;
+            });
+            document.getElementById('reward-cards-list').innerHTML =
+                rewardCardItems.length > 0 ? rewardCardItems.join('') : '<span class="text-slate-500 text-xs">Sem cartas extras</span>';
+
+            const pill = document.getElementById('chapter-status-pill');
+            if (isChapterCompleted(chapter.id)) {
+                pill.textContent = 'Concluído';
+                pill.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-emerald-950/70 text-emerald-300 border-emerald-500/40 shrink-0';
+            } else {
+                pill.textContent = 'Em Andamento';
+                pill.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-amber-950/70 text-amber-300 border-amber-500/40 shrink-0';
+            }
+        }
+
+        function renderChaptersGrid() {
+            const grid = document.getElementById('chapters-grid');
+            const filtered = activeActFilter === 'ALL'
+                ? STORY_CHAPTERS_CONFIG
+                : STORY_CHAPTERS_CONFIG.filter(c => c.ato === activeActFilter);
+
+            grid.innerHTML = filtered.map(chapter => {
+                const drops = getChapterDropsConfig(chapter.id);
+                const unlocked = isChapterUnlocked(chapter);
+                const completed = isChapterCompleted(chapter.id);
+                const isSelected = chapter.id === storyState.currentChapterId;
+                const keyCard = getCardInfo(drops.cartaDestaqueId);
+                const isFinalBoss = chapter.numero === STORY_CHAPTERS_CONFIG.length;
+
+                let statusBadge = '';
+                if (completed) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-950/80 text-emerald-400 border border-emerald-500/30">Concluído</span>`;
+                } else if (isFinalBoss && unlocked) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-950/80 text-red-300 border border-red-500/40">Chefe Final</span>`;
+                } else if (unlocked) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-950/80 text-amber-300 border border-amber-500/30">Disponível</span>`;
+                } else {
+                    statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-900 text-slate-500 border border-slate-800"><i class="fa-solid fa-lock mr-1"></i>Bloqueado</span>`;
+                }
+
+                const borderClass = isSelected
+                    ? 'border-gold-500/70 ring-1 ring-gold-500/30'
+                    : unlocked
+                        ? 'border-slate-800 hover:border-gold-500/40'
+                        : 'border-slate-800/60 opacity-65';
+
+                return `
+                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between transition animate-fade ${borderClass}">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="font-mono text-[11px] font-bold text-gold-400">
+                                    CAPÍTULO ${String(chapter.numero).padStart(2, '0')}
+                                </span>
+                                ${statusBadge}
+                            </div>
+
+                            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-0.5">${chapter.ato}</span>
+                            <h4 class="font-display font-bold text-base text-slate-100">${chapter.titulo}</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">
+                                <i class="fa-solid fa-location-dot text-slate-500 mr-1"></i>${chapter.local}
+                            </p>
+                            <p class="text-[11px] text-slate-300 mt-1">
+                                <i class="fa-solid fa-user-ninja text-gold-400/80 mr-1"></i>Oponente: <strong>${chapter.oponente}</strong>
+                            </p>
+
+                            <div class="mt-3 bg-obsidian-950/85 border border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+                                <span class="text-slate-400 truncate">Destaque: <strong class="text-slate-200">${keyCard.Name}</strong></span>
+                                <span class="font-mono font-bold text-amber-400 shrink-0 ml-2">+${drops.recompensaStars} ★</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                            <button onclick="selectChapter('${chapter.id}')" ${!unlocked ? 'disabled' : ''}
+                                class="flex-1 py-2 px-3 rounded-xl text-xs font-bold uppercase transition ${
+                                    !unlocked
+                                        ? 'bg-obsidian-950 text-slate-600 border border-slate-800 cursor-not-allowed'
+                                        : isSelected
+                                            ? 'btn-gold text-obsidian-950'
+                                            : 'bg-obsidian-800 hover:bg-obsidian-700 text-slate-100 border border-slate-700'
+                                }">
+                                <i class="fa-solid fa-comments mr-1"></i>
+                                ${isSelected ? 'Em Cena' : 'Ver Cenas'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderAllStoryUI() {
+            refreshPlayerHeader();
+            renderDialogueBox();
+            renderChapterDetailsAndRewards();
+            renderChaptersGrid();
+        }
+
+        // ===================================================================
+        // FEEDBACK, SIDEBAR E LOGOUT
+        // ===================================================================
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (async function bootstrapStory() {
+            loadSessionAndStoryState();
+            await loadMasterCards();
+            renderAllStoryUI();
+            checkReturnedStoryDuelResult();
+        })();
+    </script>
+</body>
+</html>
