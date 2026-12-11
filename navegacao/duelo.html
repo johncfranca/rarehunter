@@ -1586,6 +1586,7 @@
       const outcome = engine.resolveFusionSelection(orderedEntries);
       if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
 
+      const removedByIndex = new Map();
       const consumedIndices = outcome.consumedEntries
         .filter((entry) => Number.isInteger(entry.idx))
         .map((entry) => entry.idx)
@@ -1593,7 +1594,14 @@
 
       for (const idx of consumedIndices) {
         const removed = state.hand.splice(idx, 1)[0];
+        if (removed) removedByIndex.set(idx, removed);
+      }
+      for (const entry of outcome.consumedEntries) {
+        const removed = removedByIndex.get(entry.idx);
         if (removed) pushCardToPlayerGy(removed);
+      }
+      for (const generatedCard of (outcome.generatedDiscardCards || [])) {
+        pushCardToPlayerGy(generatedCard);
       }
 
       clearFusionSelection();
