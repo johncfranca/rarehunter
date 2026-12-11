@@ -281,7 +281,37 @@
       text-align: center;
     }
     .slot.pile-slot { max-width: 68px; border: 1px solid var(--border-gold); background: radial-gradient(circle at 50% 45%, rgba(226, 185, 76, 0.16), rgba(10, 14, 23, 0.92) 78%); overflow: hidden; }
-    .slot.pile-slot.has-gy-cards { border-color: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.35); }
+    .slot.pile-slot.grave-slot {
+      border-color: rgba(116, 126, 145, .72);
+      background:
+        radial-gradient(ellipse at 50% 72%, rgba(83, 91, 108, .2), transparent 55%),
+        linear-gradient(155deg, #171b24 0%, #080b12 72%, #030509 100%);
+      box-shadow: inset 0 0 18px rgba(0,0,0,.9), 0 3px 10px rgba(0,0,0,.45);
+    }
+    .grave-slot::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(143, 151, 166, .16);
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .grave-icon {
+      position: absolute;
+      left: 50%;
+      top: 43%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(1.25rem, 5vw, 2rem);
+      line-height: 1;
+      opacity: .72;
+      filter: grayscale(1) brightness(.75) drop-shadow(0 3px 4px #000);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .grave-slot.has-gy-cards .grave-icon { opacity: 0; }
+    .grave-slot .pile-sub { font-size: .39rem; letter-spacing: .025em; color: #aeb6c5; }
+    .slot.pile-slot.has-gy-cards { border-color: #667386; box-shadow: inset 0 0 14px rgba(0,0,0,.8), 0 0 7px rgba(91,105,126,.2); }
     .slot:hover { border-color: var(--gold); background: rgba(20, 28, 44, 0.8); }
     .slot.drag-over, .slot.valid-drop { border-color: var(--gold); background: rgba(226, 185, 76, 0.22); box-shadow: 0 0 0 1.5px var(--gold); }
     .slot.attacker-selected { border-color: #4ea8ff; box-shadow: 0 0 0 2px #4ea8ff; }
@@ -896,12 +926,12 @@
 
       <div class="owner-piles-col">
         <div class="pile-group">
-          <div class="slot pile-slot" id="enemyGySlot" data-zone="enemy-gy"><span class="pile-count" id="enemyGyCount">0</span><span class="pile-sub">GY</span></div>
+          <div class="slot pile-slot grave-slot" id="enemyGySlot" data-zone="enemy-gy"><span class="grave-icon" aria-hidden="true">🪦</span><span class="pile-count" id="enemyGyCount">0</span><span class="pile-sub">CEMITÉRIO</span></div>
           <div class="slot pile-slot" data-zone="enemy-deck"><span class="pile-count" id="enemyDeckCount">30</span><span class="pile-sub">DECK</span></div>
         </div>
         <div class="field-divider"></div>
         <div class="pile-group">
-          <div class="slot pile-slot" id="playerGySlot" data-zone="player-gy"><span class="pile-count" id="playerGyCount">0</span><span class="pile-sub">GY</span></div>
+          <div class="slot pile-slot grave-slot" id="playerGySlot" data-zone="player-gy"><span class="grave-icon" aria-hidden="true">🪦</span><span class="pile-count" id="playerGyCount">0</span><span class="pile-sub">CEMITÉRIO</span></div>
           <div class="slot pile-slot" id="playerDeckSlot" data-zone="player-deck"><span class="pile-count" id="playerDeckCount">0</span><span class="pile-sub">DECK</span></div>
         </div>
       </div>
@@ -1618,18 +1648,32 @@
 
       await new Promise((resolve) => requestAnimationFrame(resolve));
       tocarSfx("fusionStep");
+      // Etapa 1: as cartas saem da mão e sobem para a área de fusão.
       nodes.forEach((node, index) => {
+        const spread = (index - (nodes.length - 1) / 2) * 24;
+        node.style.transition = "left 720ms cubic-bezier(.22,.72,.2,1), top 720ms cubic-bezier(.22,.72,.2,1), transform 720ms ease, opacity 720ms ease";
+        node.style.left = `${dest.x + spread}px`;
+        node.style.top = `${dest.y - 48}px`;
+        node.style.transform = `translate(-50%, -50%) scale(.92) rotate(${index % 2 ? 5 : -5}deg)`;
+      });
+      await esperar(760);
+
+      // Etapa 2: pausa curta e convergência gradual dos materiais.
+      await esperar(320);
+      tocarSfx("fusionStep");
+      nodes.forEach((node, index) => {
+        node.style.transition = "left 1050ms cubic-bezier(.55,.05,.35,1), top 1050ms cubic-bezier(.55,.05,.35,1), transform 1050ms ease-in, opacity 1050ms ease-in";
         node.style.left = `${dest.x}px`;
         node.style.top = `${dest.y}px`;
-        node.style.opacity = "0.18";
-        node.style.transform = `translate(-50%, -50%) scale(.28) rotate(${index % 2 ? 10 : -10}deg)`;
+        node.style.opacity = ".08";
+        node.style.transform = `translate(-50%, -50%) scale(.18) rotate(${index % 2 ? 28 : -28}deg)`;
       });
+      await esperar(1080);
 
-      await esperar(520);
       nodes.forEach((node) => node.remove());
       tocarSfx("fusionFlash");
       el.fmBrilho.classList.add("ativo");
-      await esperar(260);
+      await esperar(520);
 
       if (resultCard) {
         const nova = criarCartaFm(resultCard, dest.x, dest.y, "resultado");
@@ -1661,12 +1705,19 @@
 
       tocarSfx("click");
       await new Promise((resolve) => requestAnimationFrame(resolve));
+      // Pequena pausa para a carta destacar-se da mão antes de viajar.
+      node.style.transition = "left 180ms ease, top 180ms ease, transform 180ms ease";
+      node.style.transform = "translate(-50%, -50%) scale(1.08) rotate(-3deg)";
+      await esperar(220);
+
+      // Trajeto lento e contínuo até o cemitério; desaparece apenas ao chegar.
+      node.style.transition = "left 980ms cubic-bezier(.2,.68,.25,1), top 980ms cubic-bezier(.2,.68,.25,1), transform 980ms ease, opacity 260ms ease 720ms";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
-      node.style.opacity = "0";
-      node.style.transform = "translate(-50%, -50%) scale(.42) rotate(-12deg)";
+      node.style.transform = "translate(-50%, -50%) scale(.72) rotate(8deg)";
+      node.style.opacity = ".12";
 
-      await esperar(520);
+      await esperar(1040);
       limparCamadaFm();
     }
 
