@@ -1551,15 +1551,17 @@
 
       const start = sourcePoint || getDefaultHandCenter();
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-      const node = criarCartaFm(card, start.x, start.y, "resultado");
+      const node = criarCartaFm(card, start.x, start.y, "selecionada");
 
       tocarSfx("summon");
       await new Promise((resolve) => requestAnimationFrame(resolve));
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
-      node.classList.add("revelada");
 
-      await esperar(620);
+      await esperar(520);
+      node.classList.remove("selecionada");
+      node.style.transform = "translate(-50%, -50%) scale(1.08)";
+      await esperar(220);
       limparCamadaFm();
     }
 
