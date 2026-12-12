@@ -1285,7 +1285,7 @@
             if (chestEntries.length === 0) {
                 chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no baú com esse filtro.</p>';
             } else {
-                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty }) => {
+                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty }) => {
                     const isSpell = card.Type >= 20;
                     const disabledClass = availQty <= 0 ? 'opacity-45 cursor-not-allowed' : 'hover:border-blue-500/50 cursor-pointer';
                     return `
