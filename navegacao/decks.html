@@ -918,10 +918,24 @@
 
         async function loadMasterCards() {
             let cardsArray = null;
-            try {
-                const resp = await fetch('../basededados/cartamestre.json');
-                if (resp.ok) cardsArray = await resp.json();
-            } catch (e) {}
+            const pathParts = location.pathname.split('/').filter(Boolean);
+            const candidates = ['../basededados/cartamestre.json', '/basededados/cartamestre.json'];
+            if (pathParts.length > 1 && pathParts[1] === 'navegacao') {
+                candidates.push('/' + pathParts[0] + '/basededados/cartamestre.json');
+            }
+
+            for (const path of [...new Set(candidates)]) {
+                try {
+                    const resp = await fetch(path, { cache: 'no-store' });
+                    if (!resp.ok) continue;
+                    const data = await resp.json();
+                    const parsed = Array.isArray(data) ? data : data?.cards;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        cardsArray = parsed;
+                        break;
+                    }
+                } catch (e) {}
+            }
 
             if (!cardsArray) {
                 try {
@@ -932,17 +946,26 @@
                         req.onsuccess = () => resolve(req.result || null);
                         req.onerror = () => resolve(null);
                     });
+                    if (!Array.isArray(cardsArray) && Array.isArray(cardsArray?.cards)) {
+                        cardsArray = cardsArray.cards;
+                    }
                 } catch (e) {}
             }
 
             if (Array.isArray(cardsArray)) {
                 cardsArray.forEach(c => {
-                    masterCardsMap.set(Number(c.Id), {
+                    const id = Number(c.Id);
+                    if (!Number.isFinite(id) || id <= 0) return;
+                    masterCardsMap.set(id, {
                         ...c,
-                        Id: Number(c.Id),
+                        Id: id,
                         TypeLabel: CARD_TYPES[c.Type] || 'Outro'
                     });
                 });
+            }
+
+            if (masterCardsMap.size === 0) {
+                throw new Error('O banco mestre não foi carregado. Confira o caminho de cartamestre.json.');
             }
         }
 
