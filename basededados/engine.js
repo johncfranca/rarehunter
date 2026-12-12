@@ -758,7 +758,7 @@
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: fusionResult, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card: fusionResult, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
       } else {
