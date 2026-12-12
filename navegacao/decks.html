@@ -298,14 +298,22 @@
         .deck-card-art img { object-fit:contain; }
         .chest-card-art { width:38px; height:54px; }
         @media (max-width: 639px) {
-            #deck-list { grid-template-columns:repeat(8,minmax(0,1fr)) !important; gap:4px !important; max-height:520px !important; }
-            .ygo-deck-slot { padding:2px !important; border-radius:5px !important; min-width:0; }
+            #deck-list { grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:8px !important; max-height:none !important; }
+            .ygo-deck-slot { padding:3px !important; border-radius:7px !important; min-width:0; }
             .ygo-deck-slot > div:first-child, .ygo-deck-slot > p, .ygo-deck-slot > div:last-child { display:none !important; }
-            .deck-card-art { width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:3px !important; }
+            .deck-card-art { width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:4px !important; }
             .deck-card-art img { width:100%; height:100%; object-fit:contain !important; }
+            .deck-remove-btn { position:absolute; top:2px; right:2px; z-index:3; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(127,29,29,.94); border:1px solid rgba(252,165,165,.8); color:#fff; font-size:10px; box-shadow:0 2px 6px #0009; }
             .chest-card-row { padding:6px !important; gap:8px !important; }
             .chest-card-art { width:34px; height:49px; }
             .chest-card-row .text-xs { font-size:10px; }
+            .chest-action-btn { width:25px; height:25px; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; border:1px solid rgba(148,163,184,.35); background:#111827; font-size:11px; }
+            .chest-action-add { color:#6ee7b7; border-color:rgba(52,211,153,.35); }
+            .chest-action-remove { color:#fca5a5; border-color:rgba(248,113,113,.35); }
+            main { padding:10px 10px 18px !important; }
+            main > section.relic-card { padding:10px !important; gap:8px !important; }
+            main button, main select, main input { min-height:34px; }
+            main .text-xs { line-height:1.25; }
         }
 </style>
 </head>
@@ -1188,68 +1196,28 @@
             if (deck.cards.length === 0) {
                 deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Clique nas cartas da lista do Baú ao lado para montar seu baralho.</p>';
             } else {
-                const groupedDeck = [];
-                const groupMap = new Map();
-                deck.cards.forEach(id => {
-                    if (!groupMap.has(id)) {
-                        const entry = { id, count: 1 };
-                        groupMap.set(id, entry);
-                        groupedDeck.push(entry);
-                    } else {
-                        groupMap.get(id).count += 1;
-                    }
-                });
-
-                deckContainer.innerHTML = groupedDeck.map(({ id, count }) => {
+                deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
                     const card = masterCardsMap.get(id) || { Id: id, Name: `Carta #${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
                     const isSpell = card.Type >= 20;
                     const imgSrc = getPrimaryCardImage(card);
-
                     return `
-                        <div onclick="removeOneCopyFromDeck(${id})"
-                            data-card-id="${card.Id}"
-                            data-qty="${accountData.chest[id] || count}"
-                            title="${card.Name} (${count}x no deck) — Clique para remover 1 cópia • Botão direito ou (i) para detalhes"
-                            class="ygo-deck-slot rounded-lg p-1.5 cursor-pointer flex flex-col justify-between relative group select-none">
-                            
-                            <div class="flex items-center justify-between text-[9px] leading-none mb-1 gap-1">
-                                <span class="font-mono font-bold text-gold-400">#${String(card.Id).padStart(3, '0')}</span>
-                                <div class="flex items-center gap-1">
-                                    <button type="button"
-                                        onclick="event.stopPropagation(); openCardInfoModal(${id});"
-                                        title="Informações da carta"
-                                        class="w-4 h-4 rounded bg-obsidian-950/90 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[9px] font-bold flex items-center justify-center transition">
-                                        i
-                                    </button>
-                                    <span class="px-1.5 py-0.5 rounded font-mono font-extrabold text-[10px] ${count > 1 ? 'bg-gold-500 text-obsidian-950 shadow-xs' : 'bg-obsidian-950/90 text-slate-300 border border-slate-700'} group-hover:bg-red-500 group-hover:text-white transition">
-                                        x${count}
-                                    </span>
-                                </div>
-                            </div>
-
+                        <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
+                            title="${card.Name} — Clique no botão vermelho para remover esta cópia"
+                            class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
+                            <button type="button" class="deck-remove-btn" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id})" aria-label="Remover ${card.Name}" title="Remover do deck">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <button type="button" onclick="openCardInfoModal(${id})" title="Detalhes da carta"
+                                class="absolute left-1 top-1 z-10 w-5 h-5 rounded-full bg-obsidian-950/90 border border-slate-600 text-slate-200 text-[9px] flex items-center justify-center">
+                                <i class="fa-solid fa-info"></i>
+                            </button>
                             <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center">
-                                <img src="${imgSrc}" 
-                                     alt="${card.Name}"
-                                     loading="lazy"
-                                     data-fallback-step="0"
-                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})"
-                                     class="w-full h-full object-contain">
-                                
+                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
+                                    onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
                                     <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
                                     <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
                                 </div>
-                            </div>
-
-                            <p class="text-[10px] font-semibold text-slate-100 truncate mt-1 leading-tight" title="${card.Name}">
-                                ${card.Name}
-                            </p>
-
-                            <div class="mt-1 pt-1 border-t border-slate-800/90 flex items-center justify-between text-[10px] font-mono">
-                                ${isSpell 
-                                    ? '<span class="text-purple-400 font-sans font-semibold w-full text-center">MAGIA / EQUIP</span>'
-                                    : `<span class="text-gold-400 font-bold inline-flex items-center gap-1" title="Ataque"><i class="fa-solid fa-khanda text-[9px]"></i>${card.Attack}</span><span class="text-blue-400 font-bold inline-flex items-center gap-1" title="Defesa"><i class="fa-solid fa-shield-halved text-[9px]"></i>${card.Defense}</span>`
-                                }
                             </div>
                         </div>
                     `;
@@ -1323,12 +1291,12 @@
                                            <span class="text-blue-400 inline-flex items-center gap-1" title="Defesa"><i class="fa-solid fa-shield-halved text-[9px]"></i>${card.Defense}</span>
                                        </span>`
                                 }
-                                <button type="button"
-                                    onclick="event.stopPropagation(); openCardInfoModal(${id});"
-                                    title="Informações da carta"
-                                    class="w-5 h-5 rounded bg-obsidian-900 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">
-                                    i
-                                </button>
+                                <button type="button" onclick="event.stopPropagation(); openCardInfoModal(${id});" title="Detalhes"
+                                    class="chest-action-btn text-slate-300"><i class="fa-solid fa-info"></i></button>
+                                <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id});" title="Remover uma cópia do deck"
+                                    class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
+                                <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id});" title="Adicionar ao deck"
+                                    class="chest-action-btn chest-action-add" ${availQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-plus"></i></button>
                                 <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
                                     ${availQty}/${ownedQty}
                                 </span>
