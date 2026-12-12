@@ -1209,7 +1209,9 @@
     const page = location.pathname.split('/').pop();
     const cfg = routes.find(r => r.file === page);
     if (cfg && cfg.enabled === false) {
-      document.documentElement.innerHTML = '<body style="background:#07090e;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h1 style="font-size:48px;margin:0;color:#475569">404</h1><p>Página não encontrada.</p></div></body>';
+      document.documentElement.innerHTML = '<body style="background:#07090e;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h1 style="font-size:48px;margin:0;color:#475569">404</h1><p>Página não encontrada.</p></div>
+<script src="../basededados/perfil-global.js"></script>
+</body>';
     }
   } catch (e) {}
 })();
