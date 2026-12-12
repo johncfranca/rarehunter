@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rankeada — Rare Hunter TCG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,rgba(14,116,144,.18),transparent 48%),#070b13;color:#e5e7eb;font-family:Inter, sans-serif}
+    .rank-card{background:linear-gradient(145deg,rgba(15,24,39,.97),rgba(8,13,23,.98));border:1px solid rgba(212,175,55,.25);box-shadow:0 22px 60px rgba(0,0,0,.35)}
+  </style>
+</head>
+<body>
+  <main class="min-h-[75vh] flex items-center justify-center px-4 py-10">
+    <section class="rank-card w-full max-w-xl rounded-3xl p-7 sm:p-10 text-center">
+      <div class="mx-auto mb-5 w-20 h-20 rounded-full flex items-center justify-center border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 shadow-lg shadow-cyan-950/40">
+        <i class="fa-solid fa-swords text-3xl"></i>
+      </div>
+      <p class="text-[11px] uppercase tracking-[.28em] text-cyan-300 font-bold mb-2">Rare Hunter PvP</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-amber-200 mb-3">Duelo Rankeado</h1>
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-md mx-auto">
+        Este será o espaço das partidas competitivas do Rare Hunter. A estrutura visual já está preparada para receber o sistema PvP.
+      </p>
+      <div class="mt-7 rounded-2xl border border-slate-700/80 bg-slate-950/60 p-4">
+        <div class="flex items-center justify-center gap-2 text-amber-200 font-semibold text-sm">
+          <i class="fa-solid fa-hammer text-amber-400"></i>
+          Preparando o campo de batalha
+        </div>
+        <p class="text-xs text-slate-500 mt-2">O matchmaking e as partidas online ainda serão implementados.</p>
+      </div>
+      <a href="home.html" class="inline-flex items-center justify-center gap-2 mt-7 rounded-xl border border-slate-600 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-200 hover:border-amber-400/60 hover:text-amber-200 transition">
+        <i class="fa-solid fa-arrow-left"></i> Voltar para Home
+      </a>
+    </section>
+  </main>
+  <script src="../basededados/perfil-global.js"></script>
+</body>
+</html>
