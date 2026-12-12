@@ -339,6 +339,17 @@
     .slot.attacker-selected { border-color: #4ea8ff; box-shadow: 0 0 0 2px #4ea8ff; }
     .slot.attack-target { border-color: #ff5454; box-shadow: 0 0 0 2px #ff5454; }
     .slot.occupied .slot-hint { display: none; }
+    /* A moldura do espaço ocupado acompanha o atributo da carta, sem alterar o layout do campo. */
+    .slot.has-card-accent {
+      border-color: var(--slot-card-accent);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--slot-card-accent) 34%, transparent),
+        0 0 8px color-mix(in srgb, var(--slot-card-accent) 22%, transparent);
+    }
+    .slot.has-card-accent:hover {
+      border-color: var(--slot-card-accent);
+      background: color-mix(in srgb, var(--slot-card-accent) 10%, var(--bg-slot));
+    }
 
     .slot-hint { font-size: 0.54rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
     .pile-count { font-size: 1rem; font-weight: 700; pointer-events: none; }
@@ -2657,6 +2668,21 @@
       });
     }
 
+    function getCardFrameAccent(card) {
+      if (!card || readKind(card) !== "MONSTER") return null;
+      const attribute = parseNum(card.Attribute ?? card.attribute);
+      const accents = {
+        1: "#f5d76e", // LUZ
+        2: "#a78bda", // TREVAS
+        3: "#b88955", // TERRA
+        4: "#54b8e8", // ÁGUA
+        5: "#ef7658", // FOGO
+        6: "#67c9a4", // VENTO
+        7: "#f3c94f"  // DIVINO
+      };
+      return accents[attribute] || null;
+    }
+
     function renderField() {
       const fusionList = getFusionIndices();
       const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
@@ -2670,7 +2696,8 @@
         const z = slot.dataset.zone;
         const hint = slot.querySelector(".slot-hint")?.textContent || "SLOT";
         slot.innerHTML = `<span class="slot-hint">${hint}</span>`;
-        slot.classList.remove("occupied", "attacker-selected", "attack-target", "valid-drop");
+        slot.classList.remove("occupied", "attacker-selected", "attack-target", "valid-drop", "has-card-accent");
+        slot.style.removeProperty("--slot-card-accent");
 
         const item = state.field[z];
         const canPlaceInEmpty = !item &&
@@ -2682,6 +2709,11 @@
         if (!item) return;
 
         const fieldCard = normalizeCard(item.card);
+        const frameAccent = getCardFrameAccent(fieldCard);
+        if (frameAccent) {
+          slot.style.setProperty("--slot-card-accent", frameAccent);
+          slot.classList.add("has-card-accent");
+        }
         slot.classList.add("occupied");
         if (ui.animatingResultZone === z) return;
         if (state.selectedAttackerZone === z) slot.classList.add("attacker-selected");
