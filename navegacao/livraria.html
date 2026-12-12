@@ -306,10 +306,10 @@
         .library-card-art img { width:100%; height:100%; object-fit:contain; display:block; }
         .library-card-fallback { color:#64748b; font-size:1.5rem; }
         @media (max-width: 639px) {
-            #cards-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px !important; }
-            .library-card { padding:6px !important; border-radius:10px !important; }
-            .library-card-art { aspect-ratio:.70 / 1; }
-            .library-card-meta { display:none; }
+            #cards-grid { grid-template-columns:repeat(8,minmax(0,1fr)) !important; gap:4px !important; }
+            .library-card { padding:2px !important; border-radius:5px !important; min-width:0; }
+            .library-card-art { aspect-ratio:.70 / 1; border-radius:3px; border-width:1px; }
+            .library-card-meta { display:none !important; }
         }
 </style>
 </head>
