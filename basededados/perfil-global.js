@@ -35,8 +35,15 @@
     avatar.addEventListener('error', () => { avatar.src = DEFAULT_AVATAR; }, { once: true });
     const nav = document.createElement('nav');
     nav.id = 'rh-bottom-nav';
+    nav.style.display = 'grid';
+    nav.style.visibility = 'visible';
     nav.setAttribute('aria-label', 'Navegação principal');
-    // Padroniza a marca em todas as páginas sem alterar chaves internas de armazenamento.\n    document.title = document.title.replace(/YGO\\s+Rare\\s+Hunter|YGO\\s+RARE\\s+HUNTER|YGO\\s+FM/gi, 'RARE HUNTER TCG');\n    document.querySelectorAll('h1, h2, .brand-title, .site-brand').forEach(el => {\n      const label = (el.textContent || '').trim();\n      if (/^YGO\\s+RARE\\s+HUNTER$/i.test(label) || /^YGO\\s+FM$/i.test(label)) el.textContent = 'RARE HUNTER TCG';\n    });\n    const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
+    // Padroniza a marca em todas as páginas sem alterar chaves internas de armazenamento.
+    document.title = document.title.replace(/YGO\s+Rare\s+Hunter|YGO\s+RARE\s+HUNTER|YGO\s+FM/gi, 'RARE HUNTER TCG');
+    document.querySelectorAll('h1, h2, .brand-title, .site-brand').forEach(el => {
+      const label = (el.textContent || '').trim();
+      if (/^YGO\s+RARE\s+HUNTER$/i.test(label) || /^YGO\s+FM$/i.test(label)) el.textContent = 'RARE HUNTER TCG';
+    });\n    const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
     const navItems = [
       { file: 'home.html', label: 'Home', icon: '⌂' },
       { file: 'decks.html', label: 'Deck', icon: '▤' },
@@ -48,6 +55,7 @@
     const menuLink = nav.querySelector('.rh-nav-menu');
     if (menuLink) menuLink.addEventListener('click', event => { event.preventDefault(); if (typeof window.toggleSidebar === 'function') window.toggleSidebar(); else { const sidebar = document.getElementById('sidebar'); const overlay = document.getElementById('sidebar-overlay'); if (sidebar) sidebar.classList.toggle('-translate-x-full'); if (overlay) overlay.classList.toggle('hidden'); } });
     document.body.appendChild(nav);
+    nav.style.display = 'grid';
     document.body.classList.add('rh-has-bottom-nav');
 
     window.addEventListener('storage', () => location.reload());
