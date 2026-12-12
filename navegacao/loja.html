@@ -921,15 +921,23 @@
         }
 
         function handleCardFallback(imgEl, cardId, cardCode) {
-            const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-            if (step === 0) {
-                imgEl.dataset.fallbackStep = '1';
-                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
-            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
-                imgEl.dataset.fallbackStep = '2';
-                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
+            const step = Number(imgEl.dataset.fallbackStep || '0');
+            const paths = [
+                `../imagens/cartas/${cardId}.jpg`,
+                `../imagens/cartas/${cardId}.jpeg`,
+                `../imagens/cartas/${cardId}.webp`,
+                cardCode && Number(cardCode) > 0
+                    ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`
+                    : null
+            ].filter(Boolean);
+
+            if (step < paths.length) {
+                imgEl.dataset.fallbackStep = String(step + 1);
+                imgEl.src = paths[step];
             } else {
                 imgEl.classList.add('hidden');
+                const placeholder = imgEl.nextElementSibling;
+                if (placeholder) placeholder.classList.remove('hidden');
             }
         }
 
@@ -953,7 +961,12 @@
 
             const paths = [];
             if (id) {
-                paths.push(`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`);
+                paths.push(
+                    `../imagens/cartas/${id}.png`,
+                    `../imagens/cartas/${id}.jpg`,
+                    `../imagens/cartas/${id}.jpeg`,
+                    `../imagens/cartas/${id}.webp`
+                );
             }
             if (cardCode) {
                 paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
