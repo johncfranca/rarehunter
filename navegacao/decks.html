@@ -1146,6 +1146,47 @@
             showFeedback('success', `"${deck.name}" agora é o seu Deck Ativo para os duelos!`);
         }
 
+        const BANLIST_STORAGE_KEY = 'ygo_rh_banlist_v1';
+        const DEFAULT_BANLIST_RULES = [
+            { id: 722, limit: 0, scope: 'ALL' },
+            { id: 337, limit: 1, scope: 'ALL' },
+            { id: 348, limit: 1, scope: 'RANKED' },
+            { id: 661, limit: 2, scope: 'ALL' },
+            { id: 686, limit: 2, scope: 'ALL' },
+            { id: 657, limit: 2, scope: 'ALL' },
+            { id: 380, limit: 3, scope: 'TOURNAMENTS' }
+        ];
+
+        function getBanlistRules() {
+            let saved = null;
+            try {
+                const raw = localStorage.getItem(BANLIST_STORAGE_KEY);
+                if (raw) saved = JSON.parse(raw);
+            } catch (error) {
+                console.warn('Não foi possível ler a Banlist salva:', error);
+            }
+            const source = Array.isArray(saved) && saved.length ? saved : DEFAULT_BANLIST_RULES;
+            return source.map(rule => {
+                const id = Number(rule.cardId ?? rule.id);
+                const status = String(rule.status || '').toUpperCase();
+                let limit = Number(rule.maxCopies ?? rule.limit);
+                if (!Number.isFinite(limit)) {
+                    limit = status === 'BANNED' || status === 'FORBIDDEN' ? 0
+                        : status === 'LIMITED_1' || status === 'LIMITED' ? 1
+                        : status === 'LIMITED_2' || status === 'SEMI_LIMITED' ? 2 : 3;
+                }
+                return { id, limit: Math.max(0, Math.min(3, limit)), scope: String(rule.scope || 'ALL').toUpperCase() };
+            }).filter(rule => Number.isInteger(rule.id) && rule.id > 0);
+        }
+
+        function getDeckCardLimit(cardId, mode = 'ALL') {
+            const applicable = getBanlistRules().filter(rule =>
+                rule.id === Number(cardId) &&
+                (rule.scope === 'ALL' || rule.scope === mode)
+            );
+            return applicable.length ? Math.min(...applicable.map(rule => rule.limit)) : 3;
+        }
+
         function addCardToEditingDeck(cardId) {
             const deck = getSelectedDeck();
             if (deck.cards.length >= 40) {
@@ -1156,8 +1197,11 @@
             const ownedQty = accountData.chest[cardId] || 0;
             const inDeckQty = deck.cards.filter(id => id === cardId).length;
 
-            if (inDeckQty >= 3) {
-                showFeedback('error', 'Limite máximo de 3 cópias iguais por deck.');
+            const banLimit = getDeckCardLimit(cardId, 'ALL');
+            if (inDeckQty >= banLimit) {
+                showFeedback('error', banLimit === 0
+                    ? 'Esta carta está proibida para uso no deck.'
+                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta no deck.`);
                 return;
             }
             if (inDeckQty >= ownedQty) {
@@ -1286,7 +1330,8 @@
                 totalOwnedSum += ownedQty;
 
                 const inDeckQty = deck.cards.filter(cId => Number(cId) === Number(id)).length;
-                const availQty = Math.max(0, ownedQty - inDeckQty);
+                const banLimit = getDeckCardLimit(id, 'ALL');
+                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty, banLimit - inDeckQty));
 
                 if (searchQuery) {
                     const matchName = String(card.Name || '').toLowerCase().includes(searchQuery);
@@ -1295,7 +1340,7 @@
                 }
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
 
-                chestEntries.push({ id: Number(id), card, ownedQty, availQty, inDeckQty });
+                chestEntries.push({ id: Number(id), card, ownedQty, availQty, inDeckQty, banLimit });
             });
 
             document.getElementById('chest-total-count').textContent = totalOwnedSum;
@@ -1311,7 +1356,7 @@
             if (chestEntries.length === 0) {
                 chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no baú com esse filtro.</p>';
             } else {
-                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty }) => {
+                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty, banLimit }) => {
                     const isSpell = card.Type >= 20;
                     const disabledClass = availQty <= 0 ? 'opacity-45 cursor-not-allowed' : 'hover:border-blue-500/50 cursor-pointer';
                     return `
