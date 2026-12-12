@@ -1269,7 +1269,7 @@
                 }
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
 
-                chestEntries.push({ id: Number(id), card, ownedQty, availQty });
+                chestEntries.push({ id: Number(id), card, ownedQty, availQty, inDeckQty });
             });
 
             document.getElementById('chest-total-count').textContent = totalOwnedSum;
