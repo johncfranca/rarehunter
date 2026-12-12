@@ -2668,19 +2668,11 @@
       });
     }
 
-    function getCardFrameAccent(card) {
-      if (!card || readKind(card) !== "MONSTER") return null;
-      const attribute = parseNum(card.Attribute ?? card.attribute);
-      const accents = {
-        1: "#f5d76e", // LUZ
-        2: "#a78bda", // TREVAS
-        3: "#b88955", // TERRA
-        4: "#54b8e8", // ÁGUA
-        5: "#ef7658", // FOGO
-        6: "#67c9a4", // VENTO
-        7: "#f3c94f"  // DIVINO
-      };
-      return accents[attribute] || null;
+    function getCardFrameAccent(fieldItem) {
+      if (!fieldItem || !fieldItem.card) return null;
+      if (fieldItem.summonMethod === "fusion") return "#a879c8";
+      if (fieldItem.summonMethod === "ritual") return "#4b9fd8";
+      return null;
     }
 
     function renderField() {
@@ -2709,7 +2701,7 @@
         if (!item) return;
 
         const fieldCard = normalizeCard(item.card);
-        const frameAccent = getCardFrameAccent(fieldCard);
+        const frameAccent = getCardFrameAccent(item);
         if (frameAccent) {
           slot.style.setProperty("--slot-card-accent", frameAccent);
           slot.classList.add("has-card-accent");
