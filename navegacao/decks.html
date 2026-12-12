@@ -1009,8 +1009,27 @@
             if (saved) {
                 try {
                     accountData = JSON.parse(saved);
-                    if (Array.isArray(accountData.decks) && accountData.decks.length > 0) {
-                        if (!accountData.selectedDeckId) accountData.selectedDeckId = accountData.decks[0].id;
+                    if (!accountData || typeof accountData !== 'object' || Array.isArray(accountData)) {
+                        accountData = { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+                    }
+                    accountData.chest = accountData.chest && typeof accountData.chest === 'object' && !Array.isArray(accountData.chest)
+                        ? accountData.chest : {};
+                    accountData.decks = Array.isArray(accountData.decks) ? accountData.decks : [];
+                    accountData.decks = accountData.decks.map((deck, index) => ({
+                        ...deck,
+                        id: deck && deck.id ? deck.id : 'deck_recovered_' + index,
+                        name: deck && deck.name ? String(deck.name) : 'Deck ' + (index + 1),
+                        cards: deck && Array.isArray(deck.cards)
+                            ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0)
+                            : []
+                    }));
+                    if (accountData.decks.length > 0) {
+                        if (!accountData.decks.some(deck => deck.id === accountData.selectedDeckId)) {
+                            accountData.selectedDeckId = accountData.decks[0].id;
+                        }
+                        if (!accountData.decks.some(deck => deck.id === accountData.activeDeckId)) {
+                            accountData.activeDeckId = null;
+                        }
                         const grantedCount = ensureTestingChestInventory();
                         if (grantedCount > 0) {
                             showFeedback('success', 'Baú de testes atualizado: 3 cópias de cada uma das ' + grantedCount + ' cartas!');
