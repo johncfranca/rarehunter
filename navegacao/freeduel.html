@@ -406,8 +406,6 @@
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                 if (raw) currentUser = { ...currentUser, ...JSON.parse(raw) };
             } catch (e) {}
-            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
-            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
         }
 
         function checkPlayerActiveDeck() {
