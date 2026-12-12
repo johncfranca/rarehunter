@@ -686,7 +686,7 @@
         ];
 
         // Versão da distribuição gratuita para testes: 3 cópias de cada carta.
-        const TESTING_CHEST_VERSION = 1;
+        const TESTING_CHEST_VERSION = 2;
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let masterCardsMap = new Map();
@@ -966,35 +966,39 @@
                 accountData.chest = {};
             }
 
-            // Proteção: versões antigas podiam marcar a migração como concluída
-            // mesmo com o inventário vazio. Só restaura o Baú quando ele inteiro
-            // estiver vazio; inventários que já possuem cartas nunca são sobrescritos.
-            const hasAnyOwnedCard = Object.values(accountData.chest)
-                .some(quantity => Number(quantity) > 0);
-            if (hasAnyOwnedCard && Number(accountData.testingChestVersion || 0) >= TESTING_CHEST_VERSION) {
-                return 0;
-            }
-
-            // Não marca a migração como concluída se o banco mestre ainda não carregou.
             if (masterCardsMap.size === 0) return 0;
 
-            // Se o Baú estiver totalmente vazio, recupera o inventário de testes
-            // com 3 cópias de cada carta, preservando os decks já montados.
-            let grantedCount = 0;
+            const chest = accountData.chest;
+            const hasAnyOwnedCard = Object.values(chest).some(quantity => Number(quantity) > 0);
+            let addedCount = 0;
+
+            // Se o inventário estiver vazio, recupera o conjunto de testes completo.
             if (!hasAnyOwnedCard) {
                 masterCardsMap.forEach((card, id) => {
-                    accountData.chest[id] = 3;
-                    grantedCount += 1;
+                    chest[id] = 3;
+                    addedCount += 1;
+                });
+            } else {
+                // Migrações anteriores podiam deixar no Baú apenas parte das cartas.
+                // Completa somente IDs ausentes, sem alterar quantidades já existentes.
+                masterCardsMap.forEach((card, id) => {
+                    if (!Object.prototype.hasOwnProperty.call(chest, id) &&
+                        !Object.prototype.hasOwnProperty.call(chest, String(id))) {
+                        chest[id] = 3;
+                        addedCount += 1;
+                    }
                 });
             }
 
-            if (grantedCount > 0 || Number(accountData.testingChestVersion || 0) < TESTING_CHEST_VERSION) {
-                accountData.testingChestVersion = TESTING_CHEST_VERSION;
+            accountData.testingChestVersion = TESTING_CHEST_VERSION;
+            if (addedCount > 0 || Number(accountData.testingChestVersion || 0) !== TESTING_CHEST_VERSION) {
+                persistAccountData();
+            } else {
+                // Persiste também a versão nova da migração.
                 persistAccountData();
             }
-            return grantedCount;
+            return addedCount;
         }
-
         async function initAccountDecksAndChest() {
             const saved = localStorage.getItem(getAccountStorageKey());
             if (saved) {
@@ -1248,23 +1252,24 @@
             let totalOwnedSum = 0;
             const chestEntries = [];
 
-            Object.entries(accountData.chest).forEach(([idStr, ownedQty]) => {
-                const id = Number(idStr);
+            // A lista é baseada no banco mestre para nunca desaparecer por falta
+            // de uma chave no inventário salvo. A migração completa as quantidades.
+            masterCardsMap.forEach((card, id) => {
+                const ownedQty = Number(accountData.chest?.[id] ?? accountData.chest?.[String(id)] ?? 0);
                 if (ownedQty <= 0) return;
                 totalOwnedSum += ownedQty;
 
-                const card = masterCardsMap.get(id) || { Id: id, Name: `Carta #${id}`, Type: 0, TypeLabel: 'Carta', Attack: 0, Defense: 0 };
-                const inDeckQty = deck.cards.filter(cId => cId === id).length;
+                const inDeckQty = deck.cards.filter(cId => Number(cId) === Number(id)).length;
                 const availQty = Math.max(0, ownedQty - inDeckQty);
 
                 if (searchQuery) {
-                    const matchName = card.Name.toLowerCase().includes(searchQuery);
+                    const matchName = String(card.Name || '').toLowerCase().includes(searchQuery);
                     const matchId = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery;
                     if (!matchName && !matchId) return;
                 }
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
 
-                chestEntries.push({ id, card, ownedQty, availQty });
+                chestEntries.push({ id: Number(id), card, ownedQty, availQty });
             });
 
             document.getElementById('chest-total-count').textContent = totalOwnedSum;
