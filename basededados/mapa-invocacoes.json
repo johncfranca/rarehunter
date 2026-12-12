@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "https://yugiohfmdicas.forumeiros.com/t39-lista-com-todos-os-rituais-de-yu-gi-oh-forbidden-memories",
-  "note": "IDs que aparecem como carta-resultante no início de cada receita da fonte. Os materiais listados abaixo de cada resultado não são classificados como Ritual.",
+  "note": "Blue-Eyes Ultimate Dragon (ID 380) foi classificado como resultado de Ritual nesta versão do RARE HUNTER TCG, conforme definição do usuário.",
   "ritualResultIds": [
     362,
     374,
@@ -24,11 +24,10 @@
     708,
     719,
     718,
-    722
-  ],
-  "fusionResultIds": [
+    722,
     380
   ],
+  "fusionResultIds": [],
   "colors": {
     "ritual": "#4b9fd8",
     "fusion": "#a879c8"
