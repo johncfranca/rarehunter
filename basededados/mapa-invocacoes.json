@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "source": "https://yugiohfmdicas.forumeiros.com/t39-lista-com-todos-os-rituais-de-yu-gi-oh-forbidden-memories",
+  "note": "IDs que aparecem como carta-resultante no início de cada receita da fonte. Os materiais listados abaixo de cada resultado não são classificados como Ritual.",
+  "ritualResultIds": [
+    362,
+    374,
+    364,
+    360,
+    356,
+    365,
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    710,
+    720,
+    709,
+    715,
+    717,
+    716,
+    708,
+    719,
+    718,
+    722
+  ],
+  "fusionResultIds": [
+    380
+  ],
+  "colors": {
+    "ritual": "#4b9fd8",
+    "fusion": "#a879c8"
+  },
+  "summonMethodPolicy": "A cor só deve aparecer quando a carta entrar no campo por uma invocação daquele método; possuir a carta na mão ou invocá-la normalmente não ativa a cor.",
+  "pendingImplementation": "A engine atual ainda não executa o procedimento de Invocação Ritual; os resultados rituais estão mapeados, mas só receberão summonMethod=ritual quando a mecânica ritual for implementada."
+}
