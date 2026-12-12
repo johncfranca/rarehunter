@@ -42,9 +42,11 @@
       { file: 'decks.html', label: 'Deck', icon: '▤' },
       { file: 'ranqueada.html', label: 'Jogar', icon: '⚔', play: true },
       { file: 'loja.html', label: 'Loja', icon: '♜' },
-      { file: 'perfil.html', label: 'Perfil', icon: '●' }
+      { file: '#menu', label: 'Menu', icon: '☰', menu: true }
     ];
-    nav.innerHTML = navItems.map(item => '<a href="' + item.file + '" class="' + (item.file === currentFile ? 'active ' : '') + (item.play ? 'rh-nav-play' : '') + '" ' + (item.file === currentFile ? 'aria-current="page"' : '') + '><span class="rh-nav-icon" aria-hidden="true">' + item.icon + '</span><span>' + item.label + '</span></a>').join('');
+    nav.innerHTML = navItems.map(item => '<a href="' + item.file + '" class="' + (item.file === currentFile ? 'active ' : '') + (item.play ? 'rh-nav-play ' : '') + (item.menu ? 'rh-nav-menu' : '') + '" ' + (item.file === currentFile ? 'aria-current="page"' : '') + '><span class="rh-nav-icon" aria-hidden="true">' + item.icon + '</span><span>' + item.label + '</span></a>').join('');
+    const menuLink = nav.querySelector('.rh-nav-menu');
+    if (menuLink) menuLink.addEventListener('click', event => { event.preventDefault(); if (typeof window.toggleSidebar === 'function') window.toggleSidebar(); else { const sidebar = document.getElementById('sidebar'); const overlay = document.getElementById('sidebar-overlay'); if (sidebar) sidebar.classList.toggle('-translate-x-full'); if (overlay) overlay.classList.toggle('hidden'); } });
     document.body.appendChild(nav);
     document.body.classList.add('rh-has-bottom-nav');
 
