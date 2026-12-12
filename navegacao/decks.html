@@ -895,9 +895,13 @@
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                 if (raw) currentUser = JSON.parse(raw);
             } catch (e) {}
-            document.getElementById('player-name').textContent = currentUser.username || 'admin';
-            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
-            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+            const playerNameEl = document.getElementById('player-name');
+            const playerScoreEl = document.getElementById('player-score');
+            const playerStarsEl = document.getElementById('player-stars');
+
+            if (playerNameEl) playerNameEl.textContent = currentUser.username || 'admin';
+            if (playerScoreEl) playerScoreEl.textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            if (playerStarsEl) playerStarsEl.textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
         }
 
         function openCardsIDB() {
