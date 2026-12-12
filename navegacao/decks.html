@@ -701,7 +701,8 @@
         };
 
         function getPrimaryCardImage(card) {
-            return `../imagens/cartas/${card.Id}.png`;
+            const id = Number(card && card.Id);
+            return id > 0 ? `../imagens/cartas/${id}.png` : '';
         }
 
         function handleCardImageError(imgEl, cardId, cardCode) {
@@ -710,6 +711,7 @@
                 `../imagens/cartas/${cardId}.jpg`,
                 `../imagens/cartas/${cardId}.jpeg`,
                 `../imagens/cartas/${cardId}.webp`,
+                `../imagens/cartas/${cardId}.png`,
                 cardCode && Number(cardCode) > 0 ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg` : null
             ].filter(Boolean);
             if (step < paths.length) {
@@ -1221,7 +1223,7 @@
                 deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Clique nas cartas da lista do Baú ao lado para montar seu baralho.</p>';
             } else {
                 deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
-                    const card = masterCardsMap.get(id) || { Id: id, Name: `Carta #${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
+                    const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta #${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
                     const isSpell = card.Type >= 20;
                     const imgSrc = getPrimaryCardImage(card);
                     return `
