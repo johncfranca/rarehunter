@@ -962,16 +962,33 @@
         // A migração acontece uma única vez para não reabastecer cartas que o jogador
         // tenha usado ou reorganizado em visitas futuras.
         function ensureTestingChestInventory() {
-            if (Number(accountData.testingChestVersion || 0) >= TESTING_CHEST_VERSION) return 0;
-            if (!accountData.chest || typeof accountData.chest !== 'object') accountData.chest = {};
+            if (!accountData.chest || typeof accountData.chest !== 'object' || Array.isArray(accountData.chest)) {
+                accountData.chest = {};
+            }
 
+            // Proteção: versões antigas podiam marcar a migração como concluída
+            // mesmo com o inventário vazio. Só restaura o Baú quando ele inteiro
+            // estiver vazio; inventários que já possuem cartas nunca são sobrescritos.
+            const hasAnyOwnedCard = Object.values(accountData.chest)
+                .some(quantity => Number(quantity) > 0);
+            if (hasAnyOwnedCard && Number(accountData.testingChestVersion || 0) >= TESTING_CHEST_VERSION) {
+                return 0;
+            }
+
+            // Não marca a migração como concluída se o banco mestre ainda não carregou.
+            if (masterCardsMap.size === 0) return 0;
+
+            // Se o Baú estiver totalmente vazio, recupera o inventário de testes
+            // com 3 cópias de cada carta, preservando os decks já montados.
             let grantedCount = 0;
-            masterCardsMap.forEach((card, id) => {
-                accountData.chest[id] = 3;
-                grantedCount += 1;
-            });
+            if (!hasAnyOwnedCard) {
+                masterCardsMap.forEach((card, id) => {
+                    accountData.chest[id] = 3;
+                    grantedCount += 1;
+                });
+            }
 
-            if (grantedCount > 0) {
+            if (grantedCount > 0 || Number(accountData.testingChestVersion || 0) < TESTING_CHEST_VERSION) {
                 accountData.testingChestVersion = TESTING_CHEST_VERSION;
                 persistAccountData();
             }
