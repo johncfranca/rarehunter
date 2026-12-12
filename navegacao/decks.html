@@ -304,8 +304,10 @@
             .ygo-deck-slot { position:relative !important; padding:3px !important; border-radius:7px !important; min-width:0; }
             .deck-card-art { display:flex !important; width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:4px !important; }
             .deck-card-art img { display:block !important; width:100%; height:100%; object-fit:contain !important; }
-            .deck-remove-btn { position:absolute; top:2px; right:2px; z-index:12; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(127,29,29,.96); border:1px solid rgba(252,165,165,.8); color:#fff; font-size:9px; box-shadow:0 2px 6px #0009; }
-            .ygo-deck-slot > button[title="Detalhes da carta"] { left:2px !important; top:2px !important; z-index:12; width:18px !important; height:18px !important; font-size:8px !important; }
+            .deck-add-btn { top:2px !important; left:2px !important; z-index:12; width:20px !important; height:20px !important; font-size:9px !important; box-shadow:0 2px 6px #0009; }
+            .deck-remove-btn { position:static !important; width:100%; min-height:22px; margin-top:3px; padding:3px 2px; border-radius:5px; display:flex; align-items:center; justify-content:center; gap:4px; background:rgba(127,29,29,.88); border:1px solid rgba(252,165,165,.55); color:#fff; font-size:8px; line-height:1; box-shadow:none; }
+            .deck-remove-btn span { font-size:7px; font-weight:700; letter-spacing:.03em; }
+            .chest-card-art-button { padding:0; display:block; background:#0c101a; }
             /* Baú: três áreas fixas para impedir colisão entre nome, atributos e ações. */
             .chest-card-row { display:grid !important; grid-template-columns:46px minmax(0,1fr) auto !important; align-items:center !important; gap:9px !important; padding:8px !important; min-height:78px; }
             .chest-card-art { width:46px !important; height:66px !important; grid-row:1; }
@@ -1237,14 +1239,12 @@
                         <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
                             title="${card.Name} — Clique no botão vermelho para remover esta cópia"
                             class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
-                            <button type="button" class="deck-remove-btn" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id})" aria-label="Remover ${card.Name}" title="Remover do deck">
-                                <i class="fa-solid fa-minus"></i>
+                            <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id})" title="Adicionar outra cópia"
+                                class="deck-add-btn absolute left-1 top-1 z-10 w-5 h-5 rounded-full bg-emerald-950/95 border border-emerald-400/70 text-emerald-300 text-[10px] flex items-center justify-center">
+                                <i class="fa-solid fa-plus"></i>
                             </button>
-                            <button type="button" onclick="openCardInfoModal(${id})" title="Detalhes da carta"
-                                class="absolute left-1 top-1 z-10 w-5 h-5 rounded-full bg-obsidian-950/90 border border-slate-600 text-slate-200 text-[9px] flex items-center justify-center">
-                                <i class="fa-solid fa-info"></i>
-                            </button>
-                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
+                                 onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
                                 <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
@@ -1252,6 +1252,9 @@
                                     <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
                                 </div>
                             </div>
+                            <button type="button" class="deck-remove-btn" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id})" aria-label="Remover ${card.Name}" title="Remover uma cópia do deck">
+                                <i class="fa-solid fa-minus"></i><span>REMOVER</span>
+                            </button>
                         </div>
                     `;
                 }).join('');
@@ -1305,10 +1308,11 @@
                             data-card-id="${id}"
                             data-qty="${ownedQty}"
                             class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
-                            <div class="chest-card-art shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700">
+                            <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
+                                onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
                                 <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                            </div>
+                            </button>
                             <div class="chest-card-info flex-1 min-w-0">
                                 <div class="chest-card-meta">
                                     <span class="font-mono text-blue-400 font-bold">#${String(id).padStart(3, '0')}</span>
@@ -1324,8 +1328,6 @@
                             </div>
 
                             <div class="chest-card-actions shrink-0">
-                                <button type="button" onclick="event.stopPropagation(); openCardInfoModal(${id});" title="Detalhes"
-                                    class="chest-action-btn text-slate-300"><i class="fa-solid fa-info"></i></button>
                                 <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id});" title="Remover uma cópia do deck"
                                     class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
                                 <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id});" title="Adicionar ao deck"
