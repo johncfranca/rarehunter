@@ -300,16 +300,28 @@
         @media (max-width: 639px) {
             #deck-list { grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:8px !important; max-height:none !important; }
             .ygo-deck-slot { padding:3px !important; border-radius:7px !important; min-width:0; }
-            .ygo-deck-slot > div:first-child, .ygo-deck-slot > p, .ygo-deck-slot > div:last-child { display:none !important; }
-            .deck-card-art { width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:4px !important; }
-            .deck-card-art img { width:100%; height:100%; object-fit:contain !important; }
-            .deck-remove-btn { position:absolute; top:2px; right:2px; z-index:3; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(127,29,29,.94); border:1px solid rgba(252,165,165,.8); color:#fff; font-size:10px; box-shadow:0 2px 6px #0009; }
-            .chest-card-row { padding:6px !important; gap:8px !important; }
-            .chest-card-art { width:34px; height:49px; }
-            .chest-card-row .text-xs { font-size:10px; }
-            .chest-action-btn { width:25px; height:25px; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; border:1px solid rgba(148,163,184,.35); background:#111827; font-size:11px; }
+            /* Deck mobile: manter a arte visível e os controles sobre a miniatura. */
+            .ygo-deck-slot { position:relative !important; padding:3px !important; border-radius:7px !important; min-width:0; }
+            .deck-card-art { display:flex !important; width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:4px !important; }
+            .deck-card-art img { display:block !important; width:100%; height:100%; object-fit:contain !important; }
+            .deck-remove-btn { position:absolute; top:2px; right:2px; z-index:12; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(127,29,29,.96); border:1px solid rgba(252,165,165,.8); color:#fff; font-size:9px; box-shadow:0 2px 6px #0009; }
+            .ygo-deck-slot > button[title="Detalhes da carta"] { left:2px !important; top:2px !important; z-index:12; width:18px !important; height:18px !important; font-size:8px !important; }
+            /* Baú: três áreas fixas para impedir colisão entre nome, atributos e ações. */
+            .chest-card-row { display:grid !important; grid-template-columns:46px minmax(0,1fr) auto !important; align-items:center !important; gap:9px !important; padding:8px !important; min-height:78px; }
+            .chest-card-art { width:46px !important; height:66px !important; grid-row:1; }
+            .chest-card-info { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+            .chest-card-meta { display:flex; align-items:center; gap:5px; min-width:0; font-size:9px; line-height:1.15; }
+            .chest-card-name { display:block; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:11px; line-height:1.2; font-weight:700; }
+            .chest-card-stats { display:flex; flex-wrap:wrap; gap:8px; font-size:10px; line-height:1.2; font-weight:700; }
+            .chest-card-actions { display:grid !important; grid-template-columns:repeat(2,30px); justify-items:center; align-items:center; gap:5px !important; }
+            .chest-card-actions .chest-qty { grid-column:1 / -1; min-width:54px; text-align:center; }
+            .chest-action-btn { width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; border:1px solid rgba(148,163,184,.35); background:#111827; font-size:11px; }
             .chest-action-add { color:#6ee7b7; border-color:rgba(52,211,153,.35); }
             .chest-action-remove { color:#fca5a5; border-color:rgba(248,113,113,.35); }
+            .flex-1 > header { padding:7px 10px !important; gap:7px !important; }
+            .flex-1 > header h2 { font-size:12px !important; line-height:1.2 !important; }
+            .flex-1 > header p { font-size:9px !important; line-height:1.25 !important; }
+            .flex-1 > header .text-xs { font-size:10px !important; }
             main { padding:10px 10px 18px !important; }
             main > section.relic-card { padding:10px !important; gap:8px !important; }
             main button, main select, main input { min-height:34px; }
@@ -1297,29 +1309,28 @@
                                 <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                             </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-mono text-[10px] text-blue-400 font-bold">#${String(id).padStart(3, '0')}</span>
-                                    <span class="text-[10px] text-slate-500">• ${card.TypeLabel}</span>
+                            <div class="chest-card-info flex-1 min-w-0">
+                                <div class="chest-card-meta">
+                                    <span class="font-mono text-blue-400 font-bold">#${String(id).padStart(3, '0')}</span>
+                                    <span class="text-slate-500">• ${card.TypeLabel}</span>
                                 </div>
-                                <p class="font-semibold text-slate-100 truncate">${card.Name}</p>
+                                <p class="chest-card-name text-slate-100">${card.Name}</p>
+                                <div class="chest-card-stats">
+                                    ${isSpell
+                                        ? '<span class="text-purple-300">MAGIA</span>'
+                                        : `<span class="text-gold-400">ATK ${card.Attack}</span><span class="text-blue-400">DEF ${card.Defense}</span>`
+                                    }
+                                </div>
                             </div>
 
-                            <div class="flex items-center gap-2 shrink-0 text-[11px]">
-                                ${isSpell 
-                                    ? '<span class="text-purple-400 text-[10px]">Magia</span>'
-                                    : `<span class="font-mono font-semibold inline-flex items-center gap-2">
-                                           <span class="text-gold-400 inline-flex items-center gap-1" title="Ataque"><i class="fa-solid fa-khanda text-[9px]"></i>${card.Attack}</span>
-                                           <span class="text-blue-400 inline-flex items-center gap-1" title="Defesa"><i class="fa-solid fa-shield-halved text-[9px]"></i>${card.Defense}</span>
-                                       </span>`
-                                }
+                            <div class="chest-card-actions shrink-0">
                                 <button type="button" onclick="event.stopPropagation(); openCardInfoModal(${id});" title="Detalhes"
                                     class="chest-action-btn text-slate-300"><i class="fa-solid fa-info"></i></button>
                                 <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id});" title="Remover uma cópia do deck"
                                     class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
                                 <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id});" title="Adicionar ao deck"
-                                    class="chest-action-btn chest-action-add" ${availQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-plus"></i></button>
-                                <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
+                                    class="chest-action-btn chest-action-add"><i class="fa-solid fa-plus"></i></button>
+                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
                                     ${availQty}/${ownedQty}
                                 </span>
                             </div>
