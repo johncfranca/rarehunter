@@ -1137,6 +1137,13 @@
                 showFeedback('error', `Você precisa de exatamente 40 cartas para ativar este deck (atual: ${deck.cards.length}/40).`);
                 return;
             }
+            const violations = getDeckBanlistViolations(deck.cards, 'ALL');
+            if (violations.length) {
+                const details = violations.map(item => `#${item.id}: ${item.count}/${item.limit}`).join(', ');
+                showFeedback('error', `Este deck excede a Banlist: ${details}. Ajuste as cópias antes de ativar.`);
+                return;
+            }
+
             const inputName = document.getElementById('deck-name-input').value.trim();
             if (inputName) deck.name = inputName;
 
@@ -1185,6 +1192,19 @@
                 (rule.scope === 'ALL' || rule.scope === mode)
             );
             return applicable.length ? Math.min(...applicable.map(rule => rule.limit)) : 3;
+        }
+
+        function getDeckBanlistViolations(cardIds, mode = 'ALL') {
+            const counts = new Map();
+            (Array.isArray(cardIds) ? cardIds : []).forEach(id => {
+                const numericId = Number(id);
+                counts.set(numericId, (counts.get(numericId) || 0) + 1);
+            });
+            return Array.from(counts.entries()).map(([id, count]) => ({
+                id,
+                count,
+                limit: getDeckCardLimit(id, mode)
+            })).filter(item => item.count > item.limit);
         }
 
         function addCardToEditingDeck(cardId) {
