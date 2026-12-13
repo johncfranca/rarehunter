@@ -980,14 +980,17 @@
         }
 
         function getCardImageUrl(card) {
-            return `../imagens/cartas/${card.Id}.png`;
+            const id = Number(card && card.Id);
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
+            return `../imagens/cartas/${imageId}.png`;
         }
 
         function handleCardFallback(imgEl, cardId, cardCode) {
             const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
             if (step === 0) {
                 imgEl.dataset.fallbackStep = '1';
-                imgEl.src = `../imagens/cartas/${cardId}.jpg`;
+                const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
+                imgEl.src = `../imagens/cartas/${imageId}.jpg`;
             } else if (step === 1 && cardCode && Number(cardCode) > 0) {
                 imgEl.dataset.fallbackStep = '2';
                 imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
