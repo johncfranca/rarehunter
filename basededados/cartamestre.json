@@ -137979,7 +137979,7 @@
   {
     "Name": "Slifer the Sky Dragon",
     "Description": "From the heavens descends the divine dragon. Its power rises with the strength of its master. Tremble, for the thunder announces its arrival!",
-    "Id": 723,
+    "Id": 998,
     "GuardianStarA": 1,
     "GuardianStarB": 10,
     "Level": 10,
@@ -137995,7 +137995,7 @@
   {
     "Name": "Obelisk the Tormentor",
     "Description": "The embodiment of absolute strength. Its mighty fist crushes all who stand before it. Before the power of Obelisk, even the gods tremble.",
-    "Id": 724,
+    "Id": 999,
     "GuardianStarA": 7,
     "GuardianStarB": 4,
     "Level": 10,
@@ -138011,7 +138011,7 @@
   {
     "Name": "The Winged Dragon of Ra",
     "Description": "「太陽神の怒りを解き放て！天空を照らす黄金の炎よ、すべてを焼き尽くせ！」",
-    "Id": 725,
+    "Id": 1000,
     "GuardianStarA": 3,
     "GuardianStarB": 8,
     "Level": 10,
