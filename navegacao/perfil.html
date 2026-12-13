@@ -876,15 +876,18 @@
         }
 
         function resolveCardImage(cardId) {
-            return `../imagens/cartas/${cardId}.png`;
+            const id = Number(cardId);
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
+            return `../imagens/cartas/${imageId}.png`;
         }
 
         function handleCardImgFallback(imgEl, cardId) {
             const step = Number(imgEl.dataset.fallbackStep || 0);
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
             const paths = [
-                `../imagens/cartas/${cardId}.jpg`,
-                `../imagens/cartas/${cardId}.jpeg`,
-                `../imagens/cartas/${cardId}.webp`
+                `../imagens/cartas/${imageId}.jpg`,
+                `../imagens/cartas/${imageId}.jpeg`,
+                `../imagens/cartas/${imageId}.webp`
             ];
             if (step < paths.length) {
                 imgEl.dataset.fallbackStep = String(step + 1);
