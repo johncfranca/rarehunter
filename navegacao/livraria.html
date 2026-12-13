@@ -661,7 +661,9 @@
 
         function getLibraryCardImageCandidates(cardId) {
             const candidates = [];
-            IMG_DIRS.forEach(dir => IMG_EXTS.forEach(ext => candidates.push(`${dir}/${cardId}.${ext}`)));
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
+            [Number(cardId), imageId].filter((id, index, list) => list.indexOf(id) === index)
+                .forEach(id => IMG_DIRS.forEach(dir => IMG_EXTS.forEach(ext => candidates.push(`${dir}/${id}.${ext}`))));
             return candidates;
         }
 
