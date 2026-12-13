@@ -702,16 +702,18 @@
 
         function getPrimaryCardImage(card) {
             const id = Number(card && card.Id);
-            return id > 0 ? `../imagens/cartas/${id}.png` : '';
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
+            return imageId > 0 ? `../imagens/cartas/${imageId}.png` : '';
         }
 
         function handleCardImageError(imgEl, cardId, cardCode) {
             const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
             const paths = [
-                `../imagens/cartas/${cardId}.jpg`,
-                `../imagens/cartas/${cardId}.jpeg`,
-                `../imagens/cartas/${cardId}.webp`,
-                `../imagens/cartas/${cardId}.png`,
+                `../imagens/cartas/${imageId}.jpg`,
+                `../imagens/cartas/${imageId}.jpeg`,
+                `../imagens/cartas/${imageId}.webp`,
+                `../imagens/cartas/${imageId}.png`,
                 cardCode && Number(cardCode) > 0 ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg` : null
             ].filter(Boolean);
             if (step < paths.length) {
