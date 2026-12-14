@@ -41,7 +41,7 @@
     const profile = read(PROFILE_KEY_PREFIX + user.id) || {};
     const username = String(user.username || '');
     if (!username) { location.replace('../index.html'); return; }
-    const account = read(ACCOUNT_PREFIX + String(user.id)) || {};
+    const account = read(ACCOUNT_PREFIX + username.toLowerCase()) || {};
     const decks = Array.isArray(account.decks) ? account.decks : [];
     const activeDeck = decks.find(d => d.id === account.activeDeckId) || null;
     const deckName = activeDeck ? activeDeck.name : 'Nenhum deck ativo';
