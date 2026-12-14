@@ -357,6 +357,7 @@
     if (!unit) return;
     sendToGraveyard(zone.startsWith("player-") ? "player" : "enemy", unit.card);
     delete state.field[zone];
+    recalculateAllMonsterStats();
   }
 
   function checkVictory() {
@@ -783,12 +784,14 @@
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: fusionResult, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
+        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
+        recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
       }
@@ -822,13 +825,14 @@
       if (compatible && equipEffect?.action === "equip_boost") {
         const atkBonus = toFiniteNumber(equipEffect.atk) ?? EQUIP_BONUS;
         const defBonus = toFiniteNumber(equipEffect.def) ?? EQUIP_BONUS;
-        const updatedMonster = { ...targetUnit.card,
-          Attack: getCardAtk(targetUnit.card) + atkBonus,
-          Defense: getCardDef(targetUnit.card) + defBonus };
-        updatedMonster.Atk = updatedMonster.Attack;
-        updatedMonster.Def = updatedMonster.Defense;
+        const updatedMonster = { ...targetUnit.card };
+        if (!Number.isFinite(updatedMonster._rhBaseAttack)) updatedMonster._rhBaseAttack = getCardAtk(updatedMonster);
+        if (!Number.isFinite(updatedMonster._rhBaseDefense)) updatedMonster._rhBaseDefense = getCardDef(updatedMonster);
+        updatedMonster._rhEquipBonusAtk = (toFiniteNumber(updatedMonster._rhEquipBonusAtk) ?? 0) + atkBonus;
+        updatedMonster._rhEquipBonusDef = (toFiniteNumber(updatedMonster._rhEquipBonusDef) ?? 0) + defBonus;
         targetUnit.card = updatedMonster;
         targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), equipId];
+        recalculateMonsterStats(targetUnit);
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: Math.max(atkBonus, defBonus), atkBonus, defBonus });
         setEvent("equip-success", equipCard.Name + " equipada em " + updatedMonster.Name + ". ATK +" + atkBonus + " / DEF +" + defBonus + ".");
       } else if (compatible && equipEffect?.action === "change_to_machine") {
@@ -887,12 +891,26 @@
     const isFaceDown = isST && mode === "SET";
 
     state.field[targetZone] = {
-      card,
+      card: kind === "MONSTER" ? { ...card } : card,
       position: mode,
       faceDown: isFaceDown,
       attackedThisTurn: false,
       summonedTurn: state.turn
     };
+    recalculateMonsterStats(state.field[targetZone]);
+
+    // Magias de terreno permanecem ativas no campo e recalculam todos os monstros.
+    if (kind === "MAGIC" && FIELD_TERRAIN_RULES[toFiniteNumber(card.Id ?? card.id)]) {
+      const previousTerrain = Object.entries(state.field).find(([zone, unit]) =>
+        zone !== targetZone && !unit.faceDown &&
+        FIELD_TERRAIN_RULES[toFiniteNumber(unit.card?.Id ?? unit.card?.id)]
+      );
+      if (previousTerrain) {
+        sendToGraveyard("player", previousTerrain[1].card);
+        delete state.field[previousTerrain[0]];
+      }
+    }
+    recalculateAllMonsterStats();
 
     state.hand.splice(handIdx, 1);
     finishFusionMode();
@@ -936,6 +954,58 @@
   }
 
   let cardEffects = {};
+
+  // Os valores originais ficam preservados. ATK/DEF exibidos são sempre
+  // recalculados a partir da base + equipamentos + terreno ativo.
+  const FIELD_TERRAIN_RULES = {
+    330: { favorable: [4, 5, 8, 18] },       // Forest: Beast-Warrior, Beast, Insect, Plant
+    331: { favorable: [2, 9, 17] },          // Wasteland: Zombie, Dinosaur, Rock
+    332: { favorable: [0, 6, 14] },          // Mountain: Dragon, Winged Beast, Thunder
+    333: { favorable: [3, 4] },              // Sogen: Warrior, Beast-Warrior
+    334: { favorable: [14, 15], unfavorable: [13, 16] }, // Umi
+    335: { favorable: [1, 7], unfavorable: [19] } // Yami: Spellcaster/Fiend favor; Fairy unfavorable
+  };
+
+  function getActiveTerrainId() {
+    const entries = Object.values(state.field || {});
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const unit = entries[i];
+      if (!unit?.card || unit.faceDown) continue;
+      const id = toFiniteNumber(unit.card.Id ?? unit.card.id);
+      if (id !== null && FIELD_TERRAIN_RULES[id]) return id;
+    }
+    return null;
+  }
+
+  function getTerrainBonus(card) {
+    const terrainId = getActiveTerrainId();
+    const rule = FIELD_TERRAIN_RULES[terrainId];
+    if (!rule || !card || getCardKind(card) !== "MONSTER") return { atk: 0, def: 0 };
+    const type = toFiniteNumber(card.Type ?? card.CardType ?? card.type);
+    if (rule.favorable.includes(type)) return { atk: 500, def: 500 };
+    if (rule.unfavorable?.includes(type)) return { atk: -500, def: -500 };
+    return { atk: 0, def: 0 };
+  }
+
+  function recalculateMonsterStats(unit) {
+    if (!unit?.card || getCardKind(unit.card) !== "MONSTER") return null;
+    const card = unit.card;
+    if (!Number.isFinite(card._rhBaseAttack)) card._rhBaseAttack = getCardAtk(card);
+    if (!Number.isFinite(card._rhBaseDefense)) card._rhBaseDefense = getCardDef(card);
+    const equipAtk = toFiniteNumber(card._rhEquipBonusAtk) ?? 0;
+    const equipDef = toFiniteNumber(card._rhEquipBonusDef) ?? 0;
+    const terrain = getTerrainBonus(card);
+    card.Attack = card.Atk = card.atk = card._rhBaseAttack + equipAtk + terrain.atk;
+    card.Defense = card.Def = card.def = card._rhBaseDefense + equipDef + terrain.def;
+    unit.terrainBonus = terrain;
+    return { atk: card.Attack, def: card.Defense, terrain };
+  }
+
+  function recalculateAllMonsterStats() {
+    for (const unit of Object.values(state.field || {})) {
+      if (unit?.card && getCardKind(unit.card) === "MONSTER") recalculateMonsterStats(unit);
+    }
+  }
 
   function setCardEffects(effectData = {}) {
     cardEffects = effectData && typeof effectData === "object" ? effectData : {};
@@ -1295,12 +1365,13 @@
 
     if (starterEnemy) {
       state.field["enemy-m-3"] = {
-        card: starterEnemy,
+        card: { ...starterEnemy },
         position: "ATK",
         faceDown: false,
         attackedThisTurn: false,
         summonedTurn: 1
       };
+      recalculateMonsterStats(state.field["enemy-m-3"]);
     }
 
     setEvent("init", "Turno 1 (Jogador): jogue 1 carta da mão para poder passar o turno.");
