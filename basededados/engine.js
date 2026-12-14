@@ -18,30 +18,12 @@
   const ENEMY_MON_ZONES = ["enemy-m-1", "enemy-m-2", "enemy-m-3", "enemy-m-4", "enemy-m-5"];
 
   const NUMERIC_TYPE_MAP = {
-    0: "Dragon",
-    1: "Spellcaster",
-    2: "Zombie",
-    3: "Warrior",
-    4: "Beast-Warrior",
-    5: "Beast",
-    6: "Winged Beast",
-    7: "Fiend",
-    8: "Insect",
-    9: "Dinosaur",
-    10: "Reptile",
-    11: "Fish",
-    12: "Sea Serpent",
-    13: "Machine",
-    14: "Thunder",
-    15: "Aqua",
-    16: "Pyro",
-    17: "Rock",
-    18: "Plant",
-    19: "Spellcaster",
-    20: "Magic",
-    21: "Trap",
-    22: "Ritual",
-    23: "Equip",
+    0: "Dragon", 1: "Spellcaster", 2: "Zombie", 3: "Warrior",
+    4: "Beast-Warrior", 5: "Beast", 6: "Winged Beast", 7: "Fiend",
+    8: "Insect", 9: "Dinosaur", 10: "Reptile", 11: "Fish",
+    12: "Sea Serpent", 13: "Machine", 14: "Thunder", 15: "Aqua",
+    16: "Pyro", 17: "Rock", 18: "Plant", 19: "Fairy",
+    20: "Magic", 21: "Trap", 22: "Ritual", 23: "Equip",
     24: "Besta Divina"
   };
 
@@ -632,14 +614,13 @@
       setEvent("warn", "Aguarde o turno do jogador.");
       return false;
     }
-    if (state.playedCardThisTurn) {
-      setEvent("warn", "Você só pode jogar 1 carta da mão por turno.");
-      return false;
-    }
     const card = state.hand[handIdx];
     if (!card) return false;
-
     const kind = getCardKind(card);
+    if (state.playedCardThisTurn && kind !== "EQUIP") {
+      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
+      return false;
+    }
     if (kind === "TRAP" && mode !== "SET") {
       setEvent("warn", "Armadilhas precisam ser setadas.");
       return false;
@@ -683,8 +664,10 @@
       setEvent("warn", "Aguarde o turno do jogador.");
       return false;
     }
-    if (state.playedCardThisTurn) {
-      setEvent("warn", "Você só pode jogar 1 carta da mão por turno.");
+    const pendingCard = state.hand[handIdx];
+    const pendingKind = pendingCard ? getCardKind(pendingCard) : null;
+    if (state.playedCardThisTurn && pendingKind !== "EQUIP") {
+      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
       return false;
     }
     if (!targetZone) return false;
