@@ -690,7 +690,7 @@
         ];
 
         // Versão da distribuição gratuita para testes: 3 cópias de cada carta.
-        const TESTING_CHEST_VERSION = 3;
+        const TESTING_CHEST_VERSION = 4;
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let masterCardsMap = new Map();
@@ -1059,9 +1059,23 @@
                         if (!accountData.decks.some(deck => deck.id === accountData.activeDeckId)) {
                             accountData.activeDeckId = null;
                         }
-                        const grantedCount = ensureTestingChestInventory();
-                        if (grantedCount > 0) {
-                            showFeedback('success', 'Baú de testes atualizado: 3 cópias de cada uma das ' + grantedCount + ' cartas!');
+
+                        // Migra o antigo baú de testes (3 cópias de praticamente todo o catálogo)
+                        // para o inventário correto do deck inicial, sem tocar em contas com coleção própria.
+                        const oldTestChest = Number(accountData.testingChestVersion || 0) <= 3;
+                        const catalogCardsOwned = masterCardsMap.size > 0
+                            ? [...masterCardsMap.keys()].filter(id => Number(accountData.chest[id] ?? accountData.chest[String(id)] ?? 0) >= 3).length
+                            : 0;
+                        const wasFullTestChest = oldTestChest && catalogCardsOwned >= masterCardsMap.size - 3;
+                        if (wasFullTestChest) {
+                            const starterIds = await fetchStarterIds();
+                            accountData.chest = {};
+                            starterIds.forEach(id => { accountData.chest[id] = 1; });
+                            const starterDeck = accountData.decks.find(deck => /deck inicial padrão/i.test(deck.name || ''));
+                            if (starterDeck) starterDeck.cards = [...starterIds];
+                            accountData.testingChestVersion = TESTING_CHEST_VERSION;
+                            persistAccountData();
+                            showFeedback('success', 'Inventário corrigido: agora você tem somente as 40 cartas do deck inicial.');
                         }
                         return;
                     }
