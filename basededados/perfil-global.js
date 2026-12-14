@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const SESSION_KEY = 'ygo_rh_active_session';
-  const PROFILE_KEY = 'ygo_rh_duelist_profile_v1';
+  const PROFILE_KEY_PREFIX = 'ygo_rh_duelist_profile_v1_';
   const ACCOUNT_PREFIX = 'ygo_rh_account_data_';
   const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#131929"/><circle cx="60" cy="45" r="21" fill="#d4af37" fill-opacity=".35" stroke="#f5d061" stroke-width="2"/><path d="M22 108 C28 82 44 74 60 74 C76 74 92 82 98 108Z" fill="#d4af37" fill-opacity=".25" stroke="#f5d061" stroke-width="2"/></svg>');
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null'); } catch (_) { return null; } }
@@ -36,10 +36,12 @@
       return;
     }
     if (!user) return;
-    const profile = read(PROFILE_KEY) || {};
+    window.RH_CURRENT_USER = user;
+    if (typeof window.RHProfileReady === 'function') window.RHProfileReady(user);
+    const profile = read(PROFILE_KEY_PREFIX + user.id) || {};
     const username = String(user.username || '');
     if (!username) { location.replace('../index.html'); return; }
-    const account = read(ACCOUNT_PREFIX + username.toLowerCase()) || {};
+    const account = read(ACCOUNT_PREFIX + String(user.id)) || {};
     const decks = Array.isArray(account.decks) ? account.decks : [];
     const activeDeck = decks.find(d => d.id === account.activeDeckId) || null;
     const deckName = activeDeck ? activeDeck.name : 'Nenhum deck ativo';
