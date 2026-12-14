@@ -416,7 +416,7 @@
             nameEl.textContent = playerActiveDeck.name;
             countEl.textContent = `${playerActiveDeck.cards.length}/40`;
             countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0';
-            iconEl.className = 'hidden';
+            if (iconEl) iconEl.className = 'hidden';
             renderActiveDeckCover();
         }
 
