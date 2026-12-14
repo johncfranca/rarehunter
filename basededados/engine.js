@@ -52,8 +52,9 @@
     3: "Water",
     4: "Fire",
     5: "Wind",
-    6: "Divine",
-    7: "Magic/Trap"
+    6: "Magic/Equip/Ritual",
+    7: "Trap",
+    8: "Divine"
   };
 
   const MAGIC_TYPE_IDS = new Set([20]);
