@@ -590,7 +590,7 @@
         function getCardInfo(cardId) {
             return masterCardsMap.get(Number(cardId)) || {
                 Id: Number(cardId),
-                Name: `Carta #${cardId}`,
+                Name: `Carta ${cardId}`,
                 Attack: 0,
                 Defense: 0,
                 CardCode: 0
@@ -692,7 +692,7 @@
 
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <span class="font-mono text-[10px] text-slate-400">#${String(card.Id).padStart(3, '0')}</span>
+                            <span class="font-mono text-[10px] text-slate-400">${String(card.Id).padStart(3, '0')}</span>
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${meta.pillClass}">
                                 ${copiesLabel}
                             </span>
