@@ -22,12 +22,13 @@
       if (profileError) throw profileError;
       if (progressError) throw progressError;
       const metadata = authUser.user_metadata || {};
-      const username = profileData?.username || metadata.username || (authUser.email || '').split('@')[0];
+      const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
+      const username = isPrimaryAdmin ? 'John' : (profileData?.username || metadata.username || (authUser.email || '').split('@')[0]);
       const session = {
         id: authUser.id,
         username,
         email: authUser.email || '',
-        displayName: profileData?.display_name || metadata.display_name || username,
+        displayName: isPrimaryAdmin ? 'John' : (profileData?.display_name || metadata.display_name || username),
         nicknameChangedAt: profileData?.nickname_changed_at || null,
         avatarUrl: profileData?.avatar_url || null,
         role: authUser.app_metadata?.role === 'admin' ? 'admin' : 'Duelista',
