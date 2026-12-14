@@ -1521,15 +1521,15 @@
             }
             if (pillEl) {
                 if (isAdmActive) {
-                    pillEl.textContent = 'ADMIN ATIVO';
+                    pillEl.textContent = 'TESTE ATIVO';
                     pillEl.className = 'ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase';
                 } else {
-                    pillEl.textContent = 'MODO JOGADOR';
+                    pillEl.textContent = 'TESTE DESATIVADO';
                     pillEl.className = 'ml-1 px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 text-[9px] font-bold uppercase';
                 }
             }
             if (toggleLabelEl) {
-                toggleLabelEl.textContent = isAdmActive ? 'Sair do Modo Admin' : 'Ativar Modo Admin';
+                toggleLabelEl.textContent = isAdmActive ? 'Desativar Ferramentas de Teste' : 'Ativar Ferramentas de Teste';
             }
             if (popoverAcctEl) {
                 popoverAcctEl.textContent = displayUser;
