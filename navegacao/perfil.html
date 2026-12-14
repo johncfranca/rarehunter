@@ -763,7 +763,7 @@
 
     <script>
         const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
-        const PROFILE_STORAGE_KEY = 'ygo_rh_duelist_profile_v1';
+        let PROFILE_STORAGE_KEY = '';
 
         const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260">
@@ -794,43 +794,29 @@
         `);
 
         const DEFAULT_PROFILE = {
-            clanTag: 'CBK',
-            displayName: 'JOHN',
-            accountId: '5744',
-            titleBadge: 'Rare Hunter Elite',
-            joinedDate: '04/02/2024',
-            tierName: 'OURO',
-            level: 19,
-            wins: 2475,
-            losses: 2111,
-            nextLevelWins: 2650,
-            totalScore: '4285.07',
-            seasonScore: 71,
-            stars: 1250,
-            globalRank: 328,
-            arenaStreak: 14,
-            collectionUnlocked: 491,
+            clanTag: '',
+            displayName: 'Duelista',
+            accountId: '',
+            titleBadge: 'Duelista',
+            joinedDate: '—',
+            tierName: 'Não classificado',
+            level: 1,
+            wins: 0,
+            losses: 0,
+            nextLevelWins: 1,
+            totalScore: 0,
+            seasonScore: 0,
+            stars: 0,
+            globalRank: '—',
+            arenaStreak: 0,
+            collectionUnlocked: 0,
             collectionTotal: 722,
             avatarUrl: DEFAULT_AVATAR_SVG,
-            bio: 'Caçador de cartas raras em Forbidden Memories. Especialista em fusões clássicas. Membro fundador do clã CBK. Em busca do Deck Supremo.',
-            activeDeckName: 'Dragão de 3 Cabeças',
-            favoriteCardIds: [118, 1, 657],
-            featuredAchievements: [
-                { icon: 'fa-trophy', color: 'gold', title: '1º Lugar Torneio Relâmpago', subtitle: 'Campeão Invicto' },
-                { icon: 'fa-trophy', color: 'silver', title: '2º Lugar Torneio Semanal', subtitle: 'Top 2 Geral' },
-                { icon: 'fa-eye', color: 'relic', title: 'Colecionador de Relíquias', subtitle: '+450 Cartas Desbloqueadas' },
-                { icon: 'fa-fire', color: 'streak', title: 'Vitórias Seguidas: 14', subtitle: 'Recorde na Arena PVP' }
-            ],
-            medals: [
-                { id: 1, name: 'Relíquia do Dragão Milenar', desc: 'Venceu 1.000 duelos com fusões de Dragão.', unlocked: true, icon: 'fa-dragon' },
-                { id: 2, name: 'Olho do Milênio', desc: 'Alcançou Rank S-TEC em 100 duelos seguidos.', unlocked: true, icon: 'fa-eye' },
-                { id: 3, name: 'Escaravelho Dourado', desc: 'Completou o Modo História sem derrotas.', unlocked: true, icon: 'fa-bug' },
-                { id: 4, name: 'Chave do Faraó', desc: 'Membro fundador de um clã oficial.', unlocked: true, icon: 'fa-key' },
-                { id: 5, name: 'Balança de Anúbis', desc: 'Venceu um torneio oficial nível 20+.', unlocked: false, icon: 'fa-scale-balanced' },
-                { id: 6, name: 'Enigma Supremo', desc: 'Desbloqueou todas as 722 cartas.', unlocked: false, icon: 'fa-gem' },
-                { id: 7, name: 'Anel das Sombras', desc: 'Atingiu 5.000 pontos de Score Total.', unlocked: false, icon: 'fa-ring' },
-                { id: 8, name: 'Cetro Imperial', desc: 'Top 1 no Ranking Geral da Temporada.', unlocked: false, icon: 'fa-wand-sparkles' }
-            ]
+            bio: '',
+            activeDeckName: 'Nenhum deck ativo',
+            favoriteCardIds: [],
+            featuredAchievements: [],
+            medals: []
         };
 
         const KNOWN_CARDS = {
@@ -847,7 +833,12 @@
 
         let profileState = { ...DEFAULT_PROFILE };
 
-        function loadProfileState() {
+        function loadProfileState(user) {
+            PROFILE_STORAGE_KEY = 'ygo_rh_duelist_profile_v1_' + user.id;
+            profileState = { ...DEFAULT_PROFILE, displayName: user.displayName || user.username || 'Duelista',
+                accountId: String(user.id || '').slice(0, 8), level: Number(user.level || 1),
+                totalScore: Number(user.score || 0), stars: Number(user.starChips || 0),
+                avatarUrl: user.avatarUrl || DEFAULT_AVATAR_SVG };
             try {
                 const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
                 if (saved) {
@@ -859,12 +850,8 @@
                 const sessRaw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                 if (sessRaw) {
                     const sess = JSON.parse(sessRaw);
-                    if (sess.username && !localStorage.getItem(PROFILE_STORAGE_KEY)) {
-                        profileState.displayName = String(sess.username).toUpperCase();
-                    }
-                    if (sess.starChips !== undefined) {
-                        profileState.stars = Number(sess.starChips);
-                    }
+                    if (sess.username && !localStorage.getItem(PROFILE_STORAGE_KEY)) profileState.displayName = String(sess.displayName || sess.username).toUpperCase();
+                    if (sess.starChips !== undefined) profileState.stars = Number(sess.starChips);
                 }
             } catch (e) {}
         }
@@ -961,7 +948,7 @@
             document.getElementById('profile-bio-text').textContent = profileState.bio;
             document.getElementById('active-deck-name').textContent = profileState.activeDeckName;
 
-            const sigId = profileState.favoriteCardIds[0] || 118;
+            const sigId = profileState.favoriteCardIds[0] || 0;
             const sigCard = KNOWN_CARDS[sigId];
             document.getElementById('profile-signature-card').textContent = sigCard ? sigCard.name : `Carta #${String(sigId).padStart(3, '0')}`;
 
@@ -1048,7 +1035,7 @@
 
         function renderFavoriteCards() {
             const row = document.getElementById('favorite-cards-row');
-            const ids = profileState.favoriteCardIds || [118, 1, 657];
+            const ids = profileState.favoriteCardIds || [];
             row.innerHTML = ids.map(id => {
                 const card = KNOWN_CARDS[id] || { id, name: `Carta #${String(id).padStart(3, '0')}` };
                 return `
@@ -1071,9 +1058,9 @@
             document.getElementById('edit-title-badge').value = profileState.titleBadge || '';
             document.getElementById('edit-avatar-url').value = profileState.avatarUrl.startsWith('data:image/svg') ? '' : profileState.avatarUrl;
             document.getElementById('edit-deck-name').value = profileState.activeDeckName || '';
-            document.getElementById('edit-fav-card-1').value = profileState.favoriteCardIds[0] || 118;
-            document.getElementById('edit-fav-card-2').value = profileState.favoriteCardIds[1] || 1;
-            document.getElementById('edit-fav-card-3').value = profileState.favoriteCardIds[2] || 657;
+            document.getElementById('edit-fav-card-1').value = profileState.favoriteCardIds[0] || '';
+            document.getElementById('edit-fav-card-2').value = profileState.favoriteCardIds[1] || '';
+            document.getElementById('edit-fav-card-3').value = profileState.favoriteCardIds[2] || '';
             document.getElementById('edit-bio-input').value = profileState.bio || '';
             document.getElementById('edit-profile-modal').classList.remove('hidden');
         }
@@ -1096,13 +1083,13 @@
 
         function saveProfileEdits() {
             const clan = document.getElementById('edit-clan-tag').value.trim().replace(/[\[\]]/g, '');
-            const name = document.getElementById('edit-display-name').value.trim() || 'JOHN';
+            const name = document.getElementById('edit-display-name').value.trim() || 'Duelista';
             const badge = document.getElementById('edit-title-badge').value.trim() || 'Rare Hunter Elite';
             const avatar = document.getElementById('edit-avatar-url').value.trim();
-            const deckName = document.getElementById('edit-deck-name').value.trim() || 'Dragão de 3 Cabeças';
-            const c1 = Math.min(722, Math.max(1, Number(document.getElementById('edit-fav-card-1').value || 118)));
-            const c2 = Math.min(722, Math.max(1, Number(document.getElementById('edit-fav-card-2').value || 1)));
-            const c3 = Math.min(722, Math.max(1, Number(document.getElementById('edit-fav-card-3').value || 657)));
+            const deckName = document.getElementById('edit-deck-name').value.trim() || 'Nenhum deck ativo';
+            const c1 = Math.min(722, Math.max(0, Number(document.getElementById('edit-fav-card-1').value || 0)));
+            const c2 = Math.min(722, Math.max(0, Number(document.getElementById('edit-fav-card-2').value || 0)));
+            const c3 = Math.min(722, Math.max(0, Number(document.getElementById('edit-fav-card-3').value || 0)));
             const bio = document.getElementById('edit-bio-input').value.trim();
 
             profileState.clanTag = clan;
@@ -1110,7 +1097,7 @@
             profileState.titleBadge = badge;
             if (avatar) profileState.avatarUrl = avatar;
             profileState.activeDeckName = deckName;
-            profileState.favoriteCardIds = [c1, c2, c3];
+            profileState.favoriteCardIds = [c1, c2, c3].filter(Boolean);
             profileState.bio = bio;
 
             saveProfileState();
@@ -1139,8 +1126,7 @@
             window.location.href = '../index.html';
         }
 
-        loadProfileState();
-        renderProfile();
+        window.RHProfileReady = function(user) { loadProfileState(user); renderProfile(); };
     </script>
 
 <script src="../basededados/perfil-global.js"></script>
