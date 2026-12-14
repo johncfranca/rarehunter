@@ -571,7 +571,7 @@
         try {
           const { data, error } = await window.RH_SUPABASE.auth.signUp({
             email, password,
-            options: { data: { username, display_name: username } }
+            options: { data: { username, display_name: username }, emailRedirectTo: window.location.origin + '/index.html' }
           });
           if (error) throw error;
           formRegister.reset();
