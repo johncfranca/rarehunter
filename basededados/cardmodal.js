@@ -35,13 +35,14 @@
   };
 
   const ATTRIBUTE_MAP = {
-    1: "LUZ",
-    2: "TREVAS",
-    3: "TERRA",
-    4: "ÁGUA",
-    5: "FOGO",
-    6: "VENTO",
-    7: "DIVINO"
+    0: "LUZ",
+    1: "TREVAS",
+    2: "TERRA",
+    3: "ÁGUA",
+    4: "FOGO",
+    5: "VENTO",
+    6: "DIVINO",
+    7: "MAGIA/ARMADILHA"
   };
 
   let cardsCache = null;
