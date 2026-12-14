@@ -2764,26 +2764,18 @@
     }
 
     function renderField() {
-      const arenaGrid = document.querySelector(".arena-main-grid");
-      const boardLanes = document.querySelector(".board-lanes");
       const activeTerrainId = Number(state.activeTerrainId) || 0;
       const terrainArtAvailable = [330, 331, 332, 334].includes(activeTerrainId);
-      if (arenaGrid) {
-        if (terrainArtAvailable) {
-          arenaGrid.style.backgroundImage = "linear-gradient(rgba(5, 10, 18, .30), rgba(5, 10, 18, .42)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
-          arenaGrid.style.backgroundSize = "cover";
-          arenaGrid.style.backgroundPosition = "center";
-          arenaGrid.style.backgroundRepeat = "no-repeat";
-          arenaGrid.style.borderRadius = "12px";
-          arenaGrid.style.padding = "10px";
-          arenaGrid.style.boxShadow = "inset 0 0 42px rgba(0,0,0,.68)";
-        } else {
-          ["background-image","background-size","background-position","background-repeat","border-radius","padding","box-shadow"].forEach((prop) => arenaGrid.style.removeProperty(prop));
-        }
-      }
-      if (boardLanes) {
-        boardLanes.style.background = terrainArtAvailable ? "transparent" : "";
-        boardLanes.style.boxShadow = terrainArtAvailable ? "none" : "";
+      const terrainBackgroundProps = ["background-image", "background-size", "background-position", "background-repeat", "background-attachment"];
+      if (terrainArtAvailable) {
+        document.body.style.backgroundImage =
+          "linear-gradient(rgba(4, 8, 16, .34), rgba(4, 8, 16, .48)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+        document.body.style.backgroundRepeat = "no-repeat";
+        document.body.style.backgroundAttachment = "fixed";
+      } else {
+        terrainBackgroundProps.forEach((prop) => document.body.style.removeProperty(prop));
       }
       const fusionList = getFusionIndices();
       const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
@@ -2971,24 +2963,6 @@
 
     el.slots.forEach((slot) => {
       const z = slot.dataset.zone;
-
-      // Equipamento selecionado: captura o clique no monstro antes dos
-      // controles internos (ATK/DEF) para que ele seja tratado como alvo.
-      slot.addEventListener("click", (event) => {
-        if (state.duelEnded || ui.animatingFm) return;
-        const pending = state.pendingPlacement;
-        if (!pending || pending.mode !== "EQUIP" || !z.startsWith("player-m-")) return;
-        const selectedCard = state.hand[pending.handIdx];
-        const targetUnit = state.field[z];
-        if (!selectedCard || readKind(selectedCard) !== "EQUIP" ||
-            !targetUnit?.card || readKind(targetUnit.card) !== "MONSTER") return;
-
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const placed = engine.placeCard(pending.handIdx, z, "EQUIP");
-        if (placed && !ui.animatingFm) renderAll();
-        else if (!placed) renderAll();
-      }, true);
 
       slot.addEventListener("click", () => {
         if (state.duelEnded || ui.animatingFm) return;
