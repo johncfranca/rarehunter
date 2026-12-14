@@ -666,7 +666,7 @@
             8: 'Fairy', 9: 'Insect', 10: 'Dinosaur', 11: 'Reptile',
             12: 'Fish', 13: 'Sea Serpent', 14: 'Machine', 15: 'Thunder',
             16: 'Aqua', 17: 'Pyro', 18: 'Rock', 19: 'Plant',
-            20: 'Magic', 21: 'Trap', 22: 'Ritual', 23: 'Equip'
+            20: 'Magic', 21: 'Trap', 22: 'Ritual', 23: 'Equip', 24: 'Besta Divina'
         };
 
         const CARD_ATTRIBUTES = {
@@ -1035,7 +1035,7 @@
 
             setModalArt(card, enName);
 
-            const isSpellOrTrap = Number(card.Type) >= 20;
+            const isSpellOrTrap = [20, 21, 22, 23].includes(Number(card.Type));
             const isTrap = Number(card.Type) === 21 || /trap/i.test(CARD_TYPES[card.Type] || '');
             const typeTagLabel = isTrap ? 'ARMADILHA' : (isSpellOrTrap ? 'MÁGICA' : 'MONSTRO');
             const attrLabel = String(CARD_ATTRIBUTES[card.Attribute] || '').toUpperCase();
