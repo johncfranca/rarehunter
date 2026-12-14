@@ -933,7 +933,7 @@
         function getCardInfo(cardId) {
             return masterCardsMap.get(Number(cardId)) || {
                 Id: Number(cardId),
-                Name: `Carta #${cardId}`,
+                Name: `Carta ${cardId}`,
                 Attack: 0,
                 Defense: 0,
                 Stars: 25,
@@ -1031,7 +1031,7 @@
 
             const idNum = Number(card.Id);
             const ptName = card.NamePt || card.NomePt || null;
-            const enName = card.Name || `Carta #${idNum}`;
+            const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
 
             setModalArt(card, enName);
