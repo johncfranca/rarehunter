@@ -122,7 +122,7 @@
     <!-- ===================================================================== -->
     <!-- CONTAINER PRINCIPAL (SOMENTE VISÍVEL PARA ADMIN)                      -->
     <!-- ===================================================================== -->
-    <div id="admin-shell" class="flex-1 flex flex-col lg:flex-row min-w-0">
+    <div id="admin-shell" class="hidden flex-1 flex flex-col lg:flex-row min-w-0">
 
         <!-- OVERLAY MOBILE DA SIDEBAR -->
         <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
@@ -617,6 +617,8 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../basededados/supabase-client.js"></script>
     <script>
         const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
         const ROUTES_CONFIG_KEY = 'ygo_rh_routes_config_v1';
@@ -660,7 +662,7 @@
         let cardCatalog = [...KNOWN_CARDS_CATALOG];
         let detectedImageBasePath = '../assets/cards/';
         let selectedBanCard = null;
-        let currentUser = { username: 'admin', role: 'admin' };
+        let currentUser = { username: '', role: 'user', isAdmin: false, adminModeActive: false };
         let routesState = [];
         let banlistState = [];
         let accountsState = [];
@@ -974,51 +976,54 @@
         }
 
         function ensureAdminSession() {
-            let parsed = findSavedSession();
-            if (!parsed) {
-                parsed = { username: 'admin', role: 'admin', level: 24, score: 9999, starChips: 500 };
-            }
-            const uname = String(parsed.username || parsed.user || parsed.nick || parsed.name || 'admin').trim();
-            const rname = String(parsed.role || parsed.cargo || parsed.type || '').trim().toLowerCase();
-
-            parsed.username = uname || 'admin';
-            if (parsed.username.toLowerCase() === 'admin' || rname === 'admin' || rname === 'administrador' || !rname) {
-                parsed.role = 'admin';
-            }
-
-            try {
-                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(parsed));
-                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(parsed));
-            } catch (e) {}
-
-            currentUser = { ...currentUser, ...parsed };
+            const saved = findSavedSession() || {};
+            currentUser = {
+                ...saved,
+                username: String(saved.username || 'Duelista'),
+                role: 'user',
+                isAdmin: false,
+                adminModeActive: false
+            };
             return currentUser;
         }
 
-        function checkAdminAccess() {
-            ensureAdminSession();
-            const roleNorm = String(currentUser.role || '').trim().toLowerCase();
-            const userNorm = String(currentUser.username || '').trim().toLowerCase();
-
-            let promotedInList = false;
+        async function checkAdminAccess() {
+            const shell = document.getElementById('admin-shell');
+            const notFound = document.getElementById('not-found-screen');
             try {
-                const list = JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY) || '[]');
-                promotedInList = list.some(a =>
-                    String(a.username || '').trim().toLowerCase() === userNorm &&
-                    String(a.role || '').trim().toLowerCase() === 'admin'
-                );
-            } catch (e) {}
+                if (!window.RH_SUPABASE) throw new Error('Supabase indisponível');
+                let { data, error } = await window.RH_SUPABASE.auth.getUser();
+                if (error) throw error;
+                if (!data?.user) throw new Error('Sessão ausente');
 
-            const isAdmin = roleNorm === 'admin' || roleNorm === 'administrador' || userNorm === 'admin' || promotedInList;
-            if (!isAdmin) {
-                document.getElementById('admin-shell').classList.add('hidden');
-                document.getElementById('not-found-screen').classList.remove('hidden');
+                // Atualiza o token para buscar app_metadata recém-definido no Supabase.
+                const refreshed = await window.RH_SUPABASE.auth.refreshSession();
+                if (!refreshed.error && refreshed.data?.user) data = { data: { user: refreshed.data.user } };
+
+                const authUser = data.data?.user || data.user;
+                const isAdmin = authUser?.app_metadata?.role === 'admin';
+                if (!isAdmin) throw new Error('Acesso restrito');
+
+                const saved = findSavedSession() || {};
+                currentUser = {
+                    ...saved,
+                    id: authUser.id,
+                    username: String(saved.username || authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'John'),
+                    email: authUser.email || '',
+                    role: 'admin',
+                    isAdmin: true,
+                    adminModeActive: false
+                };
+                shell.classList.remove('hidden');
+                notFound.classList.add('hidden');
+                document.getElementById('admin-account-name').textContent = currentUser.username + ' • Administrador';
+                return true;
+            } catch (error) {
+                shell.classList.add('hidden');
+                notFound.classList.remove('hidden');
                 document.title = '404 — Página não encontrada';
                 return false;
             }
-            currentUser.role = 'admin';
-            document.getElementById('admin-account-name').textContent = `${currentUser.username || 'admin'} • Administrador`;
-            return true;
         }
 
         function previewNonAdmin404() {
@@ -1502,7 +1507,7 @@
         }
 
         function refreshTopAdminIndicator() {
-            const isAdmActive = String(currentUser.role || '').toLowerCase() === 'admin';
+            const isAdmActive = !!currentUser.isAdmin && !!currentUser.adminModeActive;
             const nameEl = document.getElementById('admin-account-name');
             const pillEl = document.getElementById('admin-mode-pill');
             const toggleLabelEl = document.getElementById('toggle-admin-mode-label');
@@ -1559,15 +1564,12 @@
         }
 
         function handleAdminModeButtonClick() {
-            const isAdmActive = String(currentUser.role || '').toLowerCase() === 'admin';
-            if (isAdmActive) {
-                deactivateAdminMode();
-            } else {
-                const pop = document.getElementById('admin-auth-popover');
-                if (pop) pop.classList.remove('hidden');
-                refreshTopAdminIndicator();
-                setTimeout(() => document.getElementById('admin-password-input')?.focus(), 50);
-            }
+            if (!currentUser.isAdmin) return;
+            currentUser.adminModeActive = !currentUser.adminModeActive;
+            refreshTopAdminIndicator();
+            showFeedback('success', currentUser.adminModeActive
+                ? 'Ferramentas administrativas de teste ativadas.'
+                : 'Ferramentas administrativas de teste desativadas.');
         }
 
         function activateAdminWithPassword() {
@@ -1650,7 +1652,7 @@
         };
 
         (async function bootstrapAdminConfig() {
-            if (!checkAdminAccess()) return;
+            if (!await checkAdminAccess()) return;
             await loadLibraryCardsDatabase();
             loadAllAdminData();
             loadAccountsState();
