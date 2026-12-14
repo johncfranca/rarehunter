@@ -476,7 +476,7 @@
     const card = rawCard || {};
     const id = getCardId(card);
     const ptName = card.NamePt || card.NomePt || card.nome_pt || null;
-    const enName = card.Name || card.name || card.Nome || `Carta #${id ?? ""}`;
+    const enName = card.Name || card.name || card.Nome || `Carta ${id ?? ""}`;
     const displayTitle = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
 
     document.getElementById("ygoCimTitle").textContent = displayTitle;
@@ -582,7 +582,7 @@
     }
 
     if (!cardObj) {
-      cardObj = { Id: cardOrId, Name: `Carta #${cardOrId ?? ""}`, Description: "Carta não encontrada no catálogo." };
+      cardObj = { Id: cardOrId, Name: `Carta ${cardOrId ?? ""}`, Description: "Carta não encontrada no catálogo." };
     }
 
     renderCardDetails(cardObj, opts);
