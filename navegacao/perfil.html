@@ -120,11 +120,7 @@
         #edit-profile-modal > div { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
     
         @media (max-width: 639px) {
-            #favorite-cards-row { gap:6px !important; }
-            #favorite-cards-row > div { padding:3px !important; gap:3px !important; }
-            #favorite-cards-row > div > div { aspect-ratio:.70 / 1 !important; }
-            #favorite-cards-row img { object-fit:contain !important; }
-            #favorite-cards-row span { font-size:8px !important; }
+
         }
 </style>
 </head>
@@ -594,10 +590,10 @@
                     </div>
                 </div>
 
-                <!-- Coluna Direita: somente Cartas Favoritas -->
+                <!-- Carta Assinatura do Deck Ativo -->
                 <div class="lg:col-span-4 relic-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                    <div class="space-y-3"><div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5"><h3 class="font-display font-bold text-sm text-gold-400 flex items-center gap-2"><i class="fa-solid fa-layer-group"></i><span>Cartas Favoritas</span></h3></div><div id="favorite-cards-row" class="grid grid-cols-3 gap-2.5 pt-1"></div></div>
-                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400"><span>Cartas da sua coleção</span><button type="button" onclick="openEditProfileModal()" class="text-gold-300 hover:underline font-semibold">Alterar Cartas</button></div>
+                    <div class="space-y-3"><div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5"><h3 class="font-display font-bold text-sm text-gold-400 flex items-center gap-2"><i class="fa-solid fa-id-card"></i><span>Carta Assinatura</span></h3></div><div id="favorite-cards-row" class="grid grid-cols-1 gap-2.5 pt-1"></div></div>
+                    <div class="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">Carta de capa do seu deck ativo.</div>
                 </div>
             </section>
 
@@ -641,16 +637,6 @@
                         <span class="text-[10px] text-slate-500">Máximo 160 × 160 px; otimização automática.</span>
                     </div>
                 </div>
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cartas favoritas (somente cartas que você possui)</label>
-                    <div class="space-y-3">                        <div class="relative"><label class="block text-[10px] text-slate-500 mb-1">Favorita 1</label>
-                            <div class="flex gap-2"><input id="favorite-search-1" type="search" autocomplete="off" placeholder="Pesquisar por nome ou ID..." oninput="searchFavoriteCards(0)" class="min-w-0 flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button type="button" onclick="clearFavoriteCard(0)" aria-label="Limpar carta favorita 1" class="px-3 rounded-xl border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
-                            <div id="favorite-results-1" class="hidden absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-obsidian-900 shadow-2xl"></div></div>
-                        <div class="relative"><label class="block text-[10px] text-slate-500 mb-1">Favorita 2</label>
-                            <div class="flex gap-2"><input id="favorite-search-2" type="search" autocomplete="off" placeholder="Pesquisar por nome ou ID..." oninput="searchFavoriteCards(1)" class="min-w-0 flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button type="button" onclick="clearFavoriteCard(1)" aria-label="Limpar carta favorita 2" class="px-3 rounded-xl border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
-                            <div id="favorite-results-2" class="hidden absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-obsidian-900 shadow-2xl"></div></div>
-                        <div class="relative"><label class="block text-[10px] text-slate-500 mb-1">Favorita 3</label>
-                            <div class="flex gap-2"><input id="favorite-search-3" type="search" autocomplete="off" placeholder="Pesquisar por nome ou ID..." oninput="searchFavoriteCards(2)" class="min-w-0 flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button type="button" onclick="clearFavoriteCard(2)" aria-label="Limpar carta favorita 3" class="px-3 rounded-xl border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
-                            <div id="favorite-results-3" class="hidden absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-obsidian-900 shadow-2xl"></div></div></div><p id="favorite-card-help" class="mt-1 text-[10px] text-slate-500">Carregando sua coleção...</p></div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Biografia</label>
                     <textarea id="edit-bio-input" rows="3" maxlength="240"
@@ -768,16 +754,12 @@
             collectionTotal: 722,
             avatarUrl: DEFAULT_AVATAR_SVG,
             bio: '',
-            favoriteCardIds: [],
             featuredAchievements: [],
             medals: [],
             unlockedTitles: []
         };
 
         const ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
-        let ownedFavoriteCards = [];
-        let favoriteCardsReady = false;
-        let selectedFavoriteIds = [0,0,0];
         let selectedAvatarData = '';
         let editModalScrollY = 0;
         let editModalBodyStyles = null;
@@ -914,13 +896,10 @@
 
             document.getElementById('profile-bio-text').textContent = profileState.bio;
 
-            const sigId = profileState.favoriteCardIds[0] || 0;
-            const sigCard = KNOWN_CARDS[sigId];
-            document.getElementById('profile-signature-card').textContent = sigCard ? sigCard.name : `Carta #${String(sigId).padStart(3, '0')}`;
 
             renderFeaturedAchievements();
             renderMedalsGrid();
-            renderFavoriteCards();
+            renderSignatureCardProfile();
         }
 
         function renderFeaturedAchievements() {
@@ -999,23 +978,40 @@
             `;
         }
 
-        function renderFavoriteCards() {
+        async function renderSignatureCardProfile() {
             const row = document.getElementById('favorite-cards-row');
-            const ids = profileState.favoriteCardIds || [];
-            row.innerHTML = ids.map(id => {
-                const card = KNOWN_CARDS[id] || { id, name: `Carta #${String(id).padStart(3, '0')}` };
-                return `
-                    <div class="bg-obsidian-950 border border-gold-500/35 rounded-xl p-1.5 flex flex-col items-center gap-1 group hover:border-gold-400 transition">
-                        <div class="w-full aspect-[3/4.2] rounded-lg overflow-hidden bg-obsidian-900">
-                            <img src="${resolveCardImage(id)}" alt="${card.name}"
-                                data-fallback-step="0"
-                                onerror="handleCardImgFallback(this, ${id})"
-                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        </div>
-                        <span class="text-[9px] font-mono font-bold text-gold-300">#${String(id).padStart(3, '0')}</span>
-                    </div>
-                `;
-            }).join('');
+            if (!row) return;
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                const session = raw ? JSON.parse(raw) : {};
+                const accountKey = ACCOUNT_DATA_PREFIX + String(session.username || '').toLowerCase();
+                const account = JSON.parse(localStorage.getItem(accountKey) || '{}');
+                const decks = Array.isArray(account.decks) ? account.decks : [];
+                const deck = decks.find(item => item.id === account.activeDeckId) || decks.find(item => item.id === account.selectedDeckId) || decks[0];
+                if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) {
+                    row.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum deck criado ainda.</p>';
+                    document.getElementById('profile-signature-card').textContent = 'Nenhuma carta selecionada';
+                    return;
+                }
+                const selectedId = Number(deck.signatureCardId || deck.cards[0]);
+                const cardId = deck.cards.some(id => Number(id) === selectedId) ? selectedId : Number(deck.cards[0]);
+                let cardName = (KNOWN_CARDS[cardId] || {}).name || ('Carta ' + cardId);
+                try {
+                    const response = await fetch('../basededados/cartamestre.json');
+                    if (response.ok) {
+                        const master = await response.json();
+                        const card = master.find(item => Number(item.Id) === cardId);
+                        if (card && card.Name) cardName = card.Name;
+                    }
+                } catch (_) {}
+                document.getElementById('profile-signature-card').textContent = cardName;
+                row.innerHTML = '<div class="flex items-center gap-3 rounded-xl border border-gold-500/25 bg-obsidian-950/70 p-3">' +
+                    '<img src="' + resolveCardImage(cardId) + '" alt="' + String(cardName).replace(/"/g, '&quot;') + '" class="w-20 h-28 rounded-lg object-contain border border-gold-500/30 bg-obsidian-900" onerror="this.style.opacity=\'.25\'">' +
+                    '<div class="min-w-0"><p class="text-sm font-bold text-gold-300">' + String(cardName).replace(/</g, '&lt;') + '</p><p class="text-[10px] text-slate-500 mt-1">Deck: ' + String(deck.name || 'Deck').replace(/</g, '&lt;') + '</p></div></div>';
+            } catch (error) {
+                console.warn('[Rare Hunter] Não foi possível carregar a Carta Assinatura:', error);
+                row.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Não foi possível carregar a Carta Assinatura.</p>';
+            }
         }
 
         function openEditProfileModal() {
@@ -1027,7 +1023,6 @@
             selectedAvatarData = '';
             document.getElementById('edit-avatar-preview').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
             document.getElementById('edit-avatar-file').value = '';
-            loadOwnedFavoriteCards();
             document.getElementById('edit-bio-input').value = profileState.bio || '';
             lockEditModalBackground();
             document.getElementById('edit-profile-modal').classList.remove('hidden');
@@ -1090,61 +1085,6 @@
             select.value = available.includes(profileState.titleBadge) ? profileState.titleBadge : 'Duelista';
         }
 
-        async function loadOwnedFavoriteCards() {
-            const searchInputs = [1,2,3].map(n => document.getElementById('favorite-search-' + n));
-            const resultLists = [1,2,3].map(n => document.getElementById('favorite-results-' + n));
-            const help = document.getElementById('favorite-card-help');
-            const saved = profileState.favoriteCardIds || [];
-            selectedFavoriteIds = [0,1,2].map(i => Number(saved[i] || 0));
-            favoriteCardsReady = false;
-            try {
-                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
-                const session = raw ? JSON.parse(raw) : {};
-                const key = ACCOUNT_DATA_PREFIX + String(session.username || '').toLowerCase();
-                const account = JSON.parse(localStorage.getItem(key) || '{}');
-                const chest = account.chest && typeof account.chest === 'object' ? account.chest : {};
-                const owned = new Set(Object.keys(chest).map(Number).filter(id => Number.isInteger(id) && id > 0 && Number(chest[id]) > 0));
-                const response = await fetch('../basededados/cartamestre.json');
-                if (!response.ok) throw new Error('Catálogo indisponível');
-                const master = await response.json();
-                ownedFavoriteCards = master.filter(card => owned.has(Number(card.Id))).map(card => ({id:Number(card.Id),name:String(card.Name || ('Carta #' + card.Id))})).sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
-                searchInputs.forEach((input,index) => {
-                    const selected = ownedFavoriteCards.find(card => card.id === selectedFavoriteIds[index]);
-                    if (!selected) selectedFavoriteIds[index] = 0;
-                    input.value = selected ? selected.name + ' (#' + selected.id + ')' : '';
-                    resultLists[index].classList.add('hidden'); resultLists[index].innerHTML = '';
-                });
-                favoriteCardsReady = true;
-                help.textContent = ownedFavoriteCards.length + ' cartas disponíveis na sua coleção.';
-            } catch (error) {
-                favoriteCardsReady = false;
-                console.error('[Rare Hunter] Erro ao carregar cartas favoritas:', error);
-                searchInputs.forEach((input,index) => { input.value = ''; resultLists[index].classList.add('hidden'); });
-                help.textContent = 'Não foi possível carregar sua coleção. Tente novamente.';
-            }
-        }
-
-        function escapeFavoriteText(value) { return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-        function searchFavoriteCards(index) {
-            const input = document.getElementById('favorite-search-' + (index + 1));
-            const results = document.getElementById('favorite-results-' + (index + 1));
-            const query = input.value.trim().toLocaleLowerCase('pt-BR').replace(/^#/, '');
-            selectedFavoriteIds[index] = 0;
-            if (!query) { results.classList.add('hidden'); results.innerHTML = ''; return; }
-            const matches = ownedFavoriteCards.filter(card => card.name.toLocaleLowerCase('pt-BR').includes(query) || String(card.id).includes(query)).slice(0, 30);
-            results.innerHTML = matches.length ? matches.map(card => '<button type="button" onclick="selectFavoriteCard(' + index + ',' + card.id + ')" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-xs text-slate-200 hover:bg-obsidian-700 border-b border-slate-800 last:border-0"><span class="truncate">' + escapeFavoriteText(card.name) + '</span><span class="shrink-0 text-gold-300 font-mono">#' + card.id + '</span></button>').join('') : '<p class="px-3 py-3 text-xs text-slate-500">Nenhuma carta encontrada na sua coleção.</p>';
-            results.classList.remove('hidden');
-        }
-        function selectFavoriteCard(index, cardId) {
-            const card = ownedFavoriteCards.find(item => item.id === Number(cardId)); if (!card) return;
-            selectedFavoriteIds[index] = card.id;
-            document.getElementById('favorite-search-' + (index + 1)).value = card.name + ' (#' + card.id + ')';
-            document.getElementById('favorite-results-' + (index + 1)).classList.add('hidden');
-        }
-        function clearFavoriteCard(index) {
-            selectedFavoriteIds[index] = 0; document.getElementById('favorite-search-' + (index + 1)).value = '';
-            const results = document.getElementById('favorite-results-' + (index + 1)); results.classList.add('hidden'); results.innerHTML = '';
-        }
         function updateNicknameEditorState() {
             const button = document.getElementById('nickname-change-open'); const info = document.getElementById('nickname-cooldown-info'); if (!button || !info) return;
             const changedAt = profileState.nicknameChangedAt ? new Date(profileState.nicknameChangedAt).getTime() : 0;
@@ -1179,19 +1119,11 @@
             finally { button.disabled = false; button.textContent = 'Confirmar alteração por 1.000 ★'; }
         }
         function saveProfileEdits() {
-            if (!favoriteCardsReady) {
-                alert('Aguarde o carregamento da sua coleção antes de salvar.');
-                return;
-            }
             const badge = document.getElementById('edit-title-badge').value || 'Duelista';
-            const selected = selectedFavoriteIds.map(Number);
-            const owned = new Set(ownedFavoriteCards.map(card => card.id));
-            const favoriteIds = selected.filter((id,index,arr) => id && owned.has(id) && arr.indexOf(id) === index);
             const bio = document.getElementById('edit-bio-input').value.trim();
 
             profileState.titleBadge = badge;
             if (selectedAvatarData) profileState.avatarUrl = selectedAvatarData;
-            profileState.favoriteCardIds = favoriteIds;
             profileState.bio = bio;
             delete profileState.clanTag;
 
