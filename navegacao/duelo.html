@@ -1925,6 +1925,8 @@
     }
 
     function toggleFusionOnClick(idx) {
+      // Equipamentos nunca são materiais de fusão; devem permanecer na fila E.
+      if (!state.hand[idx] || readKind(state.hand[idx]) === "EQUIP") return false;
       if (!Array.isArray(state.fusionSelection)) state.fusionSelection = [];
       state.fusionModeActive = true;
       state.pendingPlacement = null;
@@ -2750,10 +2752,12 @@
         }
       }
 
-      const inFusion = getFusionIndices().includes(idx);
-      addBtn("F", inFusion ? "Remover da fusão" : "Selecionar para fusão", inFusion, () => {
-        toggleFusionOnClick(idx); tocarSfx("click"); renderAll();
-      });
+      if (kind !== "EQUIP") {
+        const inFusion = getFusionIndices().includes(idx);
+        addBtn("F", inFusion ? "Remover da fusão" : "Selecionar para fusão", inFusion, () => {
+          toggleFusionOnClick(idx); tocarSfx("click"); renderAll();
+        });
+      }
       addBtn("⬇", "Setar carta", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
         selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
       });
@@ -2799,8 +2803,10 @@
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
-          if (readKind(card) === "EQUIP") toggleEquipSelection(idx);
-          else {
+          if (readKind(card) === "EQUIP") {
+            toggleEquipSelection(idx);
+          } else {
+            // A seleção de fusão não pode converter ou descartar um equipamento.
             state.equipSelection = [];
             toggleFusionOnClick(idx);
           }
