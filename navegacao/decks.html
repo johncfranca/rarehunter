@@ -726,13 +726,13 @@
             let card = cardOrId;
             if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
                 const idNum = Number(cardOrId);
-                card = masterCardsMap.get(idNum) || { Id: idNum, Name: `Carta #${idNum}`, Type: 0, Attack: 0, Defense: 0 };
+                card = masterCardsMap.get(idNum) || { Id: idNum, Name: `Carta ${idNum}`, Type: 0, Attack: 0, Defense: 0 };
             }
             if (!card) return;
 
             const idNum = Number(card.Id);
             const ptName = card.NamePt || card.NomePt || null;
-            const enName = card.Name || `Carta #${idNum}`;
+            const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
 
             setModalArt(card, enName);
@@ -807,7 +807,7 @@
                 <span class="cim-status-badge">${String(opts.statusLabel || 'ILIMITADA').toUpperCase()}</span>
                 ${qty ? `<span class="cim-qty-badge">Baú: x${qty}</span>` : ''}
                 <span class="cim-qty-badge">Deck: ${inDeckQty}/3</span>
-                <span class="cim-qty-badge">ID #${String(idNum).padStart(3, '0')}</span>
+                <span class="cim-qty-badge">ID ${String(idNum).padStart(3, '0')}</span>
             `;
 
             document.getElementById('cim-backdrop').classList.add('open');
@@ -1129,7 +1129,7 @@
                 const image = card ? getPrimaryCardImage(card) : '';
                 const fallback = card ? escapeDeckText(card.Name || 'Carta') : 'Escolha uma carta assinatura';
                 const cover = image
-                    ? '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950"><img src="' + image + '" alt="' + fallback + '" loading="lazy" class="absolute inset-0 w-full h-full object-contain"><div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center pointer-events-none"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">' + fallback + '</span></div>' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>'
+                    ? '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950"><div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">' + fallback + '</span></div><img src="' + image + '" alt="' + fallback + '" loading="lazy" class="absolute inset-0 w-full h-full object-contain">' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>'
                     : '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">Escolha uma carta assinatura</span>' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>';
                 return '<button type="button" onclick="openDeckEditorByIndex(' + index + ')" class="deck-gallery-card group text-left rounded-2xl border ' + (active ? 'border-emerald-400/60 bg-emerald-950/20' : 'border-slate-700/80 bg-obsidian-900/80') + ' p-2.5 sm:p-3 transition hover:border-gold-400/70 hover:-translate-y-0.5">' +
                     cover + '<div class="pt-2 text-center"><p class="text-xs sm:text-sm font-bold text-slate-100 truncate">' + escapeDeckText(deck.name || 'Deck sem nome') + '</p><p class="text-[10px] text-slate-500 mt-1">' + (deck.cards || []).length + ' cartas</p></div></button>';
@@ -1482,7 +1482,7 @@
                             </button>
                             <div class="chest-card-info flex-1 min-w-0">
                                 <div class="chest-card-meta">
-                                    <span class="font-mono text-blue-400 font-bold">#${String(id).padStart(3, '0')}</span>
+                                    <span class="font-mono text-blue-400 font-bold">${String(id).padStart(3, '0')}</span>
                                     <span class="text-slate-500">• ${card.TypeLabel}</span>
                                 </div>
                                 <p class="chest-card-name text-slate-100">${card.Name}</p>
