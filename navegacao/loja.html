@@ -287,7 +287,7 @@
         .weekly-card-art img, .store-pulled-art img { width:100%; height:100%; object-fit:contain; display:block; }
         .store-pulled-art { width:42px; height:60px; }
         @media (max-width: 639px) {
-            .weekly-card-art { width:48px; height:69px; }
+            .weekly-card-art { width:44px; height:64px; }
             #weekly-deals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
             #weekly-deals-grid article { padding:8px !important; }
             #weekly-deals-grid article .flex.items-start { gap:8px !important; }
@@ -504,9 +504,9 @@
                             </span>
                             <span class="text-[11px] text-slate-400">Rotação toda Segunda-feira às 22:00</span>
                         </div>
-                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-100 mt-1 flex items-center gap-2">
+                        <h3 class="font-display font-bold text-sm sm:text-lg leading-snug text-slate-100 mt-1 flex items-center gap-2">
                             <i class="fa-solid fa-tags text-gold-400 text-sm"></i>
-                            <span>OFERTAS ESPECIAIS DA SEMANA (9 CARTAS)</span>
+                            <span>OFERTAS ESPECIAIS DA SEMANA</span>
                         </h3>
                     </div>
 
@@ -1261,18 +1261,18 @@
 
                 return `
                     <article data-card-id="${card.Id}" data-price="${deal.promoStars}"
-                        class="bg-obsidian-950/90 border border-slate-800 hover:border-gold-500/50 rounded-xl p-3 flex flex-col justify-between transition animate-fade">
-                        <div class="flex items-start gap-3">
+                        class="bg-obsidian-950/90 border border-slate-800 hover:border-gold-500/50 rounded-xl p-2 sm:p-3 flex flex-col justify-between transition animate-fade min-w-0">
+                        <div class="flex items-start gap-2 sm:gap-3 min-w-0">
                             <div class="weekly-card-art rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
                                 <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                      onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
                                      class="w-full h-full object-cover">
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="flex items-center justify-between text-[10px] font-mono gap-1">
+                                <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-mono gap-1">
                                     <span class="text-gold-400 font-bold">${String(card.Id).padStart(3, '0')}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <span class="text-slate-500">OFERTA ${idx + 1}</span>
+                                        
                                         <button type="button"
                                             onclick="event.stopPropagation(); openCardInfoModal(${card.Id}, { priceStars: ${deal.promoStars} });"
                                             title="Informações da carta"
@@ -1281,18 +1281,18 @@
                                         </button>
                                     </div>
                                 </div>
-                                <h4 class="font-display font-bold text-xs text-slate-100 truncate mt-0.5" title="${card.Name}">${card.Name}</h4>
-                                <p class="text-[10px] font-mono text-slate-400 mt-1">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</p>
+                                <h4 class="font-display font-bold text-[11px] sm:text-xs leading-tight text-slate-100 line-clamp-2 mt-1" title="${card.Name}">${card.Name}</h4>
+                                <p class="text-[9px] sm:text-[10px] font-mono text-slate-400 mt-1 leading-snug">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</p>
                             </div>
                         </div>
 
-                        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-end justify-between gap-1.5">
                             <div class="leading-tight">
                                 <span class="text-[10px] text-slate-500 line-through block font-mono">${normalPrice} ★</span>
                                 <strong class="text-xs font-mono font-bold text-emerald-400">${deal.promoStars} ★</strong>
                             </div>
                             <button onclick="buyWeeklyPromoCard(${card.Id}, ${deal.promoStars})"
-                                class="btn-gold px-3 py-1.5 rounded-lg text-obsidian-950 font-bold text-[11px] uppercase">
+                                class="btn-gold px-2.5 sm:px-3 py-1.5 rounded-lg text-obsidian-950 font-bold text-[10px] sm:text-[11px] uppercase whitespace-nowrap">
                                 Comprar
                             </button>
                         </div>
