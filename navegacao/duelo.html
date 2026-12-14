@@ -1133,6 +1133,11 @@
       "../../basededados/effects.json",
       "./basededados/effects.json"
     ];
+    const EQUIPS_CANDIDATES = [
+      "../basededados/equipsmestre.json",
+      "../../basededados/equipsmestre.json",
+      "./basededados/equipsmestre.json"
+    ];
     const IMG_DIRS = [
       "../imagens/cartas",
       "../../imagens/cartas",
@@ -3294,6 +3299,20 @@
           if (effectsJson && typeof effectsJson === "object" && !Array.isArray(effectsJson)) {
             ui.cardEffects = effectsJson;
             engine.setCardEffects?.(effectsJson);
+            break;
+          }
+        } catch {}
+      }
+
+      for (const path of EQUIPS_CANDIDATES) {
+        try {
+          const equipsResponse = await fetch(path, { cache: "no-store" });
+          if (!equipsResponse.ok) continue;
+          const equipsJson = await equipsResponse.json();
+          const equipmentRules = equipsJson?.equipamentos;
+          if (equipmentRules && typeof equipmentRules === "object" && !Array.isArray(equipmentRules)) {
+            ui.cardEffects = { ...ui.cardEffects, ...equipmentRules };
+            engine.setCardEffects?.(ui.cardEffects);
             break;
           }
         } catch {}
