@@ -16,7 +16,7 @@
     async syncLegacySession(authUser) {
       if (!authUser) return null;
       const [{ data: profileData, error: profileError }, { data: progressData, error: progressError }] = await Promise.all([
-        client.from('profiles').select('username, display_name, avatar_url').eq('id', authUser.id).maybeSingle(),
+        client.from('profiles').select('username, display_name, avatar_url, nickname_changed_at').eq('id', authUser.id).maybeSingle(),
         client.from('player_progress').select('level, score, star_chips').eq('user_id', authUser.id).maybeSingle()
       ]);
       if (profileError) throw profileError;
@@ -28,6 +28,7 @@
         username,
         email: authUser.email || '',
         displayName: profileData?.display_name || metadata.display_name || username,
+        nicknameChangedAt: profileData?.nickname_changed_at || null,
         avatarUrl: profileData?.avatar_url || null,
         role: 'Duelista',
         level: Number(progressData?.level || 1),
