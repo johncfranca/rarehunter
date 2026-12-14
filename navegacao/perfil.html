@@ -533,7 +533,7 @@
             </section>
 
             <!-- ================================================================= -->
-            <!-- BLOCO 3: BIOGRAFIA + MEDALHAS + DECK ATIVO & CARTAS FAVORITAS     -->
+            <!-- BLOCO 3: BIOGRAFIA + MEDALHAS + CARTAS FAVORITAS                       -->
             <!-- ================================================================= -->
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
@@ -592,38 +592,11 @@
                     </div>
                 </div>
 
-                <!-- Coluna Direita (4 cols): Deck Ativo & Cartas Favoritas -->
+                <!-- Coluna Direita: somente Cartas Favoritas -->
                 <div class="lg:col-span-4 relic-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
-                            <h3 class="font-display font-bold text-sm text-gold-400 flex items-center gap-2">
-                                <i class="fa-solid fa-layer-group"></i>
-                                <span>Deck Ativo</span>
-                            </h3>
-                            <a href="decks.html" class="text-[11px] font-semibold text-gold-300 hover:underline">
-                                Ver Deck <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-0.5"></i>
-                            </a>
-                        </div>
-
-                        <div class="flex items-center justify-between">
-                            <strong id="active-deck-name" class="text-xs sm:text-sm text-slate-100">Dragão de 3 Cabeças</strong>
-                            <span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/35 text-[10px] font-bold text-emerald-300">40/40 Cartas</span>
-                        </div>
-
-                        <!-- 3 Cartas Favoritas / Principais do Deck -->
-                        <div id="favorite-cards-row" class="grid grid-cols-3 gap-2.5 pt-1">
-                            <!-- Renderizado via JS -->
-                        </div>
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                        <span>Cartas Favoritas Exibidas</span>
-                        <button type="button" onclick="openEditProfileModal()" class="text-gold-300 hover:underline font-semibold">
-                            Alterar Cartas
-                        </button>
-                    </div>
+                    <div class="space-y-3"><div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5"><h3 class="font-display font-bold text-sm text-gold-400 flex items-center gap-2"><i class="fa-solid fa-layer-group"></i><span>Cartas Favoritas</span></h3></div><div id="favorite-cards-row" class="grid grid-cols-3 gap-2.5 pt-1"></div></div>
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400"><span>Cartas da sua coleção</span><button type="button" onclick="openEditProfileModal()" class="text-gold-300 hover:underline font-semibold">Alterar Cartas</button></div>
                 </div>
-
             </section>
 
         </main>
@@ -632,12 +605,12 @@
     <!-- ===================================================================== -->
     <!-- MODAL: EDITAR PERFIL DO DUELISTA                                      -->
     <!-- ===================================================================== -->
-    <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="relic-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 animate-fade max-h-[90vh] overflow-y-auto custom-scroll">
+    <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-hidden overscroll-none" onclick="if(event.target===this) closeEditProfileModal()">
+        <div role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" class="relic-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 animate-fade max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain custom-scroll">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h3 class="font-display font-bold text-base text-gold-400 flex items-center gap-2">
                     <i class="fa-solid fa-user-pen"></i>
-                    <span>Editar Perfil do Duelista</span>
+                    <span id="edit-profile-title">Editar Perfil do Duelista</span>
                 </h3>
                 <button type="button" onclick="closeEditProfileModal()" class="text-slate-400 hover:text-white">
                     <i class="fa-solid fa-xmark"></i>
@@ -645,10 +618,11 @@
             </div>
 
             <div class="space-y-3 text-xs">
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nome do Duelista</label>
-                    <input id="edit-display-name" type="text" maxlength="24" placeholder="JOHN" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
-                </div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nickname</label>
+                    <input id="edit-display-name" type="text" readonly aria-readonly="true" class="w-full bg-obsidian-950/70 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 cursor-not-allowed">
+                    <button id="nickname-change-open" type="button" onclick="showNicknameEditor()" class="mt-2 w-full px-3 py-2 rounded-xl border border-gold-500/40 bg-obsidian-800 text-gold-300 font-bold text-xs"><i class="fa-solid fa-pen mr-1"></i> Alterar Nickname — 1.000 ★</button>
+                    <div id="nickname-change-panel" class="hidden mt-2 p-3 rounded-xl border border-gold-500/30 bg-obsidian-950/80 space-y-2"><input id="nickname-new-value" type="text" maxlength="24" minlength="3" autocomplete="off" placeholder="Novo Nickname (3 a 24 caracteres)" class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button id="nickname-change-confirm" type="button" onclick="confirmNicknameChange()" class="btn-gold w-full px-3 py-2 rounded-xl text-obsidian-950 font-bold text-xs">Confirmar alteração por 1.000 ★</button></div>
+                    <p id="nickname-cooldown-info" class="mt-1 text-[10px] text-slate-500">A alteração custa 1.000 Star Chips e só pode ser feita uma vez a cada 30 dias.</p></div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Título de Evento (recompensa)</label>
                     <select id="edit-title-badge" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"></select>
@@ -665,21 +639,16 @@
                         <span class="text-[10px] text-slate-500">Máximo 160 × 160 px; otimização automática.</span>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nome do Deck Ativo</label>
-                    <input id="edit-deck-name" type="text" maxlength="30" placeholder="Dragão de 3 Cabeças"
-                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-gold-500/60">
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cartas favoritas (somente cartas que você possui)</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <select id="edit-fav-card-1" class="min-w-0 bg-obsidian-950 border border-slate-700 rounded-xl px-2 py-2 text-slate-100"></select>
-                        <select id="edit-fav-card-2" class="min-w-0 bg-obsidian-950 border border-slate-700 rounded-xl px-2 py-2 text-slate-100"></select>
-                        <select id="edit-fav-card-3" class="min-w-0 bg-obsidian-950 border border-slate-700 rounded-xl px-2 py-2 text-slate-100"></select>
-                    </div>
-                    <p id="favorite-card-help" class="mt-1 text-[10px] text-slate-500">Carregando sua coleção...</p>
-                </div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cartas favoritas (somente cartas que você possui)</label>
+                    <div class="space-y-3">                        <div class="relative"><label class="block text-[10px] text-slate-500 mb-1">Favorita 1</label>
+                            <div class="flex gap-2"><input id="favorite-search-1" type="search" autocomplete="off" placeholder="Pesquisar por nome ou ID..." oninput="searchFavoriteCards(0)" class="min-w-0 flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button type="button" onclick="clearFavoriteCard(0)" aria-label="Limpar carta favorita 1" class="px-3 rounded-xl border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+                            <div id="favorite-results-1" class="hidden absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-obsidian-900 shadow-2xl"></div></div>
+                        <div class="relative"><label class="block text-[10px] text-slate-500 mb-1">Favorita 2</label>
+                            <div class="flex gap-2"><input id="favorite-search-2" type="search" autocomplete="off" placeholder="Pesquisar por nome ou ID..." oninput="searchFavoriteCards(1)" class="min-w-0 flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button type="button" onclick="clearFavoriteCard(1)" aria-label="Limpar carta favorita 2" class="px-3 rounded-xl border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+                            <div id="favorite-results-2" class="hidden absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-obsidian-900 shadow-2xl"></div></div>
+                        <div class="relative"><label class="block text-[10px] text-slate-500 mb-1">Favorita 3</label>
+                            <div class="flex gap-2"><input id="favorite-search-3" type="search" autocomplete="off" placeholder="Pesquisar por nome ou ID..." oninput="searchFavoriteCards(2)" class="min-w-0 flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"><button type="button" onclick="clearFavoriteCard(2)" aria-label="Limpar carta favorita 3" class="px-3 rounded-xl border border-slate-700 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+                            <div id="favorite-results-3" class="hidden absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-obsidian-900 shadow-2xl"></div></div></div><p id="favorite-card-help" class="mt-1 text-[10px] text-slate-500">Carregando sua coleção...</p></div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Biografia</label>
                     <textarea id="edit-bio-input" rows="3" maxlength="240"
