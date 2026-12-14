@@ -41,7 +41,7 @@
     const profile = read(PROFILE_KEY_PREFIX + user.id) || {};
     const username = String(user.username || '');
     if (!username) { location.replace('../index.html'); return; }
-    const displayName = profile.displayName || username;
+    const displayName = user.displayName || profile.displayName || username;
     const score = Number(profile.totalScore ?? user.score ?? 0);
     const stars = Number(user.starChips ?? 0);
     const level = Number(profile.level ?? user.level ?? 1);
