@@ -458,7 +458,7 @@
     <!-- ===================================================================== -->
     <script>
         const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
-        const PROFILE_STORAGE_KEY = 'ygo_rh_duelist_profile_v1';
+        const PROFILE_STORAGE_PREFIX = 'ygo_rh_duelist_profile_v1_';
 
         const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -481,19 +481,19 @@
             }
 
             try {
-                const rawProf = localStorage.getItem(PROFILE_STORAGE_KEY);
+                const rawProf = user.id ? localStorage.getItem(PROFILE_STORAGE_PREFIX + user.id) : null;
                 if (rawProf) profile = JSON.parse(rawProf);
             } catch (e) {}
 
             const clanTag = profile.clanTag ? `[${String(profile.clanTag).toUpperCase()}] ` : '';
-            const baseName = profile.displayName || user.username || 'admin';
+            const baseName = profile.displayName || user.displayName || user.username || 'Duelista';
             const fullName = `${clanTag}${baseName}`;
 
             document.getElementById('player-name').textContent = fullName;
             document.getElementById('welcome-user').textContent = baseName;
             document.getElementById('player-role').textContent = user.role || 'Duelista';
-            document.getElementById('player-score').textContent = (profile.totalScore ?? user.score ?? 9999).toLocaleString('pt-BR');
-            document.getElementById('player-stars').textContent = (user.starChips ?? 500).toLocaleString('pt-BR');
+            document.getElementById('player-score').textContent = (profile.totalScore ?? user.score ?? 0).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (user.starChips ?? 0).toLocaleString('pt-BR');
 
             const avatarEl = document.getElementById('player-avatar');
             if (avatarEl) {
