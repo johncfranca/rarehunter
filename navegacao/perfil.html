@@ -368,38 +368,17 @@
                 </div>
             </section>
 
-            <!-- Estatísticas essenciais -->
-            <section class="grid grid-cols-3 gap-2 sm:gap-3">
-                <div class="relic-card rounded-xl p-3 text-center">
-                    <i class="fa-solid fa-trophy text-emerald-400 text-lg"></i>
-                    <strong id="stat-wins" class="block text-xl sm:text-2xl text-emerald-300 mt-1">0</strong>
-                    <span class="text-[10px] sm:text-xs text-slate-400">Vitórias</span>
-                </div>
-                <div class="relic-card rounded-xl p-3 text-center">
-                    <i class="fa-solid fa-skull text-red-400 text-lg"></i>
-                    <strong id="stat-losses" class="block text-xl sm:text-2xl text-red-300 mt-1">0</strong>
-                    <span class="text-[10px] sm:text-xs text-slate-400">Derrotas</span>
-                </div>
-                <div class="relic-card rounded-xl p-3 text-center">
-                    <i class="fa-solid fa-chart-simple text-blue-300 text-lg"></i>
-                    <strong id="stat-winrate" class="block text-xl sm:text-2xl text-blue-200 mt-1">0%</strong>
-                    <span class="text-[10px] sm:text-xs text-slate-400">Taxa de vitória</span>
-                </div>
-            </section>
-
-            <!-- Coleção e pontuação em linha compacta -->
-            <section class="relic-card rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <!-- Resumo compacto: coleção e ranking -->
+            <section class="relic-card rounded-xl px-3 py-2.5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0">
                     <i class="fa-solid fa-book-open text-blue-300"></i>
-                    <div><span class="block text-[10px] text-slate-500 uppercase">Coleção</span><strong id="stat-collection-pct" class="text-sm text-slate-100">0% (0/722)</strong></div>
+                    <span class="text-[11px] text-slate-400">Coleção</span>
+                    <strong id="stat-collection-pct" class="text-xs text-slate-100">0% (0/722)</strong>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-ranking-star text-gold-300"></i>
-                    <div><span class="block text-[10px] text-slate-500 uppercase">Ranking</span><strong id="stat-global-rank" class="text-sm text-gold-300">—</strong></div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-star text-amber-300"></i>
-                    <div><span class="block text-[10px] text-slate-500 uppercase">Estrelas</span><strong id="card-stat-stars" class="text-sm text-amber-200">0</strong></div>
+                    <span class="text-[11px] text-slate-400">Ranking</span>
+                    <strong id="stat-global-rank" class="text-xs text-gold-300">—</strong>
                 </div>
             </section>
 
@@ -413,23 +392,26 @@
                 <p class="mt-2 text-[10px] text-slate-500">Carta de capa do seu deck ativo.</p>
             </section>
 
-            <!-- Ações secundárias -->
-            <section class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="document.getElementById('profile-achievements-details').open = !document.getElementById('profile-achievements-details').open; document.getElementById('profile-achievements-details').scrollIntoView({behavior:'smooth',block:'nearest'});" class="relic-card rounded-xl p-3 text-center text-gold-300 hover:border-gold-500/60">
-                    <i class="fa-solid fa-medal text-lg"></i><span class="block text-[11px] mt-1">Conquistas</span>
+            <!-- Acessos secundários: cada assunto abre somente quando solicitado -->
+            <section class="grid grid-cols-4 gap-2">
+                <button type="button" onclick="toggleProfileSection('profile-achievements-details')" class="relic-card rounded-xl px-1.5 py-3 text-center text-gold-300 hover:border-gold-500/60">
+                    <i class="fa-solid fa-medal text-lg"></i><span class="block text-[10px] sm:text-xs mt-1">Conquistas</span>
                 </button>
-                <button type="button" onclick="toggleHistoryModal()" class="relic-card rounded-xl p-3 text-center text-gold-300 hover:border-gold-500/60">
-                    <i class="fa-solid fa-clock-rotate-left text-lg"></i><span class="block text-[11px] mt-1">Histórico</span>
+                <button type="button" onclick="toggleHistoryModal()" class="relic-card rounded-xl px-1.5 py-3 text-center text-gold-300 hover:border-gold-500/60">
+                    <i class="fa-solid fa-clock-rotate-left text-lg"></i><span class="block text-[10px] sm:text-xs mt-1">Histórico</span>
                 </button>
-                <button type="button" onclick="openEditProfileModal()" class="relic-card rounded-xl p-3 text-center text-gold-300 hover:border-gold-500/60">
-                    <i class="fa-solid fa-pen text-lg"></i><span class="block text-[11px] mt-1">Editar perfil</span>
+                <button type="button" onclick="toggleProfileSection('profile-bio-details')" class="relic-card rounded-xl px-1.5 py-3 text-center text-gold-300 hover:border-gold-500/60">
+                    <i class="fa-solid fa-scroll text-lg"></i><span class="block text-[10px] sm:text-xs mt-1">Biografia</span>
+                </button>
+                <button type="button" onclick="toggleProfileSection('profile-extra-details')" class="relic-card rounded-xl px-1.5 py-3 text-center text-gold-300 hover:border-gold-500/60">
+                    <i class="fa-solid fa-chart-column text-lg"></i><span class="block text-[10px] sm:text-xs mt-1">Detalhes</span>
                 </button>
             </section>
 
-            <!-- Conteúdo complementar recolhido para não poluir a tela -->
+            <!-- Conquistas: seção sem destaque fixo, aberta sob demanda -->
             <details id="profile-achievements-details" class="relic-card rounded-2xl p-4">
                 <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
-                    <span class="font-display font-bold text-sm text-gold-300"><i class="fa-solid fa-crown mr-2"></i>Conquistas em destaque</span>
+                    <span class="font-display font-bold text-sm text-gold-300"><i class="fa-solid fa-medal mr-2"></i>Conquistas</span>
                     <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
                 </summary>
                 <div id="featured-achievements-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4"></div>
@@ -440,16 +422,30 @@
                 </div>
             </details>
 
-            <!-- Biografia e métricas complementares -->
-            <details class="relic-card rounded-2xl p-4">
+            <!-- Biografia -->
+            <details id="profile-bio-details" class="relic-card rounded-2xl p-4">
                 <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
-                    <span class="font-display font-bold text-sm text-gold-300"><i class="fa-solid fa-scroll mr-2"></i>Biografia e detalhes</span>
+                    <span class="font-display font-bold text-sm text-gold-300"><i class="fa-solid fa-scroll mr-2"></i>Biografia</span>
                     <button type="button" onclick="event.preventDefault(); openEditProfileModal();" class="text-[11px] px-2 py-1 rounded-lg border border-slate-700 text-slate-300">Editar</button>
                 </summary>
                 <p id="profile-bio-text" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line mt-3"></p>
+                <p class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-400">Modo favorito: <strong id="profile-fav-mode" class="text-slate-200">—</strong></p>
+            </details>
+
+            <!-- Detalhes: métricas ficam disponíveis sem ocupar espaço no perfil -->
+            <details id="profile-extra-details" class="relic-card rounded-2xl p-4">
+                <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
+                    <span class="font-display font-bold text-sm text-gold-300"><i class="fa-solid fa-chart-column mr-2"></i>Detalhes do duelista</span>
+                    <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                </summary>
+                <div class="grid grid-cols-3 gap-2 mt-4">
+                    <div class="rounded-xl bg-obsidian-950/80 border border-slate-800 p-2 text-center"><strong id="stat-wins" class="block text-lg text-emerald-300">0</strong><span class="text-[10px] text-slate-500">Vitórias</span></div>
+                    <div class="rounded-xl bg-obsidian-950/80 border border-slate-800 p-2 text-center"><strong id="stat-losses" class="block text-lg text-red-300">0</strong><span class="text-[10px] text-slate-500">Derrotas</span></div>
+                    <div class="rounded-xl bg-obsidian-950/80 border border-slate-800 p-2 text-center"><strong id="stat-winrate" class="block text-lg text-blue-200">0%</strong><span class="text-[10px] text-slate-500">Vitórias %</span></div>
+                </div>
                 <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-800 text-xs">
                     <div><span class="block text-slate-500">Sequência Arena</span><strong id="stat-arena-streak" class="text-amber-300">0 vitórias</strong></div>
-                    <div><span class="block text-slate-500">Modo favorito</span><strong id="profile-fav-mode" class="text-slate-200">—</strong></div>
+                    <div><span class="block text-slate-500">Estrelas</span><strong id="card-stat-stars" class="text-amber-200">0</strong></div>
                     <div><span class="block text-slate-500">Score total</span><strong id="card-stat-total-score" class="text-slate-200">0</strong></div>
                     <div><span class="block text-slate-500">Season Score</span><strong id="card-stat-season-score" class="text-slate-200">0</strong></div>
                 </div>
@@ -983,6 +979,15 @@
             document.getElementById('profile-feedback-icon').className = 'fa-solid fa-circle-check text-emerald-400';
             document.getElementById('profile-feedback-text').textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
             fb.classList.remove('hidden');
+        }
+
+        function toggleProfileSection(id) {
+            const section = document.getElementById(id);
+            if (!section) return;
+            section.open = !section.open;
+            if (section.open) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
         function toggleHistoryModal() {
