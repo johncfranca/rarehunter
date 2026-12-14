@@ -1,8 +1,8 @@
 {
-  "name": "ygo-rare-hunters",
+  "name": "rare-hunter-tcg",
   "version": "1.0.0",
   "private": true,
-  "description": "Ambiente de testes do YGO RARE HUNTERS",
+  "description": "Ambiente de testes do RARE HUNTER TCG",
   "scripts": {
     "dev": "vite --host 0.0.0.0"
   },
