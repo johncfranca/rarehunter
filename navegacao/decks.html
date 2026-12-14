@@ -304,10 +304,10 @@
             .ygo-deck-slot { position:relative !important; padding:3px !important; border-radius:7px !important; min-width:0; }
             .deck-card-art { display:flex !important; width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:4px !important; }
             .deck-card-art img { display:block !important; width:100%; height:100%; object-fit:contain !important; }
-            .deck-card-controls { display:grid; grid-template-columns:1fr 1fr; gap:2px; width:100%; margin-top:2px; }
-            .deck-card-control { min-width:0; height:18px; display:flex; align-items:center; justify-content:center; border-radius:5px; font-size:10px; line-height:1; box-shadow:none; }
+            .deck-card-controls { display:grid; grid-template-columns:1fr; gap:2px; width:100%; margin-top:2px; }
+            .deck-card-control { min-width:0; height:22px; display:flex; align-items:center; justify-content:center; border-radius:5px; font-size:10px; line-height:1; box-shadow:none; }
             .deck-card-control-remove { background:rgba(127,29,29,.82); border:1px solid rgba(252,165,165,.5); color:#fecaca; }
-            .deck-card-control-add { background:rgba(6,78,59,.82); border:1px solid rgba(52,211,153,.5); color:#a7f3d0; }
+            
             .chest-card-art-button { padding:0; display:block; background:#0c101a; }
             /* Baú: três áreas fixas para impedir colisão entre nome, atributos e ações. */
             .chest-card-row { display:grid !important; grid-template-columns:46px minmax(0,1fr) auto !important; align-items:center !important; gap:9px !important; padding:8px !important; min-height:78px; }
@@ -503,22 +503,22 @@
                 <div id="decks-gallery-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
             </section>
             <div id="deck-editor-view" class="hidden space-y-4">
-                <button type="button" onclick="backToDeckGallery()" class="px-3 py-2 rounded-xl border border-slate-700 bg-obsidian-900 text-slate-300 text-xs font-semibold"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar aos Decks</button>
+                <div class="flex items-center justify-between gap-2"><button type="button" onclick="backToDeckGallery()" class="px-3 py-2 rounded-xl border border-slate-700 bg-obsidian-900 text-slate-300 text-xs font-semibold"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar aos Decks</button><button id="btn-toggle-deck-edit" type="button" onclick="toggleDeckEditing()" class="px-4 py-2 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i>Editar</button></div>
                 <section class="relic-card rounded-2xl p-4 space-y-3">
                     <div class="hidden"><select id="deck-selector" onchange="selectDeckToEdit(this.value)"></select></div>
                     <div class="flex flex-col sm:flex-row sm:items-end gap-3">
-                        <div class="flex-1"><label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">Nome do Deck</label><div class="flex gap-2"><input type="text" id="deck-name-input" placeholder="Nome do baralho..." class="input-relic flex-1 rounded-xl px-3 py-2 text-sm text-slate-100"><button onclick="renameCurrentDeck()" title="Salvar nome" class="px-3 rounded-xl bg-obsidian-800 border border-slate-700 text-slate-200"><i class="fa-solid fa-pen"></i></button></div></div>
-                        <div class="flex flex-wrap gap-2"><button onclick="saveCurrentDeckDraft()" class="px-3.5 py-2 rounded-xl bg-blue-950/60 border border-blue-500/40 text-xs font-semibold text-blue-300"><i class="fa-solid fa-floppy-disk mr-1"></i>Salvar</button><button id="btn-activate-deck" onclick="activateCurrentDeck()" class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase disabled:opacity-40"><i class="fa-solid fa-check-circle mr-1"></i>Ativar para Duelo</button></div>
+                        <div class="flex-1"><label class="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">Nome do Deck</label><div class="flex gap-2"><input type="text" id="deck-name-input" placeholder="Nome do baralho..." class="input-relic flex-1 rounded-xl px-3 py-2 text-sm text-slate-100"><button id="btn-rename-deck" onclick="renameCurrentDeck()" title="Salvar nome" class="px-3 rounded-xl bg-obsidian-800 border border-slate-700 text-slate-200"><i class="fa-solid fa-pen"></i></button></div></div>
+                        <div id="deck-edit-actions" class="flex flex-wrap gap-2"><button onclick="saveCurrentDeckDraft()" class="px-3.5 py-2 rounded-xl bg-blue-950/60 border border-blue-500/40 text-xs font-semibold text-blue-300"><i class="fa-solid fa-floppy-disk mr-1"></i>Salvar</button><button id="btn-activate-deck" onclick="activateCurrentDeck()" class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase disabled:opacity-40"><i class="fa-solid fa-check-circle mr-1"></i>Ativar para Duelo</button></div>
                     </div>
-                    <div class="rounded-xl border border-gold-500/25 bg-obsidian-950/70 p-3"><div class="flex items-center gap-3">
+                    <div id="signature-card-editor" class="rounded-xl border border-gold-500/25 bg-obsidian-950/70 p-3"><div class="flex items-center gap-3">
                         <div class="w-14 h-20 rounded-lg overflow-hidden border border-gold-500/35 bg-obsidian-900 shrink-0"><img id="signature-card-preview" src="" alt="Carta assinatura" class="w-full h-full object-contain"></div>
                         <div class="min-w-0 flex-1"><p class="text-xs font-bold text-gold-300">Carta Assinatura</p><p id="signature-card-name" class="text-xs text-slate-300 mt-1">Escolha uma carta deste deck para usar como capa.</p><input id="signature-card-search" type="search" autocomplete="off" oninput="searchSignatureCards()" placeholder="Pesquisar carta deste deck por nome ou ID..." class="input-relic mt-2 w-full rounded-lg px-3 py-2 text-xs text-slate-100"><div id="signature-card-results" class="hidden mt-1 max-h-40 overflow-y-auto rounded-lg border border-slate-700 bg-obsidian-900"></div></div>
                         <button type="button" onclick="clearSignatureCard()" class="self-start px-2 py-2 rounded-lg border border-slate-700 text-slate-400 text-xs" title="Limpar carta assinatura"><i class="fa-solid fa-xmark"></i></button>
                     </div><p class="text-[10px] text-slate-500 mt-2">Apenas cartas que já estão neste deck podem ser escolhidas.</p></div>
                 </section>
                 <section class="relic-card rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80"><div><div class="flex items-center gap-2"><h3 class="font-display font-bold text-sm text-slate-100">MAIN DECK</h3><span id="active-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold"><i class="fa-solid fa-bolt mr-1"></i>ATIVO EM DUELO</span></div><p class="text-[11px] text-slate-400">Toque para ver detalhes. Use os controles para adicionar ou remover cópias.</p></div>
-                        <div class="flex items-center gap-2"><span id="deck-counter-badge" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-obsidian-950 border border-gold-500/30 text-gold-400">40 / 40</span><button onclick="clearEditingDeck()" title="Esvaziar deck em edição" class="p-2 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-400 hover:text-red-400 text-xs"><i class="fa-solid fa-trash-can"></i></button></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80"><div><div class="flex items-center gap-2"><h3 class="font-display font-bold text-sm text-slate-100">MAIN DECK</h3><span id="active-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold"><i class="fa-solid fa-bolt mr-1"></i>ATIVO EM DUELO</span></div><p class="text-[11px] text-slate-400">Toque em uma carta para ver seus detalhes.</p></div>
+                        <div class="flex items-center gap-2"><span id="deck-counter-badge" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-obsidian-950 border border-gold-500/30 text-gold-400">40 / 40</span><button id="btn-clear-deck" onclick="clearEditingDeck()" title="Esvaziar deck em edição" class="p-2 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-400 hover:text-red-400 text-xs"><i class="fa-solid fa-trash-can"></i></button></div>
                     </div>
                     <div id="deck-list" class="grid grid-cols-8 gap-1.5 max-h-none overflow-visible pr-0"></div>
                 </section>
@@ -657,6 +657,7 @@
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let masterCardsMap = new Map();
+        let isDeckEditing = false;
         let accountData = {
             chest: {},
             decks: [],
@@ -1100,7 +1101,13 @@
             decksTab.className = 'deck-tab-button rounded-xl px-4 py-3 text-sm font-bold border ' + (!isInventory ? 'border-gold-500/45 bg-gold-500/15 text-gold-300' : 'border-slate-700 bg-obsidian-950 text-slate-300');
             inventoryTab.className = 'deck-tab-button rounded-xl px-4 py-3 text-sm font-bold border ' + (isInventory ? 'border-gold-500/45 bg-gold-500/15 text-gold-300' : 'border-slate-700 bg-obsidian-950 text-slate-300');
         }
+        function toggleDeckEditing(force) {
+            isDeckEditing = typeof force === 'boolean' ? force : !isDeckEditing;
+            renderAll();
+        }
+
         function openDeckEditor(deckId) {
+            isDeckEditing = false;
             if (deckId) accountData.selectedDeckId = deckId;
             persistAccountData();
             showDeckTab('decks');
@@ -1114,6 +1121,7 @@
             if (deck) openDeckEditor(deck.id);
         }
         function backToDeckGallery() {
+            isDeckEditing = false;
             document.getElementById('deck-editor-view').classList.add('hidden');
             document.getElementById('decks-gallery-view').classList.remove('hidden');
             showDeckTab('decks');
@@ -1374,7 +1382,25 @@
                 </option>`;
             }).join('');
 
-            document.getElementById('deck-name-input').value = deck.name;
+            const nameInput = document.getElementById('deck-name-input');
+            nameInput.value = deck.name;
+            nameInput.readOnly = !isDeckEditing;
+            nameInput.classList.toggle('opacity-70', !isDeckEditing);
+            const renameBtn = document.getElementById('btn-rename-deck');
+            if (renameBtn) renameBtn.classList.toggle('hidden', !isDeckEditing);
+            const editBtn = document.getElementById('btn-toggle-deck-edit');
+            if (editBtn) {
+                editBtn.innerHTML = isDeckEditing ? '<i class="fa-solid fa-lock mr-1"></i>Concluir edição' : '<i class="fa-solid fa-pen mr-1"></i>Editar';
+                editBtn.className = isDeckEditing ? 'px-4 py-2 rounded-xl bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 text-xs font-bold' : 'px-4 py-2 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-bold';
+            }
+            const editActions = document.getElementById('deck-edit-actions');
+            if (editActions) editActions.classList.toggle('hidden', !isDeckEditing);
+            const librarySection = document.getElementById('deck-library-section');
+            if (librarySection) librarySection.classList.toggle('hidden', !isDeckEditing);
+            const signatureEditor = document.getElementById('signature-card-editor');
+            if (signatureEditor) signatureEditor.classList.toggle('hidden', !isDeckEditing);
+            const clearBtn = document.getElementById('btn-clear-deck');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !isDeckEditing);
 
             const isCurrentActive = deck.id === accountData.activeDeckId;
             const activeBadge = document.getElementById('active-badge');
@@ -1425,14 +1451,7 @@
                                     <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
                                 </div>
                             </div>
-                            <div class="deck-card-controls" aria-label="Ações da carta">
-                                <button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id})" aria-label="Remover uma cópia de ${card.Name}" title="Remover uma cópia">
-                                    <i class="fa-solid fa-minus"></i>
-                                </button>
-                                <button type="button" class="deck-card-control deck-card-control-add" onclick="event.stopPropagation(); addCardToEditingDeck(${id})" aria-label="Adicionar outra cópia de ${card.Name}" title="Adicionar outra cópia">
-                                    <i class="fa-solid fa-plus"></i>
-                                </button>
-                            </div>
+                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ')" aria-label="Remover uma cópia de ' + escapeDeckText(card.Name) + '" title="Remover uma cópia"><i class="fa-solid fa-minus"></i></button></div>' : ''}
                         </div>
                     `;
                 }).join('');
