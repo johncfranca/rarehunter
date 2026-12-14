@@ -74,7 +74,8 @@
     document.querySelectorAll('h1, h2, .brand-title, .site-brand').forEach(el => {
       const label = (el.textContent || '').trim();
       if (/^YGO\s+RARE\s+HUNTER$/i.test(label) || /^YGO\s+FM$/i.test(label)) el.textContent = 'RARE HUNTER TCG';
-    });\n    const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
+    });
+    const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
     const navItems = [
       { file: 'home.html', label: 'Home', icon: '⌂' },
       { file: 'decks.html', label: 'Deck', icon: '▤' },
