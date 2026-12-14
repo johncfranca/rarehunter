@@ -298,14 +298,14 @@
         .deck-card-art img { object-fit:contain; }
         .chest-card-art { width:38px; height:54px; }
         @media (max-width: 639px) {
-            #deck-list { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px !important; max-height:none !important; }
-            .ygo-deck-slot { padding:3px !important; border-radius:7px !important; min-width:0; }
+            #deck-list { grid-template-columns:repeat(8,minmax(0,1fr)) !important; gap:5px !important; max-height:none !important; }
+            .ygo-deck-slot { padding:2px !important; border-radius:6px !important; min-width:0; }
             /* Deck mobile: manter a arte visível e os controles sobre a miniatura. */
             .ygo-deck-slot { position:relative !important; padding:3px !important; border-radius:7px !important; min-width:0; }
             .deck-card-art { display:flex !important; width:100%; aspect-ratio:.70 / 1; border:0 !important; background:transparent !important; border-radius:4px !important; }
             .deck-card-art img { display:block !important; width:100%; height:100%; object-fit:contain !important; }
-            .deck-card-controls { display:grid; grid-template-columns:1fr 1fr; gap:4px; width:100%; margin-top:4px; }
-            .deck-card-control { min-width:0; height:22px; display:flex; align-items:center; justify-content:center; border-radius:5px; font-size:10px; line-height:1; box-shadow:none; }
+            .deck-card-controls { display:grid; grid-template-columns:1fr 1fr; gap:2px; width:100%; margin-top:2px; }
+            .deck-card-control { min-width:0; height:18px; display:flex; align-items:center; justify-content:center; border-radius:5px; font-size:10px; line-height:1; box-shadow:none; }
             .deck-card-control-remove { background:rgba(127,29,29,.82); border:1px solid rgba(252,165,165,.5); color:#fecaca; }
             .deck-card-control-add { background:rgba(6,78,59,.82); border:1px solid rgba(52,211,153,.5); color:#a7f3d0; }
             .chest-card-art-button { padding:0; display:block; background:#0c101a; }
@@ -517,22 +517,25 @@
                     </div><p class="text-[10px] text-slate-500 mt-2">Apenas cartas que já estão neste deck podem ser escolhidas.</p></div>
                 </section>
                 <section class="relic-card rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80"><div><div class="flex items-center gap-2"><h3 class="font-display font-bold text-sm text-slate-100">Cartas no Deck</h3><span id="active-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold"><i class="fa-solid fa-bolt mr-1"></i>ATIVO EM DUELO</span></div><p class="text-[11px] text-slate-400">Toque para ver detalhes. Use os controles para adicionar ou remover cópias.</p></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80"><div><div class="flex items-center gap-2"><h3 class="font-display font-bold text-sm text-slate-100">MAIN DECK</h3><span id="active-badge" class="hidden text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold"><i class="fa-solid fa-bolt mr-1"></i>ATIVO EM DUELO</span></div><p class="text-[11px] text-slate-400">Toque para ver detalhes. Use os controles para adicionar ou remover cópias.</p></div>
                         <div class="flex items-center gap-2"><span id="deck-counter-badge" class="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-obsidian-950 border border-gold-500/30 text-gold-400">40 / 40</span><button onclick="clearEditingDeck()" title="Esvaziar deck em edição" class="p-2 rounded-lg bg-obsidian-950 border border-slate-800 text-slate-400 hover:text-red-400 text-xs"><i class="fa-solid fa-trash-can"></i></button></div>
                     </div>
-                    <div id="deck-list" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-[600px] overflow-y-auto custom-scroll pr-1"></div>
+                    <div id="deck-list" class="grid grid-cols-8 gap-1.5 max-h-none overflow-visible pr-0"></div>
                 </section>
-            </div>
-            <section id="inventory-view" class="hidden space-y-4">
-                <!-- Inventário do duelista -->
+                <section id="deck-library-section" class="relic-card rounded-2xl p-3 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+                        <h3 class="font-display text-sm font-bold tracking-[.18em] text-slate-400">BIBLIOTECA</h3>
+                        <span class="text-[10px] text-slate-500">Toque para adicionar</span>
+                    </div>
+                <!-- Biblioteca do construtor de decks -->
                 <section class="relic-card rounded-2xl p-4 space-y-3">
                     <div class="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
                         <div>
                             <h3 class="font-display font-bold text-sm text-blue-400 flex items-center gap-1.5">
                                 <i class="fa-solid fa-box-open"></i>
-                                <span>INVENTÁRIO (<span id="chest-total-count">0</span>)</span>
+                                <span>BIBLIOTECA</span>
                             </h3>
-                            <p class="text-[11px] text-slate-400">Coleção de cartas • Toque para adicionar ao deck</p>
+                            <p class="text-[11px] text-slate-400">Cartas disponíveis • Toque para adicionar ao deck</p>
                         </div>
                         <button onclick="restoreStarterDeckAndChest()" title="Restaurar Deck Inicial Padrão" class="text-[11px] text-slate-400 hover:text-gold-400 transition">
                             <i class="fa-solid fa-rotate-left mr-1"></i>Reset Inicial
@@ -545,7 +548,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
                             </span>
-                            <input type="text" id="chest-search" placeholder="Pesquisar carta por nome ou ID..."
+                            <input type="text" id="chest-search" placeholder="Pesquisar na Biblioteca por nome ou ID..."
                                 class="input-relic w-full rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-100 placeholder-slate-500">
                         </div>
 
@@ -562,10 +565,19 @@
                         </div>
                     </div>
 
-                    <!-- Lista Compacta do Baú -->
+                    <!-- Lista de cartas da Biblioteca -->
                     <div id="chest-list" class="space-y-1.5 max-h-[480px] overflow-y-auto custom-scroll pr-1">
                         <!-- Preenchido via JS -->
                     </div>
+                </section>
+
+                </section>
+            </div>
+            <section id="inventory-view" class="hidden space-y-4">
+                <section class="relic-card rounded-2xl p-8 text-center space-y-2 min-h-48 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-box-open text-3xl text-slate-600"></i>
+                    <h3 class="font-display text-sm font-bold text-slate-400">Inventário</h3>
+                    <p class="text-xs text-slate-500">Em breve. Novos itens e recursos serão adicionados aqui.</p>
                 </section>
             </section>
         </main>
