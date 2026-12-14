@@ -1051,7 +1051,7 @@
                 currentUser = {
                     ...saved,
                     id: authUser.id,
-                    username: String(saved.username || authUser.user_metadata?.username || authUser.email?.split('@')[0] || 'John'),
+                    username: authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : String(authUser.user_metadata?.display_name || authUser.user_metadata?.username || saved.username || authUser.email?.split('@')[0] || 'Duelista'),
                     email: authUser.email || '',
                     role: 'admin',
                     isAdmin: true,
