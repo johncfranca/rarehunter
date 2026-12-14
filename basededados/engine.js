@@ -386,7 +386,7 @@
   function resolvePlayerTrapOnEnemyAttack(enemyZone) {
     const enemy = state.field[enemyZone];
     if (!enemy?.card) return false;
-    const trap = getArmedPlayerTrapIds().find((item) => item.id === 686 || item.id === 690);
+    const trap = getArmedPlayerTrapIds().find((item) => item.id === 686);
     if (!trap) return false;
     const trapName = trap.unit.card.Name;
     activatePlayerTrap(trap.zone, enemyZone,
@@ -881,6 +881,7 @@
         const updatedMonster = { ...targetUnit.card, Type: 13, CardType: 13, type: 13 };
         targetUnit.card = updatedMonster;
         targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), equipId];
+        recalculateMonsterStats(targetUnit);
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: 0 });
         setEvent("equip-success", equipCard.Name + " transformou " + updatedMonster.Name + " em Máquina.");
       } else if (compatible && equipEffect?.action === "harpie_copies") {
@@ -944,7 +945,7 @@
     // Magias de terreno permanecem ativas no campo e recalculam todos os monstros.
     if (kind === "MAGIC" && FIELD_TERRAIN_RULES[toFiniteNumber(card.Id ?? card.id)]) {
       const previousTerrain = Object.entries(state.field).find(([zone, unit]) =>
-        zone !== targetZone && !unit.faceDown &&
+        zone !== targetZone && zone.startsWith("player-st-") && !unit.faceDown &&
         FIELD_TERRAIN_RULES[toFiniteNumber(unit.card?.Id ?? unit.card?.id)]
       );
       if (previousTerrain) {
@@ -1009,7 +1010,7 @@
   };
 
   function getActiveTerrainId() {
-    const entries = Object.values(state.field || {});
+    const entries = Object.entries(state.field || {}).filter(([zone]) => zone.startsWith("player-st-")).map(([, unit]) => unit);
     for (let i = entries.length - 1; i >= 0; i--) {
       const unit = entries[i];
       if (!unit?.card || unit.faceDown) continue;
