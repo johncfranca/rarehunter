@@ -2644,6 +2644,8 @@
       const pop = document.createElement("div");
       pop.className = "card-action-popover";
       const kind = readKind(card);
+      const cardId = Number(getCardId(card));
+      const isFieldTerrain = kind === "MAGIC" && [330, 331, 332, 333, 334, 335].includes(cardId);
 
       const addBtn = (label, title, active, fn, extraClass = "") => {
         const b = document.createElement("button");
@@ -2651,6 +2653,7 @@
         b.className = `act-icon-btn ${extraClass}`.trim() + (active ? " active" : "");
         b.textContent = label;
         b.title = title;
+        b.setAttribute("aria-label", title);
         b.addEventListener("click", (e) => {
           e.stopPropagation();
           fn();
@@ -2666,15 +2669,22 @@
           selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
         });
       } else if (kind === "EQUIP") {
-        addBtn("⚔", "Equipar em um monstro", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "EQUIP", () => {
+        addBtn("⚙", "Equipar em um monstro", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "EQUIP", () => {
           selectNormalSummonMode(idx, "EQUIP"); tocarSfx("click"); renderAll();
+        });
+      } else if (isFieldTerrain) {
+        addBtn("⬇", "Setar carta de campo", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
+          selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
+        });
+        addBtn("🌄", "Ativar campo", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
+          selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
         });
       } else {
         addBtn("⬇", "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
         if (kind === "MAGIC") {
-          addBtn("⚡", "Ativar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
+          addBtn("⚡", "Ativar magia", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
             selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
           });
         }
