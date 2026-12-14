@@ -2768,7 +2768,7 @@
       const boardLanes = document.querySelector(".board-lanes");
       const activeTerrainId = Number(state.activeTerrainId) || 0;
       if (boardLanes) {
-        if (activeTerrainId >= 330 && activeTerrainId <= 335) {
+        if ([330, 331, 332, 334].includes(activeTerrainId)) {
           boardLanes.style.backgroundImage = "linear-gradient(rgba(5, 10, 18, .58), rgba(5, 10, 18, .58)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
           boardLanes.style.backgroundSize = "cover";
           boardLanes.style.backgroundPosition = "center";
