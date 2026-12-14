@@ -963,7 +963,7 @@
     332: { favorable: [0, 6, 14] },          // Mountain: Dragon, Winged Beast, Thunder
     333: { favorable: [3, 4] },              // Sogen: Warrior, Beast-Warrior
     334: { favorable: [14, 15], unfavorable: [13, 16] }, // Umi
-    335: { favorable: [1, 7, 19] }           // Yami: Spellcaster, Fiend, Fairy
+    335: { favorable: [1, 7], unfavorable: [19] } // Yami: Spellcaster/Fiend favor; Fairy unfavorable
   };
 
   function getActiveTerrainId() {
