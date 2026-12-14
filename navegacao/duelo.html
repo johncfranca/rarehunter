@@ -1885,32 +1885,26 @@
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
       const equipNode = criarCartaFm(equipCard, start.x, start.y, "selecionada");
 
-      tocarSfx("fusionStep");
+      tocarSfx("summon");
       requestAnimationFrame(() => {
+        equipNode.style.transition = "left 420ms cubic-bezier(.2,.8,.2,1), top 420ms cubic-bezier(.2,.8,.2,1), transform 420ms ease, opacity 260ms ease";
         equipNode.style.left = target.x + "px";
         equipNode.style.top = target.y + "px";
-        equipNode.style.transform = "translate(-50%, -50%) scale(.82) rotate(-8deg)";
+        equipNode.style.transform = "translate(-50%, -50%) scale(.72) rotate(0deg)";
       });
-
-      await esperar(380);
+      await esperar(440);
       equipNode.style.opacity = "0";
       if (el.fmBrilho) {
         el.fmBrilho.style.left = target.x + "px";
         el.fmBrilho.style.top = target.y + "px";
         el.fmBrilho.classList.add("ativo");
       }
-      tocarSfx("fusionFlash");
-      await esperar(300);
-
-      const monsterNode = criarCartaFm(monsterCard, target.x, target.y, "resultado");
-      const stats = document.createElement("span");
-      stats.textContent = "ATK " + readAtk(monsterCard) + "  /  DEF " + readDef(monsterCard);
-      stats.style.cssText = "position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:94%;padding:3px 2px;background:rgba(5,8,14,.92);border:1px solid rgba(255,230,150,.8);border-radius:3px;color:#fff;font-size:9px;line-height:1.2;white-space:nowrap;text-align:center;z-index:3;";
-      monsterNode.appendChild(stats);
-
-      await esperar(40);
-      monsterNode.classList.add("revelada");
-      await esperar(650);
+      await esperar(180);
+      const stats = document.createElement("div");
+      stats.textContent = "EQUIPADO • ATK " + readAtk(monsterCard) + " / DEF " + readDef(monsterCard);
+      stats.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 13px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.9);border-radius:7px;color:#b8ffd2;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 24px rgba(70,220,130,.45);";
+      el.fmFxLayer.appendChild(stats);
+      await esperar(620);
       limparCamadaFm();
     }
     function getFusionIndices() {
@@ -2187,7 +2181,7 @@
 
         const rawFeedback = state.animFeedback || {};
         const feedback = rawFeedback.seq !== feedbackSeqBefore ? rawFeedback : {};
-        const stagedGyCards = ["field-fusion", "field-replace", "equip-success", "equip-fail"].includes(feedback.kind) &&
+        const stagedGyCards = ["field-fusion", "field-replace", "equip-success", "equip-fail", "field-terrain-change"].includes(feedback.kind) &&
           Array.isArray(state.playerGy)
           ? state.playerGy.splice(playerGyBefore)
           : [];
@@ -2195,7 +2189,7 @@
           stagedGyCards.forEach((card) => pushCardToPlayerGy(card));
           if (stagedGyCards.length) renderAll();
         };
-        const shouldAnimate = isEquipPlacement || feedback.kind === "field-fusion" ||
+        const shouldAnimate = isEquipPlacement || feedback.kind === "field-terrain-change" || feedback.kind === "field-fusion" ||
           feedback.kind === "field-replace" ||
           ["MONSTER", "MAGIC", "TRAP", "RITUAL"].includes(cardKind);
         if (!shouldAnimate) { tocarSfx("summon"); return true; }
@@ -2207,6 +2201,11 @@
         if (feedback.kind === "equip-success") {
           animationTask = async () => {
             try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone); }
+            finally { commitStagedGy(); }
+          };
+        } else if (feedback.kind === "field-terrain-change") {
+          animationTask = async () => {
+            try { await animarDescarteFm(feedback.card); renderAll(); }
             finally { commitStagedGy(); }
           };
         } else if (feedback.kind === "equip-fail") {
@@ -2741,7 +2740,8 @@
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
-          toggleFusionOnClick(idx);
+          if (readKind(card) === "EQUIP") selectNormalSummonMode(idx, "EQUIP");
+          else toggleFusionOnClick(idx);
           renderAll();
         });
 
@@ -2765,6 +2765,21 @@
     }
 
     function renderField() {
+      const boardLanes = document.querySelector(".board-lanes");
+      const activeTerrainId = Number(state.activeTerrainId) || 0;
+      if (boardLanes) {
+        if (activeTerrainId >= 330 && activeTerrainId <= 335) {
+          boardLanes.style.backgroundImage = "linear-gradient(rgba(5, 10, 18, .58), rgba(5, 10, 18, .58)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
+          boardLanes.style.backgroundSize = "cover";
+          boardLanes.style.backgroundPosition = "center";
+          boardLanes.style.backgroundRepeat = "no-repeat";
+          boardLanes.style.borderRadius = "8px";
+          boardLanes.style.padding = "5px";
+          boardLanes.style.boxShadow = "inset 0 0 28px rgba(0,0,0,.72)";
+        } else {
+          ["background-image","background-size","background-position","background-repeat","border-radius","padding","box-shadow"].forEach((prop) => boardLanes.style.removeProperty(prop));
+        }
+      }
       const fusionList = getFusionIndices();
       const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
