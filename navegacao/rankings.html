@@ -351,119 +351,25 @@
             }
         };
 
-        const DEFAULT_CLANS_DATA = [
-            {
-                id: 'clan_farao',
-                name: 'Guardioes do Farao',
-                tag: 'GDF',
-                iconClass: 'fa-ankh',
-                avatarUrl: '../imagens/clans/gdf.png',
-                seasonStarsPool: 120,
-                internalTournament: {
-                    active: true,
-                    title: 'Copa Interna do Templo',
-                    prizeStars: 45,
-                    champion: 'KaibaCorp'
-                },
-                members: [
-                    { username: 'YugiRei', role: 'Líder', joinedAt: '2026-01-01', seasonPointsEarnedWhileMember: 1850 },
-                    { username: 'KaibaCorp', role: 'Vice-Líder', joinedAt: '2026-01-05', seasonPointsEarnedWhileMember: 1620 },
-                    { username: 'JoeyWheeler', role: 'Membro', joinedAt: '2026-02-10', seasonPointsEarnedWhileMember: 980 }
-                ]
-            },
-            {
-                id: 'clan_sombra',
-                name: 'Sacerdotes das Sombras',
-                tag: 'SDS',
-                iconClass: 'fa-moon',
-                avatarUrl: '../imagens/clans/sds.png',
-                seasonStarsPool: 90,
-                internalTournament: {
-                    active: true,
-                    title: 'Torneio Noturno das Ruínas',
-                    prizeStars: 30,
-                    champion: 'AtemSombra'
-                },
-                members: [
-                    { username: 'AtemSombra', role: 'Líder', joinedAt: '2026-01-02', seasonPointsEarnedWhileMember: 1540 },
-                    { username: 'MaiValentine', role: 'Membro', joinedAt: '2026-02-18', seasonPointsEarnedWhileMember: 1210 }
-                ]
-            },
-            {
-                id: 'clan_dragao',
-                name: 'Senhores do Dragao Branco',
-                tag: 'SDB',
-                iconClass: 'fa-dragon',
-                avatarUrl: '../imagens/clans/sdb.png',
-                seasonStarsPool: 75,
-                internalTournament: {
-                    active: false,
-                    title: 'Desafio dos Dragões',
-                    prizeStars: 25,
-                    champion: 'MokubaSeto'
-                },
-                members: [
-                    { username: 'MokubaSeto', role: 'Líder', joinedAt: '2026-01-10', seasonPointsEarnedWhileMember: 1320 },
-                    { username: 'RexRaptor', role: 'Membro', joinedAt: '2026-03-01', seasonPointsEarnedWhileMember: 740 }
-                ]
-            },
-            {
-                id: 'clan_exodia',
-                name: 'Ordem do Proibido',
-                tag: 'ODP',
-                iconClass: 'fa-eye',
-                avatarUrl: '../imagens/clans/odp.png',
-                seasonStarsPool: 50,
-                internalTournament: {
-                    active: false,
-                    title: 'Copa Selo Milenar',
-                    prizeStars: 20,
-                    champion: 'SolomonMuto'
-                },
-                members: [
-                    { username: 'SolomonMuto', role: 'Líder', joinedAt: '2026-01-15', seasonPointsEarnedWhileMember: 990 }
-                ]
-            }
-        ];
+        const DEFAULT_CLANS_DATA = [];
+        const PLAYERS_RANKING_SEED = [];
 
-        const PLAYERS_RANKING_SEED = [
-            { username: 'YugiRei', clanTag: 'GDF', generalScore: 28450, seasonScore: 4450 },
-            { username: 'KaibaCorp', clanTag: 'GDF', generalScore: 26900, seasonScore: 4120 },
-            { username: 'AtemSombra', clanTag: 'SDS', generalScore: 24300, seasonScore: 3780 },
-            { username: 'MaiValentine', clanTag: 'SDS', generalScore: 21150, seasonScore: 3190 },
-            { username: 'MokubaSeto', clanTag: 'SDB', generalScore: 18800, seasonScore: 2850 },
-            { username: 'JoeyWheeler', clanTag: 'GDF', generalScore: 17400, seasonScore: 2410 },
-            { username: 'SolomonMuto', clanTag: 'ODP', generalScore: 15200, seasonScore: 1960 },
-            { username: 'RexRaptor', clanTag: 'SDB', generalScore: 12950, seasonScore: 1540 }
-        ];
-
-        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let currentUser = {};
         let clansData = [];
         let activeRankingTab = 'GENERAL';
 
         function loadSessionAndClans() {
             try {
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
-                if (raw) currentUser = JSON.parse(raw);
-            } catch (e) {}
+                if (raw) currentUser = JSON.parse(raw) || {};
+            } catch (e) { currentUser = {}; }
 
-            document.getElementById('season-label-badge').textContent = SEASON_INFO.name;
-            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
-            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
-
-            try {
-                const clansRaw = localStorage.getItem(CLANS_STORAGE_KEY);
-                if (clansRaw) {
-                    const parsed = JSON.parse(clansRaw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        clansData = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {}
-
-            clansData = structuredClone(DEFAULT_CLANS_DATA);
-            localStorage.setItem(CLANS_STORAGE_KEY, JSON.stringify(clansData));
+            // Remove dados de demonstração gravados por versões anteriores.
+            localStorage.removeItem(CLANS_STORAGE_KEY);
+            clansData = [];
+            document.getElementById('season-label-badge').textContent = 'Sem temporada publicada';
+            document.getElementById('player-score').textContent = Number(currentUser.score || 0).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = Number(currentUser.starChips || 0).toLocaleString('pt-BR');
         }
 
         function getClanSeasonPoints(clan) {
@@ -481,22 +387,8 @@
         }
 
         function getPlayersList() {
-            const list = PLAYERS_RANKING_SEED.map(p => ({
-                ...p,
-                clanTag: getPlayerClanTag(p.username) || p.clanTag || null
-            }));
-
-            const hasCurrent = list.some(p => p.username.toLowerCase() === (currentUser.username || '').toLowerCase());
-            if (!hasCurrent && currentUser.username) {
-                list.push({
-                    username: currentUser.username,
-                    clanTag: getPlayerClanTag(currentUser.username),
-                    generalScore: Number(currentUser.score ?? 9999),
-                    seasonScore: Number(currentUser.seasonScore ?? 1250),
-                    isCurrentUser: true
-                });
-            }
-            return list;
+            // O ranking global só será exibido quando houver dados reais do servidor.
+            return [];
         }
 
         function setRankingTab(tab) {
@@ -617,126 +509,19 @@
         }
 
         function renderRankingView() {
-            const query = (document.getElementById('ranking-search').value || '').trim().toLowerCase();
+            const podium = document.getElementById('podium-section');
+            if (podium) podium.classList.add('hidden');
             const ruleText = document.getElementById('ranking-rule-text');
-            const listHeading = document.getElementById('list-heading');
-            const rowsContainer = document.getElementById('ranking-rows');
-
-            if (activeRankingTab === 'GENERAL') {
-                ruleText.innerHTML =
-                    '<strong>Score Geral:</strong> histórico acumulado para manter a marca. Aqui <strong>não</strong> há taça para o Top 1, 2 e 3, pois não há premiação no geral.';
-                listHeading.textContent = 'Ranking de Score Geral (Sem Premiação de Taça)';
-
-                const sorted = getPlayersList()
-                    .sort((a, b) => b.generalScore - a.generalScore)
-                    .filter(p => !query || p.username.toLowerCase().includes(query) || (p.clanTag || '').toLowerCase().includes(query));
-
-                renderPodium([], 'GENERAL');
-                document.getElementById('list-count').textContent = `${sorted.length} jogadores`;
-
-                rowsContainer.innerHTML = sorted.map((p, i) => {
-                    const pos = i + 1;
-                    return `
-                        <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-obsidian-800/40 transition animate-fade">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-7 text-center font-mono text-xs font-bold text-slate-400">#${pos}</span>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <strong class="text-xs sm:text-sm text-slate-100 truncate">${p.username}</strong>
-                                        ${p.clanTag ? `<span class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-slate-800 font-mono text-[10px] text-gold-300">[${p.clanTag}]</span>` : ''}
-                                    </div>
-                                    <span class="text-[11px] text-slate-500">Pontuação histórica permanente</span>
-                                </div>
-                            </div>
-                            <span class="font-mono text-xs sm:text-sm font-bold text-slate-200 shrink-0">
-                                ${p.generalScore.toLocaleString('pt-BR')} pts
-                            </span>
-                        </div>
-                    `;
-                }).join('');
-                return;
-            }
-
-            if (activeRankingTab === 'SEASON') {
-                ruleText.innerHTML =
-                    '<strong>Score da Season:</strong> pontuação da temporada atual. O <strong>Top 1, 2 e 3</strong> recebem taça no topo do ranking.';
-                listHeading.textContent = `Ranking de Score da Season (${SEASON_INFO.name})`;
-
-                const sorted = getPlayersList()
-                    .sort((a, b) => b.seasonScore - a.seasonScore)
-                    .filter(p => !query || p.username.toLowerCase().includes(query) || (p.clanTag || '').toLowerCase().includes(query));
-
-                renderPodium(sorted, 'SEASON');
-                document.getElementById('list-count').textContent = `${sorted.length} jogadores`;
-
-                rowsContainer.innerHTML = sorted.map((p, i) => {
-                    const pos = i + 1;
-                    return `
-                        <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-obsidian-800/40 transition animate-fade">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-7 text-center font-mono text-xs font-bold ${pos <= 3 ? 'text-gold-400' : 'text-slate-400'}">#${pos}</span>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <strong class="text-xs sm:text-sm text-slate-100 truncate">${p.username}</strong>
-                                        ${p.clanTag ? `<span class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-slate-800 font-mono text-[10px] text-gold-300">[${p.clanTag}]</span>` : ''}
-                                        ${renderTrophyBadge(pos, true)}
-                                    </div>
-                                    <span class="text-[11px] text-slate-500">Acumulado na season vigente</span>
-                                </div>
-                            </div>
-                            <span class="font-mono text-xs sm:text-sm font-bold text-gold-300 shrink-0">
-                                ${p.seasonScore.toLocaleString('pt-BR')} pts
-                            </span>
-                        </div>
-                    `;
-                }).join('');
-                return;
-            }
-
-            // TAB CLANS
-            ruleText.innerHTML =
-                '<strong>Top de Clans:</strong> soma apenas os pontos feitos pelos membros <strong>enquanto fazem parte do clan</strong> na season atual. Top 1, 2 e 3 ganham taça.';
-            listHeading.textContent = 'Top de Clans da Season (Foto, Nome, Abreviatura & Taças)';
-
-            const rankedClans = clansData
-                .map(c => ({ ...c, seasonPoints: getClanSeasonPoints(c) }))
-                .sort((a, b) => b.seasonPoints - a.seasonPoints)
-                .filter(c => !query || c.name.toLowerCase().includes(query) || c.tag.toLowerCase().includes(query));
-
-            renderPodium(rankedClans, 'CLANS');
-            document.getElementById('list-count').textContent = `${rankedClans.length} clans`;
-
-            rowsContainer.innerHTML = rankedClans.map((c, i) => {
-                const pos = i + 1;
-                return `
-                    <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-obsidian-800/40 transition animate-fade">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-7 text-center font-mono text-xs font-bold ${pos <= 3 ? 'text-gold-400' : 'text-slate-400'}">#${pos}</span>
-                            ${renderClanAvatarHtml(c, 'w-10 h-10')}
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <strong class="text-xs sm:text-sm text-slate-100 truncate">${c.name}</strong>
-                                    <span class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-gold-500/30 font-mono text-[10px] font-bold text-gold-300">[${c.tag}]</span>
-                                    ${renderTrophyBadge(pos, true)}
-                                </div>
-                                <span class="text-[11px] text-slate-400">
-                                    ${c.members.length} membros • Bolsa da Season: <strong class="text-amber-300">${c.seasonStarsPool} ★</strong>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3 shrink-0">
-                            <span class="font-mono text-xs sm:text-sm font-bold text-gold-300">
-                                ${c.seasonPoints.toLocaleString('pt-BR')} pts
-                            </span>
-                            <a href="clan.html?clan=${encodeURIComponent(c.id)}"
-                               class="px-2.5 py-1.5 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
-                                Ver Clan
-                            </a>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            const heading = document.getElementById('list-heading');
+            const count = document.getElementById('list-count');
+            const rows = document.getElementById('ranking-rows');
+            const isClans = activeRankingTab === 'CLANS';
+            if (ruleText) ruleText.textContent = isClans
+                ? 'Os clãs serão exibidos quando houver cadastros reais.'
+                : 'A classificação será exibida quando houver partidas e pontuações reais registradas.';
+            if (heading) heading.textContent = isClans ? 'Clãs cadastrados' : 'Classificação oficial';
+            if (count) count.textContent = '0 registros';
+            if (rows) rows.innerHTML = `<div class="px-4 py-10 text-center"><i class="fa-solid ${isClans ? 'fa-shield-halved' : 'fa-ranking-star'} text-2xl text-slate-600"></i><p class="mt-3 text-sm font-semibold text-slate-300">Ainda não há dados oficiais</p><p class="mt-1 text-xs text-slate-500">Nenhum jogador ou clã de demonstração será exibido.</p></div>`;
         }
 
         function toggleSidebar() {
