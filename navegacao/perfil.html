@@ -806,6 +806,7 @@
 
         const ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
         let ownedFavoriteCards = [];
+        let favoriteCardsReady = false;
         let selectedAvatarData = '';
         const KNOWN_CARDS = {
             1: { id: 1, name: 'Blue-Eyes White Dragon', atk: 3000, def: 2500 },
@@ -842,6 +843,9 @@
                     if (sess.starChips !== undefined) profileState.stars = Number(sess.starChips);
                 }
             } catch (e) {}
+            const earnedTitles = Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [];
+            if (profileState.titleBadge !== 'Duelista' && !earnedTitles.includes(profileState.titleBadge)) profileState.titleBadge = 'Duelista';
+            delete profileState.clanTag;
         }
 
         function saveProfileState() {
@@ -1096,6 +1100,7 @@
             const selects = [1,2,3].map(n => document.getElementById('edit-fav-card-' + n));
             const help = document.getElementById('favorite-card-help');
             const saved = profileState.favoriteCardIds || [];
+            favoriteCardsReady = false;
             try {
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                 const session = raw ? JSON.parse(raw) : {};
@@ -1111,8 +1116,10 @@
                     select.innerHTML = '<option value="">Nenhuma carta</option>' + ownedFavoriteCards.map(card => '<option value="' + card.id + '">' + card.name.replace(/</g,'&lt;') + ' (#' + card.id + ')</option>').join('');
                     select.value = saved[index] && owned.has(Number(saved[index])) ? String(saved[index]) : '';
                 });
+                favoriteCardsReady = true;
                 help.textContent = ownedFavoriteCards.length + ' cartas disponíveis na sua coleção.';
             } catch (error) {
+                favoriteCardsReady = false;
                 console.error('[Rare Hunter] Erro ao carregar cartas favoritas:', error);
                 selects.forEach(select => select.innerHTML = '<option value="">Coleção indisponível</option>');
                 help.textContent = 'Não foi possível carregar sua coleção. Tente novamente.';
@@ -1120,6 +1127,10 @@
         }
 
         function saveProfileEdits() {
+            if (!favoriteCardsReady) {
+                alert('Aguarde o carregamento da sua coleção antes de salvar.');
+                return;
+            }
             const name = document.getElementById('edit-display-name').value.trim() || 'Duelista';
             const badge = document.getElementById('edit-title-badge').value || 'Duelista';
             const deckName = document.getElementById('edit-deck-name').value.trim() || 'Nenhum deck ativo';
