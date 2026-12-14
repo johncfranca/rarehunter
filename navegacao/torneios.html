@@ -385,24 +385,9 @@
             }
         ];
 
-        const TOURNAMENTS_CATALOG = [
-            { id: 't_l1_1', bracketId: 'LVL_1', name: 'Copa do Iniciante • Lvl 1', format: 'MD1 • Mata-Mata', slots: '14/16', prize: '250 Estrelas + Pacote Inicial', startsIn: 'Hoje • 20:00' },
-            { id: 't_l1_2', bracketId: 'LVL_1', name: 'Desafio do Templo • Lvl 1', format: 'MD1 • 8 Jogadores', slots: '6/8', prize: '150 Estrelas + Título Recruta', startsIn: 'Amanhã • 18:00' },
+        const TOURNAMENTS_CATALOG = [];
 
-            { id: 't_l2_5_1', bracketId: 'LVL_2_5', name: 'Torneio Escudeiro • Lvl 2-5', format: 'MD3 • Mata-Mata', slots: '11/16', prize: '400 Estrelas + Carta Rara', startsIn: 'Hoje • 21:00' },
-            { id: 't_l2_5_2', bracketId: 'LVL_2_5', name: 'Circuito de Bronze • Lvl 2-5', format: 'MD1 • 16 Jogadores', slots: '9/16', prize: '300 Estrelas', startsIn: 'Sábado • 16:00' },
-
-            { id: 't_l6_10_1', bracketId: 'LVL_6_10', name: 'Arena do Desbravador • Lvl 6-10', format: 'MD3 • Mata-Mata', slots: '13/16', prize: '750 Estrelas + Relíquia', startsIn: 'Hoje • 21:30' },
-            { id: 't_l6_10_2', bracketId: 'LVL_6_10', name: 'Copa Relíquias Médias • Lvl 6-10', format: 'MD3 • 8 Jogadores', slots: '5/8', prize: '550 Estrelas', startsIn: 'Domingo • 19:00' },
-
-            { id: 't_l10_20_1', bracketId: 'LVL_10_20', name: 'Liga dos Veteranos • Lvl 10-20', format: 'MD3 • Mata-Mata', slots: '15/16', prize: '1.200 Estrelas + Verso Exclusivo', startsIn: 'Hoje • 22:00' },
-            { id: 't_l10_20_2', bracketId: 'LVL_10_20', name: 'Grande Duelo da Pirâmide • Lvl 10-20', format: 'MD3 • 16 Jogadores', slots: '10/16', prize: '950 Estrelas', startsIn: 'Sábado • 20:30' },
-
-            { id: 't_l20_1', bracketId: 'LVL_20_PLUS', name: 'Coroa do Faraó • Lvl 20+', format: 'MD3 • Elite 16', slots: '14/16', prize: '2.500 Estrelas + Relíquia Lendária', startsIn: 'Hoje • 22:30' },
-            { id: 't_l20_2', bracketId: 'LVL_20_PLUS', name: 'Masters do Rare Hunter • Lvl 20+', format: 'MD3 • Eliminatória', slots: '7/8', prize: '1.800 Estrelas + Emblema Mestre', startsIn: 'Domingo • 21:00' }
-        ];
-
-        let currentUser = { username: 'John', level: 24, starChips: 500 };
+        let currentUser = {};
         let selectedBracketId = 'LVL_20_PLUS';
         let enrolledIds = [];
 
@@ -416,9 +401,7 @@
                 if (raw) currentUser = { ...currentUser, ...JSON.parse(raw) };
             } catch (e) {}
 
-            if (!currentUser.level || Number.isNaN(Number(currentUser.level))) {
-                currentUser.level = 24;
-            }
+            if (currentUser.level !== undefined && !Number.isFinite(Number(currentUser.level))) currentUser.level = null;
 
             try {
                 const saved = localStorage.getItem(getStorageKey());
@@ -473,15 +456,15 @@
         }
 
         function renderAll() {
-            document.getElementById('player-level-badge').textContent = `LVL ${currentUser.level}`;
-            document.getElementById('sim-level-val').textContent = currentUser.level;
-            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
+            document.getElementById('player-level-badge').textContent = currentUser.level ? `LVL ${currentUser.level}` : 'NÍVEL —';
+            document.getElementById('sim-level-val').textContent = currentUser.level ?? '—';
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 0).toLocaleString('pt-BR');
 
             // 1. Renderizar as 5 abas de faixa de nível
             const tabsEl = document.getElementById('bracket-tabs');
             tabsEl.innerHTML = LEVEL_BRACKETS.map(b => {
                 const isSelected = b.id === selectedBracketId;
-                const isPlayerHere = b.checkEligible(currentUser.level);
+                const isPlayerHere = currentUser.level != null && b.checkEligible(currentUser.level);
                 return `
                     <button onclick="selectBracket('${b.id}')"
                         class="rounded-xl p-3 text-left border transition flex flex-col justify-between gap-1.5 ${
@@ -504,23 +487,23 @@
 
             // 2. Cabeçalho da faixa ativa
             const currentBracket = LEVEL_BRACKETS.find(b => b.id === selectedBracketId) || LEVEL_BRACKETS[4];
-            const eligible = currentBracket.checkEligible(currentUser.level);
+            const eligible = currentUser.level != null && currentBracket.checkEligible(currentUser.level);
 
             document.getElementById('active-bracket-title').textContent = `Torneios Exclusivos — ${currentBracket.label}`;
             document.getElementById('active-bracket-desc').textContent = `${currentBracket.desc} (${currentBracket.ruleText})`;
 
             const eligBadge = document.getElementById('active-bracket-eligibility');
             if (eligible) {
-                eligBadge.textContent = `Liberado para o seu Lvl ${currentUser.level}`;
+                eligBadge.textContent = currentUser.level == null ? 'Entre na conta para consultar seu nível' : `Liberado para o seu Lvl ${currentUser.level}`;
                 eligBadge.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-emerald-950/80 border border-emerald-500/40 text-emerald-300';
             } else {
-                eligBadge.textContent = `Exclusivo ${currentBracket.label} (Seu Lvl: ${currentUser.level})`;
+                eligBadge.textContent = currentUser.level == null ? 'Entre na conta para consultar seu nível' : `Exclusivo ${currentBracket.label} (Seu Lvl: ${currentUser.level})`;
                 eligBadge.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-obsidian-900 border border-slate-700 text-slate-400';
             }
 
             // 3. Cards de torneios da faixa
             const bracketTours = TOURNAMENTS_CATALOG.filter(t => t.bracketId === currentBracket.id);
-            document.getElementById('tournaments-grid').innerHTML = bracketTours.map(t => {
+            document.getElementById('tournaments-grid').innerHTML = bracketTours.length ? bracketTours.map(t => {
                 const isJoined = enrolledIds.includes(t.id);
                 return `
                     <article class="relic-card rounded-2xl p-4 flex flex-col justify-between gap-4 animate-fade">
@@ -553,7 +536,7 @@
                         </button>
                     </article>
                 `;
-            }).join('');
+            }).join('') : `<div class="col-span-full relic-card rounded-2xl p-8 text-center"><i class="fa-solid fa-trophy text-2xl text-slate-600"></i><p class="mt-3 text-sm font-semibold text-slate-300">Nenhum torneio oficial publicado</p><p class="mt-1 text-xs text-slate-500">As chaves, vagas, horários e premiações aparecerão aqui quando forem confirmados.</p></div>`;
 
             // 4. Minhas inscrições
             document.getElementById('enrolled-count').textContent = enrolledIds.length;
