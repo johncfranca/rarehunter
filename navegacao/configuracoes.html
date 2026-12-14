@@ -1430,14 +1430,14 @@
         function resolveTestCardId() {
             const raw = String(document.getElementById('test-card-search')?.value || '').trim();
             if (!raw) throw new Error('Digite o nome ou ID da carta.');
-            const tagged = raw.match(/\\(#(\\d+)\\)$/);
+            const tagged = raw.match(/\(#(\d+)\)$/);
             if (tagged) return Number(tagged[1]);
             if (/^\\d+$/.test(raw)) {
                 const byId = cardCatalog.find(card => card.id === Number(raw));
                 if (!byId) throw new Error('Não encontrei uma carta com esse ID no cadastro mestre.');
                 return byId.id;
             }
-            const normalize = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+            const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
             const matches = cardCatalog.filter(card => normalize(card.name) === normalize(raw));
             if (matches.length === 1) return matches[0].id;
             if (matches.length > 1) throw new Error('Há mais de uma carta com esse nome. Escolha uma opção com o ID na lista.');
