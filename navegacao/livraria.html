@@ -872,7 +872,10 @@
             const typeFilter = document.getElementById('filter-type').value;
             const onlyFusions = document.getElementById('only-fusions').checked;
 
+            // As cartas divinas ficam na Galeria de Identificação até serem liberadas.
+            const GOD_CARD_IDS = new Set([998, 999, 1000]);
             filteredCards = allCards.filter(card => {
+                if (GOD_CARD_IDS.has(Number(card.Id))) return false;
                 if (query) {
                     const cleanQuery = query.replace('#', '');
                     const matchName = (card.Name || '').toLowerCase().includes(cleanQuery);
