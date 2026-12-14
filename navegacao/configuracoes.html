@@ -1432,7 +1432,7 @@
             if (!raw) throw new Error('Digite o nome ou ID da carta.');
             const tagged = raw.match(/\(#(\d+)\)$/);
             if (tagged) return Number(tagged[1]);
-            if (/^\\d+$/.test(raw)) {
+            if (/^\d+$/.test(raw)) {
                 const byId = cardCatalog.find(card => card.id === Number(raw));
                 if (!byId) throw new Error('Não encontrei uma carta com esse ID no cadastro mestre.');
                 return byId.id;
