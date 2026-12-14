@@ -803,7 +803,7 @@
             document.getElementById('modal-opp-desc').textContent = opp.descricao;
             document.getElementById('modal-opp-stars').textContent = `+${opp.star_chips_recompensa} ★`;
 
-            document.getElementById('modal-ace-name').textContent = `#${String(aceCard.Id).padStart(3, '0')} ${aceCard.Name}`;
+            document.getElementById('modal-ace-name').textContent = `${String(aceCard.Id).padStart(3, '0')} ${aceCard.Name}`;
             document.getElementById('modal-ace-stats').textContent = `ATK ${aceCard.Attack} / DEF ${aceCard.Defense}`;
 
             document.getElementById('modal-opp-portrait').innerHTML = renderOpponentVisual(opp.id, opp.nome);
@@ -811,7 +811,7 @@
             const renderDropBadges = (ids, colorClass) => {
                 return (ids || []).map(id => {
                     const c = masterCardsMap.get(id);
-                    const label = c ? `#${String(c.Id).padStart(3, '0')} ${c.Name}` : `#${id}`;
+                    const label = c ? `${String(c.Id).padStart(3, '0')} ${c.Name}` : `${id}`;
                     return `<span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border ${colorClass} text-[11px] font-medium">${label}</span>`;
                 }).join('');
             };
