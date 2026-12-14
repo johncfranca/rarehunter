@@ -439,10 +439,11 @@
 
     const candidates = [];
     if (id) {
-      const imageId = Number(id);
+      const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
       for (const dir of IMG_DIRS) {
         candidates.push(`${dir}/${imageId}.png`);
         candidates.push(`${dir}/${imageId}.jpg`);
+        candidates.push(`${dir}/${imageId}.jpeg`);
         candidates.push(`${dir}/${imageId}.webp`);
       }
     }
