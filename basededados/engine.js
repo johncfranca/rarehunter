@@ -167,10 +167,19 @@
     const type = toFiniteNumber(monster.Type ?? monster.CardType ?? monster.type);
     const attribute = toFiniteNumber(monster.Attribute ?? monster.attribute);
     if (Array.isArray(condition.excludeAttributes) && condition.excludeAttributes.includes(attribute)) return false;
-    const typeMatch = Array.isArray(condition.types) && condition.types.includes(type);
-    const attributeMatch = Array.isArray(condition.attributes) && condition.attributes.includes(attribute);
-    if (condition.matchAny) return typeMatch || attributeMatch;
-    if (Array.isArray(condition.types) || Array.isArray(condition.attributes)) return typeMatch || attributeMatch;
+    const hasTypeRule = Array.isArray(condition.types) && condition.types.length > 0;
+    const hasAttributeRule = Array.isArray(condition.attributes) && condition.attributes.length > 0;
+    const typeMatch = hasTypeRule && condition.types.includes(type);
+    const attributeMatch = hasAttributeRule && condition.attributes.includes(attribute);
+
+    // Por padrão, regras combinadas são cumulativas (tipo E atributo).
+    // matchAny=true é reservado para descrições que dizem "tipo OU atributo".
+    if (condition.matchAny === true) {
+      return (hasTypeRule && typeMatch) || (hasAttributeRule && attributeMatch);
+    }
+    if (hasTypeRule && hasAttributeRule) return typeMatch && attributeMatch;
+    if (hasTypeRule) return typeMatch;
+    if (hasAttributeRule) return attributeMatch;
     return false;
   }
 
