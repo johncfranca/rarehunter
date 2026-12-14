@@ -5,11 +5,40 @@
   const ACCOUNT_PREFIX = 'ygo_rh_account_data_';
   const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#131929"/><circle cx="60" cy="45" r="21" fill="#d4af37" fill-opacity=".35" stroke="#f5d061" stroke-width="2"/><path d="M22 108 C28 82 44 74 60 74 C76 74 92 82 98 108Z" fill="#d4af37" fill-opacity=".25" stroke="#f5d061" stroke-width="2"/></svg>');
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null'); } catch (_) { return null; } }
-  function init() {
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Falha ao carregar ' + src));
+      document.head.appendChild(script);
+    });
+  }
+  async function requireSupabaseSession() {
+    if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    if (!window.RH_SUPABASE) await loadScript('../basededados/supabase-client.js');
+    const { data, error } = await window.RH_SUPABASE.auth.getSession();
+    if (error || !data.session?.user) {
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      location.replace('../index.html');
+      return null;
+    }
+    return await window.RHAuth.syncLegacySession(data.session.user);
+  }
+  async function init() {
     if (document.getElementById('rh-global-player-bar')) return;
-    const user = read(SESSION_KEY) || { username: 'admin', role: 'Duelista', score: 9999, starChips: 500 };
+    let user;
+    try { user = await requireSupabaseSession(); }
+    catch (error) {
+      console.error('[Rare Hunter] Não foi possível validar a sessão:', error);
+      location.replace('../index.html');
+      return;
+    }
+    if (!user) return;
     const profile = read(PROFILE_KEY) || {};
-    const username = String(user.username || 'admin');
+    const username = String(user.username || '');
+    if (!username) { location.replace('../index.html'); return; }
     const account = read(ACCOUNT_PREFIX + username.toLowerCase()) || {};
     const decks = Array.isArray(account.decks) ? account.decks : [];
     const activeDeck = decks.find(d => d.id === account.activeDeckId) || null;
@@ -17,8 +46,8 @@
     const deckCount = activeDeck && Array.isArray(activeDeck.cards) ? activeDeck.cards.length : 0;
     const displayName = profile.displayName || username;
     const clan = profile.clanTag ? '[' + String(profile.clanTag).toUpperCase() + '] ' : '';
-    const score = Number(profile.totalScore ?? user.score ?? 9999);
-    const stars = Number(user.starChips ?? 500);
+    const score = Number(profile.totalScore ?? user.score ?? 0);
+    const stars = Number(user.starChips ?? 0);
     const level = Number(profile.level ?? user.level ?? 1);
     const bar = document.createElement('header');
     bar.id = 'rh-global-player-bar';
