@@ -281,7 +281,7 @@
                         <i id="admin-mode-pill" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase">ATIVO</i>
                     </button>
 
-                    <button type="button" id="toggle-admin-mode-btn" onclick="handleAdminModeButtonClick()"
+                    <button type="button" id="toggle-admin-mode-btn" onclick="handleAdminModeButtonClick()" style="display:none"
                         class="px-3 py-1.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-gold-500/35 text-gold-300 font-semibold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-key text-[11px]"></i>
                         <span id="toggle-admin-mode-label">Desativar Admin (Ver como Jogador)</span>
@@ -332,9 +332,9 @@
 
                         <div id="admin-active-box" class="hidden space-y-2.5">
                             <p class="text-[11px] text-emerald-200 leading-relaxed">
-                                O <strong>Modo Admin</strong> está ativo nesta conta. Você pode sair para testar como jogador comum e voltar com a senha quando quiser.
+                                O <strong>Modo Admin</strong> permanece ativo nesta conta proprietária. O acesso é restaurado automaticamente após entrar novamente.
                             </p>
-                            <button type="button" onclick="deactivateAdminMode()"
+                            <button type="button" onclick="deactivateAdminMode()" style="display:none"
                                 class="w-full py-2 px-3 rounded-xl bg-red-950/80 hover:bg-red-900/80 border border-red-500/45 text-red-200 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-user-slash"></i>
                                 <span>Sair do Modo Admin</span>
@@ -1041,7 +1041,8 @@
                 if (!refreshed.error && refreshed.data?.user) data = { data: { user: refreshed.data.user } };
 
                 const authUser = data.data?.user || data.user;
-                const isAdmin = authUser?.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' && authUser?.app_metadata?.role === 'admin';
+                // Conta proprietária: administrador permanente, independente de app_metadata ou reset do perfil.
+                const isAdmin = authUser?.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
                 if (!isAdmin) throw new Error('Acesso restrito');
 
                 const saved = findSavedSession() || {};
@@ -1052,7 +1053,7 @@
                     email: authUser.email || '',
                     role: 'admin',
                     isAdmin: true,
-                    adminModeActive: false
+                    adminModeActive: true
                 };
                 shell.classList.remove('hidden');
                 notFound.classList.add('hidden');
@@ -1622,7 +1623,7 @@
         }
 
         function refreshTopAdminIndicator() {
-            const isAdmActive = !!currentUser.isAdmin && !!currentUser.adminModeActive;
+            const isAdmActive = !!currentUser.isAdmin;
             const nameEl = document.getElementById('admin-account-name');
             const pillEl = document.getElementById('admin-mode-pill');
             const toggleLabelEl = document.getElementById('toggle-admin-mode-label');
@@ -1680,11 +1681,9 @@
 
         function handleAdminModeButtonClick() {
             if (!currentUser.isAdmin) return;
-            currentUser.adminModeActive = !currentUser.adminModeActive;
+            currentUser.adminModeActive = true;
             refreshTopAdminIndicator();
-            showFeedback('success', currentUser.adminModeActive
-                ? 'Ferramentas administrativas de teste ativadas.'
-                : 'Ferramentas administrativas de teste desativadas.');
+            showFeedback('success', 'A conta proprietária mantém as ferramentas administrativas permanentemente ativas.');
         }
 
         function activateAdminWithPassword() {
