@@ -815,7 +815,7 @@
         function resolveCardImage(cardId) {
             const id = Number(cardId);
             const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
-            return `../imagens/cartas/${imageId}.png`;
+            return `../imagens/cartas/${imageId}.jpeg`;
         }
 
         function handleCardImgFallback(imgEl, cardId) {
@@ -823,31 +823,17 @@
             const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
             const paths = [
                 `../imagens/cartas/${imageId}.jpg`,
-                `../imagens/cartas/${imageId}.jpeg`,
-                `../imagens/cartas/${imageId}.webp`
+                `../imagens/cartas/${imageId}.webp`,
+                `../imagens/cartas/${imageId}.png`
             ];
             if (step < paths.length) {
                 imgEl.dataset.fallbackStep = String(step + 1);
                 imgEl.src = paths[step];
-            } else {
-                imgEl.onerror = null;
-                const info = KNOWN_CARDS[cardId] || { name: `Carta ${padded}` };
-                imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
-                    <svg xmlns="http://www.w3.org/2000/svg" width="120" height="168" viewBox="0 0 120 168">
-                        <defs>
-                            <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#1c253b"/>
-                                <stop offset="100%" stop-color="#0c101a"/>
-                            </linearGradient>
-                        </defs>
-                        <rect width="120" height="168" rx="8" fill="url(#cbg)" stroke="#d4af37" stroke-width="2"/>
-                        <rect x="10" y="28" width="100" height="84" rx="4" fill="#131929" stroke="#d4af37" stroke-opacity="0.45"/>
-                        <text x="60" y="19" fill="#f5d061" font-family="sans-serif" font-size="9" font-weight="bold" text-anchor="middle">${padded}</text>
-                        <text x="60" y="74" fill="#f5d061" font-family="serif" font-size="13" font-weight="bold" text-anchor="middle">YGO CARD</text>
-                        <text x="60" y="134" fill="#e2e8f0" font-family="sans-serif" font-size="8.5" font-weight="bold" text-anchor="middle">${info.name.slice(0, 18)}</text>
-                    </svg>
-                `);
+                return;
             }
+            imgEl.onerror = null;
+            imgEl.classList.add('opacity-25');
+            imgEl.alt = 'Arte da carta indisponível';
         }
 
         function renderProfile() {
@@ -1006,7 +992,7 @@
                 } catch (_) {}
                 document.getElementById('profile-signature-card').textContent = cardName;
                 row.innerHTML = '<div class="flex items-center gap-3 rounded-xl border border-gold-500/25 bg-obsidian-950/70 p-3">' +
-                    '<img src="' + resolveCardImage(cardId) + '" alt="' + String(cardName).replace(/"/g, '&quot;') + '" class="w-20 h-28 rounded-lg object-contain border border-gold-500/30 bg-obsidian-900" onerror="this.style.opacity=\'.25\'">' +
+                    '<img src="' + resolveCardImage(cardId) + '" alt="' + String(cardName).replace(/"/g, '&quot;') + '" data-fallback-step="0" class="w-20 h-28 rounded-lg object-contain border border-gold-500/30 bg-obsidian-900" onerror="handleCardImgFallback(this, ' + cardId + ')">' +
                     '<div class="min-w-0"><p class="text-sm font-bold text-gold-300">' + String(cardName).replace(/</g, '&lt;') + '</p><p class="text-[10px] text-slate-500 mt-1">Deck: ' + String(deck.name || 'Deck').replace(/</g, '&lt;') + '</p></div></div>';
             } catch (error) {
                 console.warn('[Rare Hunter] Não foi possível carregar a Carta Assinatura:', error);
