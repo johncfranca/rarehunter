@@ -769,6 +769,7 @@
             const aceCode = Number(aceCard.CardCode || 0);
             const acePaths = [`../imagens/cartas/${aceImageId}.png`, `../imagens/cartas/${aceImageId}.jpg`, `../imagens/cartas/${aceImageId}.webp`, aceCode ? `https://images.ygoprodeck.com/images/cards_cropped/${aceCode}.jpg` : ''].filter(Boolean);
             let aceStep = 0;
+            aceImage.classList.remove('hidden');
             aceImage.src = acePaths[aceStep];
             aceImage.onerror = () => { aceStep += 1; if (aceStep < acePaths.length) aceImage.src = acePaths[aceStep]; else aceImage.classList.add('hidden'); };
 
