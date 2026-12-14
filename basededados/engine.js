@@ -516,6 +516,44 @@
 
     for (let i = 1; i < entries.length; i++) {
       const next = entries[i];
+      const currentKind = getCardKind(current.card);
+      const nextKind = getCardKind(next.card);
+      const currentEquip = currentKind === "EQUIP";
+      const nextEquip = nextKind === "EQUIP";
+      const currentMonster = currentKind === "MONSTER";
+      const nextMonster = nextKind === "MONSTER";
+
+      // Equipamento e monstro selecionados juntos: o monstro é a carta prioritária.
+      // Se houver compatibilidade, aplica o bônus no monstro; caso contrário,
+      // o equipamento é consumido para o Cemitério e o monstro segue na sequência.
+      if ((currentEquip && nextMonster) || (currentMonster && nextEquip)) {
+        const equipEntry = currentEquip ? current : next;
+        const monsterEntry = currentMonster ? current : next;
+        const equipId = toFiniteNumber(equipEntry.card?.Id ?? equipEntry.card?.id);
+        const effectEntry = equipId === null ? null : cardEffects[String(equipId)];
+        const equipEffect = Array.isArray(effectEntry?.effects)
+          ? effectEntry.effects.find((effect) => effect?.trigger === "on_equip")
+          : null;
+        const compatible = getEquipmentCompatibility(equipEntry.card, monsterEntry.card);
+        if (compatible && equipEffect?.action === "equip_boost") {
+          const monster = { ...monsterEntry.card };
+          if (!Number.isFinite(monster._rhBaseAttack)) monster._rhBaseAttack = getCardAtk(monster);
+          if (!Number.isFinite(monster._rhBaseDefense)) monster._rhBaseDefense = getCardDef(monster);
+          monster._rhEquipBonusAtk = (toFiniteNumber(monster._rhEquipBonusAtk) ?? 0) + (toFiniteNumber(equipEffect.atk) ?? EQUIP_BONUS);
+          monster._rhEquipBonusDef = (toFiniteNumber(monster._rhEquipBonusDef) ?? 0) + (toFiniteNumber(equipEffect.def) ?? EQUIP_BONUS);
+          monster.Attack = monster.Atk = monster.atk = monster._rhBaseAttack + monster._rhEquipBonusAtk;
+          monster.Defense = monster.Def = monster.def = monster._rhBaseDefense + monster._rhEquipBonusDef;
+          steps.push({ kind: "equip", equipCard: equipEntry.card, monsterCard: monster, compatible: true });
+          if (!equipEntry.generated) consumedEntries.push(equipEntry);
+          current = { ...monsterEntry, card: monster };
+        } else {
+          steps.push({ kind: "discard", discarded: equipEntry.card, survivor: monsterEntry.card, reason: "equip-incompatible" });
+          if (!equipEntry.generated) consumedEntries.push(equipEntry);
+          current = monsterEntry;
+        }
+        continue;
+      }
+
       const fusionResult = findPairFusionResult(current.card, next.card);
 
       if (fusionResult) {
