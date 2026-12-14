@@ -88,15 +88,21 @@ async function boot(){
   const {data,error}=await window.RH_SUPABASE.auth.getUser();
   if(error||!data?.user||data.user.id!==ADMIN_ID||data.user.app_metadata?.role!=='admin')throw new Error('Sem permissão');
   $('blocked').classList.add('hidden');$('app').classList.remove('hidden');
-  const [dbRes,dirRes]=await Promise.all([
-   fetch('../basededados/cartamestre.json',{cache:'no-store'}),
-   fetch('https://api.github.com/repos/johncfranca/rarehunter/contents/imagens/cartas?ref=homolog',{headers:{Accept:'application/vnd.github+json'}})
-  ]);
+  const dbRes=await fetch('../basededados/cartamestre.json',{cache:'no-store'});
   if(!dbRes.ok)throw new Error('Não foi possível carregar cartamestre.json');
   const db=await dbRes.json();cards=Array.isArray(db)?db:(db.cards||[]);
   renderGods();
-  if(!dirRes.ok)throw new Error('Não foi possível listar imagens/cartas ('+dirRes.status+').');
-  const listing=await dirRes.json();
+
+  // Carrega todas as páginas: a API do GitHub limita cada resposta a 100 arquivos.
+  const listing=[];
+  for(let page=1;page<=10;page++){
+   const dirRes=await fetch('https://api.github.com/repos/johncfranca/rarehunter/contents/imagens/cartas?ref=homolog&per_page=100&page='+page,{headers:{Accept:'application/vnd.github+json'}});
+   if(!dirRes.ok)throw new Error('Não foi possível listar imagens/cartas ('+dirRes.status+').');
+   const batch=await dirRes.json();
+   if(!Array.isArray(batch))throw new Error('Resposta inválida ao listar imagens/cartas.');
+   listing.push(...batch);
+   if(batch.length<100)break;
+  }
   files=listing.filter(x=>x.type==='file'&&/\.(png|jpe?g|webp)$/i.test(x.name)).map(x=>({name:x.name}));
   const known=new Set(cards.map(c=>String(c.Id)));
   const matched=files.filter(f=>/^\d+\./.test(f.name)&&known.has(f.name.replace(/\.[^.]+$/,''))).length;
