@@ -11,6 +11,13 @@
     "./basededados/cartamestre.json"
   ];
 
+  const EFFECTS_CANDIDATES = [
+    `${rootPrefix}basededados/effects.json`,
+    "../basededados/effects.json",
+    "../../basededados/effects.json",
+    "./basededados/effects.json"
+  ];
+
   const IMG_DIRS = [
     `${rootPrefix}imagens/cartas`,
     "../imagens/cartas",
@@ -49,6 +56,8 @@
   let cardsCache = null;
   let cardsById = new Map();
   let loadingPromise = null;
+  let effectsCache = null;
+  let effectsLoadingPromise = null;
 
   function parseNum(val) {
     if (typeof val === "number" && Number.isFinite(val)) return val;
@@ -109,6 +118,23 @@
     const result = await loadingPromise;
     loadingPromise = null;
     return result;
+  }
+
+  async function ensureEffectsLoaded() {
+    if (effectsCache) return effectsCache;
+    if (effectsLoadingPromise) return effectsLoadingPromise;
+    effectsLoadingPromise = (async () => {
+      for (const url of EFFECTS_CANDIDATES) {
+        try {
+          const response = await fetch(url, { cache: "no-store" });
+          if (!response.ok) continue;
+          const data = await response.json();
+          if (data && typeof data === "object" && !Array.isArray(data)) return (effectsCache = data);
+        } catch {}
+      }
+      return (effectsCache = {});
+    })();
+    return effectsLoadingPromise;
   }
 
   function injectStyles() {
@@ -413,7 +439,7 @@
 
     const candidates = [];
     if (id) {
-      const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
+      const imageId = Number(id);
       for (const dir of IMG_DIRS) {
         candidates.push(`${dir}/${imageId}.png`);
         candidates.push(`${dir}/${imageId}.jpg`);
@@ -511,8 +537,9 @@
       gsRow.style.display = "none";
     }
 
+    const customDescription = effectsCache?.[String(id)]?.descriptionOverride;
     const descText = String(
-      card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível."
+      customDescription || card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível."
     ).replace(/\r\n/g, "\n").trim();
     document.getElementById("ygoCimDesc").textContent = descText;
 
@@ -542,7 +569,7 @@
   async function openModal(cardOrId, opts = {}) {
     injectStyles();
     injectModalDom();
-    await ensureCardsLoaded();
+    await Promise.all([ensureCardsLoaded(), ensureEffectsLoaded()]);
 
     let cardObj = null;
     if (cardOrId && typeof cardOrId === "object") {
