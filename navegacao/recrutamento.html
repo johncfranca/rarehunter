@@ -545,7 +545,7 @@
 
             document.getElementById('referral-code-display').textContent = recruitState.code;
             document.getElementById('referral-link-input').value =
-                `https://ygorarehunter.com/cadastro?ref=${encodeURIComponent(recruitState.code)}`;
+                `${window.location.origin}/index.html?ref=${encodeURIComponent(recruitState.code)}`;
         }
 
         function saveRecruitState() {
