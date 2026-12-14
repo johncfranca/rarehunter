@@ -1223,7 +1223,7 @@
           getCardAtk(picked) < strongestPlayerAtk &&
           getCardDef(picked) >= getCardAtk(picked);
         state.field[freeEnemyZone] = {
-          card: picked,
+          card: { ...picked },
           position: shouldDefend ? "DEF" : "ATK",
           faceDown: false,
           attackedThisTurn: false,
