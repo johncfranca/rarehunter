@@ -1979,6 +1979,9 @@
       const target = state.field[targetZone];
       if (!target.card || readKind(target.card) !== "MONSTER") return false;
       const selectedCards = state.equipSelection.map(index => state.hand[index]).filter(Boolean);
+      state.equipSelection = [];
+      state.selectedHand = null;
+      state.pendingPlacement = null;
       const applied = [];
       const failed = [];
       for (const equipCard of selectedCards) {
