@@ -1489,7 +1489,7 @@
           if (parsed?.username) return String(parsed.username);
         }
       } catch {}
-      return "admin";
+      return "";
     }
 
     function getChestCardCount(cardId) {
@@ -1620,7 +1620,8 @@
       } catch {}
 
       try {
-        const rawP = localStorage.getItem("ygo_rh_duelist_profile_v1");
+        const profileKey = session.id ? "ygo_rh_duelist_profile_v1_" + session.id : "";
+        const rawP = profileKey ? localStorage.getItem(profileKey) : null;
         if (rawP) profile = JSON.parse(rawP);
       } catch {}
 
@@ -1635,17 +1636,17 @@
       const clanTag = profile.clanTag ? `[${String(profile.clanTag).toUpperCase()}] ` : "";
       const playerName = params.get("playerName")
         || duelProfiles?.account?.name
-        || `${clanTag}${profile.displayName || session.username || "[CBK] JOHN"}`;
+        || `${clanTag}${profile.displayName || session.username || session.displayName || session.username || "Duelista"}`;
 
-      const playerLv = Number(params.get("playerLv") || duelProfiles?.account?.level || profile.level || 19);
+      const playerLv = Number(params.get("playerLv") || duelProfiles?.account?.level || profile.level || session.level || 1);
       const playerAvatar = duelProfiles?.account?.avatar || profile.avatarUrl || session.avatarUrl || "";
 
       const enemyName = params.get("enemyName")
         || match?.opponent?.nome
         || duelProfiles?.opponent?.name
-        || "[CDZ] OPONENTE";
+        || "Oponente";
 
-      const enemyLv = Number(params.get("enemyLv") || match?.opponent?.tier || duelProfiles?.opponent?.level || 7);
+      const enemyLv = Number(params.get("enemyLv") || match?.opponent?.tier || duelProfiles?.opponent?.level || 1);
       const enemyAvatar = params.get("enemyAvatar")
         || duelProfiles?.opponent?.avatar
         || (match?.opponent?.id ? `../imagens/oponentes/${match.opponent.id}.png` : "");
