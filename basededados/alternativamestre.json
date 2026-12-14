@@ -12,5 +12,28 @@
     "exclusividade": "desbloqueio descreve como a arte pode ser obtida; a validação de posse será implementada na camada de coleção/conta.",
     "padrao": "A arte original continua sendo a padrão. A alternativa só será usada quando selecionada e disponível para o jogador."
   },
-  "alternativas": []
+  "alternativas": [
+    {
+      "cardId": 35,
+      "varianteId": "dark-magician-alternativa-01",
+      "nome": "Dark Magician — Arte Alternativa 01",
+      "imagem": "imagens/cartas/alternativas/35_dark-magician_alternativa-01.webp",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
+    },
+    {
+      "cardId": 1,
+      "varianteId": "blue-eyes-white-dragon-alternativa-01",
+      "nome": "Blue-eyes White Dragon — Arte Alternativa 01",
+      "imagem": "imagens/cartas/alternativas/1_blue-eyes-white-dragon_alternativa-01.webp",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
+    }
+  ]
 }
