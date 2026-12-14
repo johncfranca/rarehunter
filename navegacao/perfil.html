@@ -116,6 +116,8 @@
         .animate-fade {
             animation: fadeIn 0.22s ease-out forwards;
         }
+        #edit-profile-modal { overscroll-behavior: contain; touch-action: pan-y; }
+        #edit-profile-modal > div { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
     
         @media (max-width: 639px) {
             #favorite-cards-row { gap:6px !important; }
@@ -1162,6 +1164,7 @@
                 const result = Array.isArray(response.data) ? response.data[0] : response.data;
                 if (!result || result.status !== 'success') {
                     if (result && result.status === 'cooldown' && result.next_allowed_at) alert('Você só poderá alterar o Nickname novamente em ' + new Date(result.next_allowed_at).toLocaleString('pt-BR') + '.');
+                    else if (result && result.status === 'same_name') alert('Esse já é o seu Nickname atual.');
                     else if (result && result.status === 'insufficient_stars') alert('Você precisa de 1.000 Star Chips. Saldo atual: ' + Number(result.star_chips || 0).toLocaleString('pt-BR') + ' ★.');
                     else alert((result && result.message) || 'Não foi possível alterar o Nickname.'); return;
                 }
