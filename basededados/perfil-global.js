@@ -39,9 +39,9 @@
     window.RH_CURRENT_USER = user;
     if (typeof window.RHProfileReady === 'function') window.RHProfileReady(user);
     const profile = read(PROFILE_KEY_PREFIX + user.id) || {};
-    const username = String(user.username || '');
+    const username = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : String(user.username || '');
     if (!username) { location.replace('../index.html'); return; }
-    const displayName = user.displayName || profile.displayName || username;
+    const displayName = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : (user.displayName || profile.displayName || username);
     const score = Number(profile.totalScore ?? user.score ?? 0);
     const stars = Number(user.starChips ?? 0);
     const level = Number(profile.level ?? user.level ?? 1);
