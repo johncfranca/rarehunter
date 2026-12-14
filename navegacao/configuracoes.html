@@ -976,6 +976,7 @@
         }
 
         function ensureAdminSession() {
+            if (currentUser.isAdmin) return currentUser;
             const saved = findSavedSession() || {};
             currentUser = {
                 ...saved,
