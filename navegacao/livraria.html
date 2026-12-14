@@ -931,7 +931,7 @@
             }
 
             grid.innerHTML = pageItems.map(card => {
-                const formattedId = `#${String(card.Id).padStart(3, '0')}`;
+                const formattedId = `${String(card.Id).padStart(3, '0')}`;
                 const typeName = CARD_TYPES[card.Type] || 'Desconhecido';
                 const isSpellOrTrap = [20, 21, 22, 23].includes(Number(card.Type));
                 const fusionCount = card.Fusions ? card.Fusions.length : 0;
@@ -1040,7 +1040,7 @@
 
             const idNum = Number(card.Id);
             const ptName = card.NamePt || card.NomePt || null;
-            const enName = card.Name || `Carta #${idNum}`;
+            const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
 
             setModalArt(card, enName);
