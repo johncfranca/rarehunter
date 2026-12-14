@@ -822,7 +822,7 @@
             img.dataset.fallbackStep = '0';
             img.onerror = function() { handleCardImgError(this, card.id); };
             img.src = resolveCardImageUrl(card);
-            document.getElementById('ban-preview-id').textContent = `#${String(card.id).padStart(3, '0')}`;
+            document.getElementById('ban-preview-id').textContent = `${String(card.id).padStart(3, '0')}`;
             document.getElementById('ban-preview-name').textContent = card.name;
             const statsText = (card.atk !== null && card.def !== null && (card.atk > 0 || card.def > 0))
                 ? ` • ATK ${card.atk} / DEF ${card.def}`
@@ -1232,7 +1232,7 @@
                                 class="w-11 h-14 object-cover rounded-lg border border-gold-500/35 bg-obsidian-900 shrink-0">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-mono text-xs text-gold-400 font-bold">#${String(c.id).padStart(3, '0')}</span>
+                                    <span class="font-mono text-xs text-gold-400 font-bold">${String(c.id).padStart(3, '0')}</span>
                                     <strong class="text-xs sm:text-sm text-slate-100 truncate">${cardName}</strong>
                                     ${statusBadge[c.status] || ''}
                                 </div>
