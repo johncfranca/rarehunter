@@ -956,7 +956,7 @@
                                 <span class="text-[9px] text-slate-400 truncate">${typeName}</span>
                             </div>
                             <h3 class="font-display font-bold text-xs text-slate-100 group-hover:text-gold-400 line-clamp-1 mt-1" title="${card.Name}">${card.Name}</h3>
-                            <p class="text-[10px] text-slate-400 mt-1">${isSpellOrTrap ? 'Carta Especial' : `ATK ${card.Attack} / DEF ${card.Defense}`}</p>
+                            <p class="text-[10px] text-slate-400 mt-1">${isSpellOrTrap ? 'Carta Especial' : `ATK ${card.AttackDisplay ?? card.Attack} / DEF ${card.DefenseDisplay ?? card.Defense}`}</p>
                         </div>
                     </article>
                 `;
@@ -1001,8 +1001,9 @@
 
             const paths = [];
             if (id) {
+                const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
                 for (const dir of IMG_DIRS) {
-                    for (const ext of IMG_EXTS) paths.push(`${dir}/${id}.${ext}`);
+                    for (const ext of IMG_EXTS) paths.push(`${dir}/${imageId}.${ext}`);
                 }
             }
             if (cardCode) {
@@ -1098,8 +1099,8 @@
             if (!isSpellOrTrap) {
                 atkDefEl.style.display = 'flex';
                 atkDefEl.innerHTML = `
-                    <span>ATK <strong class="cim-atk-val">${card.Attack ?? 0}</strong></span>
-                    <span>DEF <strong class="cim-def-val">${card.Defense ?? 0}</strong></span>
+                    <span>ATK <strong class="cim-atk-val">${card.AttackDisplay ?? card.Attack ?? 0}</strong></span>
+                    <span>DEF <strong class="cim-def-val">${card.DefenseDisplay ?? card.Defense ?? 0}</strong></span>
                 `;
             } else {
                 atkDefEl.style.display = 'none';
