@@ -2424,7 +2424,7 @@
       let resolved = cardOrId;
       if (typeof cardOrId === "number" || typeof cardOrId === "string") {
         const idNum = parseNum(cardOrId);
-        resolved = ui.byIdMap.get(idNum) || { Id: idNum, Name: `Carta #${idNum}` };
+        resolved = ui.byIdMap.get(idNum) || { Id: idNum, Name: `Carta ${idNum}` };
       } else {
         const idNum = parseNum(getCardId(cardOrId));
         if (idNum !== null && ui.byIdMap.has(idNum)) {
@@ -3191,7 +3191,7 @@
         return normalizeCard(byIdMap.get(Number(id)) || item);
       }
       const found = byIdMap.get(Number(item));
-      return found ? normalizeCard(found) : normalizeCard({ Id: Number(item), Name: `Carta #${item}`, Attack: 1000, Defense: 1000, Type: 0 });
+      return found ? normalizeCard(found) : normalizeCard({ Id: Number(item), Name: `Carta ${item}`, Attack: 1000, Defense: 1000, Type: 0 });
     }
 
     function applyDeck(allCards = [], fromJson = false) {
