@@ -794,41 +794,61 @@
         }
 
         async function fetchMasterCardsFromNetwork() {
-            const pathParts = location.pathname.split('/').filter(Boolean);
-            const candidates = ['../basededados/cartamestre.json', '/basededados/cartamestre.json'];
-            if (pathParts.length > 1 && pathParts[1] === 'navegacao') {
-                candidates.push('/' + pathParts[0] + '/basededados/cartamestre.json');
-            }
+            const candidates = [
+                new URL('../basededados/cartamestre.json', location.href).href,
+                new URL('/basededados/cartamestre.json', location.origin).href
+            ];
 
-            for (const path of [...new Set(candidates)]) {
+            for (const url of [...new Set(candidates)]) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 12000);
                 try {
-                    const response = await fetch(path, { cache: 'no-store' });
+                    const response = await fetch(url, {
+                        cache: 'no-store',
+                        signal: controller.signal
+                    });
                     if (!response.ok) continue;
                     const data = await response.json();
                     const cards = Array.isArray(data) ? data : data?.cards;
                     if (Array.isArray(cards) && cards.length > 0) return data;
-                } catch (err) {}
+                } catch (err) {
+                    // Tenta o próximo caminho; a tela não fica presa no carregamento.
+                } finally {
+                    clearTimeout(timeout);
+                }
             }
             return null;
         }
 
         async function loadMasterJson() {
-            const networkData = await fetchMasterCardsFromNetwork();
-            if (networkData) {
-                await saveCardsToChromeCache(networkData);
-                processCardsDatabase(networkData);
-                return;
-            }
+            const spinner = document.getElementById('loading-spinner');
+            const count = document.getElementById('results-count');
+            const fallback = document.getElementById('fallback-loader');
 
-            const cachedData = await getCardsFromChromeCache();
-            if (cachedData) {
-                processCardsDatabase(cachedData);
-                return;
-            }
+            try {
+                const networkData = await fetchMasterCardsFromNetwork();
+                if (networkData) {
+                    processCardsDatabase(networkData);
+                    saveCardsToChromeCache(networkData);
+                    return;
+                }
 
-            document.getElementById('loading-spinner').classList.add('hidden');
-            document.getElementById('results-count').textContent = 'Não foi possível carregar cartamestre.json. Verifique a conexão e atualize a página.';
-            document.getElementById('fallback-loader').classList.remove('hidden');
+                const cachedData = await getCardsFromChromeCache();
+                const cachedCards = Array.isArray(cachedData) ? cachedData : cachedData?.cards;
+                if (Array.isArray(cachedCards) && cachedCards.length > 0) {
+                    processCardsDatabase(cachedData);
+                    return;
+                }
+
+                count.textContent = 'Não foi possível carregar as cartas. Verifique sua conexão.';
+                fallback.classList.remove('hidden');
+            } catch (err) {
+                console.error('Erro ao carregar cartamestre.json:', err);
+                count.textContent = 'Não foi possível carregar as cartas. Tente novamente.';
+                fallback.classList.remove('hidden');
+            } finally {
+                spinner.classList.add('hidden');
+            }
         }
 
         document.getElementById('manual-json-input').addEventListener('change', (e) => {
@@ -862,10 +882,6 @@
                 }
 
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return false;
-
-                if (starFilter !== 'all' && String(card.GuardianStarA) !== starFilter && String(card.GuardianStarB) !== starFilter) {
-                    return false;
-                }
 
                 if (onlyFusions && (!card.Fusions || card.Fusions.length === 0)) return false;
 
