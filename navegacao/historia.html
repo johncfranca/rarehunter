@@ -1331,7 +1331,7 @@
 
             const rewardCardItems = (drops.recompensaCartas || []).map(cid => {
                 const c = getCardInfo(cid);
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[11px] text-slate-200 mr-1 mb-1">#${String(c.Id).padStart(3, '0')} ${c.Name}</span>`;
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[11px] text-slate-200 mr-1 mb-1">${String(c.Id).padStart(3, '0')} ${c.Name}</span>`;
             });
             document.getElementById('reward-cards-list').innerHTML =
                 rewardCardItems.length > 0 ? rewardCardItems.join('') : '<span class="text-slate-500 text-xs">Sem cartas extras</span>';
