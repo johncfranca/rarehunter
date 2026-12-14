@@ -18,30 +18,12 @@
   const ENEMY_MON_ZONES = ["enemy-m-1", "enemy-m-2", "enemy-m-3", "enemy-m-4", "enemy-m-5"];
 
   const NUMERIC_TYPE_MAP = {
-    0: "Dragon",
-    1: "Spellcaster",
-    2: "Zombie",
-    3: "Warrior",
-    4: "Beast-Warrior",
-    5: "Beast",
-    6: "Winged Beast",
-    7: "Fiend",
-    8: "Insect",
-    9: "Dinosaur",
-    10: "Reptile",
-    11: "Fish",
-    12: "Sea Serpent",
-    13: "Machine",
-    14: "Thunder",
-    15: "Aqua",
-    16: "Pyro",
-    17: "Rock",
-    18: "Plant",
-    19: "Spellcaster",
-    20: "Magic",
-    21: "Trap",
-    22: "Ritual",
-    23: "Equip",
+    0: "Dragon", 1: "Spellcaster", 2: "Zombie", 3: "Warrior",
+    4: "Beast-Warrior", 5: "Beast", 6: "Winged Beast", 7: "Fiend",
+    8: "Insect", 9: "Dinosaur", 10: "Reptile", 11: "Fish",
+    12: "Sea Serpent", 13: "Machine", 14: "Thunder", 15: "Aqua",
+    16: "Pyro", 17: "Rock", 18: "Plant", 19: "Fairy",
+    20: "Magic", 21: "Trap", 22: "Ritual", 23: "Equip",
     24: "Besta Divina"
   };
 
@@ -360,6 +342,64 @@
     recalculateAllMonsterStats();
   }
 
+  const PLAYER_TRAP_RULES = {
+    681: { maxAtk: 500 }, 682: { maxAtk: 1000 }, 683: { maxAtk: 1500 },
+    684: { maxAtk: 2000 }, 685: { maxAtk: 3000 }
+  };
+
+  function getArmedPlayerTrapIds() {
+    return PLAYER_ST_ZONES.filter((zone) => {
+      const unit = state.field[zone];
+      return unit?.card && unit.faceDown && Number(unit.summonedTurn) < Number(state.turn);
+    }).map((zone) => ({
+      zone, unit: state.field[zone],
+      id: toFiniteNumber(state.field[zone].card.Id ?? state.field[zone].card.id)
+    }));
+  }
+
+  function activatePlayerTrap(zone, enemyZone, message) {
+    const trapUnit = state.field[zone];
+    if (!trapUnit?.card) return false;
+    const trapCard = trapUnit.card;
+    delete state.field[zone];
+    sendToGraveyard("player", trapCard);
+    pushAnimFeedback({ kind: "trap-activated", trapCard, targetCard: state.field[enemyZone]?.card || null, targetZone: enemyZone });
+    setEvent("trap-activated", message || (trapCard.Name + " foi ativada!"));
+    return true;
+  }
+
+  function resolvePlayerTrapOnEnemySummon(enemyZone) {
+    const enemy = state.field[enemyZone];
+    if (!enemy?.card) return false;
+    const atk = getCardAtk(enemy.card);
+    for (const trap of getArmedPlayerTrapIds()) {
+      const rule = PLAYER_TRAP_RULES[trap.id];
+      if (!rule || atk > rule.maxAtk) continue;
+      const enemyName = enemy.card.Name;
+      activatePlayerTrap(trap.zone, enemyZone, trap.unit.card.Name + " ativou e destruiu " + enemyName + " (" + atk + " ATK).");
+      destroyCardAt(enemyZone);
+      return true;
+    }
+    return false;
+  }
+
+  function resolvePlayerTrapOnEnemyAttack(enemyZone) {
+    const enemy = state.field[enemyZone];
+    if (!enemy?.card) return false;
+    const trap = getArmedPlayerTrapIds().find((item) => item.id === 686);
+    if (!trap) return false;
+    const trapName = trap.unit.card.Name;
+    activatePlayerTrap(trap.zone, enemyZone,
+      trap.id === 686
+        ? trapName + " ativou e destruiu o monstro atacante " + enemy.card.Name + "."
+        : trapName + " foi revelada; nenhum efeito foi aplicado.");
+    if (trap.id === 686) {
+      destroyCardAt(enemyZone);
+      return true;
+    }
+    return false;
+  }
+
   function checkVictory() {
     if (state.duelEnded) return true;
     if (state.enemyLp <= 0) {
@@ -632,14 +672,13 @@
       setEvent("warn", "Aguarde o turno do jogador.");
       return false;
     }
-    if (state.playedCardThisTurn) {
-      setEvent("warn", "Você só pode jogar 1 carta da mão por turno.");
-      return false;
-    }
     const card = state.hand[handIdx];
     if (!card) return false;
-
     const kind = getCardKind(card);
+    if (state.playedCardThisTurn && kind !== "EQUIP") {
+      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
+      return false;
+    }
     if (kind === "TRAP" && mode !== "SET") {
       setEvent("warn", "Armadilhas precisam ser setadas.");
       return false;
@@ -683,8 +722,10 @@
       setEvent("warn", "Aguarde o turno do jogador.");
       return false;
     }
-    if (state.playedCardThisTurn) {
-      setEvent("warn", "Você só pode jogar 1 carta da mão por turno.");
+    const pendingCard = state.hand[handIdx];
+    const pendingKind = pendingCard ? getCardKind(pendingCard) : null;
+    if (state.playedCardThisTurn && pendingKind !== "EQUIP") {
+      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
       return false;
     }
     if (!targetZone) return false;
@@ -737,12 +778,13 @@
       if (!survivorCard) return rejectInvalidFusion();
 
       state.field[targetZone] = {
-        card: survivorCard,
+        card: { ...survivorCard },
         position: mode,
         faceDown: false,
         attackedThisTurn: false,
         summonedTurn: state.turn
       };
+      recalculateMonsterStats(state.field[targetZone]);
 
       pushAnimFeedback({
         kind: fusionOutcome.matched ? "fusion-combine" : "fusion-sequence",
@@ -839,6 +881,7 @@
         const updatedMonster = { ...targetUnit.card, Type: 13, CardType: 13, type: 13 };
         targetUnit.card = updatedMonster;
         targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), equipId];
+        recalculateMonsterStats(targetUnit);
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: 0 });
         setEvent("equip-success", equipCard.Name + " transformou " + updatedMonster.Name + " em Máquina.");
       } else if (compatible && equipEffect?.action === "harpie_copies") {
@@ -902,7 +945,7 @@
     // Magias de terreno permanecem ativas no campo e recalculam todos os monstros.
     if (kind === "MAGIC" && FIELD_TERRAIN_RULES[toFiniteNumber(card.Id ?? card.id)]) {
       const previousTerrain = Object.entries(state.field).find(([zone, unit]) =>
-        zone !== targetZone && !unit.faceDown &&
+        zone !== targetZone && zone.startsWith("player-st-") && !unit.faceDown &&
         FIELD_TERRAIN_RULES[toFiniteNumber(unit.card?.Id ?? unit.card?.id)]
       );
       if (previousTerrain) {
@@ -967,7 +1010,7 @@
   };
 
   function getActiveTerrainId() {
-    const entries = Object.values(state.field || {});
+    const entries = Object.entries(state.field || {}).filter(([zone]) => zone.startsWith("player-st-")).map(([, unit]) => unit);
     for (let i = entries.length - 1; i >= 0; i--) {
       const unit = entries[i];
       if (!unit?.card || unit.faceDown) continue;
@@ -1180,7 +1223,7 @@
           getCardAtk(picked) < strongestPlayerAtk &&
           getCardDef(picked) >= getCardAtk(picked);
         state.field[freeEnemyZone] = {
-          card: picked,
+          card: { ...picked },
           position: shouldDefend ? "DEF" : "ATK",
           faceDown: false,
           attackedThisTurn: false,
@@ -1188,6 +1231,8 @@
         };
         if (state.enemyDeck > 0) state.enemyDeck -= 1;
         notes.push(`${profiles.opponent.name} invocou ${picked.Name} em ${shouldDefend ? "DEF" : "ATK"}`);
+        recalculateMonsterStats(state.field[freeEnemyZone]);
+        if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
       }
     }
 
@@ -1196,6 +1241,10 @@
         if (state.duelEnded) break;
         const eUnit = state.field[eZone];
         if (!eUnit || eUnit.position !== "ATK" || eUnit.attackedThisTurn) continue;
+        if (resolvePlayerTrapOnEnemyAttack(eZone)) {
+          notes.push("Uma armadilha destruiu o monstro atacante.");
+          continue;
+        }
 
         const atkVal = getCardAtk(eUnit.card);
         const playerZones = getPlayerMonsters();
