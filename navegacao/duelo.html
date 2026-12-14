@@ -438,6 +438,7 @@
     .hand-card.fusion-queued { border-color: #38bdf8; box-shadow: 0 0 0 1.5px #38bdf8; transform: translateY(-6px); }
 
     .fusion-order-tag { position: absolute; top: 2px; left: 2px; z-index: 4; background: rgba(8, 12, 20, 0.92); border: 1px solid #38bdf8; color: #7dd3fc; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
+    .equip-order-tag { position: absolute; top: 2px; right: 2px; z-index: 4; background: rgba(8, 22, 14, .94); border: 1px solid #48d597; color: #a7f3d0; font-size: .52rem; font-weight: 900; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
     .hand-card-fallback { position: relative; z-index: 1; height: 100%; padding: 5px; display: flex; align-items: center; justify-content: center; text-align: center; }
     .hand-card-name { font-size: 0.56rem; font-weight: 600; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 
@@ -1179,6 +1180,7 @@
     const engine = window.DuelEngine;
     if (!engine) alert("Erro ao carregar basededados/engine.js.");
     const state = engine.state;
+    if (!Array.isArray(state.equipSelection)) state.equipSelection = [];
     const audio = window.DuelAudio;
     const tocarSfx = (t) => audio?.playSfx(t);
     const pararMusicaDuelo = () => audio?.stopMusic();
@@ -1939,14 +1941,62 @@
     }
 
     function selectNormalSummonMode(idx, mode) {
+      state.equipSelection = [];
       clearFusionSelection();
       state.selectedHand = idx;
       state.pendingPlacement = { handIdx: idx, mode };
       if (typeof engine.preparePlacement === "function") {
-        engine.preparePlacement(idx, mode);
-        state.selectedHand = idx;
-        state.pendingPlacement = { handIdx: idx, mode };
+        const prepared = engine.preparePlacement(idx, mode);
+        if (!prepared) {
+          state.selectedHand = null;
+          state.pendingPlacement = null;
+          return false;
+        }
       }
+      state.selectedHand = idx;
+      state.pendingPlacement = { handIdx: idx, mode };
+      return true;
+    }
+
+    function toggleEquipSelection(idx) {
+      if (!Array.isArray(state.equipSelection)) state.equipSelection = [];
+      clearFusionSelection();
+      state.pendingPlacement = null;
+      state.selectedAttackerZone = null;
+      const position = state.equipSelection.indexOf(idx);
+      if (position >= 0) state.equipSelection.splice(position, 1);
+      else if (state.equipSelection.length < 5) state.equipSelection.push(idx);
+      state.selectedHand = state.equipSelection[state.equipSelection.length - 1] ?? null;
+      state.lastEvent = { message: state.equipSelection.length
+        ? "Equipamentos selecionados: " + state.equipSelection.map(i => getCardName(state.hand[i])).join(" → ") + ". Clique em um monstro seu para aplicar em sequência."
+        : "Seleção de equipamentos cancelada." };
+    }
+
+    function executeEquipSelection(targetZone) {
+      if (!Array.isArray(state.equipSelection) || !state.equipSelection.length) return false;
+      if (!targetZone?.startsWith("player-m-") || !state.field[targetZone]) return false;
+      const target = state.field[targetZone];
+      if (!target.card || readKind(target.card) !== "MONSTER") return false;
+      const selectedCards = state.equipSelection.map(index => state.hand[index]).filter(Boolean);
+      const applied = [];
+      const failed = [];
+      for (const equipCard of selectedCards) {
+        const currentIndex = state.hand.indexOf(equipCard);
+        if (currentIndex < 0) continue;
+        const ok = engine.placeCard(currentIndex, targetZone, "EQUIP");
+        if (ok) applied.push(getCardName(equipCard));
+        else failed.push(equipCard);
+      }
+      state.equipSelection = failed.map(card => state.hand.indexOf(card)).filter(index => index >= 0);
+      state.selectedHand = state.equipSelection[state.equipSelection.length - 1] ?? null;
+      state.pendingPlacement = null;
+      state.fusionSelection = [];
+      state.fusionModeActive = false;
+      state.lastEvent = { message: applied.length
+        ? "Equipamentos aplicados em sequência: " + applied.join(" → ") + (failed.length ? ". Alguns equipamentos não eram compatíveis e continuam na mão." : ".")
+        : "Nenhum equipamento pôde ser aplicado a este monstro." };
+      renderAll();
+      return applied.length > 0;
     }
 
     function animateHandDiscards(indices) {
@@ -2670,8 +2720,8 @@
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
       } else if (kind === "EQUIP") {
-        addBtn("⚙", "Equipar em um monstro", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "EQUIP", () => {
-          selectNormalSummonMode(idx, "EQUIP"); tocarSfx("click"); renderAll();
+        addBtn("⚙", "Selecionar equipamento", state.equipSelection.includes(idx), () => {
+          toggleEquipSelection(idx); tocarSfx("click"); renderAll();
         });
       } else if (isFieldTerrain) {
         addBtn("⬇", "Setar carta de campo", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
@@ -2712,22 +2762,23 @@
         const card = normalizeCard(raw);
         const fPos = fusionList.indexOf(idx);
         const isFusion = fPos !== -1;
+        const equipPos = state.equipSelection.indexOf(idx);
+        const isEquipQueued = equipPos !== -1;
 
         const wrap = document.createElement("div");
         wrap.className = "hand-card-wrap";
         if (!state.duelEnded && state.selectedHand === idx) wrap.appendChild(buildPopover(card, idx));
 
         const div = document.createElement("div");
-        div.className = "hand-card" + (state.selectedHand === idx ? " selected" : "") + (isFusion ? " fusion-queued" : "");
+        div.className = "hand-card" + (state.selectedHand === idx ? " selected" : "") + (isFusion ? " fusion-queued" : "") + (isEquipQueued ? " equip-queued" : "");
         div.draggable = !state.duelEnded && !ui.animatingFm;
         const cid = getCardId(card);
         if (cid !== null && cid !== undefined) div.dataset.cardId = String(cid);
 
         div.dataset.handIndex = String(idx);
 
-        if (isFusion) {
-          div.innerHTML += `<span class="fusion-order-tag">F${fPos + 1}</span>`;
-        }
+        if (isFusion) div.innerHTML += `<span class="fusion-order-tag">F${fPos + 1}</span>`;
+        if (isEquipQueued) div.innerHTML += `<span class="equip-order-tag">E${equipPos + 1}</span>`;
 
         const fb = document.createElement("div");
         fb.className = "hand-card-fallback";
@@ -2739,8 +2790,11 @@
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
-          if (readKind(card) === "EQUIP") selectNormalSummonMode(idx, "EQUIP");
-          else toggleFusionOnClick(idx);
+          if (readKind(card) === "EQUIP") toggleEquipSelection(idx);
+          else {
+            state.equipSelection = [];
+            toggleFusionOnClick(idx);
+          }
           renderAll();
         });
 
@@ -2783,7 +2837,7 @@
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
       const pendingKind = pendingCard ? readKind(pendingCard) : null;
       const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP" || pendingKind === "RITUAL";
-      const pendingIsEquip = pendingKind === "EQUIP";
+      const pendingIsEquip = pendingKind === "EQUIP" || state.equipSelection.length > 0;
 
       el.slots.forEach((slot) => {
         const z = slot.dataset.zone;
@@ -2946,8 +3000,8 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".hand-card-wrap, .slot, .card-action-popover")) {
         let changed = false;
-        if (state.selectedHand !== null || state.pendingPlacement !== null) {
-          state.selectedHand = null; state.pendingPlacement = null; changed = true;
+        if (state.selectedHand !== null || state.pendingPlacement !== null || state.equipSelection.length) {
+          state.selectedHand = null; state.pendingPlacement = null; state.equipSelection = []; changed = true;
         }
         if (state.selectedAttackerZone) {
           engine.clearAttackSelection(); changed = true;
@@ -2967,6 +3021,11 @@
       slot.addEventListener("click", () => {
         if (state.duelEnded || ui.animatingFm) return;
         const existing = state.field[z];
+
+        if (state.equipSelection.length && z.startsWith("player-m-")) {
+          executeEquipSelection(z);
+          return;
+        }
 
         if (state.selectedAttackerZone && z.startsWith("enemy-m-")) {
           if (engine.attack(z)) tocarSfx("attack");
