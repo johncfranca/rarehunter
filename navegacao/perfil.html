@@ -340,6 +340,12 @@
                         <div class="mt-1 text-[11px] text-slate-400">ID: <strong id="profile-account-id" class="font-mono text-slate-200">—</strong></div>
                         <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500"><span>Patente: <strong id="profile-tier-name" class="text-amber-300">Não classificado</strong></span><span>Desde <strong id="profile-joined-date" class="text-slate-300">—</strong></span></div>
                     </div>
+                    <div class="shrink-0 self-stretch flex flex-col items-center justify-center pl-1">
+                        <span class="text-[8px] uppercase tracking-wider text-amber-300/80 mb-1">Assinatura</span>
+                        <div class="w-[48px] h-[68px] sm:w-[58px] sm:h-[82px] rounded-lg p-[2px] bg-gradient-to-br from-amber-200 via-yellow-600 to-amber-900 shadow-[0_0_14px_rgba(234,179,8,0.22)]">
+                            <img id="signature-card-mini" src="" alt="Carta assinatura do duelista" title="Carta assinatura" class="w-full h-full object-contain rounded-md bg-slate-950">
+                        </div>
+                    </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-800/90">
                     <div class="flex items-center justify-center gap-2 min-w-0"><i class="fa-solid fa-shield-halved text-amber-300 text-lg"></i><div class="min-w-0"><span class="block text-[9px] uppercase tracking-wide text-slate-500">Nível</span><strong id="card-stat-level" class="block text-base leading-tight text-slate-100">1</strong></div></div>
@@ -761,7 +767,7 @@
 
         async function renderSignatureCardProfile() {
             const row = document.getElementById('signature-card-profile');
-            if (!row) return;
+            const miniCard = document.getElementById('signature-card-mini');
             try {
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                 const session = raw ? JSON.parse(raw) : {};
@@ -770,7 +776,8 @@
                 const decks = Array.isArray(account.decks) ? account.decks : [];
                 const deck = decks.find(item => item.id === account.activeDeckId) || decks.find(item => item.id === account.selectedDeckId) || decks[0];
                 if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) {
-                    row.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum deck criado ainda.</p>';
+                    if (row) row.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum deck criado ainda.</p>';
+                    if (miniCard) { miniCard.removeAttribute('src'); miniCard.alt = 'Nenhuma carta assinatura definida'; }
                     document.getElementById('profile-signature-card').textContent = 'Nenhuma carta selecionada';
                     return;
                 }
@@ -786,8 +793,15 @@
                     }
                 } catch (_) {}
                 document.getElementById('profile-signature-card').textContent = cardName;
+                const cardImage = resolveCardImage(cardId);
+                if (miniCard) {
+                    miniCard.src = cardImage;
+                    miniCard.alt = 'Carta assinatura: ' + cardName;
+                    miniCard.onerror = function () { handleCardImgFallback(this, cardId); };
+                }
+                if (!row) return;
                 row.innerHTML = '<div class="flex items-center gap-3 rounded-xl border border-gold-500/25 bg-obsidian-950/70 p-3">' +
-                    '<img src="' + resolveCardImage(cardId) + '" alt="' + String(cardName).replace(/"/g, '&quot;') + '" data-fallback-step="0" class="w-20 h-28 rounded-lg object-contain border border-gold-500/30 bg-obsidian-900" onerror="handleCardImgFallback(this, ' + cardId + ')">' +
+                    '<img src="' + cardImage + '" alt="' + String(cardName).replace(/"/g, '&quot;') + '" data-fallback-step="0" class="w-20 h-28 rounded-lg object-contain border border-gold-500/30 bg-obsidian-900" onerror="handleCardImgFallback(this, ' + cardId + ')">' +
                     '<div class="min-w-0"><p class="text-sm font-bold text-gold-300">' + String(cardName).replace(/</g, '&lt;') + '</p><p class="text-[10px] text-slate-500 mt-1">Deck: ' + String(deck.name || 'Deck').replace(/</g, '&lt;') + '</p></div></div>';
             } catch (error) {
                 console.warn('[Rare Hunter] Não foi possível carregar a Carta Assinatura:', error);
