@@ -1,266 +1,303 @@
 {
   "nome": "Deck Inicial - Caçador de Relíquias",
-  "descricao": "Deck inicial misto com 37 monstros de diferentes tipos (até 1500 ATK), 1 equipamento aleatório, 1 campo aleatório e Dark Hole.",
+  "descricao": "Deck inicial misto com 37 monstros de todos os tipos disponíveis (até 1500 ATK), 1 equipamento aleatório, 1 campo aleatório e Dark Hole.",
   "total_cartas": 40,
   "cartas": [
     {
-      "id": 6,
-      "nome": "Koumori Dragon",
-      "categoria": "Dragão",
-      "atk": 1500,
-      "def": 1200
-    },
-    {
-      "id": 14,
-      "nome": "Petit Dragon",
-      "categoria": "Dragão",
-      "atk": 600,
-      "def": 700
-    },
-    {
-      "id": 25,
-      "nome": "Armored Lizard",
-      "categoria": "Dragão",
-      "atk": 1500,
-      "def": 1200
-    },
-    {
-      "id": 72,
-      "nome": "Wicked Dragon with the Ersatz Head",
-      "categoria": "Dragão",
-      "atk": 900,
-      "def": 900
-    },
-    {
-      "id": 135,
-      "nome": "One-Eyed Shield Dragon",
-      "categoria": "Dragão",
-      "atk": 700,
-      "def": 1300
+      "id": 4,
+      "nome": "Baby Dragon",
+      "categoria": "Tipo 0",
+      "atk": 1200,
+      "def": 700,
+      "tipo": 0
     },
     {
       "id": 10,
-      "nome": "The Immortal of Thunder",
-      "categoria": "Trovão",
+      "nome": "Blackland Fire Dragon",
+      "categoria": "Tipo 0",
       "atk": 1500,
-      "def": 1300
+      "def": 800,
+      "tipo": 0
     },
     {
-      "id": 36,
-      "nome": "Electric Snake",
-      "categoria": "Trovão",
+      "id": 2,
+      "nome": "Mystical Elf",
+      "categoria": "Tipo 1",
       "atk": 800,
-      "def": 900
-    },
-    {
-      "id": 47,
-      "nome": "Tripwire Beast",
-      "categoria": "Trovão",
-      "atk": 1200,
-      "def": 1300
-    },
-    {
-      "id": 85,
-      "nome": "Mega Thunderball",
-      "categoria": "Trovão",
-      "atk": 750,
-      "def": 600
-    },
-    {
-      "id": 149,
-      "nome": "Oscillo Hero #2",
-      "categoria": "Trovão",
-      "atk": 1000,
-      "def": 500
-    },
-    {
-      "id": 53,
-      "nome": "Stone Armadiller",
-      "categoria": "Pedra",
-      "atk": 800,
-      "def": 1200
-    },
-    {
-      "id": 91,
-      "nome": "Dissolverock",
-      "categoria": "Pedra",
-      "atk": 900,
-      "def": 1000
-    },
-    {
-      "id": 124,
-      "nome": "Haniwa",
-      "categoria": "Pedra",
-      "atk": 500,
-      "def": 500
-    },
-    {
-      "id": 176,
-      "nome": "Ancient Jar",
-      "categoria": "Pedra",
-      "atk": 400,
-      "def": 200
-    },
-    {
-      "id": 209,
-      "nome": "Muka Muka",
-      "categoria": "Pedra",
-      "atk": 600,
-      "def": 300
-    },
-    {
-      "id": 88,
-      "nome": "Water Omotics",
-      "categoria": "Mulheres",
-      "atk": 1400,
-      "def": 1200
-    },
-    {
-      "id": 115,
-      "nome": "Enchanting Mermaid",
-      "categoria": "Mulheres",
-      "atk": 1200,
-      "def": 900
-    },
-    {
-      "id": 162,
-      "nome": "Key Mace",
-      "categoria": "Mulheres",
-      "atk": 400,
-      "def": 300
-    },
-    {
-      "id": 182,
-      "nome": "Doriado",
-      "categoria": "Mulheres",
-      "atk": 1200,
-      "def": 1400
-    },
-    {
-      "id": 244,
-      "nome": "maiden of the Moonlight",
-      "categoria": "Mulheres",
-      "atk": 1500,
-      "def": 1300
+      "def": 2000,
+      "tipo": 1
     },
     {
       "id": 16,
-      "nome": "Armored Zombie",
-      "categoria": "Zumbi",
-      "atk": 1500,
-      "def": 0
-    },
-    {
-      "id": 51,
-      "nome": "Clown Zombie",
-      "categoria": "Zumbi",
-      "atk": 1350,
-      "def": 0
-    },
-    {
-      "id": 96,
-      "nome": "The Snake Hair",
-      "categoria": "Zumbi",
-      "atk": 1500,
-      "def": 1200
-    },
-    {
-      "id": 117,
-      "nome": "Fiend's Hand",
-      "categoria": "Zumbi",
-      "atk": 600,
-      "def": 600
-    },
-    {
-      "id": 4,
-      "nome": "Celtic Guardian",
-      "categoria": "Guerreiro",
-      "atk": 1400,
-      "def": 1200
-    },
-    {
-      "id": 65,
-      "nome": "Kojikocy",
-      "categoria": "Guerreiro",
-      "atk": 1500,
-      "def": 1200
-    },
-    {
-      "id": 81,
-      "nome": "M-Warrior #1",
-      "categoria": "Guerreiro",
-      "atk": 1000,
-      "def": 500
-    },
-    {
-      "id": 82,
-      "nome": "M-Warrior #2",
-      "categoria": "Guerreiro",
+      "nome": "Time Wizard",
+      "categoria": "Tipo 1",
       "atk": 500,
-      "def": 1000
+      "def": 400,
+      "tipo": 1
     },
     {
-      "id": 21,
-      "nome": "Silver Fang",
-      "categoria": "Besta",
-      "atk": 1200,
-      "def": 800
+      "id": 9,
+      "nome": "Shadow Specter",
+      "categoria": "Tipo 2",
+      "atk": 500,
+      "def": 200,
+      "tipo": 2
     },
     {
-      "id": 38,
-      "nome": "Beaver Warrior",
-      "categoria": "Besta",
-      "atk": 1200,
-      "def": 1500
+      "id": 36,
+      "nome": "The Snake Hair",
+      "categoria": "Tipo 2",
+      "atk": 1500,
+      "def": 1200,
+      "tipo": 2
     },
     {
-      "id": 69,
-      "nome": "Nekogal #1",
-      "categoria": "Besta",
-      "atk": 1100,
-      "def": 900
-    },
-    {
-      "id": 102,
-      "nome": "Frenzied Panda",
-      "categoria": "Besta",
-      "atk": 1200,
-      "def": 1000
-    },
-    {
-      "id": 39,
-      "nome": "Bean Soldier",
-      "categoria": "Planta",
+      "id": 41,
+      "nome": "Celtic Guardian",
+      "categoria": "Tipo 3",
       "atk": 1400,
-      "def": 1300
+      "def": 1200,
+      "tipo": 3
     },
     {
-      "id": 77,
-      "nome": "Dark Plant",
-      "categoria": "Planta",
-      "atk": 300,
-      "def": 400
-    },
-    {
-      "id": 111,
-      "nome": "Man-Eating Plant",
-      "categoria": "Planta",
-      "atk": 800,
-      "def": 600
-    },
-    {
-      "id": 144,
-      "nome": "Firegrass",
-      "categoria": "Planta",
-      "atk": 700,
-      "def": 600
+      "id": 43,
+      "nome": "Karbonala Warrior",
+      "categoria": "Tipo 3",
+      "atk": 1500,
+      "def": 1200,
+      "tipo": 3
     },
     {
       "id": 3,
-      "nome": "Hitotsu-Me Giant",
-      "categoria": "Monstro",
+      "nome": "Hitotsu-me Giant",
+      "categoria": "Tipo 4",
       "atk": 1200,
-      "def": 1000
+      "def": 1000,
+      "tipo": 4
+    },
+    {
+      "id": 27,
+      "nome": "Beaver Warrior",
+      "categoria": "Tipo 4",
+      "atk": 1200,
+      "def": 1500,
+      "tipo": 4
+    },
+    {
+      "id": 23,
+      "nome": "The Wicked Worm Beast",
+      "categoria": "Tipo 5",
+      "atk": 1400,
+      "def": 700,
+      "tipo": 5
+    },
+    {
+      "id": 65,
+      "nome": "Silver Fang",
+      "categoria": "Tipo 5",
+      "atk": 1200,
+      "def": 800,
+      "tipo": 5
+    },
+    {
+      "id": 13,
+      "nome": "Tyhone",
+      "categoria": "Tipo 6",
+      "atk": 1200,
+      "def": 1400,
+      "tipo": 6
+    },
+    {
+      "id": 62,
+      "nome": "Harpie Lady",
+      "categoria": "Tipo 6",
+      "atk": 1300,
+      "def": 1400,
+      "tipo": 6
+    },
+    {
+      "id": 6,
+      "nome": "Feral Imp",
+      "categoria": "Tipo 7",
+      "atk": 1300,
+      "def": 1400,
+      "tipo": 7
+    },
+    {
+      "id": 48,
+      "nome": "Sangan",
+      "categoria": "Tipo 7",
+      "atk": 1000,
+      "def": 600,
+      "tipo": 7
+    },
+    {
+      "id": 109,
+      "nome": "Goddess with the Third Eye",
+      "categoria": "Tipo 8",
+      "atk": 1200,
+      "def": 1000,
+      "tipo": 8
+    },
+    {
+      "id": 170,
+      "nome": "Spirit of the Harp",
+      "categoria": "Tipo 8",
+      "atk": 800,
+      "def": 2000,
+      "tipo": 8
+    },
+    {
+      "id": 49,
+      "nome": "Big Insect",
+      "categoria": "Tipo 9",
+      "atk": 1200,
+      "def": 1500,
+      "tipo": 9
+    },
+    {
+      "id": 53,
+      "nome": "Killer Needle",
+      "categoria": "Tipo 9",
+      "atk": 1200,
+      "def": 1000,
+      "tipo": 9
+    },
+    {
+      "id": 80,
+      "nome": "Uraby",
+      "categoria": "Tipo 10",
+      "atk": 1500,
+      "def": 800,
+      "tipo": 10
+    },
+    {
+      "id": 51,
+      "nome": "Armored Lizard",
+      "categoria": "Tipo 11",
+      "atk": 1500,
+      "def": 1200,
+      "tipo": 11
+    },
+    {
+      "id": 77,
+      "nome": "Grappler",
+      "categoria": "Tipo 11",
+      "atk": 1300,
+      "def": 1200,
+      "tipo": 11
+    },
+    {
+      "id": 230,
+      "nome": "Rare Fish",
+      "categoria": "Tipo 12",
+      "atk": 1500,
+      "def": 1200,
+      "tipo": 12
+    },
+    {
+      "id": 251,
+      "nome": "Enchanting Mermaid",
+      "categoria": "Tipo 12",
+      "atk": 1200,
+      "def": 900,
+      "tipo": 12
+    },
+    {
+      "id": 353,
+      "nome": "Takriminos",
+      "categoria": "Tipo 13",
+      "atk": 1500,
+      "def": 1200,
+      "tipo": 13
+    },
+    {
+      "id": 275,
+      "nome": "Ground Attacker Bugroth",
+      "categoria": "Tipo 14",
+      "atk": 1500,
+      "def": 1000,
+      "tipo": 14
+    },
+    {
+      "id": 283,
+      "nome": "Holograh",
+      "categoria": "Tipo 14",
+      "atk": 1100,
+      "def": 700,
+      "tipo": 14
+    },
+    {
+      "id": 45,
+      "nome": "Oscillo Hero #2",
+      "categoria": "Tipo 15",
+      "atk": 1000,
+      "def": 500,
+      "tipo": 15
+    },
+    {
+      "id": 459,
+      "nome": "Tripwire Beast",
+      "categoria": "Tipo 15",
+      "atk": 1200,
+      "def": 1300,
+      "tipo": 15
+    },
+    {
+      "id": 70,
+      "nome": "Fiend Kraken",
+      "categoria": "Tipo 16",
+      "atk": 1200,
+      "def": 1400,
+      "tipo": 16
+    },
+    {
+      "id": 71,
+      "nome": "Jellyfish",
+      "categoria": "Tipo 16",
+      "atk": 1200,
+      "def": 1500,
+      "tipo": 16
+    },
+    {
+      "id": 291,
+      "nome": "Fireyarou",
+      "categoria": "Tipo 17",
+      "atk": 1300,
+      "def": 1000,
+      "tipo": 17
+    },
+    {
+      "id": 74,
+      "nome": "Giant Soldier of Stone",
+      "categoria": "Tipo 18",
+      "atk": 1300,
+      "def": 2000,
+      "tipo": 18
+    },
+    {
+      "id": 167,
+      "nome": "Ancient Jar",
+      "categoria": "Tipo 18",
+      "atk": 400,
+      "def": 200,
+      "tipo": 18
+    },
+    {
+      "id": 8,
+      "nome": "Mushroom Man",
+      "categoria": "Tipo 19",
+      "atk": 800,
+      "def": 600,
+      "tipo": 19
+    },
+    {
+      "id": 75,
+      "nome": "Man-eating Plant",
+      "categoria": "Tipo 19",
+      "atk": 800,
+      "def": 600,
+      "tipo": 19
     }
   ],
   "equipamentos_aleatorios": [
