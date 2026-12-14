@@ -206,6 +206,11 @@
         }
         .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+        .cim-art-nav { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 7px; pointer-events:none; }
+        .cim-art-arrow { pointer-events:auto; width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center; color:#f8fafc; background:rgba(2,6,23,.78); border:1px solid rgba(212,175,55,.7); box-shadow:0 3px 12px rgba(0,0,0,.5); }
+        .cim-art-arrow:disabled { opacity:.25; cursor:default; }
+        .cim-art-counter { position:absolute; top:8px; left:50%; transform:translateX(-50%); padding:4px 8px; border-radius:999px; background:rgba(2,6,23,.82); color:#f8d66d; font-size:10px; font-weight:800; letter-spacing:.05em; white-space:nowrap; }
+        .cim-art-exclusive { position:absolute; left:7px; right:7px; bottom:7px; padding:7px 8px; border-radius:7px; text-align:center; background:linear-gradient(90deg,rgba(88,28,135,.94),rgba(30,41,59,.94)); border:1px solid rgba(216,180,254,.6); color:#f3e8ff; font-size:10px; font-weight:800; text-shadow:0 1px 3px #000;
 
         .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
         .cim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -571,6 +576,12 @@
                 <div class="cim-body">
                     <div class="cim-art-box" id="cim-art-box">
                         <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                        <div class="cim-art-nav" id="cim-art-nav" hidden>
+                            <button type="button" class="cim-art-arrow" id="cim-art-prev" aria-label="Arte anterior">‹</button>
+                            <button type="button" class="cim-art-arrow" id="cim-art-next" aria-label="Próxima arte">›</button>
+                        </div>
+                        <div class="cim-art-counter" id="cim-art-counter" hidden></div>
+                        <div class="cim-art-exclusive" id="cim-art-exclusive" hidden>ARTE EXCLUSIVA — DESCUBRA COMO DESBLOQUEAR</div>
                     </div>
 
                     <div class="cim-details">
@@ -968,52 +979,130 @@
             applyFilters();
         }
 
+        let alternativeArtsByCard = new Map();
+        let alternativeArtsLoadPromise = null;
+        let modalArtSlides = [];
+        let modalArtIndex = 0;
+        let modalArtCardId = null;
+
+        function loadAlternativeArts() {
+            if (alternativeArtsLoadPromise) return alternativeArtsLoadPromise;
+            alternativeArtsLoadPromise = fetch('../basededados/alternativamestre.json', { cache: 'no-store' })
+                .then(response => response.ok ? response.json() : { alternativas: [] })
+                .then(data => {
+                    alternativeArtsByCard = new Map();
+                    (Array.isArray(data?.alternativas) ? data.alternativas : []).forEach(art => {
+                        const id = Number(art.cardId);
+                        if (!id || !art.imagem) return;
+                        if (!alternativeArtsByCard.has(id)) alternativeArtsByCard.set(id, []);
+                        alternativeArtsByCard.get(id).push(art);
+                    });
+                    return alternativeArtsByCard;
+                })
+                .catch(error => {
+                    console.warn('Não foi possível carregar as artes alternativas:', error);
+                    return alternativeArtsByCard;
+                });
+            return alternativeArtsLoadPromise;
+        }
+
+        function renderModalArtSlide(index) {
+            const box = document.getElementById('cim-art-box');
+            const fallback = document.getElementById('cim-art-fallback');
+            const nav = document.getElementById('cim-art-nav');
+            const prev = document.getElementById('cim-art-prev');
+            const next = document.getElementById('cim-art-next');
+            const counter = document.getElementById('cim-art-counter');
+            const exclusive = document.getElementById('cim-art-exclusive');
+            if (!box || !modalArtSlides.length) return;
+
+            modalArtIndex = Math.max(0, Math.min(index, modalArtSlides.length - 1));
+            box.querySelectorAll('img').forEach(img => img.remove());
+            const slide = modalArtSlides[modalArtIndex];
+            if (fallback) {
+                fallback.style.display = '';
+                fallback.textContent = slide.label || 'Carregando arte…';
+            }
+
+            const img = document.createElement('img');
+            img.alt = slide.label || 'Arte da carta';
+            img.loading = 'eager';
+            let candidateIndex = 0;
+            const candidates = slide.candidates || [slide.src];
+            const tryNext = () => {
+                if (candidateIndex >= candidates.length) {
+                    img.remove();
+                    if (fallback) fallback.textContent = 'Imagem ainda não disponível';
+                    return;
+                }
+                img.src = candidates[candidateIndex++];
+            };
+            img.addEventListener('load', () => {
+                if (fallback) fallback.style.display = 'none';
+            });
+            img.addEventListener('error', tryNext);
+            box.prepend(img);
+            tryNext();
+
+            const hasAlternatives = modalArtSlides.length > 1;
+            if (nav) nav.hidden = !hasAlternatives;
+            if (counter) {
+                counter.hidden = !hasAlternatives;
+                counter.textContent = (modalArtIndex + 1) + ' / ' + modalArtSlides.length;
+            }
+            if (prev) prev.disabled = modalArtIndex === 0;
+            if (next) next.disabled = modalArtIndex === modalArtSlides.length - 1;
+            if (exclusive) exclusive.hidden = !slide.alternative;
+        }
+
+        function changeModalArt(delta) {
+            if (!modalArtSlides.length) return;
+            const nextIndex = modalArtIndex + delta;
+            if (nextIndex < 0 || nextIndex >= modalArtSlides.length) return;
+            renderModalArtSlide(nextIndex);
+        }
+
         function setModalArt(card, fallbackTitle) {
+            const id = Number(card?.Id);
+            const cardCode = Number(card?.CardCode);
             const box = document.getElementById('cim-art-box');
             const fallback = document.getElementById('cim-art-fallback');
             if (!box) return;
 
+            modalArtCardId = id;
+            modalArtSlides = [];
+            modalArtIndex = 0;
             box.querySelectorAll('img').forEach(img => img.remove());
             if (fallback) {
                 fallback.style.display = '';
                 fallback.textContent = fallbackTitle || 'Sem imagem';
             }
 
-            const id = Number(card?.Id);
-            const cardCode = Number(card?.CardCode);
-            if (!id && !cardCode) return;
-
-            const paths = [];
+            const originalCandidates = [];
             if (id) {
-                const imageId = id;
                 for (const dir of IMG_DIRS) {
-                    for (const ext of IMG_EXTS) paths.push(`${dir}/${imageId}.${ext}`);
+                    for (const ext of IMG_EXTS) originalCandidates.push(`${dir}/${id}.${ext}`);
                 }
             }
-            if (cardCode) {
-                paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
-            }
+            if (cardCode) originalCandidates.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+            modalArtSlides.push({ label: fallbackTitle || 'Arte original', candidates: originalCandidates, alternative: false });
 
-            const img = document.createElement('img');
-            img.alt = fallbackTitle || 'Carta';
-            let idx = 0;
-
-            const next = () => {
-                if (idx >= paths.length) {
-                    img.remove();
-                    if (fallback) fallback.style.display = '';
-                    return;
-                }
-                img.src = paths[idx++];
-            };
-
-            img.addEventListener('load', () => {
-                if (fallback) fallback.style.display = 'none';
+            loadAlternativeArts().then(() => {
+                if (modalArtCardId !== id) return;
+                const alternatives = alternativeArtsByCard.get(id) || [];
+                alternatives.forEach(art => {
+                    modalArtSlides.push({
+                        label: art.nome || 'Arte alternativa',
+                        src: '../' + String(art.imagem).replace(/^\\/+/, ''),
+                        alternative: true
+                    });
+                });
+                renderModalArtSlide(0);
             });
-            img.addEventListener('error', next);
-            box.prepend(img);
-            next();
         }
+
+        document.getElementById('cim-art-prev')?.addEventListener('click', () => changeModalArt(-1));
+        document.getElementById('cim-art-next')?.addEventListener('click', () => changeModalArt(1));
 
         function openCardModal(cardOrId, opts = {}) {
             let card = cardOrId;
