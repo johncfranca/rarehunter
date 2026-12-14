@@ -85,8 +85,17 @@ function renderFiles(){
 async function boot(){
  try{
   if(!window.RH_SUPABASE)throw new Error('Supabase indisponível');
-  const {data,error}=await window.RH_SUPABASE.auth.getUser();
-  if(error||!data?.user||data.user.id!==ADMIN_ID)throw new Error('Esta galeria é exclusiva da conta autorizada. Entre com sua conta principal para continuar.');
+  let {data,error}=await window.RH_SUPABASE.auth.getUser();
+  if(error)throw error;
+  if(!data?.user){
+   const refreshed=await window.RH_SUPABASE.auth.refreshSession();
+   if(refreshed.error)throw refreshed.error;
+   if(refreshed.data?.user)data={user:refreshed.data.user};
+  }
+  const authUser=data?.user;
+  if(!authUser)throw new Error('Sessão não encontrada neste navegador. Volte à página inicial, entre na conta e abra a galeria novamente.');
+  if(authUser.id!==ADMIN_ID)throw new Error('Conta autenticada diferente da conta proprietária. ID reconhecido: '+authUser.id);
+
   $('blocked').classList.add('hidden');$('app').classList.remove('hidden');
   const dbRes=await fetch('../basededados/cartamestre.json',{cache:'no-store'});
   if(!dbRes.ok)throw new Error('Não foi possível carregar cartamestre.json');
