@@ -440,7 +440,7 @@
                         <i class="fa-solid fa-store text-sm"></i>
                         <span>LOJA DO CAÇADOR RARO</span>
                     </h2>
-                    <p class="text-[11px] text-slate-400">Password PS1 / ID • Boosters • Vitrine Semanal (Segunda às 22h)</p>
+                    <p class="text-[11px] text-slate-400">Códigos de Drops • Boosters • Vitrine Semanal (Segunda às 22h)</p>
                 </div>
             </div>
 
@@ -459,75 +459,20 @@
                 <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <!-- =============================================================== -->
-            <!-- SEÇÃO A: COMPRA POR PASSWORD (8 DÍGITOS PS1) OU ID DA CARTA      -->
-            <!-- =============================================================== -->
-            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-                    <div>
-                        <h3 class="font-display font-bold text-sm sm:text-base text-gold-400 flex items-center gap-2">
-                            <i class="fa-solid fa-key text-xs"></i>
-                            <span>RESGATE / COMPRA POR PASSWORD PS1 OU ID</span>
-                        </h3>
-                        <p class="text-[11px] text-slate-400">
-                            Digite o Password de 8 dígitos (ex: <code class="text-slate-200">89631139</code>) ou o ID da carta (ex: <code class="text-slate-200">1</code> ou <code class="text-slate-200">#001</code>). Preço original em Star Chips (<code class="text-amber-400">Stars</code>).
-                        </p>
-                    </div>
+            <!-- RESGATE DE CÓDIGOS DE DROPS — MECÂNICA FUTURA -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-2">
+                <div class="flex items-center gap-2 border-b border-slate-800/80 pb-2.5">
+                    <i class="fa-solid fa-ticket text-gold-400"></i>
+                    <h3 class="font-display font-bold text-sm sm:text-base text-gold-400">CÓDIGOS DE DROPS</h3>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                    <div class="md:col-span-6 relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
-                            <i class="fa-solid fa-hashtag text-xs"></i>
-                        </span>
-                        <input type="text" id="password-lookup-input"
-                            placeholder="Ex: 89631139 (Password PS1) ou 29 (ID da carta)"
-                            class="input-relic w-full rounded-xl pl-9 pr-3.5 py-2.5 text-xs font-mono text-slate-100 placeholder-slate-500">
-                    </div>
-
-                    <div class="md:col-span-6 flex items-center gap-2">
-                        <button onclick="searchCardByPasswordOrId()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <span>Buscar Carta</span>
-                        </button>
-                        <button onclick="buySearchedPasswordCard()" id="btn-buy-password-card" disabled
-                            class="btn-gold flex-1 py-2.5 px-4 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span id="password-buy-label">Comprar Carta</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Preview da Carta Encontrada pelo Password / ID -->
-                <div id="password-preview-box" class="hidden bg-obsidian-950/90 border border-gold-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
-                            <img id="pwd-card-img" src="" alt="" data-fallback-step="0"
-                                 onerror="handleCardFallback(this, Number(this.dataset.cardId), Number(this.dataset.cardCode))"
-                                 class="w-full h-full object-contain">
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span id="pwd-card-id" class="text-[10px] font-mono text-gold-400 font-bold">#001</span>
-                                <strong id="pwd-card-name" class="text-sm font-display text-slate-100">Nome da Carta</strong>
-                                <button type="button" id="btn-info-password-card"
-                                    title="Informações da carta"
-                                    class="w-4 h-4 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[9px] font-bold inline-flex items-center justify-center transition">
-                                    i
-                                </button>
-                            </div>
-                            <p id="pwd-card-meta" class="text-[11px] text-slate-400 mt-0.5">Password: -------- • ATK --- / DEF ---</p>
-                        </div>
-                    </div>
-                    <div class="text-left sm:text-right shrink-0">
-                        <span class="text-[10px] uppercase text-slate-500 block">Preço Original</span>
-                        <strong id="pwd-card-price" class="text-sm font-mono font-bold text-amber-400">0 ★</strong>
-                    </div>
+                <p class="text-xs text-slate-400">Em breve: resgate de códigos únicos distribuídos em eventos especiais. Cada código terá uso individual e poderá liberar recompensas exclusivas.</p>
+                <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-amber-300/80">
+                    <i class="fa-solid fa-hourglass-half"></i> Sistema de resgate em desenvolvimento
                 </div>
             </section>
 
             <!-- =============================================================== -->
-            <!-- SEÇÃO B: 3 BOOSTERS (INICIANTE, INTERMEDIÁRIO E LENDÁRIO)      -->
+            <!-- SEÇÃO B: 4 BOOSTERS -->
             <!-- =============================================================== -->
             <section class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -537,12 +482,12 @@
                             <span>BOOSTERS DE CARTAS</span>
                         </h3>
                         <p class="text-[11px] text-slate-400">
-                            Abra pacotes para enviar cartas ao seu Baú. Clique em <strong>Ver Cartas & Chances</strong> para inspecionar o conteúdo de cada booster.
+                            Escolha seu pacote e confira as cartas e chances antes de abrir.
                         </p>
                     </div>
                 </div>
 
-                <div id="boosters-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div id="boosters-grid" class="grid grid-cols-2 gap-3 sm:gap-4">
                     <!-- Renderizado via JS a partir de BOOSTERS_CONFIG -->
                 </div>
             </section>
@@ -690,12 +635,13 @@
         };
 
         // ===================================================================
-        // BLOCO 1: CONFIGURAÇÃO DOS 3 BOOSTERS (CARTAS + CHANCES / PESOS)
+        // BLOCO 1: CONFIGURAÇÃO DOS 4 BOOSTERS (CARTAS + CHANCES / PESOS)
         // Edite aqui o preço, quantidade sorteada, as cartas e as chances (%)
         // ===================================================================
         const BOOSTERS_CONFIG = [
             {
                 id: 'booster_iniciante',
+                imagem: '', // Preencher quando a arte do booster estiver pronta.
                 nome: 'Booster Iniciante',
                 subtitulo: 'Focado em monstros base e fusões iniciais',
                 precoStars: 25,
@@ -713,6 +659,7 @@
             },
             {
                 id: 'booster_intermediario',
+                imagem: '', // Preencher quando a arte do booster estiver pronta.
                 nome: 'Booster Intermediário',
                 subtitulo: 'Monstros mais fortes, equipamentos e fusões médias',
                 precoStars: 60,
@@ -729,7 +676,25 @@
                 ]
             },
             {
+                id: 'booster_raro',
+                imagem: '', // Preencher quando a arte do booster estiver pronta.
+                nome: 'Booster Raro',
+                subtitulo: 'Cartas especiais e combinações avançadas',
+                precoStars: 100,
+                cartasPorPacote: 3,
+                badgeColor: 'text-purple-300 border-purple-500/40 bg-purple-950/70',
+                pool: [
+                    { cardId: 134, weight: 18 },
+                    { cardId: 197, weight: 18 },
+                    { cardId: 227, weight: 18 },
+                    { cardId: 380, weight: 14 },
+                    { cardId: 42, weight: 16 },
+                    { cardId: 74, weight: 16 }
+                ]
+            },
+            {
                 id: 'booster_lendario',
+                imagem: '', // Preencher quando a arte do booster estiver pronta.
                 nome: 'Booster Lendário',
                 subtitulo: 'Cartas icônicas e de alto poder do Forbidden Memories',
                 precoStars: 150,
@@ -797,8 +762,6 @@
         // ===================================================================
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let masterCardsMap = new Map();
-        let passwordCodeMap = new Map();
-        let searchedPasswordCard = null;
 
         function getAccountStorageKey() {
             return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
@@ -918,10 +881,6 @@
                     const id = Number(c.Id);
                     if (!Number.isFinite(id) || id <= 0) return;
                     masterCardsMap.set(id, c);
-                    if (c.CardCode && Number(c.CardCode) > 0) {
-                        passwordCodeMap.set(String(c.CardCode).padStart(8, '0'), c);
-                        passwordCodeMap.set(String(Number(c.CardCode)), c);
-                    }
                 });
             }
 
@@ -1146,111 +1105,40 @@
         });
 
         // ===================================================================
-        // BLOCO 5: COMPRA POR PASSWORD PS1 OU ID DA CARTA (PREÇO ORIGINAL)
-        // ===================================================================
-        function searchCardByPasswordOrId() {
-            const rawQuery = document.getElementById('password-lookup-input').value.trim().replace('#', '');
-            if (!rawQuery) {
-                showFeedback('error', 'Digite um Password de 8 dígitos ou o ID da carta.');
-                return;
-            }
-
-            let foundCard = null;
-
-            if (passwordCodeMap.has(rawQuery)) {
-                foundCard = passwordCodeMap.get(rawQuery);
-            } else if (/^\d+$/.test(rawQuery)) {
-                const num = parseInt(rawQuery, 10);
-                if (masterCardsMap.has(num)) {
-                    foundCard = masterCardsMap.get(num);
-                }
-            }
-
-            if (!foundCard) {
-                searchedPasswordCard = null;
-                document.getElementById('password-preview-box').classList.add('hidden');
-                document.getElementById('btn-buy-password-card').disabled = true;
-                showFeedback('error', `Nenhuma carta encontrada para "${rawQuery}".`);
-                return;
-            }
-
-            searchedPasswordCard = foundCard;
-            const originalPrice = foundCard.Stars ?? 50;
-            const codeFormatted = foundCard.CardCode && Number(foundCard.CardCode) > 0
-                ? String(foundCard.CardCode).padStart(8, '0')
-                : 'Sem Password';
-
-            const imgEl = document.getElementById('pwd-card-img');
-            imgEl.classList.remove('hidden');
-            imgEl.dataset.fallbackStep = '0';
-            imgEl.dataset.cardId = foundCard.Id;
-            imgEl.dataset.cardCode = foundCard.CardCode || 0;
-            imgEl.src = getCardImageUrl(foundCard);
-
-            const previewBox = document.getElementById('password-preview-box');
-            previewBox.dataset.cardId = foundCard.Id;
-            previewBox.dataset.price = originalPrice;
-
-            document.getElementById('pwd-card-id').textContent = `${String(foundCard.Id).padStart(3, '0')}`;
-            document.getElementById('pwd-card-name').textContent = foundCard.Name;
-            document.getElementById('pwd-card-meta').textContent =
-                `Password: ${codeFormatted} • ATK ${foundCard.Attack ?? 0} / DEF ${foundCard.Defense ?? 0}`;
-            document.getElementById('pwd-card-price').textContent = `${originalPrice} ★`;
-
-            document.getElementById('btn-info-password-card').onclick = (e) => {
-                e.stopPropagation();
-                openCardInfoModal(foundCard.Id, { priceStars: originalPrice });
-            };
-
-            previewBox.classList.remove('hidden');
-            const buyBtn = document.getElementById('btn-buy-password-card');
-            buyBtn.disabled = false;
-            document.getElementById('password-buy-label').textContent = `Comprar por ${originalPrice} ★`;
-        }
-
-        function buySearchedPasswordCard() {
-            if (!searchedPasswordCard) return;
-            const price = searchedPasswordCard.Stars ?? 50;
-            if (!spendStarChips(price)) return;
-
-            addCardToPlayerChest(searchedPasswordCard.Id, 1);
-            showFeedback('success', `Você comprou ${String(searchedPasswordCard.Id).padStart(3, '0')} ${searchedPasswordCard.Name} por ${price} ★ e enviou para o Baú!`);
-        }
-
-        // ===================================================================
-        // BLOCO 6: RENDERIZAÇÃO, INSPEÇÃO E ABERTURA DOS 3 BOOSTERS
+        // BLOCO 6: RENDERIZAÇÃO, INSPEÇÃO E ABERTURA DOS 4 BOOSTERS
         // ===================================================================
         function renderBoostersSection() {
             const grid = document.getElementById('boosters-grid');
             grid.innerHTML = BOOSTERS_CONFIG.map(booster => {
-                const previewNames = booster.pool.slice(0, 4).map(item => getCardInfo(item.cardId).Name).join(', ');
+                const previewNames = booster.pool.slice(0, 3).map(item => getCardInfo(item.cardId).Name).join(', ');
+                const artwork = booster.imagem
+                    ? `<img src="${booster.imagem}" alt="${booster.nome}" class="w-full h-full object-contain">`
+                    : '<div class="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-500"><i class="fa-solid fa-box-open text-xl text-gold-400/70"></i><span class="text-[7px] font-bold tracking-wider">ARTE EM BREVE</span></div>';
                 return `
-                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between animate-fade">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2.5">
-                                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase border ${booster.badgeColor}">
-                                    ${booster.cartasPorPacote} Cartas
-                                </span>
-                                <span class="font-mono font-bold text-sm text-amber-400">${booster.precoStars} ★</span>
+                    <article class="relic-card rounded-xl p-2.5 sm:p-4 flex flex-col gap-2.5 animate-fade min-w-0">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <div class="w-[58px] h-[78px] sm:w-[72px] sm:h-[96px] shrink-0 rounded-lg overflow-hidden bg-obsidian-950 border border-gold-500/25 p-1">
+                                ${artwork}
                             </div>
-
-                            <h4 class="font-display font-bold text-base text-slate-100">${booster.nome}</h4>
-                            <p class="text-[11px] text-slate-400 mt-1">${booster.subtitulo}</p>
-
-                            <div class="mt-3 bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-2.5">
-                                <span class="text-[9px] uppercase text-slate-500 block mb-0.5">Destaques no Pacote</span>
-                                <p class="text-[11px] text-slate-300 line-clamp-2">${previewNames}...</p>
+                            <div class="min-w-0 flex-1">
+                                <span class="inline-flex px-2 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold uppercase border ${booster.badgeColor}">${booster.cartasPorPacote} cartas</span>
+                                <h4 class="font-display font-bold text-[11px] sm:text-sm text-slate-100 leading-snug mt-1.5">${booster.nome}</h4>
+                                <p class="text-[9px] sm:text-[10px] text-slate-400 mt-1 leading-snug">${booster.subtitulo}</p>
+                                <div class="font-mono font-bold text-xs sm:text-sm text-amber-400 mt-2">${booster.precoStars} ★</div>
                             </div>
                         </div>
-
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2">
+                        <div class="bg-obsidian-950/80 border border-slate-800/80 rounded-lg p-2 min-w-0">
+                            <span class="text-[8px] uppercase text-slate-500 block mb-0.5">Destaques no pacote</span>
+                            <p class="text-[9px] sm:text-[10px] text-slate-300 leading-snug line-clamp-2">${previewNames || 'Conteúdo em configuração'}</p>
+                        </div>
+                        <div class="grid grid-cols-1 gap-1.5 mt-auto pt-1">
                             <button onclick="openBoosterContentsModal('${booster.id}')"
-                                class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-                                <i class="fa-solid fa-eye text-blue-400 mr-1"></i> Ver Cartas
+                                class="px-2 py-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[9px] sm:text-[10px] font-semibold text-slate-200 transition">
+                                <i class="fa-solid fa-eye text-blue-400 mr-1"></i> Ver cartas e chances
                             </button>
                             <button onclick="openBoosterPack('${booster.id}')"
-                                class="btn-gold px-3 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-box-open"></i> Abrir
+                                class="btn-gold px-2 py-2 rounded-lg text-obsidian-950 font-bold text-[9px] sm:text-[10px] uppercase flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-box-open"></i> Abrir booster
                             </button>
                         </div>
                     </article>
@@ -1455,11 +1343,7 @@
             window.location.href = '../index.html';
         }
 
-        document.getElementById('password-lookup-input').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') searchCardByPasswordOrId();
-        });
-
-        // Inicialização
+                // Inicialização
         (async function bootstrapStore() {
             loadSession();
             await loadMasterCards();
