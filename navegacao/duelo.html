@@ -436,6 +436,7 @@
     .hand-card:hover { transform: translateY(-7px); border-color: var(--gold); }
     .hand-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1.5px var(--gold); }
     .hand-card.fusion-queued { border-color: #38bdf8; box-shadow: 0 0 0 1.5px #38bdf8; transform: translateY(-6px); }
+    .hand-card.equip-queued { border-color: #48d597; box-shadow: 0 0 0 1.5px #48d597; transform: translateY(-6px); }
 
     .fusion-order-tag { position: absolute; top: 2px; left: 2px; z-index: 4; background: rgba(8, 12, 20, 0.92); border: 1px solid #38bdf8; color: #7dd3fc; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
     .equip-order-tag { position: absolute; top: 2px; right: 2px; z-index: 4; background: rgba(8, 22, 14, .94); border: 1px solid #48d597; color: #a7f3d0; font-size: .52rem; font-weight: 900; padding: 1px 4px; border-radius: 3px; pointer-events: none; }
@@ -1972,7 +1973,7 @@
         : "Seleção de equipamentos cancelada." };
     }
 
-    function executeEquipSelection(targetZone) {
+    async function executeEquipSelection(targetZone) {
       if (!Array.isArray(state.equipSelection) || !state.equipSelection.length) return false;
       if (!targetZone?.startsWith("player-m-") || !state.field[targetZone]) return false;
       const target = state.field[targetZone];
@@ -1981,11 +1982,16 @@
       const applied = [];
       const failed = [];
       for (const equipCard of selectedCards) {
+        while (ui.animatingFm) await new Promise(resolve => setTimeout(resolve, 40));
         const currentIndex = state.hand.indexOf(equipCard);
         if (currentIndex < 0) continue;
         const ok = engine.placeCard(currentIndex, targetZone, "EQUIP");
-        if (ok) applied.push(getCardName(equipCard));
-        else failed.push(equipCard);
+        if (ok) {
+          applied.push(getCardName(equipCard));
+          while (ui.animatingFm) await new Promise(resolve => setTimeout(resolve, 40));
+        } else {
+          failed.push(equipCard);
+        }
       }
       state.equipSelection = failed.map(card => state.hand.indexOf(card)).filter(index => index >= 0);
       state.selectedHand = state.equipSelection[state.equipSelection.length - 1] ?? null;
