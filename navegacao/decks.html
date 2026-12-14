@@ -998,7 +998,7 @@
                     accountData.decks = accountData.decks.map((deck, index) => ({
                         ...deck,
                         id: deck && deck.id ? deck.id : 'deck_recovered_' + index,
-                        name: deck && deck.name ? String(deck.name) : 'Deck ' + (index + 1),
+                        name: deck && deck.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
                         cards: deck && Array.isArray(deck.cards)
                             ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0)
                             : []
