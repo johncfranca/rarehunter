@@ -252,9 +252,9 @@
                 <div>
                     <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
                         <i class="fa-solid fa-gamepad text-sm"></i>
-                        <span>FREE DUEL — ARENA PS1</span>
+                        <span>FREE DUEL</span>
                     </h2>
-                    <p class="text-[11px] text-slate-400">Enfrente os duelistas clássicos para farmar cartas raras (Ranks S-POW / S-TEC)</p>
+                    <p class="text-[11px] text-slate-400">Escolha um duelista e conheça seus desafios e recompensas.</p>
                 </div>
             </div>
 
@@ -263,44 +263,28 @@
         <!-- Conteúdo Central -->
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-4">
             
-            <!-- Status do Deck Ativo do Jogador + Filtros de Nível -->
-            <section class="relic-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div id="deck-status-icon" class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </div>
-                    <div>
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Seu Deck Ativo para Duelo</span>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <strong id="active-deck-name" class="text-sm text-slate-100">Carregando deck...</strong>
-                            <span id="active-deck-count" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30">40/40</span>
-                            <a href="decks.html" class="text-[11px] text-gold-400 hover:underline ml-1">Trocar deck</a>
-                        </div>
-                    </div>
+            <!-- Deck ativo e pesquisa de duelistas -->
+            <section class="relic-card rounded-2xl p-3 sm:p-4 flex items-center gap-3">
+                <div id="active-deck-cover" class="w-12 h-[68px] rounded-lg overflow-hidden shrink-0 bg-obsidian-950 border border-gold-500/30 flex items-center justify-center">
+                    <i class="fa-solid fa-layer-group text-gold-400"></i>
                 </div>
-
-                <!-- Filtro por Tier / Dificuldade -->
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <button onclick="setTierFilter('all', this)" class="tier-btn px-3 py-1.5 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/40 transition">
-                        Todos (39)
-                    </button>
-                    <button onclick="setTierFilter('1', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
-                        Iniciante
-                    </button>
-                    <button onclick="setTierFilter('2', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
-                        Intermediário
-                    </button>
-                    <button onclick="setTierFilter('3', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
-                        Avançado
-                    </button>
-                    <button onclick="setTierFilter('4', this)" class="tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
-                        Lendário
-                    </button>
+                <div class="min-w-0 flex-1">
+                    <span class="text-[9px] uppercase tracking-wider text-slate-400 block">Deck ativo</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <strong id="active-deck-name" class="text-xs sm:text-sm text-slate-100 truncate">Carregando deck...</strong>
+                        <span id="active-deck-count" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0">40/40</span>
+                    </div>
+                    <a href="decks.html" class="text-[10px] text-gold-400 hover:underline">Trocar deck</a>
                 </div>
             </section>
+            <label class="relative block">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                <input id="opponent-search" type="search" oninput="renderOpponents()" placeholder="Pesquisar duelista por nome..."
+                    class="w-full rounded-xl bg-obsidian-950 border border-slate-700 focus:border-gold-500 outline-none pl-10 pr-4 py-3 text-sm text-slate-100 placeholder:text-slate-500">
+            </label>
 
             <!-- Grid de Oponentes do Free Duel -->
-            <section id="opponents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <section id="opponents-grid" class="grid grid-cols-3 gap-2 sm:gap-3">
                 <!-- Preenchido via JS -->
             </section>
 
@@ -328,13 +312,13 @@
 
                 <!-- Carta Assinatura (Ace Monster) + Retrato do Oponente -->
                 <div class="bg-obsidian-950/90 border border-gold-500/30 rounded-xl p-3 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
                         <div id="modal-opp-portrait" class="w-12 aspect-[2/3] rounded-lg bg-obsidian-900 border border-gold-500/40 overflow-hidden shrink-0 shadow-md">
                             <!-- SVG vertical do personagem injetado via JS -->
                         </div>
                         <div>
                             <span class="text-[10px] uppercase text-gold-400 font-semibold block">Carta Assinatura (Ace)</span>
-                            <strong id="modal-ace-name" class="text-sm text-slate-100">Blue-Eyes White Dragon</strong>
+                            <div class="flex items-center gap-2"><img id="modal-ace-image" src="" alt="Carta assinatura" class="w-10 h-14 object-contain rounded border border-slate-700 bg-obsidian-950 shrink-0"><strong id="modal-ace-name" class="text-sm text-slate-100">Blue-Eyes White Dragon</strong></div>
                             <p id="modal-ace-stats" class="text-[11px] font-mono text-slate-400 mt-0.5">ATK 3000 / DEF 2500</p>
                         </div>
                     </div>
@@ -430,9 +414,41 @@
             const iconEl = document.getElementById('deck-status-icon');
 
             nameEl.textContent = playerActiveDeck.name;
-            countEl.textContent = `${playerActiveDeck.cards.length}/40 PRONTO`;
-            countEl.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30';
-            iconEl.className = 'w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0';
+            countEl.textContent = `${playerActiveDeck.cards.length}/40`;
+            countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0';
+            iconEl.className = 'hidden';
+            renderActiveDeckCover();
+        }
+
+        function renderActiveDeckCover() {
+            const cover = document.getElementById('active-deck-cover');
+            if (!cover || !playerActiveDeck) return;
+            const signatureId = Number(playerActiveDeck.signatureCardId || playerActiveDeck.cards?.[0] || 0);
+            if (!signatureId) {
+                cover.innerHTML = '<i class="fa-solid fa-layer-group text-gold-400"></i>';
+                return;
+            }
+            const card = masterCardsMap.get(signatureId);
+            if (!card) return;
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[signatureId] || signatureId;
+            const code = Number(card.CardCode || 0);
+            const paths = [
+                `../imagens/cartas/${imageId}.png`,
+                `../imagens/cartas/${imageId}.jpg`,
+                `../imagens/cartas/${imageId}.webp`,
+                code ? `https://images.ygoprodeck.com/images/cards_cropped/${code}.jpg` : ''
+            ].filter(Boolean);
+            let step = 0;
+            const img = document.createElement('img');
+            img.alt = card.Name || 'Carta assinatura';
+            img.className = 'w-full h-full object-contain';
+            img.src = paths[step];
+            img.onerror = () => {
+                step += 1;
+                if (step < paths.length) img.src = paths[step];
+                else cover.innerHTML = '<i class="fa-solid fa-layer-group text-gold-400"></i>';
+            };
+            cover.replaceChildren(img);
         }
 
         function openCardsIDB() {
@@ -468,6 +484,7 @@
 
             if (Array.isArray(cardsArray)) {
                 cardsArray.forEach(c => masterCardsMap.set(c.Id, c));
+                renderActiveDeckCover();
             }
         }
 
@@ -694,15 +711,6 @@
         // =====================================================================
         // FILTROS E RENDERIZAÇÃO DOS OPONENTES
         // =====================================================================
-        function setTierFilter(tier, btn) {
-            activeTierFilter = tier;
-            document.querySelectorAll('.tier-btn').forEach(el => {
-                el.className = 'tier-btn px-3 py-1.5 rounded-xl font-medium bg-obsidian-950 text-slate-400 hover:text-slate-200 border border-slate-800 transition';
-            });
-            btn.className = 'tier-btn px-3 py-1.5 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/40 transition';
-            renderOpponents();
-        }
-
         function getDifficultyBadge(tier) {
             if (tier === 1) return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950/90 text-emerald-400 border border-emerald-500/30">Iniciante</span>';
             if (tier === 2) return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-950/90 text-blue-400 border border-blue-500/30">Intermediário</span>';
@@ -713,78 +721,29 @@
         function renderOpponents() {
             const grid = document.getElementById('opponents-grid');
             const stats = getDuelStats();
-            const filtered = opponentsList.filter(opp => activeTierFilter === 'all' || String(opp.tier) === activeTierFilter);
+            const query = (document.getElementById('opponent-search')?.value || '').trim().toLocaleLowerCase('pt-BR');
+            const filtered = opponentsList.filter(opp =>
+                !query || String(opp.nome || '').toLocaleLowerCase('pt-BR').includes(query) ||
+                String(opp.titulo || '').toLocaleLowerCase('pt-BR').includes(query)
+            );
 
-            if (filtered.length === 0) {
-                grid.innerHTML = '<div class="col-span-full relic-card rounded-2xl p-8 text-center text-xs text-slate-400">Nenhum oponente encontrado neste nível.</div>';
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="col-span-full relic-card rounded-2xl p-6 text-center text-xs text-slate-400">Nenhum duelista encontrado.</div>';
                 return;
             }
 
             grid.innerHTML = filtered.map(opp => {
-                const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta ${opp.ace_card_id}`, Attack: '?', Defense: '?', CardCode: 0 };
                 const record = stats[opp.id] || { wins: 0, losses: 0 };
-
-                let monsterCount = 0;
-                let atkSum = 0;
-                opp.deck.forEach(cid => {
-                    const c = masterCardsMap.get(cid);
-                    if (c && c.Type < 20) {
-                        monsterCount++;
-                        atkSum += (c.Attack || 0);
-                    }
-                });
-                const avgAtk = monsterCount > 0 ? Math.round(atkSum / monsterCount) : 1200;
-
                 return `
-                    <article class="opponent-card rounded-2xl p-4 flex flex-col justify-between animate-fade">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                ${getDifficultyBadge(opp.tier)}
-                                <span class="text-[11px] font-mono text-slate-400" title="Vitórias / Derrotas">
-                                    <strong class="text-emerald-400">${record.wins}V</strong> - <strong class="text-red-400">${record.losses}D</strong>
-                                </span>
-                            </div>
-
-                            <div class="flex items-start gap-3.5 mb-3">
-                                <div class="w-20 aspect-[2/3] rounded-xl bg-obsidian-950 border border-gold-500/40 overflow-hidden shrink-0 shadow-lg relative">
-                                    ${renderOpponentVisual(opp.id, opp.nome)}
-                                    <span class="absolute bottom-1 inset-x-0 text-center text-[8px] font-display font-bold tracking-wider text-gold-400 uppercase px-1 truncate bg-obsidian-950/75 py-0.5">
-                                        TIER ${opp.tier}
-                                    </span>
-                                </div>
-
-                                <div class="min-w-0 flex-1">
-                                    <h3 class="font-display font-bold text-base text-slate-100 leading-tight">${opp.nome}</h3>
-                                    <p class="text-[11px] text-gold-400/90 mt-0.5">${opp.titulo}</p>
-                                    
-                                    <div class="mt-2 bg-obsidian-950/80 border border-slate-800/90 rounded-lg px-2 py-1.5">
-                                        <span class="text-[9px] uppercase text-slate-500 block">Carta Assinatura</span>
-                                        <span class="text-[11px] font-semibold text-slate-200 line-clamp-1">${aceCard.Name}</span>
-                                    </div>
-
-                                    <p class="text-[11px] text-slate-400 line-clamp-3 leading-relaxed mt-2">
-                                        ${opp.descricao}
-                                    </p>
-                                </div>
-                            </div>
+                    <button type="button" onclick="openOpponentModal('${opp.id}')"
+                        class="opponent-card min-w-0 rounded-xl p-1.5 sm:p-2 flex flex-col items-center text-center gap-1.5 animate-fade hover:border-gold-400 transition">
+                        <div class="w-full max-w-[74px] sm:max-w-[96px] aspect-[2/3] rounded-lg bg-obsidian-950 border border-gold-500/35 overflow-hidden relative shadow-md">
+                            ${renderOpponentVisual(opp.id, opp.nome)}
                         </div>
-
-                        <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
-                            <div class="flex items-center justify-between text-[11px]">
-                                <span class="text-slate-400">ATK Médio: <strong class="text-slate-200 font-mono">${avgAtk}</strong></span>
-                                <span class="text-amber-400 font-bold">+${opp.star_chips_recompensa} ★</span>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <button onclick="openOpponentModal('${opp.id}')" class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-                                    <i class="fa-solid fa-gift text-blue-400 mr-1"></i> Drops
-                                </button>
-                                <button onclick="startFreeDuel('${opp.id}')" class="btn-gold px-3 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-swords"></i> Duelar
-                                </button>
-                            </div>
-                        </div>
-                    </article>
+                        <span class="w-full text-[9px] sm:text-xs font-bold text-slate-100 leading-tight line-clamp-2 min-h-[2.2em]">${opp.nome}</span>
+                        <span class="text-[8px] sm:text-[10px] text-gold-400/90 leading-tight line-clamp-1">${opp.titulo || ''}</span>
+                        <span class="text-[8px] sm:text-[9px] text-slate-500"><b class="text-emerald-400">${record.wins}V</b> · <b class="text-red-400">${record.losses}D</b></span>
+                    </button>
                 `;
             }).join('');
         }
@@ -803,8 +762,15 @@
             document.getElementById('modal-opp-desc').textContent = opp.descricao;
             document.getElementById('modal-opp-stars').textContent = `+${opp.star_chips_recompensa} ★`;
 
-            document.getElementById('modal-ace-name').textContent = `${String(aceCard.Id).padStart(3, '0')} ${aceCard.Name}`;
+            document.getElementById('modal-ace-name').textContent = aceCard.Name;
             document.getElementById('modal-ace-stats').textContent = `ATK ${aceCard.Attack} / DEF ${aceCard.Defense}`;
+            const aceImage = document.getElementById('modal-ace-image');
+            const aceImageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(aceCard.Id)] || Number(aceCard.Id);
+            const aceCode = Number(aceCard.CardCode || 0);
+            const acePaths = [`../imagens/cartas/${aceImageId}.png`, `../imagens/cartas/${aceImageId}.jpg`, `../imagens/cartas/${aceImageId}.webp`, aceCode ? `https://images.ygoprodeck.com/images/cards_cropped/${aceCode}.jpg` : ''].filter(Boolean);
+            let aceStep = 0;
+            aceImage.src = acePaths[aceStep];
+            aceImage.onerror = () => { aceStep += 1; if (aceStep < acePaths.length) aceImage.src = acePaths[aceStep]; else aceImage.classList.add('hidden'); };
 
             document.getElementById('modal-opp-portrait').innerHTML = renderOpponentVisual(opp.id, opp.nome);
 
