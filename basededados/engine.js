@@ -136,17 +136,25 @@
   }
 
   function getEquipmentCompatibility(equipCardOrId, monsterCardOrId) {
-    const equipId = typeof equipCardOrId === "object" ? toFiniteNumber(equipCardOrId?.Id ?? equipCardOrId?.id) : toFiniteNumber(equipCardOrId);
-    const monsterId = typeof monsterCardOrId === "object" ? toFiniteNumber(monsterCardOrId?.Id ?? monsterCardOrId?.id) : toFiniteNumber(monsterCardOrId);
-    if (equipId === null || monsterId === null) return false;
+    const equipId = typeof equipCardOrId === "object"
+      ? toFiniteNumber(equipCardOrId?.Id ?? equipCardOrId?.id)
+      : toFiniteNumber(equipCardOrId);
+    const monster = typeof monsterCardOrId === "object"
+      ? monsterCardOrId
+      : cardsById.get(toFiniteNumber(monsterCardOrId));
+    const monsterId = toFiniteNumber(monster?.Id ?? monster?.id ?? monsterCardOrId);
+    if (equipId === null || monsterId === null || !monster) return false;
+
     const entry = cardEffects[String(equipId)];
-    const effect = Array.isArray(entry?.effects) ? entry.effects.find((item) => item?.trigger === "on_equip") : null;
+    const effect = Array.isArray(entry?.effects)
+      ? entry.effects.find((item) => item?.trigger === "on_equip")
+      : null;
     if (!effect) return EQUIP_COMPATIBILITY.get(equipId)?.has(monsterId) ?? false;
+
     const condition = effect.condition || {};
-    if (condition.anyMonster) return true;
+    if (condition.anyMonster === true) return true;
     if (Array.isArray(condition.monsterIds) && condition.monsterIds.includes(monsterId)) return true;
-    const monster = cardsById.get(monsterId);
-    if (!monster) return false;
+
     const type = toFiniteNumber(monster.Type ?? monster.CardType ?? monster.type);
     const attribute = toFiniteNumber(monster.Attribute ?? monster.attribute);
     if (Array.isArray(condition.excludeAttributes) && condition.excludeAttributes.includes(attribute)) return false;
@@ -155,15 +163,13 @@
     const typeMatch = hasTypeRule && condition.types.includes(type);
     const attributeMatch = hasAttributeRule && condition.attributes.includes(attribute);
 
-    // Por padrão, regras combinadas são cumulativas (tipo E atributo).
-    // matchAny=true é reservado para descrições que dizem "tipo OU atributo".
     if (condition.matchAny === true) {
       return (hasTypeRule && typeMatch) || (hasAttributeRule && attributeMatch);
     }
     if (hasTypeRule && hasAttributeRule) return typeMatch && attributeMatch;
     if (hasTypeRule) return typeMatch;
     if (hasAttributeRule) return attributeMatch;
-    return false;
+    return EQUIP_COMPATIBILITY.get(equipId)?.has(monsterId) ?? false;
   }
 
   function isSupportedEquipment(card) {
@@ -847,59 +853,82 @@
 
     if (kind === "EQUIP") {
       const targetUnit = state.field[targetZone];
-      if (!targetZone.startsWith("player-m-") || !targetUnit || !targetUnit.card || getCardKind(targetUnit.card) !== "MONSTER") {
+      if (!targetZone.startsWith("player-m-") || !targetUnit?.card || getCardKind(targetUnit.card) !== "MONSTER") {
         setEvent("warn", "Escolha um monstro seu que já esteja no campo para equipar.");
-        return false;
-      }
-      if (!isSupportedEquipment(card)) {
-        setEvent("warn", "Este equipamento ainda não possui compatibilidade cadastrada.");
         return false;
       }
 
       const equipCard = card;
       const equipId = toFiniteNumber(equipCard.Id ?? equipCard.id);
-      const monsterCardId = toFiniteNumber(targetUnit.card.Id ?? targetUnit.card.id);
-      const compatible = getEquipmentCompatibility(equipCard, monsterCardId) === true;
-      const equipEffect = cardEffects[String(equipId)]?.effects?.find((effect) => effect?.trigger === "on_equip");
-      state.hand.splice(handIdx, 1);
-      sendToGraveyard("player", equipCard);
+      const equipEntry = equipId === null ? null : cardEffects[String(equipId)];
+      const equipEffect = Array.isArray(equipEntry?.effects)
+        ? equipEntry.effects.find((effect) => effect?.trigger === "on_equip")
+        : null;
+      const supportedAction = ["equip_boost", "change_to_machine", "harpie_copies"].includes(equipEffect?.action);
+      if (!isSupportedEquipment(equipCard) || !supportedAction) {
+        setEvent("warn", equipCard.Name + " ainda não possui uma ação de equipamento implementada.");
+        return false;
+      }
 
-      if (compatible && equipEffect?.action === "equip_boost") {
+      const monster = targetUnit.card;
+      const compatible = getEquipmentCompatibility(equipCard, monster) === true;
+      if (!compatible) {
+        setEvent("warn", equipCard.Name + " não é compatível com " + monster.Name + ". A carta continua na sua mão.");
+        return false;
+      }
+
+      // Validar pré-condições específicas antes de consumir o equipamento.
+      let harpie = null;
+      let harpieZones = [];
+      if (equipEffect.action === "harpie_copies") {
+        harpie = cardsById.get(62);
+        harpieZones = PLAYER_MON_ZONES.filter((zone) => !state.field[zone]).slice(0, 2);
+        if (!harpie || harpieZones.length !== 2) {
+          setEvent("warn", "Egotista Elegante precisa de dois espaços MON livres e da carta Dama Harpia cadastrada. O equipamento continua na mão.");
+          return false;
+        }
+      }
+
+      // Aplicar o efeito primeiro; somente depois mover a carta de equipamento ao Cemitério.
+      if (equipEffect.action === "equip_boost") {
         const atkBonus = toFiniteNumber(equipEffect.atk) ?? EQUIP_BONUS;
         const defBonus = toFiniteNumber(equipEffect.def) ?? EQUIP_BONUS;
-        const updatedMonster = { ...targetUnit.card };
+        const updatedMonster = { ...monster };
         if (!Number.isFinite(updatedMonster._rhBaseAttack)) updatedMonster._rhBaseAttack = getCardAtk(updatedMonster);
         if (!Number.isFinite(updatedMonster._rhBaseDefense)) updatedMonster._rhBaseDefense = getCardDef(updatedMonster);
         updatedMonster._rhEquipBonusAtk = (toFiniteNumber(updatedMonster._rhEquipBonusAtk) ?? 0) + atkBonus;
         updatedMonster._rhEquipBonusDef = (toFiniteNumber(updatedMonster._rhEquipBonusDef) ?? 0) + defBonus;
         targetUnit.card = updatedMonster;
         targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), equipId];
-        recalculateMonsterStats(targetUnit);
+        const result = recalculateMonsterStats(targetUnit);
+        if (!result || result.atk !== getCardAtk(updatedMonster) || result.def !== getCardDef(updatedMonster)) {
+          // Não consome a carta se os atributos não foram efetivamente recalculados.
+          targetUnit.card = monster;
+          targetUnit.equipmentIds = (targetUnit.equipmentIds || []).filter((id) => id !== equipId);
+          setEvent("warn", "Não foi possível aplicar os bônus do equipamento. A carta continua na mão.");
+          return false;
+        }
+        state.hand.splice(handIdx, 1);
+        sendToGraveyard("player", equipCard);
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: Math.max(atkBonus, defBonus), atkBonus, defBonus });
         setEvent("equip-success", equipCard.Name + " equipada em " + updatedMonster.Name + ". ATK +" + atkBonus + " / DEF +" + defBonus + ".");
-      } else if (compatible && equipEffect?.action === "change_to_machine") {
-        const updatedMonster = { ...targetUnit.card, Type: 13, CardType: 13, type: 13 };
+      } else if (equipEffect.action === "change_to_machine") {
+        const updatedMonster = { ...monster, Type: 13, CardType: 13, type: 13 };
         targetUnit.card = updatedMonster;
         targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), equipId];
         recalculateMonsterStats(targetUnit);
+        state.hand.splice(handIdx, 1);
+        sendToGraveyard("player", equipCard);
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: 0 });
         setEvent("equip-success", equipCard.Name + " transformou " + updatedMonster.Name + " em Máquina.");
-      } else if (compatible && equipEffect?.action === "harpie_copies") {
-        const harpie = cardsById.get(62);
-        const freeZones = PLAYER_MON_ZONES.filter((zone) => !state.field[zone]).slice(0, 2);
-        if (harpie && freeZones.length === 2) {
-          for (const zone of freeZones) {
-            state.field[zone] = { card: { ...harpie }, position: "ATK", faceDown: false, attackedThisTurn: false, equipmentIds: [] };
-          }
-          pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...harpie }, targetZone, bonus: 0, summonedCopies: 2 });
-          setEvent("equip-success", "Egotista Elegante invocou duas cópias da Dama Harpia.");
-        } else {
-          pushAnimFeedback({ kind: "equip-fail", equipCard, monsterCard: { ...targetUnit.card }, targetZone, bonus: 0 });
-          setEvent("equip-fail", "Egotista Elegante precisa de dois espaços MON livres e da carta Dama Harpia cadastrada.");
+      } else if (equipEffect.action === "harpie_copies") {
+        state.hand.splice(handIdx, 1);
+        sendToGraveyard("player", equipCard);
+        for (const zone of harpieZones) {
+          state.field[zone] = { card: { ...harpie }, position: "ATK", faceDown: false, attackedThisTurn: false, equipmentIds: [] };
         }
-      } else {
-        pushAnimFeedback({ kind: "equip-fail", equipCard, monsterCard: { ...targetUnit.card }, targetZone, bonus: 0 });
-        setEvent("equip-fail", equipCard.Name + " não pôde ser aplicada a " + targetUnit.card.Name + ". O monstro permaneceu no campo.");
+        pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...harpie }, targetZone, bonus: 0, summonedCopies: 2 });
+        setEvent("equip-success", "Egotista Elegante invocou duas cópias da Dama Harpia.");
       }
 
       finishFusionMode();
