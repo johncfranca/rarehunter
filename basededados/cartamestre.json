@@ -137983,14 +137983,14 @@
     "GuardianStarA": 1,
     "GuardianStarB": 10,
     "Level": 10,
-    "Type": 0,
+    "Type": 24,
     "Attack": 4000,
     "Defense": 4000,
     "Stars": 999999,
     "CardCode": "",
     "Fusions": [],
     "Ritual": null,
-    "Attribute": 0
+    "Attribute": 6
   },
   {
     "Name": "Obelisk the Tormentor",
@@ -137999,14 +137999,14 @@
     "GuardianStarA": 7,
     "GuardianStarB": 4,
     "Level": 10,
-    "Type": 0,
+    "Type": 24,
     "Attack": 4000,
     "Defense": 4000,
     "Stars": 999999,
     "CardCode": "",
     "Fusions": [],
     "Ritual": null,
-    "Attribute": 0
+    "Attribute": 6
   },
   {
     "Name": "The Winged Dragon of Ra",
@@ -138015,13 +138015,13 @@
     "GuardianStarA": 3,
     "GuardianStarB": 8,
     "Level": 10,
-    "Type": 0,
+    "Type": 24,
     "Attack": 4000,
     "Defense": 4000,
     "Stars": 999999,
     "CardCode": "",
     "Fusions": [],
     "Ritual": null,
-    "Attribute": 0
+    "Attribute": 6
   }
 ]
