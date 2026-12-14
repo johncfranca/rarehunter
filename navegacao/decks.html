@@ -689,7 +689,7 @@
         ];
 
         // Versão da distribuição gratuita para testes: 3 cópias de cada carta.
-        const TESTING_CHEST_VERSION = 2;
+        const TESTING_CHEST_VERSION = 3;
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let masterCardsMap = new Map();
@@ -1024,13 +1024,19 @@
                 });
             }
 
+            // Garante três cópias de cada Deus Egípcio no Baú de testes.
+            // Completa apenas a quantidade desses três IDs, sem alterar outras cartas.
+            [998, 999, 1000].forEach(id => {
+                if (!masterCardsMap.has(id)) return;
+                const currentQty = Number(chest[id] ?? chest[String(id)] ?? 0);
+                if (currentQty < 3) {
+                    chest[id] = 3;
+                    if (currentQty === 0) addedCount += 1;
+                }
+            });
+
             accountData.testingChestVersion = TESTING_CHEST_VERSION;
-            if (addedCount > 0 || Number(accountData.testingChestVersion || 0) !== TESTING_CHEST_VERSION) {
-                persistAccountData();
-            } else {
-                // Persiste também a versão nova da migração.
-                persistAccountData();
-            }
+            persistAccountData();
             return addedCount;
         }
         async function initAccountDecksAndChest() {
