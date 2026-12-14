@@ -431,113 +431,22 @@
         const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
         const CLANS_STORAGE_KEY = 'ygo_rh_clans_state_v1';
 
-        const DEFAULT_CLANS_DATA = [
-            {
-                id: 'clan_farao',
-                name: 'Guardioes do Farao',
-                tag: 'GDF',
-                iconClass: 'fa-ankh',
-                avatarUrl: '../imagens/clans/gdf.png',
-                seasonStarsPool: 120,
-                internalTournament: {
-                    active: true,
-                    title: 'Copa Interna do Templo',
-                    prizeStars: 45,
-                    champion: 'KaibaCorp'
-                },
-                members: [
-                    { username: 'YugiRei', role: 'Líder', joinedAt: '2026-01-01', seasonPointsEarnedWhileMember: 1850 },
-                    { username: 'KaibaCorp', role: 'Vice-Líder', joinedAt: '2026-01-05', seasonPointsEarnedWhileMember: 1620 },
-                    { username: 'JoeyWheeler', role: 'Membro', joinedAt: '2026-02-10', seasonPointsEarnedWhileMember: 980 }
-                ]
-            },
-            {
-                id: 'clan_sombra',
-                name: 'Sacerdotes das Sombras',
-                tag: 'SDS',
-                iconClass: 'fa-moon',
-                avatarUrl: '../imagens/clans/sds.png',
-                seasonStarsPool: 90,
-                internalTournament: {
-                    active: true,
-                    title: 'Torneio Noturno das Ruínas',
-                    prizeStars: 30,
-                    champion: 'AtemSombra'
-                },
-                members: [
-                    { username: 'AtemSombra', role: 'Líder', joinedAt: '2026-01-02', seasonPointsEarnedWhileMember: 1540 },
-                    { username: 'MaiValentine', role: 'Membro', joinedAt: '2026-02-18', seasonPointsEarnedWhileMember: 1210 }
-                ]
-            },
-            {
-                id: 'clan_dragao',
-                name: 'Senhores do Dragao Branco',
-                tag: 'SDB',
-                iconClass: 'fa-dragon',
-                avatarUrl: '../imagens/clans/sdb.png',
-                seasonStarsPool: 75,
-                internalTournament: {
-                    active: false,
-                    title: 'Desafio dos Dragões',
-                    prizeStars: 25,
-                    champion: 'MokubaSeto'
-                },
-                members: [
-                    { username: 'MokubaSeto', role: 'Líder', joinedAt: '2026-01-10', seasonPointsEarnedWhileMember: 1320 },
-                    { username: 'RexRaptor', role: 'Membro', joinedAt: '2026-03-01', seasonPointsEarnedWhileMember: 740 }
-                ]
-            },
-            {
-                id: 'clan_exodia',
-                name: 'Ordem do Proibido',
-                tag: 'ODP',
-                iconClass: 'fa-eye',
-                avatarUrl: '../imagens/clans/odp.png',
-                seasonStarsPool: 50,
-                internalTournament: {
-                    active: false,
-                    title: 'Copa Selo Milenar',
-                    prizeStars: 20,
-                    champion: 'SolomonMuto'
-                },
-                members: [
-                    { username: 'SolomonMuto', role: 'Líder', joinedAt: '2026-01-15', seasonPointsEarnedWhileMember: 990 }
-                ]
-            }
-        ];
+        const DEFAULT_CLANS_DATA = [];
 
-        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let currentUser = {};
         let clansData = [];
         let activeClanId = null;
 
         function loadSessionAndClans() {
             try {
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
-                if (raw) currentUser = JSON.parse(raw);
-            } catch (e) {}
-
+                if (raw) currentUser = JSON.parse(raw) || {};
+            } catch (e) { currentUser = {}; }
+            // Limpa os clãs e membros fictícios persistidos por versões de demonstração.
+            localStorage.removeItem(CLANS_STORAGE_KEY);
+            clansData = [];
+            activeClanId = null;
             refreshPlayerHeader();
-
-            try {
-                const clansRaw = localStorage.getItem(CLANS_STORAGE_KEY);
-                if (clansRaw) {
-                    const parsed = JSON.parse(clansRaw);
-                    if (Array.isArray(parsed) && parsed.length > 0) clansData = parsed;
-                }
-            } catch (e) {}
-
-            if (!Array.isArray(clansData) || clansData.length === 0) {
-                clansData = structuredClone(DEFAULT_CLANS_DATA);
-                saveClansData();
-            }
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const requestedClan = urlParams.get('clan');
-            if (requestedClan && clansData.some(c => c.id === requestedClan)) {
-                activeClanId = requestedClan;
-            } else {
-                activeClanId = clansData[0].id;
-            }
         }
 
         function saveClansData() {
@@ -707,92 +616,16 @@
         }
 
         function renderClanPage() {
-            const clan = getActiveClan();
-
-            // Seletor de clans
-            document.getElementById('clan-selector-pills').innerHTML = clansData.map(c => {
-                const active = c.id === clan.id;
-                return `
-                    <button onclick="selectClan('${c.id}')"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
-                            active
-                                ? 'bg-obsidian-800 border-gold-500/50 text-gold-300'
-                                : 'bg-obsidian-950 hover:bg-obsidian-800 border-slate-800 text-slate-300'
-                        }">
-                        <i class="fa-solid ${c.iconClass || 'fa-shield-halved'} text-[11px] text-gold-400"></i>
-                        <span>${c.name}</span>
-                        <span class="font-mono text-[10px] text-slate-400">[${c.tag}]</span>
-                    </button>
-                `;
-            }).join('');
-
-            // Cabeçalho do clan ativo
-            document.getElementById('active-clan-icon').className = `fa-solid ${clan.iconClass || 'fa-shield-halved'} text-gold-400 text-2xl`;
-            const avatarEl = document.getElementById('active-clan-avatar');
-            avatarEl.classList.add('hidden');
-            avatarEl.src = clan.avatarUrl || '';
-
-            document.getElementById('active-clan-name').textContent = clan.name;
-            document.getElementById('active-clan-tag').textContent = `[${clan.tag}]`;
-            const totalSeasonPts = getClanSeasonPoints(clan);
-            document.getElementById('active-clan-summary').innerHTML =
-                `Pontos da Season no Clan: <strong class="text-gold-300">${totalSeasonPts.toLocaleString('pt-BR')}</strong> • Membros: <strong class="text-slate-200">${(clan.members || []).length}</strong>`;
-
-            document.getElementById('clan-stars-pool').textContent = (clan.seasonStarsPool ?? 0).toLocaleString('pt-BR');
-
-            // Selects de membros
-            const memberOptions = (clan.members || [])
-                .map(m => `<option value="${m.username}">${m.username} (${m.role})</option>`)
-                .join('');
-            document.getElementById('distribute-member-select').innerHTML = memberOptions;
-            document.getElementById('tourney-winner-select').innerHTML = memberOptions;
-
-            // Torneio interno
-            const t = clan.internalTournament || { active: false, title: 'Copa Interna', prizeStars: 20, champion: '-' };
-            document.getElementById('internal-tourney-title').textContent = t.title;
-            document.getElementById('internal-tourney-meta').textContent =
-                `Premiação: ${t.prizeStars} ★ • Último campeão: ${t.champion || '-'}`;
-            const statusEl = document.getElementById('internal-tourney-status');
-            if (t.active) {
-                statusEl.textContent = 'Ativo';
-                statusEl.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-emerald-950/70 text-emerald-300 border-emerald-500/40 shrink-0';
-            } else {
-                statusEl.textContent = 'Encerrado';
-                statusEl.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-slate-900 text-slate-400 border-slate-700 shrink-0';
-            }
-
-            // Ranking interno de membros
-            const sortedMembers = [...(clan.members || [])].sort(
-                (a, b) => (Number(b.seasonPointsEarnedWhileMember) || 0) - (Number(a.seasonPointsEarnedWhileMember) || 0)
-            );
-
-            document.getElementById('clan-members-ranking').innerHTML = sortedMembers.map((m, idx) => `
-                <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-7 text-center font-mono text-xs font-bold ${idx < 3 ? 'text-gold-400' : 'text-slate-400'}">#${idx + 1}</span>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <strong class="text-xs sm:text-sm text-slate-100">${m.username}</strong>
-                                <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[10px] text-slate-300">${m.role}</span>
-                                <span class="text-[10px] text-slate-500">Desde ${m.joinedAt || '-'}</span>
-                            </div>
-                            <span class="text-[11px] text-slate-400">Pontos feitos enquanto no clan: <strong class="text-gold-300 font-mono">${(Number(m.seasonPointsEarnedWhileMember) || 0).toLocaleString('pt-BR')} pts</strong></span>
-                        </div>
+            const main = document.querySelector('main');
+            if (!main) return;
+            main.innerHTML = `
+                <section class="relic-card rounded-2xl p-6 sm:p-10 text-center max-w-3xl mx-auto">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-obsidian-950 border border-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-2xl text-slate-500"></i>
                     </div>
-
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="addPointsWhileMember('${m.username}', 100)"
-                            class="px-2.5 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/35 text-[11px] font-mono font-bold text-emerald-300 transition">
-                            +100 pts
-                        </button>
-                        <button onclick="removeMemberFromClan('${m.username}')"
-                            class="px-2.5 py-1 rounded-lg bg-obsidian-900 hover:bg-red-950/50 border border-slate-700 hover:border-red-500/40 text-[11px] text-slate-400 hover:text-red-300 transition"
-                            title="Remover membro do clan">
-                            <i class="fa-solid fa-user-minus"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+                    <h2 class="mt-4 font-display text-lg font-bold text-slate-100">Sistema de clãs em preparação</h2>
+                    <p class="mt-2 text-sm text-slate-400">Os clãs, membros e seus rankings aparecerão aqui quando o cadastro oficial estiver disponível. Nenhum clã ou jogador fictício será exibido.</p>
+                </section>`;
         }
 
         function showFeedback(type, message) {
