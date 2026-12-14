@@ -465,284 +465,168 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. JAVASCRIPT (Interatividade, Validação e Feedback Visual)           -->
-    <!-- ===================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basededados/supabase-client.js"></script>
     <script>
-        // =====================================================================
-        // BANCO DE CONTAS LOCAL (Inclui conta ativa padrão admin / admin)
-        // =====================================================================
-        const STORAGE_USERS_KEY = 'ygo_rh_users';
-        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+      'use strict';
+      const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const formLogin = document.getElementById('form-login');
+      const formRegister = document.getElementById('form-register');
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const feedbackText = document.getElementById('feedback-text');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const recoveryModal = document.getElementById('recovery-modal');
 
-        function initUserDatabase() {
-            const defaultAdmin = {
-                username: 'admin',
-                email: 'admin@ygorarehunter.com',
-                password: 'admin',
-                role: 'Administrador',
-                score: 9999,
-                starChips: 5000000
-            };
-
-            let users = [];
-            try {
-                const stored = localStorage.getItem(STORAGE_USERS_KEY);
-                users = stored ? JSON.parse(stored) : [];
-            } catch (e) {
-                users = [];
-            }
-
-            // Garante que o usuário 'admin' com senha 'admin' sempre exista e esteja ativo
-            const adminIndex = users.findIndex(u => u.username.toLowerCase() === 'admin');
-            if (adminIndex === -1) {
-                users.unshift(defaultAdmin);
-            } else {
-                users[adminIndex].password = 'admin';
-            }
-
-            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
-            return users;
+      function switchTab(tab) {
+        hideFeedback();
+        const loginActive = tab === 'login';
+        tabLogin.className = loginActive
+          ? 'py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm'
+          : 'py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent';
+        tabRegister.className = !loginActive
+          ? 'py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm'
+          : 'py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent';
+        formLogin.classList.toggle('hidden', !loginActive);
+        formRegister.classList.toggle('hidden', loginActive);
+      }
+      function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        icon.classList.toggle('fa-eye', input.type === 'password');
+        icon.classList.toggle('fa-eye-slash', input.type !== 'password');
+      }
+      function showFeedback(type, message) {
+        feedbackBanner.classList.remove('hidden','bg-red-950/80','border-red-500/40','text-red-200','bg-emerald-950/80','border-emerald-500/40','text-emerald-200','bg-blue-950/80','border-blue-500/40','text-blue-200');
+        feedbackIcon.className = 'fa-solid';
+        if (type === 'error') {
+          feedbackBanner.classList.add('bg-red-950/80','border-red-500/40','text-red-200');
+          feedbackIcon.classList.add('fa-circle-exclamation','text-red-400');
+        } else if (type === 'success') {
+          feedbackBanner.classList.add('bg-emerald-950/80','border-emerald-500/40','text-emerald-200');
+          feedbackIcon.classList.add('fa-circle-check','text-emerald-400');
+        } else {
+          feedbackBanner.classList.add('bg-blue-950/80','border-blue-500/40','text-blue-200');
+          feedbackIcon.classList.add('fa-circle-info','text-blue-400');
         }
-
-        // Inicializa o banco de usuários ao carregar a página
-        initUserDatabase();
-
-        // Se já houver sessão ativa salva, redireciona direto para navegacao/home.html
-        if (sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY)) {
-            window.location.href = 'navegacao/home.html';
+        feedbackText.textContent = message;
+      }
+      function hideFeedback() { feedbackBanner.classList.add('hidden'); }
+      function setBusy(form, busy, label) {
+        const btn = form.querySelector('button[type="submit"]');
+        if (!btn) return;
+        if (busy) {
+          btn.dataset.originalHtml = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + label;
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = btn.dataset.originalHtml || btn.innerHTML;
         }
+      }
+      function friendlyError(error) {
+        const message = String(error?.message || '');
+        if (/Invalid login credentials/i.test(message)) return 'E-mail ou senha inválidos.';
+        if (/already registered/i.test(message)) return 'Este e-mail já possui uma conta.';
+        if (/password should be at least/i.test(message)) return 'A senha precisa ter pelo menos 6 caracteres.';
+        if (/email not confirmed/i.test(message)) return 'Confirme seu e-mail antes de entrar.';
+        return message || 'Não foi possível concluir a operação. Tente novamente.';
+      }
+      async function enterGame(user) {
+        await window.RHAuth.syncLegacySession(user);
+        showFeedback('success', 'Acesso autorizado! Bem-vindo ao Rare Hunter. Redirecionando...');
+        setTimeout(() => { window.location.href = 'navegacao/home.html'; }, 500);
+      }
 
-        // Referências de elementos do DOM
-        const tabLogin = document.getElementById('tab-login');
-        const tabRegister = document.getElementById('tab-register');
-        const formLogin = document.getElementById('form-login');
-        const formRegister = document.getElementById('form-register');
-        const feedbackBanner = document.getElementById('feedback-banner');
-        const feedbackText = document.getElementById('feedback-text');
-        const feedbackIcon = document.getElementById('feedback-icon');
-        const recoveryModal = document.getElementById('recovery-modal');
+      formLogin.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = document.getElementById('login-user').value.trim();
+        const password = document.getElementById('login-pass').value;
+        if (!email || !password) return showFeedback('error', 'Informe seu e-mail e sua senha.');
+        if (!email.includes('@')) return showFeedback('error', 'Por enquanto, entre usando o e-mail cadastrado.');
+        setBusy(formLogin, true, 'Autenticando...');
+        try {
+          const { data, error } = await window.RH_SUPABASE.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await enterGame(data.user);
+        } catch (error) {
+          showFeedback('error', friendlyError(error));
+        } finally { setBusy(formLogin, false); }
+      });
 
-        /**
-         * Alterna entre as abas 'Acessar Conta' e 'Criar Conta' dentro do mesmo card
-         */
-        function switchTab(tab) {
-            hideFeedback();
-            if (tab === 'login') {
-                tabLogin.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm';
-                tabRegister.className = 'py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent';
-                formLogin.classList.remove('hidden');
-                formRegister.classList.add('hidden');
-            } else {
-                tabRegister.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition-all bg-obsidian-800 text-gold-400 border border-gold-500/30 shadow-sm';
-                tabLogin.className = 'py-2 px-3 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent';
-                formRegister.classList.remove('hidden');
-                formLogin.classList.add('hidden');
-            }
+      formRegister.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const username = document.getElementById('reg-nick').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const password = document.getElementById('reg-pass').value;
+        const confirmation = document.getElementById('reg-pass-confirm').value;
+        if (username.length < 3) return showFeedback('error', 'O nome do duelista deve ter pelo menos 3 caracteres.');
+        if (!/^[a-zA-Z0-9_]+$/.test(username)) return showFeedback('error', 'Use apenas letras, números e underline no nome do duelista.');
+        if (!email || !email.includes('@')) return showFeedback('error', 'Informe um e-mail válido.');
+        if (password.length < 6) return showFeedback('error', 'A senha precisa ter pelo menos 6 caracteres.');
+        if (password !== confirmation) return showFeedback('error', 'As senhas digitadas não coincidem.');
+        setBusy(formRegister, true, 'Criando conta...');
+        try {
+          const { data, error } = await window.RH_SUPABASE.auth.signUp({
+            email, password,
+            options: { data: { username, display_name: username } }
+          });
+          if (error) throw error;
+          formRegister.reset();
+          if (data.session && data.user) {
+            await enterGame(data.user);
+          } else {
+            showFeedback('success', 'Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre com suas credenciais.');
+            switchTab('login');
+            document.getElementById('login-user').value = email;
+          }
+        } catch (error) {
+          showFeedback('error', friendlyError(error));
+        } finally { setBusy(formRegister, false); }
+      });
+
+      function openRecoveryModal() {
+        recoveryModal.classList.remove('hidden');
+        recoveryModal.classList.add('flex');
+        document.getElementById('recovery-email').focus();
+      }
+      function closeRecoveryModal() {
+        recoveryModal.classList.add('hidden');
+        recoveryModal.classList.remove('flex');
+      }
+      recoveryModal.addEventListener('click', event => {
+        if (event.target === recoveryModal) closeRecoveryModal();
+      });
+      document.getElementById('form-recovery').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = document.getElementById('recovery-email').value.trim();
+        if (!email.includes('@')) return showFeedback('error', 'Informe um e-mail válido para recuperação.');
+        try {
+          const { error } = await window.RH_SUPABASE.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + '/index.html'
+          });
+          if (error) throw error;
+          closeRecoveryModal();
+          showFeedback('success', 'Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.');
+        } catch (error) { showFeedback('error', friendlyError(error)); }
+      });
+      window.hideFeedback = hideFeedback;
+      window.switchTab = switchTab;
+      window.togglePassword = togglePassword;
+      window.openRecoveryModal = openRecoveryModal;
+      window.closeRecoveryModal = closeRecoveryModal;
+
+      (async () => {
+        try {
+          const { data, error } = await window.RH_SUPABASE.auth.getSession();
+          if (error) throw error;
+          if (data.session?.user) await enterGame(data.session.user);
+        } catch (error) {
+          showFeedback('error', 'Não foi possível validar sua sessão. Atualize a página e tente novamente.');
         }
-
-        /**
-         * Exibe ou oculta a senha digitada
-         */
-        function togglePassword(inputId, btn) {
-            const input = document.getElementById(inputId);
-            const icon = btn.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
-        }
-
-        /**
-         * Exibe o banner de feedback visual (erro, sucesso ou aviso informativo)
-         */
-        function showFeedback(type, message) {
-            feedbackBanner.classList.remove(
-                'hidden',
-                'bg-red-950/80', 'border-red-500/40', 'text-red-200',
-                'bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200',
-                'bg-blue-950/80', 'border-blue-500/40', 'text-blue-200'
-            );
-            feedbackIcon.className = 'fa-solid';
-
-            if (type === 'error') {
-                feedbackBanner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
-                feedbackIcon.classList.add('fa-circle-exclamation', 'text-red-400');
-            } else if (type === 'success') {
-                feedbackBanner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
-                feedbackIcon.classList.add('fa-circle-check', 'text-emerald-400');
-            } else {
-                feedbackBanner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
-                feedbackIcon.classList.add('fa-circle-info', 'text-blue-400');
-            }
-
-            feedbackText.textContent = message;
-        }
-
-        function hideFeedback() {
-            feedbackBanner.classList.add('hidden');
-        }
-
-        /**
-         * Validação e envio do formulário de Login (valida admin/admin e contas criadas)
-         */
-        formLogin.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const loginInput = document.getElementById('login-user').value.trim();
-            const passInput = document.getElementById('login-pass').value;
-            const rememberMe = document.getElementById('remember-me').checked;
-
-            if (!loginInput || !passInput) {
-                showFeedback('error', 'Preencha seu usuário/e-mail e sua senha para entrar.');
-                return;
-            }
-
-            const submitBtn = formLogin.querySelector('button[type="submit"]');
-            const originalHTML = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando...';
-
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalHTML;
-
-                const users = initUserDatabase();
-                const matchedUser = users.find(u => 
-                    (u.username.toLowerCase() === loginInput.toLowerCase() || u.email.toLowerCase() === loginInput.toLowerCase()) &&
-                    u.password === passInput
-                );
-
-                if (!matchedUser) {
-                    showFeedback('error', 'Usuário ou senha inválidos. Verifique suas credenciais e tente novamente.');
-                    return;
-                }
-
-                // Salva a sessão ativa do duelista para ser usada na próxima tela (Lobby/Arena)
-                const sessionPayload = JSON.stringify({
-                    username: matchedUser.username,
-                    email: matchedUser.email,
-                    role: matchedUser.role || 'Duelista',
-                    score: matchedUser.score ?? 1000,
-                    starChips: matchedUser.starChips ?? 50,
-                    loggedAt: new Date().toISOString()
-                });
-
-                sessionStorage.setItem(STORAGE_SESSION_KEY, sessionPayload);
-                if (rememberMe) {
-                    localStorage.setItem(STORAGE_SESSION_KEY, sessionPayload);
-                } else {
-                    localStorage.removeItem(STORAGE_SESSION_KEY);
-                }
-
-                showFeedback('success', `Acesso autorizado! Bem-vindo, ${matchedUser.username}. Redirecionando...`);
-                setTimeout(() => {
-                    window.location.href = 'navegacao/home.html';
-                }, 400);
-            }, 450);
-        });
-
-        /**
-         * Validação e envio do formulário de Cadastro (salva conta nova no localStorage)
-         */
-        formRegister.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const nick = document.getElementById('reg-nick').value.trim();
-            const email = document.getElementById('reg-email').value.trim();
-            const pass = document.getElementById('reg-pass').value;
-            const passConfirm = document.getElementById('reg-pass-confirm').value;
-
-            if (nick.length < 3) {
-                showFeedback('error', 'O nome do duelista deve ter pelo menos 3 caracteres.');
-                return;
-            }
-            if (!email.includes('@') || !email.includes('.')) {
-                showFeedback('error', 'Insira um endereço de e-mail válido.');
-                return;
-            }
-            if (pass.length < 4) {
-                showFeedback('error', 'A senha precisa ter no mínimo 4 caracteres.');
-                return;
-            }
-            if (pass !== passConfirm) {
-                showFeedback('error', 'As senhas digitadas não coincidem.');
-                return;
-            }
-
-            const users = initUserDatabase();
-            const alreadyExists = users.some(u => 
-                u.username.toLowerCase() === nick.toLowerCase() || u.email.toLowerCase() === email.toLowerCase()
-            );
-
-            if (alreadyExists) {
-                showFeedback('error', 'Este nome de duelista ou e-mail já está em uso.');
-                return;
-            }
-
-            // Registra novo duelista com o Deck Inicial único padrão
-            users.push({
-                username: nick,
-                email: email,
-                password: pass,
-                role: 'Duelista',
-                score: 1000,
-                starChips: 50
-            });
-            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
-
-            formRegister.reset();
-            showFeedback('success', `Conta criada com sucesso para ${nick}! Faça login abaixo para entrar.`);
-            setTimeout(() => {
-                switchTab('login');
-                document.getElementById('login-user').value = nick;
-                document.getElementById('login-pass').focus();
-            }, 1300);
-        });
-
-        /**
-         * Controle do Modal de Recuperação de Senha
-         */
-        function openRecoveryModal() {
-            recoveryModal.classList.remove('hidden');
-            recoveryModal.classList.add('flex');
-            document.getElementById('recovery-email').focus();
-        }
-
-        function closeRecoveryModal() {
-            recoveryModal.classList.add('hidden');
-            recoveryModal.classList.remove('flex');
-        }
-
-        recoveryModal.addEventListener('click', (e) => {
-            if (e.target === recoveryModal) {
-                closeRecoveryModal();
-            }
-        });
-
-        document.getElementById('form-recovery').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('recovery-email').value.trim();
-            if (!email || !email.includes('@')) {
-                showFeedback('error', 'Informe um e-mail válido para recuperação.');
-                return;
-            }
-            closeRecoveryModal();
-            document.getElementById('recovery-email').value = '';
-            showFeedback('success', `Se o e-mail ${email} estiver cadastrado, enviamos as instruções de recuperação.`);
-        });
-
-        // Simulação sutil de oscilação de jogadores online para dar vida ao portal
-        setInterval(() => {
-            const countEl = document.getElementById('online-count');
-            if (countEl) {
-                const current = parseInt(countEl.textContent, 10) || 148;
-                const delta = Math.floor(Math.random() * 5) - 2;
-                countEl.textContent = Math.max(120, current + delta);
-            }
-        }, 7000);
-    </script>
+      })();
+    </script>ipt>
 </body>
 </html>
