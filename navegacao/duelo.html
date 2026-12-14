@@ -2843,9 +2843,9 @@
 
         pc.addEventListener("click", (event) => {
           if (state.duelEnded || ui.animatingFm) return;
-          const selectedEquipIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
-          const selectedEquip = Number.isInteger(selectedEquipIdx) ? state.hand[selectedEquipIdx] : null;
-          if (z.startsWith("player-m-") && selectedEquip && readKind(selectedEquip) === "EQUIP") return;
+          const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+          const selectedHandCard = Number.isInteger(selectedHandIdx) ? state.hand[selectedHandIdx] : null;
+          if (selectedHandCard || getFusionIndices().length) return;
           event.preventDefault();
           event.stopPropagation();
           if (z.startsWith("enemy-m-") && state.selectedAttackerZone) {
