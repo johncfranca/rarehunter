@@ -530,9 +530,9 @@
                         <div>
                             <h3 class="font-display font-bold text-sm text-blue-400 flex items-center gap-1.5">
                                 <i class="fa-solid fa-box-open"></i>
-                                <span>SEU BAÚ (<span id="chest-total-count">0</span>)</span>
+                                <span>INVENTÁRIO (<span id="chest-total-count">0</span>)</span>
                             </h3>
-                            <p class="text-[11px] text-slate-400">Lista • Clique para adicionar • Botão direito ou (i) para detalhes</p>
+                            <p class="text-[11px] text-slate-400">Coleção de cartas • Toque para adicionar ao deck</p>
                         </div>
                         <button onclick="restoreStarterDeckAndChest()" title="Restaurar Deck Inicial Padrão" class="text-[11px] text-slate-400 hover:text-gold-400 transition">
                             <i class="fa-solid fa-rotate-left mr-1"></i>Reset Inicial
@@ -1314,7 +1314,7 @@
                 return;
             }
             if (inDeckQty >= ownedQty) {
-                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no seu Baú.');
+                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no inventário.');
                 return;
             }
 
@@ -1465,7 +1465,7 @@
 
             const chestContainer = document.getElementById('chest-list');
             if (chestEntries.length === 0) {
-                chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no baú com esse filtro.</p>';
+                chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no inventário com esse filtro.</p>';
             } else {
                 chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty, banLimit }) => {
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
