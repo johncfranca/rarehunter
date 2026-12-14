@@ -2884,12 +2884,17 @@
           const fb = document.createElement("div");
           fb.className = "card-fallback-layer";
           fb.innerHTML = `<div class="placed-name">${getCardName(fieldCard)}</div>`;
-          const stats = document.createElement("div");
-          stats.className = "placed-stats";
-          stats.innerHTML = `
-            <div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
-            <div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
-          pc.append(fb, stats);
+          pc.appendChild(fb);
+          // ATK/DEF pertencem somente a monstros. Magias, armadilhas,
+          // equipamentos e rituais não devem receber painel de atributos.
+          if (readKind(fieldCard) === "MONSTER") {
+            const stats = document.createElement("div");
+            stats.className = "placed-stats";
+            stats.innerHTML = `
+              <div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
+              <div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
+            pc.appendChild(stats);
+          }
           attachCardArtwork(pc, fieldCard, fb);
         }
 
