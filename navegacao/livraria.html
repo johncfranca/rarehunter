@@ -711,14 +711,7 @@
                 typeSelect.appendChild(opt);
             });
 
-            const starSelect = document.getElementById('filter-star');
-            Object.entries(GUARDIAN_STARS).forEach(([id, info]) => {
-                if (id === '0') return;
-                const opt = document.createElement('option');
-                opt.value = id;
-                opt.textContent = info.name;
-                starSelect.appendChild(opt);
-            });
+
         }
 
         function processCardsDatabase(data) {
@@ -857,8 +850,6 @@
         function applyFilters() {
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const typeFilter = document.getElementById('filter-type').value;
-            const starFilter = document.getElementById('filter-star').value;
-            const sortBy = document.getElementById('sort-by').value;
             const onlyFusions = document.getElementById('only-fusions').checked;
 
             filteredCards = allCards.filter(card => {
@@ -879,14 +870,6 @@
                 if (onlyFusions && (!card.Fusions || card.Fusions.length === 0)) return false;
 
                 return true;
-            });
-
-            filteredCards.sort((a, b) => {
-                if (sortBy === 'atk-desc') return (b.Attack || 0) - (a.Attack || 0);
-                if (sortBy === 'def-desc') return (b.Defense || 0) - (a.Defense || 0);
-                if (sortBy === 'stars-asc') return (a.Stars || 999999) - (b.Stars || 999999);
-                if (sortBy === 'fusions-desc') return (b.Fusions?.length || 0) - (a.Fusions?.length || 0);
-                return (a.Id || 0) - (b.Id || 0);
             });
 
             currentPage = 1;
@@ -962,8 +945,6 @@
         function resetFilters() {
             document.getElementById('search-input').value = '';
             document.getElementById('filter-type').value = 'all';
-            document.getElementById('filter-star').value = 'all';
-            document.getElementById('sort-by').value = 'id-asc';
             document.getElementById('only-fusions').checked = false;
             applyFilters();
         }
@@ -1187,8 +1168,6 @@
 
         document.getElementById('search-input').addEventListener('input', applyFilters);
         document.getElementById('filter-type').addEventListener('change', applyFilters);
-        document.getElementById('filter-star').addEventListener('change', applyFilters);
-        document.getElementById('sort-by').addEventListener('change', applyFilters);
         document.getElementById('only-fusions').addEventListener('change', applyFilters);
 
         function toggleSidebar() {
