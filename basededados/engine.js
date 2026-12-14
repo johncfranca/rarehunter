@@ -784,13 +784,13 @@
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: fusionResult, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
+        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
@@ -891,7 +891,7 @@
     const isFaceDown = isST && mode === "SET";
 
     state.field[targetZone] = {
-      card,
+      card: kind === "MONSTER" ? { ...card } : card,
       position: mode,
       faceDown: isFaceDown,
       attackedThisTurn: false,
@@ -1365,7 +1365,7 @@
 
     if (starterEnemy) {
       state.field["enemy-m-3"] = {
-        card: starterEnemy,
+        card: { ...starterEnemy },
         position: "ATK",
         faceDown: false,
         attackedThisTurn: false,
