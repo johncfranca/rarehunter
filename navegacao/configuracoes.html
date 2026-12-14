@@ -366,6 +366,10 @@
                         <i class="fa-solid fa-user-shield"></i>
                         <span>Contas & Promover Admin (<span id="accounts-count-badge">0</span>)</span>
                     </button>
+                    <button onclick="setAdminTab('TESTTOOLS')" id="adm-tab-TESTTOOLS"
+                        class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-flask"></i><span>Central de Testes</span>
+                    </button>
                     <button onclick="setAdminTab('SYSTEM')" id="adm-tab-SYSTEM"
                         class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-sliders"></i>
@@ -613,7 +617,45 @@
                     </div>
                 </section>
 
-            </main>
+                            <section id="panel-TESTTOOLS" class="hidden space-y-4 animate-fade">
+                    <div class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Somente administrador</span>
+                            <h3 class="font-display text-lg text-gold-400 font-bold mt-1">Central de Testes</h3>
+                            <p class="text-xs text-slate-400 mt-1">As alterações são aplicadas pelo servidor e registradas no histórico administrativo.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="text-xs text-slate-300 sm:col-span-2">Conta que receberá os ajustes
+                                <select id="test-target-user" class="mt-1 w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-3 text-sm text-white">
+                                    <option value="">Carregando contas...</option>
+                                </select>
+                            </label>
+                            <div class="rounded-xl bg-obsidian-950/70 border border-slate-800 p-3 space-y-3">
+                                <h4 class="font-bold text-amber-300"><i class="fa-solid fa-star mr-2"></i>Adicionar estrelas</h4>
+                                <select id="test-star-amount" class="w-full bg-obsidian-900 border border-slate-700 rounded-lg p-2 text-sm">
+                                    <option value="100">+100 estrelas</option><option value="500">+500 estrelas</option>
+                                    <option value="1000">+1.000 estrelas</option><option value="5000">+5.000 estrelas</option>
+                                </select>
+                                <button onclick="runAdminTestAction('grant_stars')" class="btn-gold w-full rounded-lg p-2.5 text-xs font-bold text-obsidian-950">Adicionar estrelas</button>
+                            </div>
+                            <div class="rounded-xl bg-obsidian-950/70 border border-slate-800 p-3 space-y-3">
+                                <h4 class="font-bold text-cyan-300"><i class="fa-solid fa-layer-group mr-2"></i>Entregar carta</h4>
+                                <input id="test-card-id" type="number" min="1" placeholder="ID da carta" class="w-full bg-obsidian-900 border border-slate-700 rounded-lg p-2 text-sm">
+                                <select id="test-card-quantity" class="w-full bg-obsidian-900 border border-slate-700 rounded-lg p-2 text-sm">
+                                    <option value="1">1 cópia</option><option value="2">2 cópias</option><option value="3">3 cópias</option>
+                                </select>
+                                <button onclick="runAdminTestAction('grant_card')" class="w-full rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 p-2.5 text-xs font-bold">Entregar carta</button>
+                            </div>
+                            <div class="rounded-xl bg-obsidian-950/70 border border-red-900/50 p-3 space-y-3 sm:col-span-2">
+                                <h4 class="font-bold text-red-300"><i class="fa-solid fa-rotate-left mr-2"></i>Resetar progresso</h4>
+                                <p class="text-xs text-slate-400">Volta nível, pontuação e progresso da história ao início. As estrelas e cartas da conta serão preservadas.</p>
+                                <button onclick="confirmResetTestProgress()" class="rounded-lg border border-red-500/40 bg-red-500/10 text-red-200 p-2.5 text-xs font-bold">Resetar progresso da conta selecionada</button>
+                            </div>
+                        </div>
+                        <p id="test-tools-feedback" class="hidden rounded-lg p-3 text-xs"></p>
+                    </div>
+                </section>
+</main>
         </div>
     </div>
 
@@ -1401,8 +1443,73 @@
             }).join('');
         }
 
+        async function loadAdminTestPlayers() {
+            const select = document.getElementById('test-target-user');
+            if (!select || !window.RH_SUPABASE) return;
+            select.innerHTML = '<option value="">Carregando contas...</option>';
+            const { data: sessionData } = await window.RH_SUPABASE.auth.getSession();
+            const token = sessionData?.session?.access_token;
+            if (!token) throw new Error('Sessão administrativa expirada.');
+            const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', {
+                body: { action: 'list_players' }
+            });
+            if (error) throw error;
+            select.innerHTML = '';
+            (data.users || []).forEach(player => {
+                const option = document.createElement('option');
+                option.value = player.id;
+                option.textContent = (player.username || 'Duelista') + (player.email ? ' — ' + player.email : '');
+                if (player.isAdmin) option.textContent += ' (John)';
+                select.appendChild(option);
+            });
+            if (!select.options.length) select.innerHTML = '<option value="">Nenhuma conta encontrada</option>';
+        }
+
+        async function runAdminTestAction(action, extra = {}) {
+            const select = document.getElementById('test-target-user');
+            const feedback = document.getElementById('test-tools-feedback');
+            const targetId = select?.value;
+            if (!targetId) return showTestToolsFeedback('error', 'Selecione uma conta primeiro.');
+            const payload = { action, target_user_id: targetId, ...extra };
+            if (action === 'grant_stars') payload.amount = Number(document.getElementById('test-star-amount').value);
+            if (action === 'grant_card') {
+                payload.card_id = Number(document.getElementById('test-card-id').value);
+                payload.quantity = Number(document.getElementById('test-card-quantity').value);
+                if (!Number.isInteger(payload.card_id) || payload.card_id < 1) return showTestToolsFeedback('error', 'Informe um ID de carta válido.');
+            }
+            const buttons = document.querySelectorAll('#panel-TESTTOOLS button');
+            buttons.forEach(button => button.disabled = true);
+            try {
+                const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', { body: payload });
+                if (error) throw error;
+                if (data?.error) throw new Error(data.error);
+                const summary = action === 'grant_stars' ? 'Estrelas adicionadas com sucesso.'
+                    : action === 'grant_card' ? 'Carta entregue com sucesso.' : 'Progresso resetado. Estrelas e cartas preservadas.';
+                showTestToolsFeedback('success', summary);
+            } catch (error) {
+                showTestToolsFeedback('error', error.message || 'Não foi possível executar a ação.');
+            } finally {
+                buttons.forEach(button => button.disabled = false);
+            }
+        }
+
+        function confirmResetTestProgress() {
+            if (confirm('Confirma resetar nível, pontuação e progresso da história desta conta? Estrelas e cartas serão preservadas.')) {
+                runAdminTestAction('reset_progress');
+            }
+        }
+
+        function showTestToolsFeedback(type, message) {
+            const el = document.getElementById('test-tools-feedback');
+            if (!el) return;
+            el.textContent = message;
+            el.className = 'rounded-lg p-3 text-xs ' + (type === 'error'
+                ? 'bg-red-500/10 border border-red-500/30 text-red-200'
+                : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-200');
+        }
+
         function setAdminTab(tab) {
-            ['ROUTES', 'BANLIST', 'ACCOUNTS', 'SYSTEM'].forEach(t => {
+            ['ROUTES', 'BANLIST', 'ACCOUNTS', 'SYSTEM', 'TESTTOOLS'].forEach(t => {
                 const btn = document.getElementById('adm-tab-' + t);
                 const panel = document.getElementById('panel-' + t);
                 if (!btn || !panel) return;
@@ -1654,6 +1761,7 @@
 
         (async function bootstrapAdminConfig() {
             if (!await checkAdminAccess()) return;
+            try { await loadAdminTestPlayers(); } catch (error) { showTestToolsFeedback('error', error.message); }
             await loadLibraryCardsDatabase();
             loadAllAdminData();
             loadAccountsState();
