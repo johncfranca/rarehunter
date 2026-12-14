@@ -717,92 +717,31 @@
         }
 
         async function loadLibraryCardsDatabase() {
-            // 1. Tenta ler dados já salvos pela Livraria no localStorage
-            const storageKeys = [
-                'ygo_rh_library_cards_v1',
-                'ygo_rh_cards_db',
-                'ygo_cards_database',
-                'cardsDatabase'
-            ];
-            for (const key of storageKeys) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    if (!raw) continue;
-                    const parsed = JSON.parse(raw);
-                    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.cards) ? parsed.cards : []);
-                    if (arr.length > 0) {
-                        const mapped = mapLibraryList(arr);
-                        if (mapped.length > 0) {
-                            cardCatalog = mapped;
-                            updateLibraryCounter();
-                            return;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            // 2. Tenta buscar o JSON da Livraria nos caminhos do projeto
-            const candidatePaths = [
-                '../data/cards.json',
-                '../data/cartas.json',
-                '../assets/data/cards.json',
-                '../js/cards.json',
-                '../cards.json',
-                'data/cards.json',
-                'cards.json'
-            ];
-            for (const path of candidatePaths) {
-                try {
-                    const res = await fetch(path, { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const data = await res.json();
-                    const list = Array.isArray(data) ? data : (Array.isArray(data.cards) ? data.cards : []);
-                    if (list.length > 0) {
-                        const mapped = mapLibraryList(list);
-                        if (mapped.length > 0) {
-                            cardCatalog = mapped;
-                            updateLibraryCounter();
-                            return;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            // 3. Tenta extrair diretamente da própria página livraria.html caso aberta localmente
+            // Fonte oficial única: arquivo mestre do projeto (722 cartas).
+            // Evita tentativas sequenciais em caminhos inexistentes e parsing de HTML.
             try {
-                const res = await fetch('livraria.html', { cache: 'no-store' });
-                if (res.ok) {
-                    const html = await res.text();
-                    const imgMatch = html.match(/(['"`])([^'"`]+?)(?:\$\{[^}]+\}|001|1)\.(webp|png|jpg)/i);
-                    if (imgMatch && imgMatch[2]) {
-                        detectedImageBasePath = imgMatch[2];
-                    }
-                    const jsonArrayMatch = html.match(/const\s+(?:CARDS_DATA|ALL_CARDS|cardsDatabase|CARDS)\s*=\s*(\[[\s\S]*?\]);/);
-                    if (jsonArrayMatch && jsonArrayMatch[1]) {
-                        const parsed = Function('"use strict";return (' + jsonArrayMatch[1] + ')')();
-                        if (Array.isArray(parsed) && parsed.length > 0) {
-                            const mapped = mapLibraryList(parsed);
-                            if (mapped.length > 0) {
-                                cardCatalog = mapped;
-                                updateLibraryCounter();
-                                return;
-                            }
-                        }
-                    }
-                }
-            } catch (e) {}
-
-            updateLibraryCounter();
+                const response = await fetch('../basededados/cartamestre.json', { cache: 'force-cache' });
+                if (!response.ok) throw new Error('Não foi possível carregar cartamestre.json');
+                const data = await response.json();
+                const list = Array.isArray(data) ? data : [];
+                cardCatalog = mapLibraryList(list);
+                updateLibraryCounter();
+            } catch (error) {
+                console.error('[Configurações] Falha ao carregar catálogo mestre:', error);
+                cardCatalog = [...KNOWN_CARDS_CATALOG];
+                updateLibraryCounter();
+                showFeedback('error', 'Não foi possível carregar o catálogo mestre. A página continuará disponível com o catálogo básico.');
+            }
         }
 
         function mapLibraryList(list) {
             return list
                 .map((c, idx) => ({
-                    id: Number(c.id ?? c.cardId ?? c.code ?? c.number ?? (idx + 1)),
-                    name: String(c.name ?? c.nome ?? c.title ?? '').trim(),
-                    type: String(c.type ?? c.tipo ?? c.cardType ?? 'Carta').trim(),
-                    atk: c.atk ?? c.attack ?? null,
-                    def: c.def ?? c.defense ?? null,
+                    id: Number(c.id ?? c.Id ?? c.cardId ?? c.code ?? c.number ?? (idx + 1)),
+                    name: String(c.name ?? c.Name ?? c.nome ?? c.title ?? '').trim(),
+                    type: String(c.type ?? c.Type ?? c.tipo ?? c.cardType ?? 'Carta').trim(),
+                    atk: c.atk ?? c.attack ?? c.Attack ?? null,
+                    def: c.def ?? c.defense ?? c.Defense ?? null,
                     image: c.image || c.img || c.imageUrl || c.art || ''
                 }))
                 .filter(c => c.id > 0 && c.name);
