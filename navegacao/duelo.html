@@ -2927,6 +2927,25 @@
 
     el.slots.forEach((slot) => {
       const z = slot.dataset.zone;
+
+      // Equipamento selecionado: captura o clique no monstro antes dos
+      // controles internos (ATK/DEF) para que ele seja tratado como alvo.
+      slot.addEventListener("click", (event) => {
+        if (state.duelEnded || ui.animatingFm) return;
+        const pending = state.pendingPlacement;
+        if (!pending || pending.mode !== "EQUIP" || !z.startsWith("player-m-")) return;
+        const selectedCard = state.hand[pending.handIdx];
+        const targetUnit = state.field[z];
+        if (!selectedCard || readKind(selectedCard) !== "EQUIP" ||
+            !targetUnit?.card || readKind(targetUnit.card) !== "MONSTER") return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const placed = engine.placeCard(pending.handIdx, z, "EQUIP");
+        if (placed && !ui.animatingFm) renderAll();
+        else if (!placed) renderAll();
+      }, true);
+
       slot.addEventListener("click", () => {
         if (state.duelEnded || ui.animatingFm) return;
         const existing = state.field[z];
