@@ -1104,7 +1104,7 @@
                 <span class="cim-status-badge">${String(opts.statusLabel || 'ILIMITADA').toUpperCase()}</span>
                 ${priceStars !== null ? `<span class="cim-qty-badge">${priceStars} ★</span>` : ''}
                 ${qty ? `<span class="cim-qty-badge">Baú: x${qty}</span>` : ''}
-                <span class="cim-qty-badge">ID #${String(idNum).padStart(3, '0')}</span>
+                <span class="cim-qty-badge">ID ${String(idNum).padStart(3, '0')}</span>
             `;
 
             document.getElementById('cim-backdrop').classList.add('open');
@@ -1191,7 +1191,7 @@
             previewBox.dataset.cardId = foundCard.Id;
             previewBox.dataset.price = originalPrice;
 
-            document.getElementById('pwd-card-id').textContent = `#${String(foundCard.Id).padStart(3, '0')}`;
+            document.getElementById('pwd-card-id').textContent = `${String(foundCard.Id).padStart(3, '0')}`;
             document.getElementById('pwd-card-name').textContent = foundCard.Name;
             document.getElementById('pwd-card-meta').textContent =
                 `Password: ${codeFormatted} • ATK ${foundCard.Attack ?? 0} / DEF ${foundCard.Defense ?? 0}`;
@@ -1214,7 +1214,7 @@
             if (!spendStarChips(price)) return;
 
             addCardToPlayerChest(searchedPasswordCard.Id, 1);
-            showFeedback('success', `Você comprou #${String(searchedPasswordCard.Id).padStart(3, '0')} ${searchedPasswordCard.Name} por ${price} ★ e enviou para o Baú!`);
+            showFeedback('success', `Você comprou ${String(searchedPasswordCard.Id).padStart(3, '0')} ${searchedPasswordCard.Name} por ${price} ★ e enviou para o Baú!`);
         }
 
         // ===================================================================
@@ -1274,7 +1274,7 @@
                     <div data-card-id="${card.Id}"
                         class="flex items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-3 py-2">
                         <div class="min-w-0">
-                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1">#${String(card.Id).padStart(3, '0')}</span>
+                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1">${String(card.Id).padStart(3, '0')}</span>
                             <strong class="text-slate-100">${card.Name}</strong>
                             <span class="text-[10px] text-slate-500 ml-1.5">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</span>
                         </div>
@@ -1341,7 +1341,7 @@
                                 onerror="handleCardFallback(this, ${c.Id}, ${c.CardCode || 0})" class="w-full h-full object-contain">
                         </div>
                         <div class="min-w-0 flex-1">
-                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1.5">#${String(c.Id).padStart(3, '0')}</span>
+                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1.5">${String(c.Id).padStart(3, '0')}</span>
                             <strong class="text-slate-100 text-xs">${c.Name}</strong>
                             <p class="text-[10px] text-slate-400">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</p>
                         </div>
@@ -1382,9 +1382,9 @@
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between text-[10px] font-mono gap-1">
-                                    <span class="text-gold-400 font-bold">#${String(card.Id).padStart(3, '0')}</span>
+                                    <span class="text-gold-400 font-bold">${String(card.Id).padStart(3, '0')}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <span class="text-slate-500">OFERTA #${idx + 1}</span>
+                                        <span class="text-slate-500">OFERTA ${idx + 1}</span>
                                         <button type="button"
                                             onclick="event.stopPropagation(); openCardInfoModal(${card.Id}, { priceStars: ${deal.promoStars} });"
                                             title="Informações da carta"
@@ -1417,7 +1417,7 @@
             const card = getCardInfo(cardId);
             if (!spendStarChips(promoPrice)) return;
             addCardToPlayerChest(card.Id, 1);
-            showFeedback('success', `Oferta semanal resgatada: #${String(card.Id).padStart(3, '0')} ${card.Name} por ${promoPrice} ★!`);
+            showFeedback('success', `Oferta semanal resgatada: ${String(card.Id).padStart(3, '0')} ${card.Name} por ${promoPrice} ★!`);
         }
 
         // ===================================================================
