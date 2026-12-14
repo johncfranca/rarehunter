@@ -541,7 +541,8 @@
                 }
             } catch (e) {}
 
-            if (!recruitState.code) recruitState.code = defaultCode;
+            if (user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4') recruitState.code = 'RHT-JOHN10';
+            else if (!recruitState.code) recruitState.code = defaultCode;
 
             document.getElementById('referral-code-display').textContent = recruitState.code;
             document.getElementById('referral-link-input').value =
