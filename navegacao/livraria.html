@@ -1111,7 +1111,7 @@
             document.getElementById('cim-footer-badges').innerHTML = `
                 <span class="cim-status-badge">${statusLabel}</span>
                 ${qty ? `<span class="cim-qty-badge">x${qty}</span>` : ''}
-                <span class="cim-qty-badge">ID #${String(idNum).padStart(3, '0')}</span>
+                <span class="cim-qty-badge">ID ${String(idNum).padStart(3, '0')}</span>
                 ${card.CardCode ? `<span class="cim-qty-badge">CÓD ${card.CardCode}</span>` : ''}
             `;
 
@@ -1126,8 +1126,8 @@
                 fusionsContainer.innerHTML = fusions.map(f => {
                     const c1 = cardsMap.get(Number(f._card1));
                     const c2 = cardsMap.get(Number(f._card2));
-                    const name1 = c1 ? `#${String(c1.Id).padStart(3, '0')} ${c1.Name}` : `#${f._card1}`;
-                    const name2 = c2 ? `#${String(c2.Id).padStart(3, '0')} ${c2.Name}` : `#${f._card2}`;
+                    const name1 = c1 ? `${String(c1.Id).padStart(3, '0')} ${c1.Name}` : `${f._card1}`;
+                    const name2 = c2 ? `${String(c2.Id).padStart(3, '0')} ${c2.Name}` : `${f._card2}`;
                     return `
                         <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-lg px-3 py-1.5">
                             <button onclick="openCardModal(${f._card1})" class="text-slate-200 hover:text-gold-400 font-medium text-left transition">
@@ -1153,8 +1153,8 @@
                 materialsContainer.innerHTML = usages.slice(0, 60).map(u => {
                     const partner = cardsMap.get(Number(u.partnerId));
                     const result = cardsMap.get(Number(u.resultId));
-                    const pName = partner ? `#${String(partner.Id).padStart(3, '0')} ${partner.Name}` : `#${u.partnerId}`;
-                    const rName = result ? `#${String(result.Id).padStart(3, '0')} ${result.Name}` : `#${u.resultId}`;
+                    const pName = partner ? `${String(partner.Id).padStart(3, '0')} ${partner.Name}` : `${u.partnerId}`;
+                    const rName = result ? `${String(result.Id).padStart(3, '0')} ${result.Name}` : `${u.resultId}`;
                     return `
                         <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/70 border border-slate-800/70 rounded-lg px-3 py-1.5">
                             <span class="text-slate-400">+ <button onclick="openCardModal(${u.partnerId})" class="text-slate-200 hover:text-blue-400 transition">${pName}</button></span>
