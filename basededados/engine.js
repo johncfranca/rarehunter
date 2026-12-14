@@ -249,6 +249,7 @@
     enemyGy: [],
     playerGy: [],
     field: {},
+    activeTerrainId: null,
     selectedHand: null,
     pendingPlacement: null,
     fusionModeActive: false,
@@ -939,6 +940,32 @@
       return true;
     }
 
+    const cardIdForTerrain = toFiniteNumber(card.Id ?? card.id);
+    if (kind === "MAGIC" && FIELD_TERRAIN_RULES[cardIdForTerrain]) {
+      if (!targetZone.startsWith("player-st-")) {
+        setEvent("warn", "Ative a magia de campo selecionando um espaço da linha M/T.");
+        return false;
+      }
+      const mode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null) || "ACTIVATE";
+      if (mode !== "ACTIVATE") {
+        setEvent("warn", "A magia de campo precisa ser ativada, não setada.");
+        return false;
+      }
+      const previousTerrainId = state.activeTerrainId;
+      state.activeTerrainId = cardIdForTerrain;
+      state.hand.splice(handIdx, 1);
+      sendToGraveyard("player", card);
+      recalculateAllMonsterStats();
+      pushAnimFeedback({ kind: "field-terrain-change", terrainId: cardIdForTerrain, previousTerrainId, card });
+      finishFusionMode();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.selectedAttackerZone = null;
+      state.playedCardThisTurn = true;
+      setEvent("field-terrain-change", card.Name + " ativou o novo terreno. A magia foi enviada ao Cemitério.");
+      return true;
+    }
+
     if (state.field[targetZone]) {
       setEvent("warn", "Esse espaço já está ocupado.");
       return false;
@@ -1045,6 +1072,7 @@
   };
 
   function getActiveTerrainId() {
+    if (FIELD_TERRAIN_RULES[state.activeTerrainId]) return state.activeTerrainId;
     const entries = Object.entries(state.field || {}).filter(([zone]) => zone.startsWith("player-st-")).map(([, unit]) => unit);
     for (let i = entries.length - 1; i >= 0; i--) {
       const unit = entries[i];
@@ -1419,6 +1447,7 @@
   function initDuel() {
     refreshProfiles();
     state.field = {};
+    state.activeTerrainId = null;
     state.hand = [];
     state.playerGy = [];
     state.enemyGy = [];
