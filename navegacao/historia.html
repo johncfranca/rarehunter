@@ -971,7 +971,7 @@
         function getCardInfo(cardId) {
             return masterCardsMap.get(Number(cardId)) || {
                 Id: Number(cardId),
-                Name: `Carta #${cardId}`,
+                Name: `Carta ${cardId}`,
                 Attack: 0,
                 Defense: 0,
                 Stars: 25,
@@ -1323,7 +1323,7 @@
             keyImg.src = getCardImageUrl(keyCard);
 
             document.getElementById('chapter-key-card-name').textContent =
-                `#${String(keyCard.Id).padStart(3, '0')} ${keyCard.Name}`;
+                `${String(keyCard.Id).padStart(3, '0')} ${keyCard.Name}`;
             document.getElementById('chapter-key-card-stats').textContent =
                 `ATK ${keyCard.Attack ?? 0} / DEF ${keyCard.Defense ?? 0}`;
 
