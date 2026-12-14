@@ -898,7 +898,7 @@
 
             document.getElementById('profile-avatar-img').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
             document.getElementById('sidebar-mini-avatar').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
-            document.getElementById('card-frame-clan').textContent = profileState.clanTag ? `[${profileState.clanTag.toUpperCase()}]` : 'DUELISTA';
+            document.getElementById('card-frame-clan').textContent = 'DUELISTA';
             document.getElementById('card-frame-level').textContent = `#${profileState.level}`;
             document.getElementById('card-frame-level-diamond').textContent = profileState.level;
             document.getElementById('card-frame-rank').textContent = `#${profileState.globalRank}`;
