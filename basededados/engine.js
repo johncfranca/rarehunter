@@ -931,7 +931,9 @@
     if (kind === "TRAP") mode = "SET";
     if (kind === "MAGIC" && mode !== "ACTIVATE") mode = "SET";
 
-    const isFaceDown = isST && mode === "SET";
+    if (kind === "MONSTER" && !["ATK", "DEF", "SET"].includes(mode)) mode = "ATK";
+    const isFaceDown = (isST && mode === "SET") || (kind === "MONSTER" && mode === "SET");
+    if (kind === "MONSTER" && mode === "SET") mode = "DEF";
 
     state.field[targetZone] = {
       card: kind === "MONSTER" ? { ...card } : card,
@@ -985,8 +987,12 @@
     }
 
     unit.position = targetPos;
-    unit.faceDown = false;
-    setEvent("position", `${unit.card.Name} mudou para ${targetPos}.`);
+    // Monstros setados permanecem ocultos ao alternar a orientação no campo.
+    if (unit.faceDown) {
+      setEvent("position", "Posição do monstro setado alterada para " + targetPos + ", sem revelar a carta.");
+    } else {
+      setEvent("position", unit.card.Name + " mudou para " + targetPos + ".");
+    }
     return true;
   }
 

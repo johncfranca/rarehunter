@@ -2668,6 +2668,9 @@
         addBtn("🛡", "Invocar em DEF", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "DEF", () => {
           selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
         });
+        addBtn("⬇", "Setar em DEF (virado para baixo)", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
+          selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
+        });
       } else if (kind === "EQUIP") {
         addBtn("⚙", "Equipar em um monstro", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "EQUIP", () => {
           selectNormalSummonMode(idx, "EQUIP"); tocarSfx("click"); renderAll();
@@ -2694,13 +2697,8 @@
       addBtn("F", inFusion ? "Remover da fusão" : "Selecionar para fusão", inFusion, () => {
         toggleFusionOnClick(idx); tocarSfx("click"); renderAll();
       });
-      addBtn("🗑", "Descartar para o GY", false, () => {
-        const fList = getFusionIndices();
-        if (fList.length > 0) {
-          animateHandDiscards(fList);
-        } else {
-          discardSingleHandCard(idx);
-        }
+      addBtn("⬇", "Setar carta", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
+        selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
       });
       addBtn("i", "Informações", false, () => {
         tocarSfx("click"); openCardInfo(card);
