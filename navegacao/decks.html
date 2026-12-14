@@ -1074,6 +1074,109 @@
             renderAll();
         }
 
+
+        function showDeckTab(tab) {
+            const decksTab = document.getElementById('tab-decks');
+            const inventoryTab = document.getElementById('tab-inventory');
+            const gallery = document.getElementById('decks-gallery-view');
+            const editor = document.getElementById('deck-editor-view');
+            const inventory = document.getElementById('inventory-view');
+            const isInventory = tab === 'inventory';
+            inventory.classList.toggle('hidden', !isInventory);
+            if (isInventory) { gallery.classList.add('hidden'); editor.classList.add('hidden'); }
+            else if (gallery.classList.contains('hidden') && editor.classList.contains('hidden')) gallery.classList.remove('hidden');
+            decksTab.className = 'deck-tab-button rounded-xl px-4 py-3 text-sm font-bold border ' + (!isInventory ? 'border-gold-500/45 bg-gold-500/15 text-gold-300' : 'border-slate-700 bg-obsidian-950 text-slate-300');
+            inventoryTab.className = 'deck-tab-button rounded-xl px-4 py-3 text-sm font-bold border ' + (isInventory ? 'border-gold-500/45 bg-gold-500/15 text-gold-300' : 'border-slate-700 bg-obsidian-950 text-slate-300');
+        }
+        function openDeckEditor(deckId) {
+            if (deckId) accountData.selectedDeckId = deckId;
+            persistAccountData();
+            showDeckTab('decks');
+            document.getElementById('decks-gallery-view').classList.add('hidden');
+            document.getElementById('deck-editor-view').classList.remove('hidden');
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function openDeckEditorByIndex(index) {
+            const deck = accountData.decks[Number(index)];
+            if (deck) openDeckEditor(deck.id);
+        }
+        function backToDeckGallery() {
+            document.getElementById('deck-editor-view').classList.add('hidden');
+            document.getElementById('decks-gallery-view').classList.remove('hidden');
+            showDeckTab('decks');
+            renderDeckGallery();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function getDeckSignatureCard(deck) {
+            if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) return null;
+            const signatureId = Number(deck.signatureCardId || 0);
+            const chosenId = signatureId && deck.cards.some(id => Number(id) === signatureId) ? signatureId : Number(deck.cards[0]);
+            return masterCardsMap.get(chosenId) || null;
+        }
+        function renderDeckGallery() {
+            const grid = document.getElementById('decks-gallery-grid');
+            if (!grid) return;
+            const decks = Array.isArray(accountData.decks) ? accountData.decks : [];
+            document.getElementById('deck-gallery-count').textContent = decks.length + (decks.length === 1 ? ' deck na sua coleção' : ' decks na sua coleção');
+            if (!decks.length) {
+                grid.innerHTML = '<p class="col-span-2 text-center text-sm text-slate-500 py-12">Você ainda não criou nenhum deck.</p>';
+                return;
+            }
+            grid.innerHTML = decks.map((deck, index) => {
+                const card = getDeckSignatureCard(deck);
+                const active = deck.id === accountData.activeDeckId;
+                const image = card ? getPrimaryCardImage(card) : '';
+                const fallback = card ? escapeDeckText(card.Name || 'Carta') : 'Escolha uma carta assinatura';
+                const cover = image
+                    ? '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950"><img src="' + image + '" alt="' + fallback + '" loading="lazy" class="absolute inset-0 w-full h-full object-contain"><div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center pointer-events-none"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">' + fallback + '</span></div>' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>'
+                    : '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">Escolha uma carta assinatura</span>' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>';
+                return '<button type="button" onclick="openDeckEditorByIndex(' + index + ')" class="deck-gallery-card group text-left rounded-2xl border ' + (active ? 'border-emerald-400/60 bg-emerald-950/20' : 'border-slate-700/80 bg-obsidian-900/80') + ' p-2.5 sm:p-3 transition hover:border-gold-400/70 hover:-translate-y-0.5">' +
+                    cover + '<div class="pt-2 text-center"><p class="text-xs sm:text-sm font-bold text-slate-100 truncate">' + escapeDeckText(deck.name || 'Deck sem nome') + '</p><p class="text-[10px] text-slate-500 mt-1">' + (deck.cards || []).length + ' cartas</p></div></button>';
+            }).join('');
+            grid.querySelectorAll('img').forEach(img => {
+                img.addEventListener('error', () => { img.style.display = 'none'; }, { once: true });
+            });
+        }
+        function escapeDeckText(value) {
+            return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function renderSignatureCardPicker(deck) {
+            const card = getDeckSignatureCard(deck);
+            const preview = document.getElementById('signature-card-preview');
+            const label = document.getElementById('signature-card-name');
+            if (!preview || !label) return;
+            if (!card) { preview.removeAttribute('src'); label.textContent = 'Adicione cartas ao deck para escolher uma assinatura.'; }
+            else { preview.src = getPrimaryCardImage(card); preview.onerror = function(){ this.onerror=null; this.style.opacity='.25'; }; label.textContent = card.Name + ' — ID ' + card.Id; }
+        }
+        function searchSignatureCards() {
+            const deck = getSelectedDeck();
+            const input = document.getElementById('signature-card-search');
+            const results = document.getElementById('signature-card-results');
+            const query = input.value.trim().toLocaleLowerCase('pt-BR').replace(/^#/, '');
+            if (!query) { results.classList.add('hidden'); results.innerHTML=''; return; }
+            const matches = [...new Set(deck.cards.map(Number))].map(id => masterCardsMap.get(id)).filter(card => card && (String(card.Name || '').toLocaleLowerCase('pt-BR').includes(query) || String(card.Id).includes(query))).slice(0, 20);
+            results.innerHTML = matches.length ? matches.map(card => '<button type="button" onclick="selectSignatureCard(' + card.Id + ')" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-xs text-slate-200 hover:bg-obsidian-700 border-b border-slate-800 last:border-0"><span class="truncate">' + escapeDeckText(card.Name) + '</span><span class="shrink-0 text-gold-300 font-mono">' + card.Id + '</span></button>').join('') : '<p class="px-3 py-3 text-xs text-slate-500">Nenhuma carta deste deck corresponde à pesquisa.</p>';
+            results.classList.remove('hidden');
+        }
+        function selectSignatureCard(cardId) {
+            const deck = getSelectedDeck();
+            const id = Number(cardId);
+            if (!deck.cards.some(value => Number(value) === id) || !masterCardsMap.has(id)) { showFeedback('error', 'A Carta Assinatura precisa estar neste deck.'); return; }
+            deck.signatureCardId = id;
+            persistAccountData();
+            document.getElementById('signature-card-search').value = '';
+            document.getElementById('signature-card-results').classList.add('hidden');
+            renderAll();
+            showFeedback('success', 'Carta Assinatura atualizada. Ela será a capa deste deck.');
+        }
+        function clearSignatureCard() {
+            const deck = getSelectedDeck();
+            deck.signatureCardId = null;
+            persistAccountData();
+            renderAll();
+        }
+
         function createNewDeck() {
             const nextNum = accountData.decks.length + 1;
             const newId = 'deck_' + Date.now();
@@ -1099,7 +1202,7 @@
             }
             deck.name = newName;
             persistAccountData();
-            renderDeckControls();
+            renderAll();
             showFeedback('success', `Deck renomeado para "${newName}".`);
         }
 
@@ -1225,6 +1328,7 @@
             const idx = deck.cards.lastIndexOf(cardId);
             if (idx !== -1) {
                 deck.cards.splice(idx, 1);
+                if (Number(deck.signatureCardId) === Number(cardId) && !deck.cards.some(id => Number(id) === Number(cardId))) deck.signatureCardId = deck.cards[0] || null;
                 persistAccountData();
                 renderAll();
             }
@@ -1281,6 +1385,7 @@
             activateBtn.title = deck.cards.length === 40 
                 ? 'Definir este deck como ativo para duelar' 
                 : 'Complete 40 cartas para ativar este deck';
+            renderSignatureCardPicker(deck);
         }
 
         function renderAll() {
@@ -1402,6 +1507,7 @@
                     `;
                 }).join('');
             }
+            renderDeckGallery();
         }
 
         function showFeedback(type, message) {
