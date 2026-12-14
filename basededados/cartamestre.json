@@ -137990,7 +137990,7 @@
     "CardCode": "",
     "Fusions": [],
     "Ritual": null,
-    "Attribute": 6
+    "Attribute": 8
   },
   {
     "Name": "Obelisk the Tormentor",
@@ -138006,7 +138006,7 @@
     "CardCode": "",
     "Fusions": [],
     "Ritual": null,
-    "Attribute": 6
+    "Attribute": 8
   },
   {
     "Name": "The Winged Dragon of Ra",
@@ -138022,6 +138022,6 @@
     "CardCode": "",
     "Fusions": [],
     "Ritual": null,
-    "Attribute": 6
+    "Attribute": 8
   }
 ]
