@@ -295,7 +295,7 @@
                             Online
                         </span>
                         <span class="text-slate-600">•</span>
-                        <span id="header-account-id" class="font-mono text-slate-400">ID: #5744</span>
+                        <span id="header-account-id" class="font-mono text-slate-400">ID: 5744</span>
                     </div>
                 </div>
             </div>
@@ -376,7 +376,7 @@
 
                                 <div class="text-center leading-tight">
                                     <span class="block text-[8px] uppercase text-slate-400">RANK</span>
-                                    <strong id="card-frame-rank" class="text-xs font-bold text-gold-300">#328</strong>
+                                    <strong id="card-frame-rank" class="text-xs font-bold text-gold-300">328</strong>
                                 </div>
                             </div>
                         </div>
@@ -398,7 +398,7 @@
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                                    <span>ID da Conta: <strong id="profile-account-id" class="font-mono text-slate-200">#5744</strong></span>
+                                    <span>ID da Conta: <strong id="profile-account-id" class="font-mono text-slate-200">5744</strong></span>
                                     <span class="text-slate-600">•</span>
                                     
                                     <span class="text-slate-600">•</span>
@@ -831,7 +831,7 @@
                 imgEl.src = paths[step];
             } else {
                 imgEl.onerror = null;
-                const info = KNOWN_CARDS[cardId] || { name: `Carta #${padded}` };
+                const info = KNOWN_CARDS[cardId] || { name: `Carta ${padded}` };
                 imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
                     <svg xmlns="http://www.w3.org/2000/svg" width="120" height="168" viewBox="0 0 120 168">
                         <defs>
@@ -842,7 +842,7 @@
                         </defs>
                         <rect width="120" height="168" rx="8" fill="url(#cbg)" stroke="#d4af37" stroke-width="2"/>
                         <rect x="10" y="28" width="100" height="84" rx="4" fill="#131929" stroke="#d4af37" stroke-opacity="0.45"/>
-                        <text x="60" y="19" fill="#f5d061" font-family="sans-serif" font-size="9" font-weight="bold" text-anchor="middle">#${padded}</text>
+                        <text x="60" y="19" fill="#f5d061" font-family="sans-serif" font-size="9" font-weight="bold" text-anchor="middle">${padded}</text>
                         <text x="60" y="74" fill="#f5d061" font-family="serif" font-size="13" font-weight="bold" text-anchor="middle">YGO CARD</text>
                         <text x="60" y="134" fill="#e2e8f0" font-family="sans-serif" font-size="8.5" font-weight="bold" text-anchor="middle">${info.name.slice(0, 18)}</text>
                     </svg>
@@ -856,14 +856,14 @@
             document.getElementById('breadcrumb-player').textContent = `Perfil de ${fullName}`;
             document.getElementById('sidebar-connected-name').textContent = fullName;
             document.getElementById('sidebar-clan-label').textContent = 'Duelista';
-            document.getElementById('header-account-id').textContent = `ID: #${profileState.accountId}`;
+            document.getElementById('header-account-id').textContent = `ID: ${profileState.accountId}`;
 
             document.getElementById('profile-avatar-img').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
             document.getElementById('sidebar-mini-avatar').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
             document.getElementById('card-frame-clan').textContent = 'DUELISTA';
-            document.getElementById('card-frame-level').textContent = `#${profileState.level}`;
+            document.getElementById('card-frame-level').textContent = `${profileState.level}`;
             document.getElementById('card-frame-level-diamond').textContent = profileState.level;
-            document.getElementById('card-frame-rank').textContent = `#${profileState.globalRank}`;
+            document.getElementById('card-frame-rank').textContent = `${profileState.globalRank}`;
 
             document.getElementById('profile-display-name').textContent = fullName;
             document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
