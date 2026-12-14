@@ -303,7 +303,7 @@
     <!-- ===================================================================== -->
     <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
     <!-- ===================================================================== -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
 
         <!-- Logo Compacto -->
         <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
@@ -336,7 +336,7 @@
         </div>
 
         <!-- Lista de Navegação -->
-        <nav class="flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+        <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
             <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
                 <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
                 <span>Home</span>
@@ -416,7 +416,7 @@
         </nav>
 
         <!-- Rodapé da Sidebar -->
-        <div class="p-3 border-t border-slate-800/80">
+        <div class="p-3 shrink-0 border-t border-slate-800/80 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span>Sair da Conta</span>
