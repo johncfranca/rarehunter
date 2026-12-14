@@ -41,8 +41,9 @@
     3: "ÁGUA",
     4: "FOGO",
     5: "VENTO",
-    6: "DIVINO",
-    7: "MAGIA/ARMADILHA"
+    6: "MAGIA/EQUIPAMENTO/RITUAL",
+    7: "ARMADILHA",
+    8: "DIVINO"
   };
 
   let cardsCache = null;
