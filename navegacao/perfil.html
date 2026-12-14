@@ -766,7 +766,6 @@
             collectionTotal: 722,
             avatarUrl: DEFAULT_AVATAR_SVG,
             bio: '',
-            activeDeckName: 'Nenhum deck ativo',
             favoriteCardIds: [],
             featuredAchievements: [],
             medals: [],
@@ -776,7 +775,10 @@
         const ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
         let ownedFavoriteCards = [];
         let favoriteCardsReady = false;
+        let selectedFavoriteIds = [0,0,0];
         let selectedAvatarData = '';
+        let editModalScrollY = 0;
+        let editModalBodyStyles = null;
         const KNOWN_CARDS = {
             1: { id: 1, name: 'Blue-Eyes White Dragon', atk: 3000, def: 2500 },
             25: { id: 25, name: 'Summoned Skull', atk: 2500, def: 1200 },
@@ -796,7 +798,8 @@
             profileState = { ...DEFAULT_PROFILE, displayName: user.displayName || user.username || 'Duelista',
                 accountId: String(user.id || '').slice(0, 8), level: Number(user.level || 1),
                 totalScore: Number(user.score || 0), stars: Number(user.starChips || 0),
-                avatarUrl: user.avatarUrl || DEFAULT_AVATAR_SVG };
+                avatarUrl: user.avatarUrl || DEFAULT_AVATAR_SVG,
+                nicknameChangedAt: user.nicknameChangedAt || null };
             try {
                 const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
                 if (saved) {
@@ -812,6 +815,8 @@
                     if (sess.starChips !== undefined) profileState.stars = Number(sess.starChips);
                 }
             } catch (e) {}
+            if (user.displayName) profileState.displayName = user.displayName;
+            if (user.nicknameChangedAt !== undefined) profileState.nicknameChangedAt = user.nicknameChangedAt;
             const earnedTitles = Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [];
             if (profileState.titleBadge !== 'Duelista' && !earnedTitles.includes(profileState.titleBadge)) profileState.titleBadge = 'Duelista';
             delete profileState.clanTag;
@@ -906,7 +911,6 @@
             document.getElementById('card-stat-stars').textContent = Number(profileState.stars).toLocaleString('pt-BR');
 
             document.getElementById('profile-bio-text').textContent = profileState.bio;
-            document.getElementById('active-deck-name').textContent = profileState.activeDeckName;
 
             const sigId = profileState.favoriteCardIds[0] || 0;
             const sigCard = KNOWN_CARDS[sigId];
@@ -1014,18 +1018,37 @@
 
         function openEditProfileModal() {
             document.getElementById('edit-display-name').value = profileState.displayName || '';
+            document.getElementById('nickname-change-panel').classList.add('hidden');
+            document.getElementById('nickname-new-value').value = '';
+            updateNicknameEditorState();
             populateEventTitleOptions();
             selectedAvatarData = '';
             document.getElementById('edit-avatar-preview').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
             document.getElementById('edit-avatar-file').value = '';
-            document.getElementById('edit-deck-name').value = profileState.activeDeckName || '';
             loadOwnedFavoriteCards();
             document.getElementById('edit-bio-input').value = profileState.bio || '';
+            lockEditModalBackground();
             document.getElementById('edit-profile-modal').classList.remove('hidden');
         }
 
+        function lockEditModalBackground() {
+            if (editModalBodyStyles) return;
+            editModalScrollY = window.scrollY || window.pageYOffset || 0;
+            const body = document.body;
+            editModalBodyStyles = { position: body.style.position, top: body.style.top, left: body.style.left, right: body.style.right, width: body.style.width, overflow: body.style.overflow, htmlOverflow: document.documentElement.style.overflow };
+            body.style.position = 'fixed'; body.style.top = '-' + editModalScrollY + 'px'; body.style.left = '0'; body.style.right = '0'; body.style.width = '100%'; body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        }
+        function unlockEditModalBackground() {
+            if (!editModalBodyStyles) return;
+            const body = document.body;
+            body.style.position = editModalBodyStyles.position; body.style.top = editModalBodyStyles.top; body.style.left = editModalBodyStyles.left; body.style.right = editModalBodyStyles.right; body.style.width = editModalBodyStyles.width; body.style.overflow = editModalBodyStyles.overflow;
+            document.documentElement.style.overflow = editModalBodyStyles.htmlOverflow;
+            editModalBodyStyles = null; window.scrollTo(0, editModalScrollY);
+        }
         function closeEditProfileModal() {
             document.getElementById('edit-profile-modal').classList.add('hidden');
+            unlockEditModalBackground();
         }
 
         function handleAvatarFileUpload(event) {
@@ -1066,9 +1089,11 @@
         }
 
         async function loadOwnedFavoriteCards() {
-            const selects = [1,2,3].map(n => document.getElementById('edit-fav-card-' + n));
+            const searchInputs = [1,2,3].map(n => document.getElementById('favorite-search-' + n));
+            const resultLists = [1,2,3].map(n => document.getElementById('favorite-results-' + n));
             const help = document.getElementById('favorite-card-help');
             const saved = profileState.favoriteCardIds || [];
+            selectedFavoriteIds = [0,1,2].map(i => Number(saved[i] || 0));
             favoriteCardsReady = false;
             try {
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
@@ -1081,37 +1106,88 @@
                 if (!response.ok) throw new Error('Catálogo indisponível');
                 const master = await response.json();
                 ownedFavoriteCards = master.filter(card => owned.has(Number(card.Id))).map(card => ({id:Number(card.Id),name:String(card.Name || ('Carta #' + card.Id))})).sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
-                selects.forEach((select,index) => {
-                    select.innerHTML = '<option value="">Nenhuma carta</option>' + ownedFavoriteCards.map(card => '<option value="' + card.id + '">' + card.name.replace(/</g,'&lt;') + ' (#' + card.id + ')</option>').join('');
-                    select.value = saved[index] && owned.has(Number(saved[index])) ? String(saved[index]) : '';
+                searchInputs.forEach((input,index) => {
+                    const selected = ownedFavoriteCards.find(card => card.id === selectedFavoriteIds[index]);
+                    if (!selected) selectedFavoriteIds[index] = 0;
+                    input.value = selected ? selected.name + ' (#' + selected.id + ')' : '';
+                    resultLists[index].classList.add('hidden'); resultLists[index].innerHTML = '';
                 });
                 favoriteCardsReady = true;
                 help.textContent = ownedFavoriteCards.length + ' cartas disponíveis na sua coleção.';
             } catch (error) {
                 favoriteCardsReady = false;
                 console.error('[Rare Hunter] Erro ao carregar cartas favoritas:', error);
-                selects.forEach(select => select.innerHTML = '<option value="">Coleção indisponível</option>');
+                searchInputs.forEach((input,index) => { input.value = ''; resultLists[index].classList.add('hidden'); });
                 help.textContent = 'Não foi possível carregar sua coleção. Tente novamente.';
             }
         }
 
+        function escapeFavoriteText(value) { return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+        function searchFavoriteCards(index) {
+            const input = document.getElementById('favorite-search-' + (index + 1));
+            const results = document.getElementById('favorite-results-' + (index + 1));
+            const query = input.value.trim().toLocaleLowerCase('pt-BR').replace(/^#/, '');
+            selectedFavoriteIds[index] = 0;
+            if (!query) { results.classList.add('hidden'); results.innerHTML = ''; return; }
+            const matches = ownedFavoriteCards.filter(card => card.name.toLocaleLowerCase('pt-BR').includes(query) || String(card.id).includes(query)).slice(0, 30);
+            results.innerHTML = matches.length ? matches.map(card => '<button type="button" onclick="selectFavoriteCard(' + index + ',' + card.id + ')" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-xs text-slate-200 hover:bg-obsidian-700 border-b border-slate-800 last:border-0"><span class="truncate">' + escapeFavoriteText(card.name) + '</span><span class="shrink-0 text-gold-300 font-mono">#' + card.id + '</span></button>').join('') : '<p class="px-3 py-3 text-xs text-slate-500">Nenhuma carta encontrada na sua coleção.</p>';
+            results.classList.remove('hidden');
+        }
+        function selectFavoriteCard(index, cardId) {
+            const card = ownedFavoriteCards.find(item => item.id === Number(cardId)); if (!card) return;
+            selectedFavoriteIds[index] = card.id;
+            document.getElementById('favorite-search-' + (index + 1)).value = card.name + ' (#' + card.id + ')';
+            document.getElementById('favorite-results-' + (index + 1)).classList.add('hidden');
+        }
+        function clearFavoriteCard(index) {
+            selectedFavoriteIds[index] = 0; document.getElementById('favorite-search-' + (index + 1)).value = '';
+            const results = document.getElementById('favorite-results-' + (index + 1)); results.classList.add('hidden'); results.innerHTML = '';
+        }
+        function updateNicknameEditorState() {
+            const button = document.getElementById('nickname-change-open'); const info = document.getElementById('nickname-cooldown-info'); if (!button || !info) return;
+            const changedAt = profileState.nicknameChangedAt ? new Date(profileState.nicknameChangedAt).getTime() : 0;
+            const nextAllowed = changedAt ? changedAt + 30 * 24 * 60 * 60 * 1000 : 0;
+            if (nextAllowed > Date.now()) { button.disabled = true; button.classList.add('opacity-50','cursor-not-allowed'); info.textContent = 'Você poderá alterar novamente em ' + new Date(nextAllowed).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '.'; }
+            else { button.disabled = false; button.classList.remove('opacity-50','cursor-not-allowed'); info.textContent = 'Custa 1.000 Star Chips. Depois da alteração, haverá um bloqueio de 30 dias.'; }
+        }
+        function showNicknameEditor() { updateNicknameEditorState(); if (document.getElementById('nickname-change-open').disabled) return; document.getElementById('nickname-change-panel').classList.remove('hidden'); document.getElementById('nickname-new-value').focus(); }
+        async function confirmNicknameChange() {
+            const input = document.getElementById('nickname-new-value'); const newName = input.value.trim();
+            if (newName.length < 3 || newName.length > 24) { alert('O Nickname precisa ter entre 3 e 24 caracteres.'); return; }
+            if (newName.toLocaleLowerCase('pt-BR') === String(profileState.displayName || '').toLocaleLowerCase('pt-BR')) { alert('Digite um Nickname diferente do atual.'); return; }
+            if (!window.RH_SUPABASE || !window.RH_CURRENT_USER || !window.RH_CURRENT_USER.id) { alert('Não foi possível validar sua conta. Atualize a página e tente novamente.'); return; }
+            const button = document.getElementById('nickname-change-confirm'); button.disabled = true; button.textContent = 'Processando...';
+            try {
+                const response = await window.RH_SUPABASE.rpc('change_player_nickname', { p_new_display_name: newName }); if (response.error) throw response.error;
+                const result = Array.isArray(response.data) ? response.data[0] : response.data;
+                if (!result || result.status !== 'success') {
+                    if (result && result.status === 'cooldown' && result.next_allowed_at) alert('Você só poderá alterar o Nickname novamente em ' + new Date(result.next_allowed_at).toLocaleString('pt-BR') + '.');
+                    else if (result && result.status === 'insufficient_stars') alert('Você precisa de 1.000 Star Chips. Saldo atual: ' + Number(result.star_chips || 0).toLocaleString('pt-BR') + ' ★.');
+                    else alert((result && result.message) || 'Não foi possível alterar o Nickname.'); return;
+                }
+                profileState.displayName = result.display_name; profileState.stars = Number(result.star_chips); profileState.nicknameChangedAt = result.nickname_changed_at; saveProfileState();
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY); const session = raw ? JSON.parse(raw) : {};
+                session.displayName = result.display_name; session.starChips = Number(result.star_chips); sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session)); localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                window.RH_CURRENT_USER.displayName = result.display_name; window.RH_CURRENT_USER.starChips = Number(result.star_chips);
+                renderProfile(); document.getElementById('edit-display-name').value = result.display_name; document.getElementById('nickname-change-panel').classList.add('hidden'); input.value = ''; updateNicknameEditorState();
+                const barName = document.querySelector('#rh-global-player-bar .rh-gpb-identity strong'); if (barName) barName.textContent = result.display_name;
+                alert('Nickname alterado! Foram descontadas 1.000 Star Chips. A próxima alteração estará disponível em 30 dias.');
+            } catch (error) { console.error('[Rare Hunter] Erro ao alterar Nickname:', error); alert('Falha ao alterar Nickname. Nenhuma alteração foi confirmada. Tente novamente.'); }
+            finally { button.disabled = false; button.textContent = 'Confirmar alteração por 1.000 ★'; }
+        }
         function saveProfileEdits() {
             if (!favoriteCardsReady) {
                 alert('Aguarde o carregamento da sua coleção antes de salvar.');
                 return;
             }
-            const name = document.getElementById('edit-display-name').value.trim() || 'Duelista';
             const badge = document.getElementById('edit-title-badge').value || 'Duelista';
-            const deckName = document.getElementById('edit-deck-name').value.trim() || 'Nenhum deck ativo';
-            const selected = [1,2,3].map(n => Number(document.getElementById('edit-fav-card-' + n).value || 0));
+            const selected = selectedFavoriteIds.map(Number);
             const owned = new Set(ownedFavoriteCards.map(card => card.id));
             const favoriteIds = selected.filter((id,index,arr) => id && owned.has(id) && arr.indexOf(id) === index);
             const bio = document.getElementById('edit-bio-input').value.trim();
 
-            profileState.displayName = name;
             profileState.titleBadge = badge;
             if (selectedAvatarData) profileState.avatarUrl = selectedAvatarData;
-            profileState.activeDeckName = deckName;
             profileState.favoriteCardIds = favoriteIds;
             profileState.bio = bio;
             delete profileState.clanTag;
