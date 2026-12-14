@@ -1044,7 +1044,7 @@
                 if (!refreshed.error && refreshed.data?.user) data = { data: { user: refreshed.data.user } };
 
                 const authUser = data.data?.user || data.user;
-                const isAdmin = authUser?.app_metadata?.role === 'admin';
+                const isAdmin = authUser?.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' && authUser?.app_metadata?.role === 'admin';
                 if (!isAdmin) throw new Error('Acesso restrito');
 
                 const saved = findSavedSession() || {};
@@ -1448,8 +1448,7 @@
             if (!select || !window.RH_SUPABASE) return;
             select.innerHTML = '<option value="">Carregando contas...</option>';
             const { data: sessionData } = await window.RH_SUPABASE.auth.getSession();
-            const token = sessionData?.session?.access_token;
-            if (!token) throw new Error('Sessão administrativa expirada.');
+            if (!sessionData?.session?.access_token) throw new Error('Sessão administrativa expirada.');
             const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', {
                 body: { action: 'list_players' }
             });
