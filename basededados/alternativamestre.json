@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "arquivo": "alternativamestre",
+    "versao": 1,
+    "finalidade": "Cadastro central de artes alternativas das cartas do Rare Hunter TCG.",
+    "observacao": "Uma arte alternativa mantém o mesmo cardId da carta original. Não cria uma nova carta nem altera atributos, efeitos, fusões ou regras."
+  },
+  "regras": {
+    "identidadeDaCarta": "cardId referencia o mesmo registro de basededados/cartamestre.json.",
+    "identificadorDaArte": "varianteId deve ser único dentro deste arquivo.",
+    "imagem": "caminho relativo ao projeto, preferencialmente dentro de imagens/cartas/alternativas/.",
+    "exclusividade": "desbloqueio descreve como a arte pode ser obtida; a validação de posse será implementada na camada de coleção/conta.",
+    "padrao": "A arte original continua sendo a padrão. A alternativa só será usada quando selecionada e disponível para o jogador."
+  },
+  "alternativas": []
+}
