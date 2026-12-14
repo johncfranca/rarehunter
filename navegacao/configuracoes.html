@@ -1377,39 +1377,20 @@
         function renderAccountsList() {
             const badge = document.getElementById('accounts-count-badge');
             const container = document.getElementById('accounts-list-container');
-            if (badge) badge.textContent = accountsState.length;
+            if (badge) badge.textContent = '1';
             if (!container) return;
-
-            container.innerHTML = accountsState.map(acc => {
-                const isAdm = acc.role === 'admin';
-                const isCurrent = (currentUser.username || '').toLowerCase() === acc.username.toLowerCase();
-                return `
-                    <div class="bg-obsidian-950/90 border ${isAdm ? 'border-gold-500/35' : 'border-slate-800'} rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg flex items-center justify-center ${
-                                isAdm ? 'bg-gold-500/15 text-gold-400 border border-gold-500/40' : 'bg-obsidian-900 text-slate-400 border border-slate-800'
-                            }">
-                                <i class="fa-solid ${isAdm ? 'fa-crown text-xs' : 'fa-user text-xs'}"></i>
-                            </span>
-                            <div>
-                                <strong class="text-xs sm:text-sm text-slate-100">${acc.username}</strong>
-                                ${isCurrent ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-blue-950 border border-blue-500/35 text-[9px] font-bold text-blue-300">SESSÃO ATUAL</span>' : ''}
-                                <span class="block text-[10px] uppercase tracking-wider ${isAdm ? 'text-gold-300 font-bold' : 'text-slate-400'}">
-                                    ${isAdm ? 'Administrador • Símbolo Ativo' : 'Jogador Comum'}
-                                </span>
-                            </div>
-                        </div>
-                        <button onclick="quickToggleRole('${acc.username.replace(/'/g, "\'")}')"
-                            class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase transition ${
-                                isAdm
-                                    ? 'bg-obsidian-900 hover:bg-red-950/70 border border-slate-700 hover:border-red-500/40 text-slate-300 hover:text-red-300'
-                                    : 'btn-gold text-obsidian-950'
-                            }">
-                            ${isAdm ? 'Tornar Jogador' : 'Tornar Admin'}
-                        </button>
+            const activeName = String(currentUser.username || 'John').trim() || 'John';
+            container.innerHTML = `
+                <div class="bg-obsidian-950/90 border border-gold-500/35 rounded-xl px-4 py-3 flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-lg flex items-center justify-center bg-gold-500/15 text-gold-400 border border-gold-500/40">
+                        <i class="fa-solid fa-crown"></i>
+                    </span>
+                    <div>
+                        <strong class="text-sm text-slate-100">${activeName}</strong>
+                        <span class="ml-2 px-1.5 py-0.5 rounded bg-blue-950 border border-blue-500/35 text-[9px] font-bold text-blue-300">SESSÃO ATUAL</span>
+                        <span class="block text-[10px] uppercase tracking-wider text-gold-300 font-bold">Administrador principal • Acesso validado pelo servidor</span>
                     </div>
-                `;
-            }).join('');
+                </div>`;
         }
 
         async function loadAdminTestPlayers() {
