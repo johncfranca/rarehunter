@@ -519,35 +519,14 @@
                 <section id="panel-ACCOUNTS" class="hidden relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
                     <div class="border-b border-slate-800/80 pb-3.5">
                         <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/35 text-[10px] font-bold uppercase tracking-wider text-gold-300">
-                            Controle de Permissões
+                            Administrador principal
                         </span>
                         <h3 class="font-display font-bold text-base text-slate-100 mt-1.5">
-                            Transformar Conta em Admin ou Rebaixar para Jogador
+                            Conta administrativa do Rare Hunter
                         </h3>
                         <p class="text-xs text-slate-400 mt-0.5">
-                            Promova qualquer conta pelo nick/usuário para <strong class="text-gold-300">ADMIN</strong> (libera o símbolo de Administrador e o acesso às configurações). Se promover a conta ativa, a sessão é atualizada na hora.
+                            Somente a conta principal autenticada de John possui acesso administrativo. Contas antigas salvas neste navegador não são mais exibidas nem recebem permissões por apelido.
                         </p>
-                    </div>
-
-                    <div class="bg-obsidian-950/90 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
-                        <div class="md:col-span-6">
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nick / Usuário da Conta</label>
-                            <input id="acc-username-input" type="text" placeholder="Ex: admin ou KaibaDuel"
-                                class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
-                        </div>
-                        <div class="md:col-span-3">
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cargo / Permissão</label>
-                            <select id="acc-role-select"
-                                class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
-                                <option value="admin">Administrador (Acesso Total)</option>
-                                <option value="user">Jogador Comum</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-3 flex items-end">
-                            <button onclick="saveAccountRole()" class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
-                                <i class="fa-solid fa-crown mr-1"></i> Aplicar Cargo
-                            </button>
-                        </div>
                     </div>
 
                     <div id="accounts-list-container" class="space-y-2">
@@ -1326,20 +1305,10 @@
 
         function loadAccountsState() {
             ensureAdminSession();
-            try {
-                const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-                accountsState = raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                accountsState = [];
-            }
-            const activeName = currentUser.username || 'admin';
-            const exists = accountsState.some(a => a.username.toLowerCase() === activeName.toLowerCase());
-            if (!exists) {
-                accountsState.unshift({
-                    username: activeName,
-                    role: 'admin'
-                });
-            }
+            // O painel desta instalação possui um único administrador autorizado:
+            // a conta autenticada de John. Não reutiliza apelidos antigos do localStorage.
+            const activeName = String(currentUser.username || 'John').trim() || 'John';
+            accountsState = [{ username: activeName, role: 'admin' }];
             saveAccountsState();
         }
 
