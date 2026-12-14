@@ -39,18 +39,21 @@
     18: "Plant",
     19: "Spellcaster",
     20: "Magic",
-    21: "Trap"
+    21: "Trap",
+    22: "Ritual",
+    23: "Equip",
+    24: "Besta Divina"
   };
 
   const NUMERIC_ATTRIBUTE_MAP = {
-    0: "None",
-    1: "Earth",
-    2: "Wind",
+    0: "Light",
+    1: "Dark",
+    2: "Earth",
     3: "Water",
     4: "Fire",
-    5: "Light",
-    6: "Dark",
-    7: "Trap"
+    5: "Wind",
+    6: "Divine",
+    7: "Magic/Trap"
   };
 
   const MAGIC_TYPE_IDS = new Set([20]);
