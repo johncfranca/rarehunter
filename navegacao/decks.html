@@ -975,14 +975,43 @@
         async function fetchStarterIds() {
             try {
                 const resp = await fetch('../basededados/deckinicial.json');
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (Array.isArray(data.cartas) && data.cartas.length > 0) {
-                        return data.cartas.map(item => Number(item.id));
-                    }
+                if (!resp.ok) throw new Error('Não foi possível carregar o deck inicial.');
+                const data = await resp.json();
+                const monsterIds = (Array.isArray(data.cartas) ? data.cartas : [])
+                    .map(item => Number(item.id))
+                    .filter(id => {
+                        const card = masterCardsMap.get(id);
+                        return card && Number(card.Type) < 20 && Number(card.Attack || 0) <= 1500;
+                    });
+                if (monsterIds.length !== 37) throw new Error('O deck inicial precisa ter exatamente 37 monstros válidos.');
+
+                const equipIds = (Array.isArray(data.equipamentos_aleatorios) ? data.equipamentos_aleatorios : [])
+                    .map(Number)
+                    .filter(id => {
+                        const card = masterCardsMap.get(id);
+                        return card && Number(card.Type) === 23 &&
+                            ![657, 668].includes(id) &&
+                            !/megamorph|bright castle|castelo brilhante/i.test(card.Name || '');
+                    });
+                const fieldIds = (Array.isArray(data.campos_aleatorios) ? data.campos_aleatorios : [])
+                    .map(Number)
+                    .filter(id => {
+                        const card = masterCardsMap.get(id);
+                        return card && Number(card.Type) === 20 && id >= 330 && id <= 335;
+                    });
+                const fixedIds = (Array.isArray(data.cartas_fixas) ? data.cartas_fixas : [])
+                    .map(Number)
+                    .filter(id => masterCardsMap.has(id) && /dark hole/i.test(masterCardsMap.get(id).Name || ''));
+
+                if (!equipIds.length || !fieldIds.length || fixedIds.length !== 1) {
+                    throw new Error('Não foi possível validar equipamento, campo ou Dark Hole do deck inicial.');
                 }
-            } catch (e) {}
-            return [...FALLBACK_STARTER_IDS];
+                const pick = list => list[Math.floor(Math.random() * list.length)];
+                return [...monsterIds, pick(equipIds), pick(fieldIds), ...fixedIds];
+            } catch (error) {
+                console.error('[Rare Hunter] Falha ao montar deck inicial:', error);
+                return [...FALLBACK_STARTER_IDS];
+            }
         }
 
         function getAccountStorageKey() {
@@ -997,48 +1026,12 @@
         // A migração acontece uma única vez para não reabastecer cartas que o jogador
         // tenha usado ou reorganizado em visitas futuras.
         function ensureTestingChestInventory() {
+            // Não conceder mais o baú de testes com 3 cópias de todas as cartas.
+            // O inventário passa a conter somente as cartas do deck inicial.
             if (!accountData.chest || typeof accountData.chest !== 'object' || Array.isArray(accountData.chest)) {
                 accountData.chest = {};
             }
-
-            if (masterCardsMap.size === 0) return 0;
-
-            const chest = accountData.chest;
-            const hasAnyOwnedCard = Object.values(chest).some(quantity => Number(quantity) > 0);
-            let addedCount = 0;
-
-            // Se o inventário estiver vazio, recupera o conjunto de testes completo.
-            if (!hasAnyOwnedCard) {
-                masterCardsMap.forEach((card, id) => {
-                    chest[id] = 3;
-                    addedCount += 1;
-                });
-            } else {
-                // Migrações anteriores podiam deixar no Baú apenas parte das cartas.
-                // Completa somente IDs ausentes, sem alterar quantidades já existentes.
-                masterCardsMap.forEach((card, id) => {
-                    if (!Object.prototype.hasOwnProperty.call(chest, id) &&
-                        !Object.prototype.hasOwnProperty.call(chest, String(id))) {
-                        chest[id] = 3;
-                        addedCount += 1;
-                    }
-                });
-            }
-
-            // Garante três cópias de cada Deus Egípcio no Baú de testes.
-            // Completa apenas a quantidade desses três IDs, sem alterar outras cartas.
-            [998, 999, 1000].forEach(id => {
-                if (!masterCardsMap.has(id)) return;
-                const currentQty = Number(chest[id] ?? chest[String(id)] ?? 0);
-                if (currentQty < 3) {
-                    chest[id] = 3;
-                    if (currentQty === 0) addedCount += 1;
-                }
-            });
-
-            accountData.testingChestVersion = TESTING_CHEST_VERSION;
-            persistAccountData();
-            return addedCount;
+            return 0;
         }
         async function initAccountDecksAndChest() {
             const saved = localStorage.getItem(getAccountStorageKey());
@@ -1076,26 +1069,15 @@
             }
 
             await restoreStarterDeckAndChest(false);
-            showFeedback('success', 'Baú de testes pronto: 3 cópias de cada uma das ' + masterCardsMap.size + ' cartas!');
+            showFeedback('success', 'Deck inicial e inventário básico preparados para sua conta!');
         }
 
         async function restoreStarterDeckAndChest(notify = true) {
             const starterIds = await fetchStarterIds();
             const chest = {};
-
-            // O reset inicial também restaura todas as cartas para o teste.
-            if (masterCardsMap.size > 0) {
-                masterCardsMap.forEach((card, id) => {
-                    chest[id] = 3;
-                });
-            } else {
-                starterIds.forEach(id => {
-                    chest[id] = (chest[id] || 0) + 1;
-                });
-                [4, 6, 10, 14, 16, 21, 38, 39, 51, 88].forEach(extraId => {
-                    chest[extraId] = (chest[extraId] || 0) + 1;
-                });
-            }
+            starterIds.forEach(id => {
+                chest[id] = (chest[id] || 0) + 1;
+            });
 
             const initialDeckId = 'deck_' + Date.now();
             accountData = {
@@ -1113,7 +1095,7 @@
             };
             persistAccountData();
             renderAll();
-            if (notify) showFeedback('success', 'Deck Inicial Padrão restaurado com 3 cópias de cada carta no Baú!');
+            if (notify) showFeedback('success', 'Deck inicial restaurado com 40 cartas e somente essas cartas no Baú!');
         }
 
         function getSelectedDeck() {
