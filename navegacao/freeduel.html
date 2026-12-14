@@ -721,7 +721,7 @@
             }
 
             grid.innerHTML = filtered.map(opp => {
-                const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta #${opp.ace_card_id}`, Attack: '?', Defense: '?', CardCode: 0 };
+                const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta ${opp.ace_card_id}`, Attack: '?', Defense: '?', CardCode: 0 };
                 const record = stats[opp.id] || { wins: 0, losses: 0 };
 
                 let monsterCount = 0;
@@ -796,7 +796,7 @@
             const opp = opponentsList.find(o => o.id === oppId);
             if (!opp) return;
 
-            const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta #${opp.ace_card_id}`, Attack: 0, Defense: 0, CardCode: 0 };
+            const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta ${opp.ace_card_id}`, Attack: 0, Defense: 0, CardCode: 0 };
 
             document.getElementById('modal-opp-tier').textContent = `Tier ${opp.tier} • ${opp.dificuldade}`;
             document.getElementById('modal-opp-name').textContent = `${opp.nome} — ${opp.titulo}`;
