@@ -253,42 +253,6 @@
     <!-- ===================================================================== -->
     <div class="flex-1 flex flex-col min-w-0">
         
-        <!-- Barra Superior Compacta do Duelista -->
-        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-
-                <!-- Foto ao lado do Nome (Clicável -> vai para perfil.html) -->
-                <a href="perfil.html" title="Abrir Meu Perfil" class="flex items-center gap-2.5 group rounded-xl p-1 -m-1 hover:bg-obsidian-900/80 transition">
-                    <img id="player-avatar" src="" alt="Foto do Duelista"
-                        class="w-9 h-9 rounded-xl object-cover object-top bg-obsidian-800 border border-gold-500/45 group-hover:border-gold-400 group-hover:scale-105 transition shrink-0">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="player-name" class="text-sm font-bold text-slate-100 group-hover:text-gold-400 transition">admin</span>
-                            <span id="player-role" class="text-[10px] px-2 py-0.5 rounded-md bg-gold-500/15 text-gold-400 border border-gold-500/30 font-semibold">
-                                Administrador
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-400">Deck Ativo: <span class="text-slate-200 font-medium">Inicial Padrão (40/40)</span></p>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Status Rápidos (Score e Star Chips) -->
-            <div class="flex items-center gap-2 sm:gap-3 text-xs">
-                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5" title="Seu Score na Temporada">
-                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
-                    <span class="text-slate-400 hidden sm:inline">Score:</span>
-                    <strong id="player-score" class="text-gold-400 font-bold">0</strong>
-                </div>
-
-                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5" title="Star Chips Disponíveis">
-                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
-                    <span class="text-slate-400 hidden sm:inline">Stars:</span>
-                    <strong id="player-stars" class="text-slate-100 font-bold">0</strong>
-                </div>
-            </div>
-        </header>
-
         <!-- Conteúdo Central Limpo e Direto -->
         <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
             
@@ -426,38 +390,21 @@
             </svg>
         `);
 
-        // Carrega dados da sessão ativa + perfil personalizado (foto e nome)
+        // Carrega o nome para a saudação. Perfil e indicadores são exibidos pela barra global.
         function loadPlayerSession() {
             let user = {};
             let profile = {};
-
             try {
                 const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                 if (raw) user = JSON.parse(raw);
-            } catch (e) {
-                console.warn('Sessão padrão carregada.');
-            }
-
+            } catch (e) {}
             try {
                 const rawProf = user.id ? localStorage.getItem(PROFILE_STORAGE_PREFIX + user.id) : null;
                 if (rawProf) profile = JSON.parse(rawProf);
             } catch (e) {}
-
-            const clanTag = profile.clanTag ? `[${String(profile.clanTag).toUpperCase()}] ` : '';
             const baseName = profile.displayName || user.displayName || user.username || 'Duelista';
-            const fullName = `${clanTag}${baseName}`;
-
-            document.getElementById('player-name').textContent = fullName;
-            document.getElementById('welcome-user').textContent = baseName;
-            document.getElementById('player-role').textContent = user.role || 'Duelista';
-            document.getElementById('player-score').textContent = (profile.totalScore ?? user.score ?? 0).toLocaleString('pt-BR');
-            document.getElementById('player-stars').textContent = (user.starChips ?? 0).toLocaleString('pt-BR');
-
-            const avatarEl = document.getElementById('player-avatar');
-            if (avatarEl) {
-                avatarEl.src = profile.avatarUrl || user.avatarUrl || DEFAULT_AVATAR_SVG;
-                avatarEl.onerror = () => { avatarEl.src = DEFAULT_AVATAR_SVG; };
-            }
+            const welcome = document.getElementById('welcome-user');
+            if (welcome) welcome.textContent = baseName;
         }
 
         // Abre/Fecha sidebar em telas menores
