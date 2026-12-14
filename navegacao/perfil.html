@@ -235,7 +235,7 @@
 
             <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
                 <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
-                <span id="sidebar-clan-label">Clan [CBK]</span>
+                <span id="sidebar-clan-label">Duelista</span>
             </a>
 
             <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -350,7 +350,7 @@
                         <div class="avatar-frame p-2 rounded-2xl w-44 sm:w-48 relative group">
                             <!-- Barra superior interna da moldura -->
                             <div class="bg-obsidian-950/90 border border-gold-500/40 rounded-t-xl px-2.5 py-1 flex items-center justify-between text-[10px]">
-                                <span id="card-frame-clan" class="font-bold text-gold-400 tracking-wider">[CBK]</span>
+                                <span id="card-frame-clan" class="font-bold text-gold-400 tracking-wider">DUELISTA</span>
                                 <span class="text-amber-300"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>
                             </div>
 
@@ -402,7 +402,7 @@
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                                     <span>ID da Conta: <strong id="profile-account-id" class="font-mono text-slate-200">#5744</strong></span>
                                     <span class="text-slate-600">•</span>
-                                    <span>Clã: <strong id="profile-clan-tag" class="text-gold-300">[CBK]</strong></span>
+                                    
                                     <span class="text-slate-600">•</span>
                                     <span>Duelista desde: <strong id="profile-joined-date" class="text-slate-200">04/02/2024</strong></span>
                                 </div>
@@ -645,38 +645,26 @@
             </div>
 
             <div class="space-y-3 text-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Tag do Clã</label>
-                        <input id="edit-clan-tag" type="text" maxlength="6" placeholder="CBK"
-                            class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-gold-500/60">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nome do Duelista</label>
-                        <input id="edit-display-name" type="text" maxlength="24" placeholder="JOHN"
-                            class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-gold-500/60">
-                    </div>
-                </div>
-
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Título / Especialidade</label>
-                    <input id="edit-title-badge" type="text" maxlength="32" placeholder="Rare Hunter Elite"
-                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-gold-500/60">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nome do Duelista</label>
+                    <input id="edit-display-name" type="text" maxlength="24" placeholder="JOHN" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100">
                 </div>
-
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Avatar Personalizado (URL ou Enviar Imagem)</label>
-                    <div class="flex gap-2">
-                        <input id="edit-avatar-url" type="text" placeholder="Cole o link da imagem ou envie um arquivo..."
-                            class="flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-gold-500/60">
-                        <label class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-gold-300 font-bold cursor-pointer shrink-0 flex items-center gap-1.5">
-                            <i class="fa-solid fa-upload"></i>
-                            <span>Arquivo</span>
-                            <input type="file" accept="image/*" onchange="handleAvatarFileUpload(event)" class="hidden">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Título de Evento (recompensa)</label>
+                    <select id="edit-title-badge" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"></select>
+                    <p class="mt-1 text-[10px] text-slate-500">Somente títulos conquistados em eventos poderão ser selecionados.</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Avatar (enviar imagem)</label>
+                    <div class="flex items-center gap-3">
+                        <img id="edit-avatar-preview" src="" alt="Prévia do avatar" class="w-12 h-12 rounded-xl object-cover border border-slate-700 bg-obsidian-950 shrink-0">
+                        <label class="px-3 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-upload"></i><span>Enviar imagem</span>
+                            <input id="edit-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleAvatarFileUpload(event)" class="hidden">
                         </label>
+                        <span class="text-[10px] text-slate-500">Máximo 160 × 160 px; otimização automática.</span>
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nome do Deck Ativo</label>
                     <input id="edit-deck-name" type="text" maxlength="30" placeholder="Dragão de 3 Cabeças"
@@ -684,17 +672,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">IDs das 3 Cartas Favoritas (Livraria)</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <input id="edit-fav-card-1" type="number" min="1" max="722" placeholder="Ex: 118"
-                            class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-gold-300 focus:outline-none focus:border-gold-500/60">
-                        <input id="edit-fav-card-2" type="number" min="1" max="722" placeholder="Ex: 1"
-                            class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-gold-300 focus:outline-none focus:border-gold-500/60">
-                        <input id="edit-fav-card-3" type="number" min="1" max="722" placeholder="Ex: 657"
-                            class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-gold-300 focus:outline-none focus:border-gold-500/60">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cartas favoritas (somente cartas que você possui)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <select id="edit-fav-card-1" class="min-w-0 bg-obsidian-950 border border-slate-700 rounded-xl px-2 py-2 text-slate-100"></select>
+                        <select id="edit-fav-card-2" class="min-w-0 bg-obsidian-950 border border-slate-700 rounded-xl px-2 py-2 text-slate-100"></select>
+                        <select id="edit-fav-card-3" class="min-w-0 bg-obsidian-950 border border-slate-700 rounded-xl px-2 py-2 text-slate-100"></select>
                     </div>
+                    <p id="favorite-card-help" class="mt-1 text-[10px] text-slate-500">Carregando sua coleção...</p>
                 </div>
-
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Biografia</label>
                     <textarea id="edit-bio-input" rows="3" maxlength="240"
@@ -794,7 +779,6 @@
         `);
 
         const DEFAULT_PROFILE = {
-            clanTag: '',
             displayName: 'Duelista',
             accountId: '',
             titleBadge: 'Duelista',
@@ -816,9 +800,13 @@
             activeDeckName: 'Nenhum deck ativo',
             favoriteCardIds: [],
             featuredAchievements: [],
-            medals: []
+            medals: [],
+            unlockedTitles: []
         };
 
+        const ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+        let ownedFavoriteCards = [];
+        let selectedAvatarData = '';
         const KNOWN_CARDS = {
             1: { id: 1, name: 'Blue-Eyes White Dragon', atk: 3000, def: 2500 },
             25: { id: 25, name: 'Summoned Skull', atk: 2500, def: 1200 },
@@ -901,12 +889,11 @@
         }
 
         function renderProfile() {
-            const fullTag = profileState.clanTag ? `[${profileState.clanTag.toUpperCase()}] ` : '';
-            const fullName = `${fullTag}${profileState.displayName.toUpperCase()}`;
+            const fullName = `${profileState.displayName.toUpperCase()}`;
 
             document.getElementById('breadcrumb-player').textContent = `Perfil de ${fullName}`;
             document.getElementById('sidebar-connected-name').textContent = fullName;
-            document.getElementById('sidebar-clan-label').textContent = profileState.clanTag ? `Clan [${profileState.clanTag.toUpperCase()}]` : 'Clan';
+            document.getElementById('sidebar-clan-label').textContent = 'Duelista';
             document.getElementById('header-account-id').textContent = `ID: #${profileState.accountId}`;
 
             document.getElementById('profile-avatar-img').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
@@ -919,7 +906,7 @@
             document.getElementById('profile-display-name').textContent = fullName;
             document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
             document.getElementById('profile-account-id').textContent = `#${profileState.accountId}`;
-            document.getElementById('profile-clan-tag').textContent = profileState.clanTag ? `[${profileState.clanTag.toUpperCase()}]` : 'Sem Clã';
+
             document.getElementById('profile-joined-date').textContent = profileState.joinedDate;
             document.getElementById('profile-tier-name').textContent = profileState.tierName;
 
@@ -1053,14 +1040,13 @@
         }
 
         function openEditProfileModal() {
-            document.getElementById('edit-clan-tag').value = profileState.clanTag || '';
             document.getElementById('edit-display-name').value = profileState.displayName || '';
-            document.getElementById('edit-title-badge').value = profileState.titleBadge || '';
-            document.getElementById('edit-avatar-url').value = profileState.avatarUrl.startsWith('data:image/svg') ? '' : profileState.avatarUrl;
+            populateEventTitleOptions();
+            selectedAvatarData = '';
+            document.getElementById('edit-avatar-preview').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
+            document.getElementById('edit-avatar-file').value = '';
             document.getElementById('edit-deck-name').value = profileState.activeDeckName || '';
-            document.getElementById('edit-fav-card-1').value = profileState.favoriteCardIds[0] || '';
-            document.getElementById('edit-fav-card-2').value = profileState.favoriteCardIds[1] || '';
-            document.getElementById('edit-fav-card-3').value = profileState.favoriteCardIds[2] || '';
+            loadOwnedFavoriteCards();
             document.getElementById('edit-bio-input').value = profileState.bio || '';
             document.getElementById('edit-profile-modal').classList.remove('hidden');
         }
@@ -1070,40 +1056,89 @@
         }
 
         function handleAvatarFileUpload(event) {
-            const file = event.target.files?.[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
+            if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+                alert('Envie uma imagem PNG, JPG ou WEBP.');
+                event.target.value = '';
+                return;
+            }
             const reader = new FileReader();
-            reader.onload = function(e) {
-                if (e.target?.result) {
-                    document.getElementById('edit-avatar-url').value = e.target.result;
-                }
+            reader.onload = () => {
+                const image = new Image();
+                image.onload = () => {
+                    const maxSide = 160;
+                    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(image.width * scale));
+                    canvas.height = Math.max(1, Math.round(image.height * scale));
+                    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                    selectedAvatarData = canvas.toDataURL('image/webp', 0.76);
+                    document.getElementById('edit-avatar-preview').src = selectedAvatarData;
+                    event.target.value = '';
+                };
+                image.onerror = () => { alert('Não foi possível abrir a imagem.'); event.target.value = ''; };
+                image.src = reader.result;
             };
+            reader.onerror = () => { alert('Não foi possível ler o arquivo.'); event.target.value = ''; };
             reader.readAsDataURL(file);
         }
 
+        function populateEventTitleOptions() {
+            const select = document.getElementById('edit-title-badge');
+            const titles = Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [];
+            const available = [...new Set(['Duelista', ...titles.map(t => String(t).trim()).filter(Boolean)])];
+            select.innerHTML = available.map(t => '<option value="' + t.replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '">' + t + '</option>').join('');
+            select.value = available.includes(profileState.titleBadge) ? profileState.titleBadge : 'Duelista';
+        }
+
+        async function loadOwnedFavoriteCards() {
+            const selects = [1,2,3].map(n => document.getElementById('edit-fav-card-' + n));
+            const help = document.getElementById('favorite-card-help');
+            const saved = profileState.favoriteCardIds || [];
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                const session = raw ? JSON.parse(raw) : {};
+                const key = ACCOUNT_DATA_PREFIX + String(session.username || '').toLowerCase();
+                const account = JSON.parse(localStorage.getItem(key) || '{}');
+                const chest = account.chest && typeof account.chest === 'object' ? account.chest : {};
+                const owned = new Set(Object.keys(chest).map(Number).filter(id => Number.isInteger(id) && id > 0 && Number(chest[id]) > 0));
+                const response = await fetch('../basededados/cartamestre.json');
+                if (!response.ok) throw new Error('Catálogo indisponível');
+                const master = await response.json();
+                ownedFavoriteCards = master.filter(card => owned.has(Number(card.Id))).map(card => ({id:Number(card.Id),name:String(card.Name || ('Carta #' + card.Id))})).sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
+                selects.forEach((select,index) => {
+                    select.innerHTML = '<option value="">Nenhuma carta</option>' + ownedFavoriteCards.map(card => '<option value="' + card.id + '">' + card.name.replace(/</g,'&lt;') + ' (#' + card.id + ')</option>').join('');
+                    select.value = saved[index] && owned.has(Number(saved[index])) ? String(saved[index]) : '';
+                });
+                help.textContent = ownedFavoriteCards.length + ' cartas disponíveis na sua coleção.';
+            } catch (error) {
+                console.error('[Rare Hunter] Erro ao carregar cartas favoritas:', error);
+                selects.forEach(select => select.innerHTML = '<option value="">Coleção indisponível</option>');
+                help.textContent = 'Não foi possível carregar sua coleção. Tente novamente.';
+            }
+        }
+
         function saveProfileEdits() {
-            const clan = document.getElementById('edit-clan-tag').value.trim().replace(/[\[\]]/g, '');
             const name = document.getElementById('edit-display-name').value.trim() || 'Duelista';
-            const badge = document.getElementById('edit-title-badge').value.trim() || 'Rare Hunter Elite';
-            const avatar = document.getElementById('edit-avatar-url').value.trim();
+            const badge = document.getElementById('edit-title-badge').value || 'Duelista';
             const deckName = document.getElementById('edit-deck-name').value.trim() || 'Nenhum deck ativo';
-            const c1 = Math.min(722, Math.max(0, Number(document.getElementById('edit-fav-card-1').value || 0)));
-            const c2 = Math.min(722, Math.max(0, Number(document.getElementById('edit-fav-card-2').value || 0)));
-            const c3 = Math.min(722, Math.max(0, Number(document.getElementById('edit-fav-card-3').value || 0)));
+            const selected = [1,2,3].map(n => Number(document.getElementById('edit-fav-card-' + n).value || 0));
+            const owned = new Set(ownedFavoriteCards.map(card => card.id));
+            const favoriteIds = selected.filter((id,index,arr) => id && owned.has(id) && arr.indexOf(id) === index);
             const bio = document.getElementById('edit-bio-input').value.trim();
 
-            profileState.clanTag = clan;
             profileState.displayName = name;
             profileState.titleBadge = badge;
-            if (avatar) profileState.avatarUrl = avatar;
+            if (selectedAvatarData) profileState.avatarUrl = selectedAvatarData;
             profileState.activeDeckName = deckName;
-            profileState.favoriteCardIds = [c1, c2, c3].filter(Boolean);
+            profileState.favoriteCardIds = favoriteIds;
             profileState.bio = bio;
+            delete profileState.clanTag;
 
             saveProfileState();
             renderProfile();
             closeEditProfileModal();
-
             const fb = document.getElementById('profile-feedback');
             fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
             document.getElementById('profile-feedback-icon').className = 'fa-solid fa-circle-check text-emerald-400';
