@@ -565,7 +565,19 @@
                         </div>
                     </div>
 
-                    <!-- Lista de cartas da Biblioteca -->
+                        <details class="rounded-xl border border-slate-800 bg-obsidian-950/65">
+                            <summary class="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-slate-300 flex items-center justify-between"><span><i class="fa-solid fa-sliders mr-2 text-blue-400"></i>Filtros Avançados</span><i class="fa-solid fa-chevron-down text-slate-500"></i></summary>
+                            <div class="p-3 pt-1 grid grid-cols-2 gap-2">
+                                <label class="text-[10px] text-slate-500">ATK mínimo<input id="chest-atk-min" type="number" min="0" placeholder="ATK mín." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                                <label class="text-[10px] text-slate-500">ATK máximo<input id="chest-atk-max" type="number" min="0" placeholder="ATK máx." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                                <label class="text-[10px] text-slate-500">DEF mínimo<input id="chest-def-min" type="number" min="0" placeholder="DEF mín." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                                <label class="text-[10px] text-slate-500">DEF máximo<input id="chest-def-max" type="number" min="0" placeholder="DEF máx." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                                <label class="text-[10px] text-slate-500">Nível<select id="chest-level-filter" class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"><option value="all">Todos</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+                                <label class="text-[10px] text-slate-500">Atributo<select id="chest-attribute-filter" class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"><option value="all">Todos</option><option value="0">Luz</option><option value="1">Trevas</option><option value="2">Terra</option><option value="3">Água</option><option value="4">Fogo</option><option value="5">Vento</option><option value="8">Divino</option></select></label>
+                            </div>
+                        </details>
+
+                                        <!-- Lista de cartas da Biblioteca -->
                     <div id="chest-list" class="space-y-1.5 max-h-[480px] overflow-y-auto custom-scroll pr-1">
                         <!-- Preenchido via JS -->
                     </div>
@@ -1480,6 +1492,19 @@
                     if (!matchName && !matchId) return;
                 }
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
+                const num = (field) => {
+                    const raw = document.getElementById(field).value.trim();
+                    return raw === '' ? null : Number(raw);
+                };
+                const atkMin = num('chest-atk-min'), atkMax = num('chest-atk-max');
+                const defMin = num('chest-def-min'), defMax = num('chest-def-max');
+                const level = document.getElementById('chest-level-filter').value;
+                const attribute = document.getElementById('chest-attribute-filter').value;
+                const atk = Number(card.Attack || 0), def = Number(card.Defense || 0);
+                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return;
+                if (defMin !== null && def < defMin || defMax !== null && def > defMax) return;
+                if (level !== 'all' && Number(card.Level) !== Number(level)) return;
+                if (attribute !== 'all' && String(card.Attribute) !== attribute) return;
 
                 chestEntries.push({ id: Number(id), card, ownedQty, availQty, inDeckQty, banLimit });
             });
@@ -1578,6 +1603,10 @@
         document.getElementById('chest-search').addEventListener('input', renderAll);
         document.getElementById('chest-type-filter').addEventListener('change', renderAll);
         document.getElementById('chest-sort').addEventListener('change', renderAll);
+        ['chest-atk-min','chest-atk-max','chest-def-min','chest-def-max','chest-level-filter','chest-attribute-filter'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderAll);
+            document.getElementById(id).addEventListener('change', renderAll);
+        });
 
         (async function bootstrap() {
             loadSession();
