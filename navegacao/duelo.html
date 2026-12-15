@@ -1891,23 +1891,79 @@
       tocarSfx("click");
       await new Promise(resolve=>requestAnimationFrame(resolve));
       node.style.transition="transform 220ms ease,filter 220ms ease";
-      node.style.transform="translate(-50%,-50%) scale(1.12) rotate(-8deg)";
-      node.style.filter="brightness(1.35)";
-      await esperar(240);
-      node.style.transition="left 880ms cubic-bezier(.2,.68,.25,1),top 880ms cubic-bezier(.2,.68,.25,1),transform 880ms cubic-bezier(.2,.68,.25,1),opacity 220ms ease 650ms,filter 500ms ease";
+      node.style.transform="translate(-50%,-50%) scale(1.08) rotate(-7deg)";
+      node.style.filter="brightness(1.45) contrast(1.12)";
+      await esperar(220);
+      node.style.transition="left 650ms cubic-bezier(.2,.68,.25,1),top 650ms cubic-bezier(.2,.68,.25,1),transform 650ms cubic-bezier(.2,.68,.25,1),filter 500ms ease";
       node.style.left=`${target.x}px`; node.style.top=`${target.y}px`;
-      node.style.transform="translate(-50%,-50%) scale(.48) rotate(360deg)";
-      node.style.filter="brightness(.72) grayscale(.35)"; node.style.opacity=".08";
-      await esperar(940); limparCamadaFm();
+      node.style.transform="translate(-50%,-50%) scale(.62) rotate(300deg)";
+      node.style.filter="brightness(1.25) grayscale(.15)";
+      await esperar(670);
+
+      // A carta se rompe em fragmentos ao chegar ao cemitério.
+      const rect=node.getBoundingClientRect();
+      const shards=[
+        "polygon(0 0,52% 0,0 48%)","polygon(52% 0,100% 0,100% 48%)",
+        "polygon(0 48%,48% 52%,0 100%)","polygon(48% 52%,100% 48%,100% 100%)",
+        "polygon(0 0,100% 0,48% 52%)","polygon(0 100%,48% 52%,100% 100%)"
+      ];
+      shards.forEach((shape,index)=>{
+        const piece=node.cloneNode(true);
+        piece.classList.remove("selecionada");
+        piece.style.left=`${rect.left+rect.width/2}px`;
+        piece.style.top=`${rect.top+rect.height/2}px`;
+        piece.style.width=`${rect.width}px`;
+        piece.style.height=`${rect.height}px`;
+        piece.style.margin="0";
+        piece.style.clipPath=shape;
+        piece.style.opacity="1";
+        piece.style.filter="brightness(1.8) saturate(1.25)";
+        piece.style.transition="transform 520ms cubic-bezier(.15,.7,.25,1),opacity 420ms ease,filter 420ms ease";
+        piece.style.transform="translate(-50%,-50%) scale(.62) rotate(0deg)";
+        el.fmFxLayer.appendChild(piece);
+        requestAnimationFrame(()=>{
+          const angle=(Math.PI*2*index/shards.length)-Math.PI/2;
+          const distance=34+(index%3)*12;
+          const dx=Math.cos(angle)*distance, dy=Math.sin(angle)*distance;
+          piece.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.18) rotate(${(index%2?1:-1)*(95+index*18)}deg)`;
+          piece.style.opacity="0";
+          piece.style.filter="brightness(2.2) grayscale(1)";
+        });
+        piece.addEventListener("transitionend",()=>piece.remove(),{once:true});
+      });
+      node.remove();
+      const burst=document.createElement("i");
+      burst.style.cssText=`position:fixed;left:${target.x}px;top:${target.y}px;width:22px;height:22px;border:2px solid rgba(255,224,145,.95);border-radius:50%;transform:translate(-50%,-50%) scale(.25);opacity:.95;z-index:12;pointer-events:none;box-shadow:0 0 18px rgba(255,190,80,.75);transition:transform 420ms ease-out,opacity 420ms ease-out;`;
+      el.fmFxLayer.appendChild(burst);
+      requestAnimationFrame(()=>{burst.style.transform="translate(-50%,-50%) scale(3.4)";burst.style.opacity="0";});
+      tocarSfx("fusionFlash");
+      await esperar(520);
+      limparCamadaFm();
     }
 
-    async function animarCartaParaCampoFm(card, targetZone, sourcePoint = null) {
+    async function animarCartaParaCampoFm(card, targetZone, sourcePoint = null, fromFusion = false) {
       if (!el.fmFxLayer || !card) return;
 
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
 
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+
+      // O resultado da fusão aparece diretamente na zona de monstro, sem repetir a passagem pelo centro.
+      if (fromFusion) {
+        const resultNode = criarCartaFm(card, target.x, target.y, "fusao-centro fusao-resultado");
+        resultNode.style.opacity = "0";
+        resultNode.style.transform = "translate(-50%,-50%) scale(.42) rotate(-8deg)";
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        resultNode.style.transition = "opacity 260ms ease, transform 480ms cubic-bezier(.18,.8,.25,1)";
+        resultNode.style.opacity = "1";
+        resultNode.style.transform = "translate(-50%,-50%) scale(.84) rotate(0deg)";
+        tocarSfx("summon");
+        await esperar(520);
+        limparCamadaFm();
+        return;
+      }
+
       const center = { x: innerWidth * 0.5, y: innerHeight * 0.46 };
       const node = criarCartaFm(card, center.x, center.y, "fusao-centro fusao-resultado");
       node.style.opacity = "0";
@@ -1918,8 +1974,6 @@
       node.style.transform = "translate(-50%,-50%) scale(1)";
       tocarSfx("summon");
       await esperar(820);
-
-      // A carta revelada deixa o centro e ocupa o espaço de monstro.
       node.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 180ms ease";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
@@ -2269,7 +2323,7 @@
           y: Math.max(70, targetCenter.y - 105)
         };
         await esperar(420);
-        await animarCartaParaCampoFm(finalCard, zone, revealStart);
+        await animarCartaParaCampoFm(finalCard, zone, revealStart, true);
       };
 
       enfileirarAnimacaoFm("sequência de fusão", animateSequence)
