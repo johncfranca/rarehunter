@@ -1815,62 +1815,35 @@
     }
 
     async function animarFusaoFm(materials, resultCard, targetZone, sourcePoints = []) {
-      if (!el.fmFxLayer || !el.fmBrilho || !Array.isArray(materials) || materials.length < 2) {
-        await esperar(120);
-        return;
-      }
-
+      if (!el.fmFxLayer || !el.fmBrilho || !Array.isArray(materials) || materials.length < 2) { await esperar(120); return; }
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-
-      // A fusão acontece no centro da arena, como no Forbidden Memories:
-      // os dois materiais entram no mesmo ponto e se unem em uma única carta.
       const dest = { x: innerWidth * 0.5, y: innerHeight * 0.46 };
       const fallback = getDefaultHandCenter();
-      const firstStart = sourcePoints[0] || fallback;
-      const nextStart = sourcePoints[1] || fallback;
-      const first = criarCartaFm(materials[0], firstStart.x, firstStart.y, "fusao-centro");
-      const second = criarCartaFm(materials[1], nextStart.x, nextStart.y, "fusao-entrada");
-
-      [first, second].forEach((node) => {
-        node.style.opacity = "0";
-        node.style.transform = "translate(-50%,-50%) scale(.82)";
-      });
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-
-      first.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 260ms ease";
-      first.style.opacity = "1";
-      first.style.left = `${dest.x - 23}px`;
-      first.style.top = `${dest.y}px`;
-      first.style.transform = "translate(-50%,-50%) scale(.92) rotate(-5deg)";
-
-      second.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 260ms ease";
-      second.style.opacity = "1";
-      second.style.left = `${dest.x + 23}px`;
-      second.style.top = `${dest.y}px`;
-      second.style.transform = "translate(-50%,-50%) scale(.92) rotate(5deg)";
+      const first = criarCartaFm(materials[0], (sourcePoints[0] || fallback).x, (sourcePoints[0] || fallback).y, "fusao-centro");
+      const second = criarCartaFm(materials[1], (sourcePoints[1] || fallback).x, (sourcePoints[1] || fallback).y, "fusao-entrada");
+      [first, second].forEach(n => { n.style.opacity="0"; n.style.transform="translate(-50%,-50%) scale(.82) rotate(0deg)"; });
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      first.style.transition = second.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1),top 620ms cubic-bezier(.2,.72,.25,1),transform 620ms ease,opacity 260ms ease";
+      first.style.opacity = second.style.opacity = "1";
+      first.style.left = `${dest.x-23}px`; second.style.left = `${dest.x+23}px`;
+      first.style.top = second.style.top = `${dest.y}px`;
+      first.style.transform = "translate(-50%,-50%) scale(.92) rotate(-12deg)";
+      second.style.transform = "translate(-50%,-50%) scale(.92) rotate(12deg)";
       tocarSfx("fusionStep");
       await esperar(660);
-
-      // As cartas se aproximam e se fundem: brilho curto, sem explosão branca.
-      [first, second].forEach((node) => {
-        node.style.transition = "left 260ms ease-in, top 260ms ease-in, transform 260ms ease-in, opacity 260ms ease-in";
-        node.style.left = `${dest.x}px`;
-        node.style.top = `${dest.y}px`;
-        node.style.transform = "translate(-50%,-50%) scale(.12) rotate(0deg)";
-        node.style.opacity = ".12";
-      });
-
+      first.style.transition = second.style.transition = "left 480ms ease-in,top 480ms ease-in,transform 480ms cubic-bezier(.3,.7,.2,1),opacity 480ms ease";
+      first.style.left = second.style.left = `${dest.x}px`;
+      first.style.transform = "translate(-50%,-50%) scale(.16) rotate(190deg)";
+      second.style.transform = "translate(-50%,-50%) scale(.16) rotate(-190deg)";
+      first.style.opacity = second.style.opacity = ".08";
       const ring = document.createElement("i");
       ring.style.cssText = `position:fixed;left:${dest.x}px;top:${dest.y}px;width:94px;height:132px;border:2px solid rgba(238,202,104,.9);border-radius:9px;transform:translate(-50%,-50%) scale(.72);box-shadow:0 0 18px rgba(226,185,76,.45),inset 0 0 18px rgba(226,185,76,.18);opacity:0;z-index:8;pointer-events:none;animation:fmFusionRing 560ms ease-out forwards;`;
       el.fmFxLayer.appendChild(ring);
-      ring.addEventListener("animationend", () => ring.remove(), { once: true });
+      ring.addEventListener("animationend",()=>ring.remove(),{once:true});
       tocarSfx("fusionFlash");
-      await esperar(290);
-      first.remove();
-      second.remove();
-      await esperar(180);
-      limparCamadaFm();
+      await esperar(500);
+      first.remove(); second.remove(); limparCamadaFm();
     }
 
     async function animarFalhaCascataFm(discardedCard, survivorCard, targetZone, sourcePoints = []) {
@@ -1910,35 +1883,22 @@
     }
 
     async function animarDescarteFm(card, sourcePoint = null) {
-      if (!el.fmFxLayer || !card) {
-        tocarSfx("click");
-        await esperar(150);
-        return;
-      }
-
-      limparCamadaFm();
-      el.fmFxLayer.classList.add("ativo");
-
-      const start = sourcePoint || getDefaultHandCenter();
-      const target = getCenter(el.playerGySlot) || { x: innerWidth * 0.15, y: innerHeight * 0.5 };
-      const node = criarCartaFm(card, start.x, start.y, "selecionada");
-
+      if (!el.fmFxLayer || !card) { tocarSfx("click"); await esperar(150); return; }
+      limparCamadaFm(); el.fmFxLayer.classList.add("ativo");
+      const start=sourcePoint||getDefaultHandCenter();
+      const target=getCenter(el.playerGySlot)||{x:innerWidth*.15,y:innerHeight*.5};
+      const node=criarCartaFm(card,start.x,start.y,"selecionada");
       tocarSfx("click");
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      // Pequena pausa para a carta destacar-se da mão antes de viajar.
-      node.style.transition = "left 180ms ease, top 180ms ease, transform 180ms ease";
-      node.style.transform = "translate(-50%, -50%) scale(1.08) rotate(-3deg)";
-      await esperar(220);
-
-      // Trajeto lento e contínuo até o cemitério; desaparece apenas ao chegar.
-      node.style.transition = "left 980ms cubic-bezier(.2,.68,.25,1), top 980ms cubic-bezier(.2,.68,.25,1), transform 980ms ease, opacity 260ms ease 720ms";
-      node.style.left = `${target.x}px`;
-      node.style.top = `${target.y}px`;
-      node.style.transform = "translate(-50%, -50%) scale(.72) rotate(8deg)";
-      node.style.opacity = ".12";
-
-      await esperar(1040);
-      limparCamadaFm();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      node.style.transition="transform 220ms ease,filter 220ms ease";
+      node.style.transform="translate(-50%,-50%) scale(1.12) rotate(-8deg)";
+      node.style.filter="brightness(1.35)";
+      await esperar(240);
+      node.style.transition="left 880ms cubic-bezier(.2,.68,.25,1),top 880ms cubic-bezier(.2,.68,.25,1),transform 880ms cubic-bezier(.2,.68,.25,1),opacity 220ms ease 650ms,filter 500ms ease";
+      node.style.left=`${target.x}px`; node.style.top=`${target.y}px`;
+      node.style.transform="translate(-50%,-50%) scale(.48) rotate(360deg)";
+      node.style.filter="brightness(.72) grayscale(.35)"; node.style.opacity=".08";
+      await esperar(940); limparCamadaFm();
     }
 
     async function animarCartaParaCampoFm(card, targetZone, sourcePoint = null) {
@@ -1969,43 +1929,34 @@
     }
 
     async function animarEquipamentoFm(equipCard, monsterCard, targetZone) {
-      if (!el.fmFxLayer || !equipCard || !monsterCard) {
-        await esperar(120);
-        return;
-      }
-
-      limparCamadaFm();
-      el.fmFxLayer.classList.add("ativo");
-
-      const handRect = el.handBar?.getBoundingClientRect();
-      const start = handRect
-        ? { x: handRect.left + handRect.width * 0.5, y: handRect.top + handRect.height * 0.5 }
-        : { x: innerWidth * 0.5, y: innerHeight * 0.85 };
-      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-      const equipNode = criarCartaFm(equipCard, start.x, start.y, "selecionada");
-
-      tocarSfx("summon");
-      requestAnimationFrame(() => {
-        equipNode.style.transition = "left 420ms cubic-bezier(.2,.8,.2,1), top 420ms cubic-bezier(.2,.8,.2,1), transform 420ms ease, opacity 260ms ease";
-        equipNode.style.left = target.x + "px";
-        equipNode.style.top = target.y + "px";
-        equipNode.style.transform = "translate(-50%, -50%) scale(.72) rotate(0deg)";
-      });
-      await esperar(440);
-      equipNode.style.opacity = "0";
-      if (el.fmBrilho) {
-        el.fmBrilho.style.left = target.x + "px";
-        el.fmBrilho.style.top = target.y + "px";
-        el.fmBrilho.classList.add("ativo");
-      }
-      await esperar(180);
-      const stats = document.createElement("div");
-      stats.textContent = "EQUIPADO • ATK " + readAtk(monsterCard) + " / DEF " + readDef(monsterCard);
-      stats.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 13px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.9);border-radius:7px;color:#b8ffd2;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 0 24px rgba(70,220,130,.45);";
+      if (!el.fmFxLayer || !equipCard || !monsterCard) { await esperar(120); return; }
+      limparCamadaFm(); el.fmFxLayer.classList.add("ativo");
+      const handRect=el.handBar?.getBoundingClientRect();
+      const start=handRect?{x:handRect.left+handRect.width*.5,y:handRect.top+handRect.height*.5}:{x:innerWidth*.5,y:innerHeight*.85};
+      const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
+      const gy=getCenter(el.playerGySlot)||{x:innerWidth*.15,y:innerHeight*.5};
+      const node=criarCartaFm(equipCard,start.x,start.y,"selecionada");
+      tocarSfx("summon"); await new Promise(resolve=>requestAnimationFrame(resolve));
+      node.style.transition="left 520ms cubic-bezier(.2,.8,.2,1),top 520ms cubic-bezier(.2,.8,.2,1),transform 520ms ease";
+      node.style.left=`${target.x}px`; node.style.top=`${target.y}px`;
+      node.style.transform="translate(-50%,-50%) scale(.78) rotate(180deg)";
+      await esperar(540);
+      node.style.transition="transform 420ms ease,filter 420ms ease";
+      node.style.transform="translate(-50%,-50%) scale(.9) rotate(360deg)";
+      node.style.filter="brightness(1.5)";
+      if(el.fmBrilho){el.fmBrilho.style.left=`${target.x}px`;el.fmBrilho.style.top=`${target.y}px`;el.fmBrilho.classList.add("ativo");}
+      await esperar(420);
+      const stats=document.createElement("div");
+      stats.textContent="EQUIPADO • ATK "+readAtk(monsterCard)+" / DEF "+readDef(monsterCard);
+      stats.style.cssText="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 12px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.9);border-radius:7px;color:#b8ffd2;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 0 18px rgba(70,220,130,.35);";
       el.fmFxLayer.appendChild(stats);
-      await esperar(620);
-      limparCamadaFm();
+      // A carta de equipamento segue ao cemitério após aplicar os bônus; não fica no campo.
+      node.style.transition="left 560ms cubic-bezier(.2,.68,.25,1),top 560ms cubic-bezier(.2,.68,.25,1),transform 560ms ease,opacity 180ms ease 420ms";
+      node.style.left=`${gy.x}px`; node.style.top=`${gy.y}px`;
+      node.style.transform="translate(-50%,-50%) scale(.42) rotate(540deg)"; node.style.opacity=".08";
+      await esperar(590); await esperar(300); limparCamadaFm();
     }
+
     function getFusionIndices() {
       return Array.isArray(state.fusionSelection)
         ? state.fusionSelection.filter((i) => typeof i === "number" && i >= 0 && i < state.hand.length)
