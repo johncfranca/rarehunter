@@ -83,7 +83,7 @@
     .fm-fusion-flash { position:fixed; width:24px; height:24px; left:0; top:0; z-index:9; pointer-events:none; border-radius:50%; opacity:0; background:radial-gradient(circle,#fff 0 12%,#fff5bd 28%,rgba(255,190,55,.7) 48%,transparent 72%); }
     .fm-fusion-flash.ativo { animation:fmFusionFlash .5s ease-out forwards; }
     .fm-fusion-particle { position:fixed; width:5px; height:5px; left:0; top:0; z-index:10; pointer-events:none; border-radius:50%; background:#ffe9a3; box-shadow:0 0 9px #fff; animation:fmFusionParticle .68s ease-out forwards; }
-    @keyframes fmCardHover { 0%,100%{margin-top:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))} 50%{margin-top:-13px;filter:drop-shadow(0 22px 16px rgba(0,0,0,.55))} }\n    .fm-carta.fm-flutuando { animation:fmCardHover 1.15s ease-in-out infinite; }\n    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1.18);filter:brightness(1.8)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
+    @keyframes fmFusionRing { 0%{opacity:0;transform:translate(-50%,-50%) scale(.72)} 30%{opacity:.9} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)} }\n    @keyframes fmCardHover { 0%,100%{margin-top:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))} 50%{margin-top:-13px;filter:drop-shadow(0 22px 16px rgba(0,0,0,.55))} }\n    .fm-carta.fm-flutuando { animation:fmCardHover 1.15s ease-in-out infinite; }\n    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1.18);filter:brightness(1.8)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
     @keyframes fmFusionBurn { 0%{opacity:1;filter:brightness(2.5)} 35%{filter:brightness(3) grayscale(.8);transform:translate(-50%,-50%) scale(.85)} 100%{opacity:0;filter:brightness(0) grayscale(1);transform:translate(-50%,-50%) scale(.08) rotate(24deg)} }
     @keyframes fmFusionSpin { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)} 25%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(230deg)} }
     @keyframes fmFusionFlash { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 22%{opacity:1;transform:translate(-50%,-50%) scale(9)} 100%{opacity:0;transform:translate(-50%,-50%) scale(13)} }
@@ -1822,51 +1822,54 @@
 
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-      const dest = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
-      el.fmBrilho.style.left = `${dest.x}px`;
-      el.fmBrilho.style.top = `${dest.y}px`;
+
+      // A fusão acontece no centro da arena, como no Forbidden Memories:
+      // os dois materiais entram no mesmo ponto e se unem em uma única carta.
+      const dest = { x: innerWidth * 0.5, y: innerHeight * 0.46 };
       const fallback = getDefaultHandCenter();
-
-      // No palco ficam apenas duas cartas por etapa: o resultado anterior e a próxima carta.
       const firstStart = sourcePoints[0] || fallback;
-      const nextStart = sourcePoints[1] || { x: innerWidth * .82, y: innerHeight * .78 };
-      const center = criarCartaFm(materials[0], dest.x, dest.y, "fusao-centro");
-      center.style.opacity = "0";
-      center.style.transform = "translate(-50%,-50%) scale(.72)";
+      const nextStart = sourcePoints[1] || fallback;
+      const first = criarCartaFm(materials[0], firstStart.x, firstStart.y, "fusao-centro");
+      const second = criarCartaFm(materials[1], nextStart.x, nextStart.y, "fusao-entrada");
+
+      [first, second].forEach((node) => {
+        node.style.opacity = "0";
+        node.style.transform = "translate(-50%,-50%) scale(.82)";
+      });
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      center.style.transition = "left 420ms ease-out, top 420ms ease-out, transform 420ms ease-out, opacity 240ms ease";
-      center.style.left = `${dest.x}px`;
-      center.style.top = `${dest.y}px`;
-      center.style.opacity = "1";
-      center.style.transform = "translate(-50%,-50%) scale(1)";
+
+      first.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 260ms ease";
+      first.style.opacity = "1";
+      first.style.left = `${dest.x - 23}px`;
+      first.style.top = `${dest.y}px`;
+      first.style.transform = "translate(-50%,-50%) scale(.92) rotate(-5deg)";
+
+      second.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 260ms ease";
+      second.style.opacity = "1";
+      second.style.left = `${dest.x + 23}px`;
+      second.style.top = `${dest.y}px`;
+      second.style.transform = "translate(-50%,-50%) scale(.92) rotate(5deg)";
       tocarSfx("fusionStep");
-      await esperar(440);
+      await esperar(660);
 
-      const incoming = criarCartaFm(materials[1], nextStart.x, nextStart.y, "fusao-entrada");
-      incoming.style.opacity = "0";
-      incoming.style.transform = "translate(-50%,-50%) scale(.72) rotate(12deg)";
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      incoming.style.transition = "left 360ms cubic-bezier(.18,.8,.2,1), top 360ms cubic-bezier(.18,.8,.2,1), transform 360ms ease-out, opacity 180ms ease";
-      incoming.style.opacity = "1";
-      incoming.style.left = `${dest.x}px`;
-      incoming.style.top = `${dest.y}px`;
-      incoming.style.transform = "translate(-50%,-50%) scale(1) rotate(0)";
-      await esperar(380);
+      // As cartas se aproximam e se fundem: brilho curto, sem explosão branca.
+      [first, second].forEach((node) => {
+        node.style.transition = "left 260ms ease-in, top 260ms ease-in, transform 260ms ease-in, opacity 260ms ease-in";
+        node.style.left = `${dest.x}px`;
+        node.style.top = `${dest.y}px`;
+        node.style.transform = "translate(-50%,-50%) scale(.12) rotate(0deg)";
+        node.style.opacity = ".12";
+      });
 
-      await impactoFusaoFm(dest.x, dest.y);
-      center.remove();
-      incoming.remove();
-
-      if (resultCard) {
-        const result = criarCartaFm(resultCard, dest.x, dest.y, "resultado fusao-resultado");
-        const stats = document.createElement("span");
-        stats.textContent = `ATK ${readAtk(resultCard)} / DEF ${readDef(resultCard)}`;
-        stats.style.cssText = "position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:94%;padding:2px;background:rgba(5,8,14,.92);border:1px solid rgba(255,230,150,.8);border-radius:3px;color:#fff;font-size:8px;line-height:1.2;white-space:nowrap;text-align:center;z-index:3;";
-        result.appendChild(stats);
-        playSound("fuse_success");
-        await esperar(760);
-        result.remove();
-      }
+      const ring = document.createElement("i");
+      ring.style.cssText = `position:fixed;left:${dest.x}px;top:${dest.y}px;width:94px;height:132px;border:2px solid rgba(238,202,104,.9);border-radius:9px;transform:translate(-50%,-50%) scale(.72);box-shadow:0 0 18px rgba(226,185,76,.45),inset 0 0 18px rgba(226,185,76,.18);opacity:0;z-index:8;pointer-events:none;animation:fmFusionRing 560ms ease-out forwards;`;
+      el.fmFxLayer.appendChild(ring);
+      ring.addEventListener("animationend", () => ring.remove(), { once: true });
+      tocarSfx("fusionFlash");
+      await esperar(290);
+      first.remove();
+      second.remove();
+      await esperar(180);
       limparCamadaFm();
     }
 
@@ -1945,26 +1948,23 @@
       el.fmFxLayer.classList.add("ativo");
 
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-      // A carta final surge suspensa no centro da arena, não diretamente na mão.
-      const start = { x: innerWidth * 0.5, y: innerHeight * 0.43 };
-      const node = criarCartaFm(card, start.x, start.y, "fusao-centro fusao-resultado fm-flutuando");
+      const center = { x: innerWidth * 0.5, y: innerHeight * 0.46 };
+      const node = criarCartaFm(card, center.x, center.y, "fusao-centro fusao-resultado");
       node.style.opacity = "0";
-      node.style.transform = "translate(-50%,-50%) scale(.72)";
+      node.style.transform = "translate(-50%,-50%) scale(.68)";
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      node.style.transition = "opacity 260ms ease, transform 420ms cubic-bezier(.18,.8,.25,1)";
+      node.style.transition = "opacity 300ms ease, transform 420ms cubic-bezier(.18,.8,.25,1)";
       node.style.opacity = "1";
       node.style.transform = "translate(-50%,-50%) scale(1)";
-      playSound("fuse_success");
-      await esperar(1150);
+      tocarSfx("summon");
+      await esperar(820);
 
-      // Pausa concluída: a carta deixa o centro flutuante e é invocada no campo.
-      node.classList.remove("fm-flutuando");
-      node.style.transition = "left 720ms cubic-bezier(.2,.72,.25,1), top 720ms cubic-bezier(.2,.72,.25,1), transform 720ms ease, opacity 260ms ease";
+      // A carta revelada deixa o centro e ocupa o espaço de monstro.
+      node.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 180ms ease";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
       node.style.transform = "translate(-50%,-50%) scale(.82)";
-      tocarSfx("summon");
-      await esperar(760);
+      await esperar(660);
       limparCamadaFm();
     }
 
