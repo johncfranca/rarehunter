@@ -26,6 +26,23 @@
     }
     return await window.RHAuth.syncLegacySession(data.session.user);
   }
+  function initBottomNavigation() {
+    const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
+    if (currentFile === 'duelo.html' || document.getElementById('rh-bottom-nav')) return;
+    const style = document.createElement('style');
+    style.id = 'rh-bottom-nav-critical-style';
+    style.textContent = '#rh-bottom-nav{position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;z-index:9999!important;width:min(100%,760px)!important;height:76px!important;padding:7px 12px calc(7px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;gap:5px!important;background:rgba(5,12,23,.97)!important;border:1px solid rgba(71,85,105,.55)!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -12px 35px rgba(0,0,0,.42)!important;backdrop-filter:blur(18px)!important;box-sizing:border-box!important}#rh-bottom-nav a{height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#94a3b8;text-decoration:none;font:600 10px Inter,Arial,sans-serif}#rh-bottom-nav a .rh-nav-icon{font-size:21px;line-height:1}#rh-bottom-nav a.active{color:#25d9ed;background:rgba(6,182,212,.08);border-radius:14px}#rh-bottom-nav a.rh-nav-play{height:66px;margin-top:-25px;color:#07111b}#rh-bottom-nav a.rh-nav-play .rh-nav-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#26e3ef,#00a9cf);border:5px solid rgba(5,12,23,.95);box-shadow:0 0 22px rgba(0,210,235,.35);font-size:26px}@media(min-width:700px){#rh-bottom-nav{bottom:14px!important;border:1px solid rgba(71,85,105,.5)!important;border-radius:22px!important}body.rh-has-bottom-nav{padding-bottom:110px!important}}@media(max-width:699px){body.rh-has-bottom-nav{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}#rh-bottom-nav{width:calc(100% - 20px)!important;height:67px!important;padding-left:8px!important;padding-right:8px!important;border-radius:20px 20px 0 0!important}#rh-bottom-nav a{height:50px;font-size:9px}#rh-bottom-nav a .rh-nav-icon{font-size:19px}#rh-bottom-nav a.rh-nav-play{height:62px;margin-top:-23px}#rh-bottom-nav a.rh-nav-play .rh-nav-icon{width:54px;height:54px;font-size:24px}}';
+    document.head.appendChild(style);
+    const nav = document.createElement('nav');
+    nav.id = 'rh-bottom-nav';
+    nav.setAttribute('aria-label','Navegação principal');
+    const items=[{file:'home.html',label:'Home',icon:'⌂'},{file:'decks.html',label:'Deck',icon:'▤'},{file:'ranqueada.html',label:'Jogar',icon:'⚔',play:true},{file:'loja.html',label:'Loja',icon:'♜'},{file:'#menu',label:'Menu',icon:'☰',menu:true}];
+    nav.innerHTML=items.map(item=>'<a href="'+item.file+'" class="'+(item.file===currentFile?'active ':'')+(item.play?'rh-nav-play ':'')+(item.menu?'rh-nav-menu':'')+'" '+(item.file===currentFile?'aria-current="page"':'')+'><span class="rh-nav-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>').join('');
+    const menuLink=nav.querySelector('.rh-nav-menu');
+    menuLink.addEventListener('click',event=>{event.preventDefault();if(typeof window.toggleSidebar==='function')window.toggleSidebar();else{const sidebar=document.getElementById('sidebar'),overlay=document.getElementById('sidebar-overlay');if(sidebar)sidebar.classList.toggle('-translate-x-full');if(overlay)overlay.classList.toggle('hidden');}});
+    document.body.appendChild(nav);
+    document.body.classList.add('rh-has-bottom-nav');
+  }
   async function init() {
     if (document.getElementById('rh-global-player-bar')) return;
     let user;
@@ -59,33 +76,7 @@
     if (host) host.insertBefore(bar, host.firstChild); else document.body.insertBefore(bar, document.body.firstChild);
     const avatar = bar.querySelector('img');
     avatar.addEventListener('error', () => { avatar.src = DEFAULT_AVATAR; }, { once: true });
-    const nav = document.createElement('nav');
-    nav.id = 'rh-bottom-nav';
-    nav.style.display = 'grid';
-    nav.style.visibility = 'visible';
-    nav.setAttribute('aria-label', 'Navegação principal');
-    // Padroniza a marca em todas as páginas sem alterar chaves internas de armazenamento.
-    document.title = document.title.replace(/YGO\s+Rare\s+Hunter|YGO\s+RARE\s+HUNTER|YGO\s+FM/gi, 'RARE HUNTER TCG');
-    document.querySelectorAll('h1, h2, .brand-title, .site-brand').forEach(el => {
-      const label = (el.textContent || '').trim();
-      if (/^YGO\s+RARE\s+HUNTER$/i.test(label) || /^YGO\s+FM$/i.test(label)) el.textContent = 'RARE HUNTER TCG';
-    });
-    const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
-    const navItems = [
-      { file: 'home.html', label: 'Home', icon: '⌂' },
-      { file: 'decks.html', label: 'Deck', icon: '▤' },
-      { file: 'ranqueada.html', label: 'Jogar', icon: '⚔', play: true },
-      { file: 'loja.html', label: 'Loja', icon: '♜' },
-      { file: '#menu', label: 'Menu', icon: '☰', menu: true }
-    ];
-    nav.innerHTML = navItems.map(item => '<a href="' + item.file + '" class="' + (item.file === currentFile ? 'active ' : '') + (item.play ? 'rh-nav-play ' : '') + (item.menu ? 'rh-nav-menu' : '') + '" ' + (item.file === currentFile ? 'aria-current="page"' : '') + '><span class="rh-nav-icon" aria-hidden="true">' + item.icon + '</span><span>' + item.label + '</span></a>').join('');
-    const menuLink = nav.querySelector('.rh-nav-menu');
-    if (menuLink) menuLink.addEventListener('click', event => { event.preventDefault(); if (typeof window.toggleSidebar === 'function') window.toggleSidebar(); else { const sidebar = document.getElementById('sidebar'); const overlay = document.getElementById('sidebar-overlay'); if (sidebar) sidebar.classList.toggle('-translate-x-full'); if (overlay) overlay.classList.toggle('hidden'); } });
-    document.body.appendChild(nav);
-    nav.style.display = 'grid';
-    document.body.classList.add('rh-has-bottom-nav');
-
     window.addEventListener('storage', () => location.reload());
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { initBottomNavigation(); init(); }); else { initBottomNavigation(); init(); }
 })();
