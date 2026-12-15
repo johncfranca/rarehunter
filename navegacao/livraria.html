@@ -587,7 +587,7 @@
                     <div>
                         <h4 class="font-display font-bold text-xs text-gold-400 uppercase tracking-wide flex items-center gap-1.5 mb-2">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>Como fundir esta carta (<span id="modal-fusion-count">0</span> receitas)</span>
+                            <span>Criar esta carta (<span id="modal-fusion-count">0</span> receitas)</span>
                         </h4>
                         <div id="modal-fusions-list" class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll pr-1"></div>
                     </div>
@@ -1145,6 +1145,7 @@
                 tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
             }
             if (subtypeLabel) tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
+            if (!isSpellOrTrap && Array.isArray(card.FusionMaterials) && card.FusionMaterials.length >= 2) tags.push('<span class="cim-tag">FUSÃO</span>');
             tags.push(`<span class="cim-tag rarity">${rarityLabel}</span>`);
             document.getElementById('cim-tags').innerHTML = tags.join('');
 
