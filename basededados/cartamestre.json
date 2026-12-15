@@ -138029,5 +138029,53 @@
     "Attribute": 8,
     "AttackDisplay": "?",
     "DefenseDisplay": "?"
+  },
+  {
+    "Name": "Dark Magician Girl",
+    "Description": "A young magician girl who wields powerful dark magic.",
+    "Id": 723,
+    "GuardianStarA": 7,
+    "GuardianStarB": 1,
+    "Level": 6,
+    "Type": 1,
+    "Attack": 2000,
+    "Defense": 1700,
+    "Stars": 999999,
+    "CardCode": "00000000",
+    "Fusions": [],
+    "Ritual": null,
+    "Attribute": 1
+  },
+  {
+    "Name": "D.D. Warrior Lady",
+    "Description": "A skilled warrior from another dimension who fights with twin blades.",
+    "Id": 724,
+    "GuardianStarA": 8,
+    "GuardianStarB": 4,
+    "Level": 4,
+    "Type": 3,
+    "Attack": 1500,
+    "Defense": 1600,
+    "Stars": 999999,
+    "CardCode": "00000000",
+    "Fusions": [],
+    "Ritual": null,
+    "Attribute": 0
+  },
+  {
+    "Name": "Golden Armor Warrior (provisional)",
+    "Description": "A golden-armored warrior ready for battle. Card name pending confirmation.",
+    "Id": 725,
+    "GuardianStarA": 8,
+    "GuardianStarB": 1,
+    "Level": 4,
+    "Type": 3,
+    "Attack": 1600,
+    "Defense": 1400,
+    "Stars": 999999,
+    "CardCode": "00000000",
+    "Fusions": [],
+    "Ritual": null,
+    "Attribute": 0
   }
 ]
