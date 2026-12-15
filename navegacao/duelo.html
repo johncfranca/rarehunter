@@ -83,7 +83,7 @@
     .fm-fusion-flash { position:fixed; width:24px; height:24px; left:0; top:0; z-index:9; pointer-events:none; border-radius:50%; opacity:0; background:radial-gradient(circle,#fff 0 12%,#fff5bd 28%,rgba(255,190,55,.7) 48%,transparent 72%); }
     .fm-fusion-flash.ativo { animation:fmFusionFlash .5s ease-out forwards; }
     .fm-fusion-particle { position:fixed; width:5px; height:5px; left:0; top:0; z-index:10; pointer-events:none; border-radius:50%; background:#ffe9a3; box-shadow:0 0 9px #fff; animation:fmFusionParticle .68s ease-out forwards; }
-    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1.18);filter:brightness(1.8)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
+    @keyframes fmCardHover { 0%,100%{margin-top:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))} 50%{margin-top:-13px;filter:drop-shadow(0 22px 16px rgba(0,0,0,.55))} }\n    .fm-carta.fm-flutuando { animation:fmCardHover 1.15s ease-in-out infinite; }\n    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1.18);filter:brightness(1.8)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
     @keyframes fmFusionBurn { 0%{opacity:1;filter:brightness(2.5)} 35%{filter:brightness(3) grayscale(.8);transform:translate(-50%,-50%) scale(.85)} 100%{opacity:0;filter:brightness(0) grayscale(1);transform:translate(-50%,-50%) scale(.08) rotate(24deg)} }
     @keyframes fmFusionSpin { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)} 25%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(230deg)} }
     @keyframes fmFusionFlash { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 22%{opacity:1;transform:translate(-50%,-50%) scale(9)} 100%{opacity:0;transform:translate(-50%,-50%) scale(13)} }
@@ -1944,19 +1944,27 @@
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
 
-      const start = sourcePoint || getDefaultHandCenter();
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-      const node = criarCartaFm(card, start.x, start.y, "selecionada");
-
-      tocarSfx("summon");
+      // A carta final surge suspensa no centro da arena, não diretamente na mão.
+      const start = { x: innerWidth * 0.5, y: innerHeight * 0.43 };
+      const node = criarCartaFm(card, start.x, start.y, "fusao-centro fusao-resultado fm-flutuando");
+      node.style.opacity = "0";
+      node.style.transform = "translate(-50%,-50%) scale(.72)";
       await new Promise((resolve) => requestAnimationFrame(resolve));
+      node.style.transition = "opacity 260ms ease, transform 420ms cubic-bezier(.18,.8,.25,1)";
+      node.style.opacity = "1";
+      node.style.transform = "translate(-50%,-50%) scale(1)";
+      playSound("fuse_success");
+      await esperar(1150);
+
+      // Pausa concluída: a carta deixa o centro flutuante e é invocada no campo.
+      node.classList.remove("fm-flutuando");
+      node.style.transition = "left 720ms cubic-bezier(.2,.72,.25,1), top 720ms cubic-bezier(.2,.72,.25,1), transform 720ms ease, opacity 260ms ease";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
-
-      await esperar(520);
-      node.classList.remove("selecionada");
-      node.style.transform = "translate(-50%, -50%) scale(1.08)";
-      await esperar(220);
+      node.style.transform = "translate(-50%,-50%) scale(.82)";
+      tocarSfx("summon");
+      await esperar(760);
       limparCamadaFm();
     }
 
