@@ -129820,7 +129820,11 @@
     "Fusions": [],
     "Ritual": null,
     "Attribute": 2,
-    "Published": true
+    "Published": true,
+    "FusionMaterials": [
+      "Giant Soldier of Stone",
+      "Ancient Elf"
+    ]
   },
   {
     "Name": "Gemini Elf",
@@ -136000,7 +136004,11 @@
     "Fusions": [],
     "Ritual": null,
     "Attribute": 0,
-    "Published": true
+    "Published": true,
+    "FusionMaterials": [
+      "Thunder Dragon",
+      "Thunder Dragon"
+    ]
   },
   {
     "Name": "Hunter Spider",
