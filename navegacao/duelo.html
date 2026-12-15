@@ -2285,8 +2285,19 @@
             }
             sourcePoints.set(step.survivor, targetCenter);
           } else if (step.kind === "equip") {
-            // Equipamentos continuam usando o fluxo próprio já existente no duelo.
-            sourcePoints.set(step.monsterCard, sourcePoints.get(step.monsterCard) || targetCenter);
+            try {
+              await animarEquipamentoFm(
+                normalizeCard(step.equipCard),
+                normalizeCard(step.monsterCard),
+                zone
+              );
+            } catch (error) {
+              console.error("Erro ao animar equipamento durante a sequência:", error);
+            } finally {
+              if (physicalFusionCards.has(step.equipCard)) pushCardToPlayerGy(step.equipCard);
+              renderAll();
+            }
+            sourcePoints.set(step.monsterCard, targetCenter);
           }
         }
 
