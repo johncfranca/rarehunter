@@ -1220,12 +1220,12 @@
                     return `
                         <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-lg p-2">
                             <button type="button" onclick="openCardModal(${Number(f._card1)})" class="min-w-0 flex flex-col items-center gap-1 text-slate-200 hover:text-gold-400 transition">
-                                <img src="${art1[0]}" alt="${name1}" loading="lazy" class="w-16 h-22 object-contain rounded-md" data-image-index="0" data-image-candidates='${JSON.stringify(art1)}' onerror="handleLibraryCardImageError(this)">
+                                <img src="${art1[0]}" alt="${name1}" loading="lazy" class="w-16 h-24 object-contain rounded-md" data-image-index="0" data-image-candidates='${JSON.stringify(art1)}' onerror="handleLibraryCardImageError(this)">
                                 <span class="w-full text-center text-xs font-medium leading-tight line-clamp-2">${name1}</span>
                             </button>
                             <span class="text-gold-500 font-bold text-lg">+</span>
                             <button type="button" onclick="openCardModal(${Number(f._card2)})" class="min-w-0 flex flex-col items-center gap-1 text-slate-200 hover:text-gold-400 transition">
-                                <img src="${art2[0]}" alt="${name2}" loading="lazy" class="w-16 h-22 object-contain rounded-md" data-image-index="0" data-image-candidates='${JSON.stringify(art2)}' onerror="handleLibraryCardImageError(this)">
+                                <img src="${art2[0]}" alt="${name2}" loading="lazy" class="w-16 h-24 object-contain rounded-md" data-image-index="0" data-image-candidates='${JSON.stringify(art2)}' onerror="handleLibraryCardImageError(this)">
                                 <span class="w-full text-center text-xs font-medium leading-tight line-clamp-2">${name2}</span>
                             </button>
                         </div>
