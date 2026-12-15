@@ -17,7 +17,7 @@
 .card:hover{border-color:#d4af37;transform:translateY(-2px);box-shadow:0 8px 22px #d4af3720}
 .art{width:100%;aspect-ratio:.70/1;background:#07090e;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .art img{width:100%;height:100%;object-fit:contain}.fallback{font-size:20px;color:#64748b}
-.card-name{font-size:9px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 1px 2px;color:#e5e7eb}
+.card-name{font-size:clamp(5px,2.2vw,9px);font-weight:700;text-align:center;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.08;min-height:2.2em;display:flex;align-items:center;justify-content:center;padding:4px 1px 3px;color:#e5e7eb}
 .pagination button,.modal-nav button{border:1px solid rgba(212,175,55,.3);background:#131929;color:#e5e7eb;border-radius:10px;padding:10px 13px}
 .pagination button:disabled,.modal-nav button:disabled{opacity:.28}
 .pagination button:not(:disabled):active,.modal-nav button:not(:disabled):active{background:#3a3018;color:#f5d061}
@@ -26,13 +26,13 @@
 .detail-art{width:min(230px,62vw);aspect-ratio:.70/1;margin:auto;background:#07090e;border:1px solid rgba(212,175,55,.28);border-radius:10px;overflow:hidden}.detail-art img{width:100%;height:100%;object-fit:contain}
 .tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#1c253b;color:#f5d061;font-size:10px;font-weight:700;letter-spacing:.05em}
 .stat{background:#07090e;border:1px solid rgba(212,175,55,.18);border-radius:10px;padding:10px}.modal-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.3);background:#1c253b;color:#f5d061}
-#cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:700px){#cards{gap:14px}.card{padding:7px}.card-name{font-size:11px;padding:7px 2px 3px}}
+#cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:700px){#cards{gap:14px}.card{padding:7px}.card-name{font-size:clamp(8px,1vw,11px);padding:6px 2px 3px}}
 </style>
 </head>
 <body>
 <header class="max-w-6xl mx-auto px-4 pt-4">
 <div class="header px-4 py-4 flex items-center justify-between gap-3">
-<a href="home.html" class="font-extrabold tracking-wider text-cyan-200">RHT <span class="text-white">RARE HUNTER</span></a>
+<a href="home.html" class="font-display font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-100 to-amber-500">RARE HUNTER TCG</a>
 <a href="home.html" class="text-sm muted"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar</a>
 </div></header>
 <main class="max-w-6xl mx-auto px-4 py-7">
@@ -79,6 +79,7 @@ const EXTS=['webp','jpg','jpeg','png','WEBP','JPG','JPEG','PNG'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function imageCandidates(id){return DIRS.flatMap(d=>EXTS.map(e=>d+'/'+id+'.'+e));}
 function setImage(img,id,fallback){const paths=imageCandidates(id);let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.style.display='none';if(fallback)fallback.classList.remove('hidden');}};img.style.display='block';if(fallback)fallback.classList.add('hidden');img.src=paths[0];}
+function fitCardNames(){document.querySelectorAll('#cards .card-name').forEach(el=>{el.style.fontSize='';let size=window.innerWidth>=700?11:9;const min=window.innerWidth>=700?8:5;while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){size-=.5;el.style.fontSize=size+'px';}el.title=el.textContent;});}
 function render(){
  const q=document.getElementById('search').value.trim().toLocaleLowerCase('pt-BR');
  visibleCards=allCards.filter(c=>c.Published!==false&&(!q||String(c.Name||'').toLocaleLowerCase('pt-BR').includes(q)));
@@ -91,6 +92,7 @@ function render(){
  document.getElementById('empty').classList.toggle('hidden',visibleCards.length>0);
  document.getElementById('cards').innerHTML=items.map((c,i)=>'<button class="card text-left" data-index="'+(start+i)+'" aria-label="Ver detalhes de '+esc(c.Name)+'"><div class="art"><img loading="lazy" alt="'+esc(c.Name)+'"><span class="fallback hidden"><i class="fa-regular fa-image"></i></span></div><div class="card-name">'+esc(c.Name)+'</div></button>').join('');
  document.querySelectorAll('#cards .card').forEach((el,i)=>{const c=items[i],img=el.querySelector('img');setImage(img,c.Id,el.querySelector('.fallback'));el.addEventListener('click',()=>openDetails(Number(el.dataset.index)));});
+ fitCardNames();
 }
 function openDetails(index){
  selectedIndex=index;const c=visibleCards[index];if(!c)return;
@@ -108,6 +110,7 @@ function openDetails(index){
  document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
 }
 function closeDetails(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+window.addEventListener('resize',fitCardNames);
 document.getElementById('search').addEventListener('input',()=>{page=1;render();});
 document.getElementById('prev').addEventListener('click',()=>{if(page>1){page--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(page<Math.ceil(visibleCards.length/PAGE_SIZE)){page++;render();}});
