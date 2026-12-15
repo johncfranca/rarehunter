@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RARE HUNTER TCG — Catálogo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],display:['Cinzel','serif']},colors:{obsidian:{950:'#07090e',900:'#0c101a',800:'#131929'},gold:{400:'#f5d061',500:'#d4af37'}}}}}</script>
+<style>body{background:radial-gradient(circle at 50% -10%,rgba(212,175,55,.12),transparent 55%),#07090e;min-height:100vh}.panel{background:rgba(12,16,26,.88);border:1px solid rgba(212,175,55,.2);box-shadow:0 16px 40px -12px #000b}.card{background:linear-gradient(145deg,#151d2c,#0b101a);border:1px solid #354052}.card:hover{border-color:#d4af37;transform:translateY(-2px)}</style>
+</head>
+<body class="text-slate-200 antialiased">
+<header class="border-b border-slate-800 bg-obsidian-950/90 sticky top-0 z-20">
+<div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+<a href="home.html" class="font-display font-bold tracking-wider text-gold-400">RARE HUNTER TCG</a>
+<a href="home.html" class="text-xs text-slate-400 hover:text-gold-400"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar</a>
+</div></header>
+<main class="max-w-6xl mx-auto px-4 py-7">
+<section class="panel rounded-2xl p-5 sm:p-7 mb-5">
+<div class="text-[10px] uppercase tracking-[.25em] text-gold-400 font-bold mb-2">Arquivo de cartas</div>
+<h1 class="font-display text-2xl sm:text-3xl font-bold">Catálogo</h1>
+<p class="text-sm text-slate-400 mt-2">Consulte as cartas disponíveis no RARE HUNTER TCG.</p>
+<div class="relative mt-5"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+<input id="search" type="search" autocomplete="off" placeholder="Pesquise pelo nome da carta..." class="w-full bg-obsidian-950 border border-slate-700 focus:border-gold-500 outline-none rounded-xl py-3 pl-11 pr-4 text-sm"></div>
+<div class="flex items-center justify-between mt-3 text-xs text-slate-500"><span id="count">Carregando cartas...</span><span>Pesquisa por nome</span></div>
+</section>
+<div id="results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+<div id="empty" class="hidden panel rounded-xl p-8 text-center text-slate-400 text-sm">Nenhuma carta encontrada com esse nome.</div>
+</main>
+<script>
+let allCards=[];
+const typeNames={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Inseto',7:'Dinossauro',8:'Peixe',9:'Serpente Marinha',10:'Réptil',11:'Besta Alada',12:'Planta',13:'Trovão',14:'Aquático',15:'Piro',16:'Rocha',17:'Máquina',18:'Demônio',19:'Fada',20:'Magia',21:'Armadilha',22:'Equipamento',23:'Ritual',24:'Divino'};
+const attrNames={0:'Luz',1:'Trevas',2:'Terra',3:'Água',4:'Fogo',5:'Vento',8:'Divino'};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=document.getElementById('search').value.trim().toLocaleLowerCase('pt-BR');
+ const found=allCards.filter(c=>c.Published!==false&&(!q||String(c.Name||'').toLocaleLowerCase('pt-BR').includes(q)));
+ document.getElementById('count').textContent=found.length+' cartas disponíveis';
+ document.getElementById('empty').classList.toggle('hidden',found.length!==0);
+ document.getElementById('results').innerHTML=found.map(c=>'<article class="card rounded-xl p-4 transition duration-200"><h2 class="font-display font-bold text-gold-300 text-base">'+esc(c.Name)+'</h2><div class="flex flex-wrap gap-2 mt-2 text-[10px] uppercase tracking-wide"><span class="bg-slate-800 rounded px-2 py-1">'+esc(typeNames[c.Type]||'Carta')+'</span><span class="bg-slate-800 rounded px-2 py-1">'+esc(attrNames[c.Attribute]||'—')+'</span>'+(Number(c.Level)>0?'<span class="bg-slate-800 rounded px-2 py-1">Nível '+esc(c.Level)+'</span>':'')+'</div><div class="grid grid-cols-2 gap-2 mt-3"><div class="bg-black/25 rounded-lg p-2"><div class="text-[9px] text-slate-500">ATK</div><div class="font-bold text-slate-100">'+Number(c.Attack||0)+'</div></div><div class="bg-black/25 rounded-lg p-2"><div class="text-[9px] text-slate-500">DEF</div><div class="font-bold text-slate-100">'+Number(c.Defense||0)+'</div></div></div>'+(c.Description?'<p class="text-xs text-slate-400 leading-relaxed mt-3 whitespace-pre-line">'+esc(c.Description)+'</p>':'')+'</article>').join('');
+}
+async function init(){
+ try{const r=await fetch('../basededados/cartamestre.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);allCards=await r.json();render();}
+ catch(e){document.getElementById('count').textContent='Não foi possível carregar o catálogo. Atualize a página.';console.error(e);}
+}
+document.getElementById('search').addEventListener('input',render);init();
+</script>
+</body></html>
