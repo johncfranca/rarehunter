@@ -1344,12 +1344,6 @@
             ['store-card-search','store-atk-min','store-atk-max','store-def-min','store-def-max'].forEach(id => document.getElementById(id).value = '');
             ['store-card-type','store-card-attribute','store-level-filter'].forEach(id => document.getElementById(id).value = 'all');
             renderWeeklyDealsSection();
-            const storeType = document.getElementById('store-card-type');
-            if (storeType && storeType.options.length === 1) Object.entries(CARD_TYPES).forEach(([id,name]) => storeType.add(new Option(name,id)));
-            ['store-card-search','store-card-type','store-card-attribute','store-atk-min','store-atk-max','store-def-min','store-def-max','store-level-filter'].forEach(id => {
-                const input = document.getElementById(id);
-                if (input) { input.addEventListener('input', renderWeeklyDealsSection); input.addEventListener('change', renderWeeklyDealsSection); }
-            });
         }
 
         function buyWeeklyPromoCard(cardId, promoPrice) {
@@ -1399,6 +1393,12 @@
             loadSession();
             await loadMasterCards();
             renderBoostersSection();
+            const storeType = document.getElementById('store-card-type');
+            if (storeType && storeType.options.length === 1) Object.entries(CARD_TYPES).forEach(([id,name]) => storeType.add(new Option(name,id)));
+            ['store-card-search','store-card-type','store-card-attribute','store-atk-min','store-atk-max','store-def-min','store-def-max','store-level-filter'].forEach(id => {
+                const input = document.getElementById(id);
+                if (input) { input.addEventListener('input', renderWeeklyDealsSection); input.addEventListener('change', renderWeeklyDealsSection); }
+            });
             renderWeeklyDealsSection();
             updateWeeklyCountdown();
             setInterval(updateWeeklyCountdown, 1000);
