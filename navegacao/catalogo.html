@@ -25,7 +25,7 @@
 #modal.open{display:flex}.dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#131929,#0c101a);border:1px solid rgba(212,175,55,.35);border-radius:18px;box-shadow:0 20px 70px #000b}
 .detail-art{width:min(230px,62vw);aspect-ratio:.70/1;margin:auto;background:#07090e;border:1px solid rgba(212,175,55,.28);border-radius:10px;overflow:hidden}.detail-art img{width:100%;height:100%;object-fit:contain}
 .tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#1c253b;color:#f5d061;font-size:10px;font-weight:700;letter-spacing:.05em}
-.stat{background:#07090e;border:1px solid rgba(212,175,55,.18);border-radius:10px;padding:10px}.modal-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.3);background:#1c253b;color:#f5d061}
+.stat{background:#07090e;border:1px solid rgba(212,175,55,.18);border-radius:10px;padding:10px}.stat-value{text-align:center}.fusion-pair{display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.12)}.fusion-material{width:76px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.fusion-thumb{width:48px;height:66px;border-radius:4px;border:1px solid rgba(212,175,55,.35);background:#111827;object-fit:contain}.fusion-material span{font-size:10px;line-height:1.2;color:#e2e8f0;overflow-wrap:anywhere}.fusion-plus{color:#d4af37;font-weight:800;font-size:18px}.modal-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.3);background:#1c253b;color:#f5d061}
 #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:700px){#cards{gap:14px}.card{padding:7px}.card-name{font-size:clamp(8px,1vw,11px);padding:6px 2px 3px}}
 </style>
 </head>
@@ -120,10 +120,10 @@ function openDetails(index){
  if(!isSpellTrap&&ATTR[c.Attribute])tags.push(ATTR[c.Attribute]);
  document.getElementById('detail-tags').innerHTML=tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
  document.getElementById('detail-level').textContent=!isSpellTrap&&Number(c.Level)>0?'Nível '+c.Level+'  '+'★'.repeat(Math.min(12,Number(c.Level))):'';
- document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
+ document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat stat-value"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat stat-value"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
  let content='';
  if(isFusion){
-  content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">COMO FAZER A FUSÃO</h3>'+fusionRecipes.map(r=>'<p class="text-sm text-slate-200 leading-relaxed">• '+r.names.map(esc).join(' + ')+'</p>').join('')+'</section>';
+  content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">COMO FAZER A FUSÃO</h3>'+fusionRecipes.map(r=>'<div class="fusion-pair">'+r.ids.map((id,i)=>'<div class="fusion-material"><img class="fusion-thumb" data-card-id="'+id+'" alt="'+esc(r.names[i])+'"><span>'+esc(r.names[i])+'</span></div>'+(i===0?'<span class="fusion-plus">+</span>':'')).join('')+'</div>').join('')+'</section>';
  }
  if(isRitual&&Array.isArray(c.Ritual)&&c.Ritual.length){
   const rituals=c.Ritual.map(r=>{
@@ -134,9 +134,13 @@ function openDetails(index){
   }).join('');
   content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">COMO REALIZAR O RITUAL</h3>'+rituals+'</section>';
  }
+ const effect=String(c.Effect||'').trim();
  const description=String(c.Description||'').trim();
- content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">'+(isRitual?'DESCRIÇÃO':'EFEITO')+'</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(description||'Nenhuma informação cadastrada.')+'</p></section>';
+ const hasEffect=Boolean(effect);
+ const textContent=hasEffect?effect:description;
+ content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">'+(hasEffect?'EFEITO':'DESCRIÇÃO')+'</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(textContent||'Nenhuma informação cadastrada.')+'</p></section>';
  document.getElementById('detail-content').innerHTML=content;
+ document.querySelectorAll('#detail-content .fusion-thumb').forEach(el=>setImage(el,el.dataset.cardId,null));
  document.getElementById('detail-position').textContent=(index+1)+' de '+visibleCards.length;
  document.getElementById('detail-prev').disabled=index<=0;document.getElementById('detail-next').disabled=index>=visibleCards.length-1;
  document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
