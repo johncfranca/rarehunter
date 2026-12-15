@@ -591,6 +591,15 @@
                         </div>
                         <div class="cim-art-exclusive" id="cim-art-exclusive" hidden>ARTE EXCLUSIVA — DESCUBRA COMO DESBLOQUEAR</div>
                     </div>
+                    <div id="cim-card-nav" class="flex items-center justify-between gap-3 mt-3 mb-1 px-1">
+                        <button type="button" id="cim-card-prev" class="flex-1 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-gold-500/60 hover:text-gold-300 disabled:opacity-30 disabled:pointer-events-none transition" aria-label="Carta anterior">
+                            <i class="fa-solid fa-chevron-left mr-2"></i>Anterior
+                        </button>
+                        <span id="cim-card-position" class="text-[11px] text-slate-500 whitespace-nowrap"></span>
+                        <button type="button" id="cim-card-next" class="flex-1 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-gold-500/60 hover:text-gold-300 disabled:opacity-30 disabled:pointer-events-none transition" aria-label="Próxima carta">
+                            Próxima<i class="fa-solid fa-chevron-right ml-2"></i>
+                        </button>
+                    </div>
 
                     <div class="cim-details">
                         <div class="cim-tags" id="cim-tags"></div>
@@ -1040,6 +1049,8 @@
         let modalArtSlides = [];
         let modalArtIndex = 0;
         let modalArtCardId = null;
+        let modalCurrentCardId = null;
+
 
         function loadAlternativeArts() {
             if (alternativeArtsLoadPromise) return alternativeArtsLoadPromise;
@@ -1154,6 +1165,31 @@
         document.getElementById('cim-art-prev')?.addEventListener('click', () => changeModalArt(-1));
         document.getElementById('cim-art-next')?.addEventListener('click', () => changeModalArt(1));
 
+        function updateModalCardNavigation() {
+            const list = filteredCards.length ? filteredCards : allCards;
+            const index = list.findIndex(item => Number(item.Id) === Number(modalCurrentCardId));
+            const prev = document.getElementById('cim-card-prev');
+            const next = document.getElementById('cim-card-next');
+            const position = document.getElementById('cim-card-position');
+            const nav = document.getElementById('cim-card-nav');
+            if (!prev || !next || !position || !nav) return;
+            nav.hidden = list.length <= 1;
+            prev.disabled = index <= 0;
+            next.disabled = index < 0 || index >= list.length - 1;
+            position.textContent = index >= 0 ? (index + 1) + ' / ' + list.length : '';
+        }
+
+        function changeModalCard(delta) {
+            const list = filteredCards.length ? filteredCards : allCards;
+            const index = list.findIndex(item => Number(item.Id) === Number(modalCurrentCardId));
+            const nextIndex = index + delta;
+            if (index < 0 || nextIndex < 0 || nextIndex >= list.length) return;
+            openCardModal(list[nextIndex]);
+        }
+
+        document.getElementById('cim-card-prev')?.addEventListener('click', () => changeModalCard(-1));
+        document.getElementById('cim-card-next')?.addEventListener('click', () => changeModalCard(1));
+
         function openCardModal(cardOrId, opts = {}) {
             let card = cardOrId;
             if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
@@ -1162,6 +1198,8 @@
             if (!card) return;
 
             const idNum = Number(card.Id);
+            modalCurrentCardId = idNum;
+            updateModalCardNavigation();
             const ptName = card.NamePt || card.NomePt || null;
             const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
