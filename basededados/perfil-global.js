@@ -39,7 +39,18 @@
     const items=[{file:'home.html',label:'Home',icon:'⌂'},{file:'decks.html',label:'Deck',icon:'▤'},{file:'ranqueada.html',label:'Jogar',icon:'⚔',play:true},{file:'loja.html',label:'Loja',icon:'♜'},{file:'#menu',label:'Menu',icon:'☰',menu:true}];
     nav.innerHTML=items.map(item=>'<a href="'+item.file+'" class="'+(item.file===currentFile?'active ':'')+(item.play?'rh-nav-play ':'')+(item.menu?'rh-nav-menu':'')+'" '+(item.file===currentFile?'aria-current="page"':'')+'><span class="rh-nav-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>').join('');
     const menuLink=nav.querySelector('.rh-nav-menu');
-    menuLink.addEventListener('click',event=>{event.preventDefault();if(typeof window.toggleSidebar==='function')window.toggleSidebar();else{const sidebar=document.getElementById('sidebar'),overlay=document.getElementById('sidebar-overlay');if(sidebar)sidebar.classList.toggle('-translate-x-full');if(overlay)overlay.classList.toggle('hidden');}});
+    menuLink.addEventListener('click',event=>{
+      event.preventDefault();
+      const existing=document.getElementById('rh-quick-menu');
+      if(existing){existing.remove();return;}
+      const panel=document.createElement('div');
+      panel.id='rh-quick-menu';
+      panel.innerHTML='<div class="rh-qm-head"><strong>NAVEGAÇÃO</strong><button type="button" aria-label="Fechar">×</button></div><a href="home.html">⌂ <span>Home</span></a><a href="decks.html">▤ <span>Decks</span></a><a href="catalogo.html">▧ <span>Catálogo</span></a><a href="livraria.html">▤ <span>Livraria</span></a><a href="banlist.html">⊘ <span>Banlist</span></a><a href="loja.html">♜ <span>Loja</span></a><a href="perfil.html">◎ <span>Perfil</span></a>';
+      const st=document.createElement('style');st.textContent='#rh-quick-menu{position:fixed;right:12px;bottom:88px;z-index:10001;width:min(290px,calc(100vw - 24px));padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:18px;background:rgba(8,12,22,.98);box-shadow:0 18px 50px rgba(0,0,0,.65);backdrop-filter:blur(18px);color:#e5e7eb}#rh-quick-menu .rh-qm-head{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;color:#f5d061;letter-spacing:.12em;font-size:11px}#rh-quick-menu .rh-qm-head button{font-size:24px;color:#94a3b8;padding:0 8px}#rh-quick-menu>a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;color:#e2e8f0;text-decoration:none;font-size:14px}#rh-quick-menu>a:hover{background:rgba(212,175,55,.1);color:#f5d061}';
+      document.head.appendChild(st);document.body.appendChild(panel);
+      panel.querySelector('button').addEventListener('click',()=>{panel.remove();st.remove();});
+      panel.addEventListener('click',e=>{if(e.target.closest('a')){panel.remove();st.remove();}});
+    });
     document.body.appendChild(nav);
     document.body.classList.add('rh-has-bottom-nav');
   }
