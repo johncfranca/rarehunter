@@ -62,7 +62,7 @@
 <div id="detail-tags" class="flex flex-wrap gap-2 mt-3"></div>
 <div id="detail-level" class="text-sm text-amber-300 mt-3"></div>
 <div id="detail-stats" class="grid grid-cols-2 gap-3 mt-4"></div>
-<p id="detail-description" class="text-sm leading-relaxed text-slate-300 whitespace-pre-line mt-4"></p>
+<div id="detail-content" class="mt-4 space-y-4"></div>
 </div></div>
 <div class="modal-nav flex items-center justify-between gap-3 border-t border-cyan-900/60 pt-4 mt-5">
 <button id="detail-prev" aria-label="Carta anterior"><i class="fa-solid fa-chevron-left mr-2"></i>Anterior</button>
@@ -94,17 +94,49 @@ function render(){
  document.querySelectorAll('#cards .card').forEach((el,i)=>{const c=items[i],img=el.querySelector('img');setImage(img,c.Id,el.querySelector('.fallback'));el.addEventListener('click',()=>openDetails(Number(el.dataset.index)));});
  fitCardNames();
 }
+function findFusionRecipes(cardId){
+ const found=[];
+ allCards.forEach(source=>(source.Fusions||[]).forEach(f=>{
+  if(Number(f._result)!==Number(cardId))return;
+  const ids=[Number(f._card1),Number(f._card2)].filter(Boolean).sort((a,b)=>a-b);
+  if(ids.length!==2)return;
+  const key=ids.join('-');if(found.some(x=>x.key===key))return;
+  const a=allCards.find(x=>Number(x.Id)===ids[0]),b=allCards.find(x=>Number(x.Id)===ids[1]);
+  if(a&&b)found.push({key,names:[a.Name,b.Name]});
+ }));
+ return found;
+}
 function openDetails(index){
  selectedIndex=index;const c=visibleCards[index];if(!c)return;
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name;setImage(img,c.Id,fallback);
  document.getElementById('detail-name').textContent=c.Name||'Carta';
- const isSpecial=[20,21,22,23].includes(Number(c.Type));
- const tags=[isSpecial?(Number(c.Type)===21?'ARMADILHA':'MAGIA'):'MONSTRO',TYPES[c.Type]||'Carta'];
- if(!isSpecial&&ATTR[c.Attribute])tags.push(ATTR[c.Attribute]);
+ const type=Number(c.Type),isSpellTrap=[20,21,22,23].includes(type),isRitual=type===22;
+ const fusionRecipes=!isSpellTrap?findFusionRecipes(c.Id):[];
+ const isFusion=fusionRecipes.length>0;
+ const tags=[isSpellTrap?(type===21?'ARMADILHA':'MAGIA'):'MONSTRO'];
+ if(isFusion)tags.push('FUSÃO');
+ if(isRitual)tags.push('RITUAL');
+ if(!isSpellTrap&&TYPES[c.Type])tags.push(TYPES[c.Type]);
+ if(!isSpellTrap&&ATTR[c.Attribute])tags.push(ATTR[c.Attribute]);
  document.getElementById('detail-tags').innerHTML=tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
- document.getElementById('detail-level').textContent=!isSpecial&&Number(c.Level)>0?'Nível '+c.Level+'  '+'★'.repeat(Math.min(12,Number(c.Level))):'';
- document.getElementById('detail-stats').innerHTML=isSpecial?'':'<div class="stat"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
- document.getElementById('detail-description').textContent=c.Description||'Sem descrição cadastrada.';
+ document.getElementById('detail-level').textContent=!isSpellTrap&&Number(c.Level)>0?'Nível '+c.Level+'  '+'★'.repeat(Math.min(12,Number(c.Level))):'';
+ document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
+ let content='';
+ if(isFusion){
+  content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">COMO FAZER A FUSÃO</h3>'+fusionRecipes.map(r=>'<p class="text-sm text-slate-200 leading-relaxed">• '+r.names.map(esc).join(' + ')+'</p>').join('')+'</section>';
+ }
+ if(isRitual&&Array.isArray(c.Ritual)&&c.Ritual.length){
+  const rituals=c.Ritual.map(r=>{
+   const ids=[r.Card1,r.Card2,r.Card3].map(Number).filter(Boolean);
+   const names=ids.map(id=>allCards.find(x=>Number(x.Id)===id)?.Name||'Carta desconhecida');
+   const result=allCards.find(x=>Number(x.Id)===Number(r.Result))?.Name||'Monstro não identificado';
+   return '<p class="text-sm text-slate-200 leading-relaxed">• '+names.map(esc).join(' + ')+' → <strong class="text-amber-200">'+esc(result)+'</strong></p>';
+  }).join('');
+  content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">COMO REALIZAR O RITUAL</h3>'+rituals+'</section>';
+ }
+ const description=String(c.Description||'').trim();
+ content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">'+(isRitual?'DESCRIÇÃO':'EFEITO')+'</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(description||'Nenhuma informação cadastrada.')+'</p></section>';
+ document.getElementById('detail-content').innerHTML=content;
  document.getElementById('detail-position').textContent=(index+1)+' de '+visibleCards.length;
  document.getElementById('detail-prev').disabled=index<=0;document.getElementById('detail-next').disabled=index>=visibleCards.length-1;
  document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
