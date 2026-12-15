@@ -634,18 +634,11 @@
             };
         }
 
+        // Todos os drops do duelo têm a mesma probabilidade.
+        // O campo "chance" legado é ignorado para não diferenciar POW/TEC ou desempenho.
         function rollDropPool(dropPool = []) {
             if (!Array.isArray(dropPool) || dropPool.length === 0) return null;
-            const totalWeight = dropPool.reduce((acc, item) => acc + (Number(item.chance) || 0), 0);
-            if (totalWeight <= 0) {
-                return dropPool[Math.floor(Math.random() * dropPool.length)];
-            }
-            let r = Math.random() * totalWeight;
-            for (const item of dropPool) {
-                r -= (Number(item.chance) || 0);
-                if (r <= 0) return item;
-            }
-            return dropPool[dropPool.length - 1];
+            return dropPool[Math.floor(Math.random() * dropPool.length)];
         }
 
         // ===================================================================
