@@ -775,7 +775,7 @@
                 const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(card.Id)] || Number(card.Id);
                 const safeName = String(card.Name || ('Carta ' + id)).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
                 return `<button type="button" data-card-id="${id}" onclick="abrirInfoCarta(${id})" title="${safeName} — ver informações" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400/70 transition">
-                    <img src="../imagens/cartas/${imageId}.png" alt="${safeName}" loading="lazy" class="w-full aspect-[5/7] object-contain rounded" onerror="this.onerror=null;this.src='../imagens/cartas/${imageId}.jpg'">
+                    <img src="../imagens/cartas/${imageId}.png" alt="${safeName}" loading="lazy" class="w-full aspect-[5/7] object-contain rounded" onerror="if(!this.dataset.fallbackStep){this.dataset.fallbackStep='1';this.src='../imagens/cartas/${imageId}.jpg'}else if(this.dataset.fallbackStep==='1'){this.dataset.fallbackStep='2';this.src='../imagens/cartas/${imageId}.webp'}else{this.onerror=null;this.classList.add('opacity-30')}">
                 </button>`;
             }).join('') || '<p class="col-span-full text-xs text-slate-500">Nenhum drop cadastrado.</p>';
 
