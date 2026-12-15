@@ -1082,7 +1082,7 @@
                 alternatives.forEach(art => {
                     modalArtSlides.push({
                         label: art.nome || 'Arte alternativa',
-                        src: '../' + String(art.imagem).replace(/^\\/+/, ''),
+                        src: '../' + String(art.imagem).replace(/^\/+/, ''),
                         alternative: true
                     });
                 });
