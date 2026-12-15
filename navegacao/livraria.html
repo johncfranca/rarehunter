@@ -702,18 +702,6 @@
             } catch (e) {}
         }
 
-        function populateSelects() {
-            const typeSelect = document.getElementById('filter-type');
-            Object.entries(CARD_TYPES).forEach(([id, label]) => {
-                const opt = document.createElement('option');
-                opt.value = id;
-                opt.textContent = label;
-                typeSelect.appendChild(opt);
-            });
-
-
-        }
-
         function processCardsDatabase(data) {
             allCards = Array.isArray(data) ? data : (data.cards || []);
             cardsMap.clear();
@@ -1315,7 +1303,6 @@
         }
 
         loadPlayerSession();
-        populateSelects();
         loadMasterJson();
     </script>
 
