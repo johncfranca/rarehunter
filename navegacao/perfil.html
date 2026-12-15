@@ -340,14 +340,15 @@
                         <div class="mt-1 text-[11px] text-slate-400">ID: <strong id="profile-account-id" class="font-mono text-slate-200">—</strong></div>
                         <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500"><span>Patente: <strong id="profile-tier-name" class="text-amber-300">Não classificado</strong></span><span>Desde <strong id="profile-joined-date" class="text-slate-300">—</strong></span></div>
                     </div>
-                    <div class="shrink-0 self-stretch flex flex-col items-center justify-center pl-1">
-                    <div id="signature-card-display" class="flex flex-col items-center justify-center">
-                        <span class="text-[8px] uppercase tracking-wider text-amber-300/80 mb-1">Carta Assinatura</span>
-                        <button id="signature-card-trigger" type="button" onclick="openSignatureCardDetails()" aria-label="Ver detalhes da carta assinatura" title="Toque para conhecer esta carta" class="group w-[48px] h-[68px] sm:w-[58px] sm:h-[82px] rounded-lg p-[2px] bg-gradient-to-br from-amber-200 via-yellow-600 to-amber-900 shadow-[0_0_14px_rgba(234,179,8,0.22)] transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-300">
-                            <img id="signature-card-mini" src="" alt="Carta assinatura do duelista" class="w-full h-full object-contain rounded-md bg-slate-950">
-                        </button>
+                    <div class="shrink-0 flex flex-col items-center justify-center pl-1">
+                        <div id="signature-card-display" class="flex flex-col items-center">
+                            <button id="signature-card-trigger" type="button" onclick="openSignatureCardDetails()" aria-label="Ver Carta Assinatura" title="Carta Assinatura — toque para ver detalhes" class="w-7 h-10 rounded-md p-[1px] bg-gradient-to-br from-amber-200 via-yellow-600 to-amber-900 shadow transition-transform hover:scale-110 focus:outline-none focus:ring-1 focus:ring-amber-300">
+                                <img id="signature-card-mini" src="" alt="Carta Assinatura" class="w-full h-full object-contain rounded bg-slate-950">
+                            </button>
+                            <span class="text-[7px] leading-tight text-amber-300/80 mt-0.5">Assinatura</span>
+                        </div>
+                        <button id="signature-card-visibility-toggle" type="button" onclick="toggleSignatureCardVisibility()" aria-label="Ocultar ou mostrar Carta Assinatura" title="Ocultar ou mostrar Carta Assinatura" class="mt-0.5 w-6 h-5 rounded text-[10px] text-slate-400 hover:text-amber-300"><i class="fa-solid fa-eye"></i></button>
                     </div>
-                    <button id="signature-card-visibility-toggle" type="button" onclick="toggleSignatureCardVisibility()" class="mt-1 text-[9px] text-slate-400 hover:text-amber-300 underline">Ocultar carta</button>
                 </div>
                 <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-800/90">
                     <div class="flex items-center justify-center gap-2 min-w-0"><i class="fa-solid fa-shield-halved text-amber-300 text-lg"></i><div class="min-w-0"><span class="block text-[9px] uppercase tracking-wide text-slate-500">Nível</span><strong id="card-stat-level" class="block text-base leading-tight text-slate-100">1</strong></div></div>
@@ -636,6 +637,18 @@
             imgEl.alt = 'Arte da carta indisponível';
         }
 
+        function getOwnedUniqueCardCount() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                const session = raw ? JSON.parse(raw) : {};
+                const username = String(session.username || window.RH_CURRENT_USER?.username || '').toLowerCase();
+                if (!username) return 0;
+                const account = JSON.parse(localStorage.getItem(ACCOUNT_DATA_PREFIX + username) || '{}');
+                const chest = account.chest && typeof account.chest === 'object' ? account.chest : {};
+                return Object.entries(chest).filter(([id, qty]) => Number(id) > 0 && Number(qty) > 0).length;
+            } catch (_) { return 0; }
+        }
+
         function toggleSignatureCardVisibility() {
             profileState.signatureCardVisible = profileState.signatureCardVisible === false;
             saveProfileState();
@@ -664,7 +677,7 @@
             const signatureDisplay = document.getElementById('signature-card-display');
             const signatureToggle = document.getElementById('signature-card-visibility-toggle');
             if (signatureDisplay) signatureDisplay.classList.toggle('hidden', !signatureVisible);
-            if (signatureToggle) signatureToggle.textContent = signatureVisible ? 'Ocultar' : 'Mostrar carta assinatura';
+            if (signatureToggle) { signatureToggle.innerHTML = signatureVisible ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>'; signatureToggle.title = signatureVisible ? 'Ocultar Carta Assinatura' : 'Mostrar Carta Assinatura'; }
 
             document.getElementById('profile-joined-date').textContent = profileState.joinedDate;
             document.getElementById('profile-tier-name').textContent = profileState.tierName;
@@ -672,7 +685,10 @@
             const totalMatches = Number(profileState.wins) + Number(profileState.losses);
             const winRate = totalMatches > 0 ? ((Number(profileState.wins) / totalMatches) * 100).toFixed(1) : '0.0';
             const xpPct = Math.min(100, Math.round((Number(profileState.wins) / Number(profileState.nextLevelWins || 1)) * 100));
-            const colPct = Math.round((Number(profileState.collectionUnlocked) / Number(profileState.collectionTotal || 722)) * 100);
+            const collectionCount = getOwnedUniqueCardCount();
+            profileState.collectionUnlocked = collectionCount;
+            profileState.collectionTotal = 722;
+            const colPct = Math.round((collectionCount / 722) * 100);
 
             document.getElementById('stat-wins').textContent = profileState.wins;
             document.getElementById('stat-losses').textContent = profileState.losses;
