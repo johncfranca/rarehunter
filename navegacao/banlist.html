@@ -249,28 +249,19 @@
                     <span class="text-slate-400">Formato:</span>
                     <strong id="banlist-format-badge" class="text-slate-100 font-semibold">Ranked / Geral</strong>
                 </div>
-                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
-                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
-                </div>
-                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
-                    <span class="text-slate-400 hidden sm:inline">Saldo:</span>
-                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
-                </div>
             </div>
         </header>
 
-        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+        <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
 
             <!-- RESUMO RÁPIDO POR STATUS (BANIDA / LIMITADA A 1 / LIMITADA A 2 / SEMILIMITADA / OBSERVAÇÃO) -->
-            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                <button onclick="setStatusFilter('BANNED')" class="relic-card rounded-2xl p-3.5 text-left hover:border-red-500/50 transition group">
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                <button onclick="setStatusFilter('BANNED')" class="relic-card rounded-xl p-2.5 text-left hover:border-red-500/50 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Banidas (0)</span>
                         <i class="fa-solid fa-circle-xmark text-red-400/80 text-xs"></i>
                     </div>
-                    <strong id="count-banned" class="font-display text-2xl font-bold text-red-300 block mt-1">0</strong>
+                    <strong id="count-banned" class="font-display text-xl font-bold text-red-300 block mt-1">0</strong>
                     <span class="text-[10px] text-slate-400">Proibidas no Deck</span>
                 </button>
 
@@ -547,8 +538,6 @@
                 if (raw) currentUser = JSON.parse(raw);
             } catch (e) {}
 
-            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
-            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 500).toLocaleString('pt-BR');
         }
 
         function openCardsIDB() {
@@ -683,7 +672,7 @@
                 : meta.badgeText;
 
             return `
-                <article class="relic-card rounded-2xl p-3.5 flex items-start gap-3.5 transition animate-fade ${meta.cardBorder}">
+                <article class="relic-card rounded-xl p-2.5 flex items-start gap-2.5 transition animate-fade ${meta.cardBorder}">
                     <div class="w-14 h-20 rounded-lg bg-obsidian-950 border border-slate-800 overflow-hidden shrink-0">
                         <img src="${getCardImageUrl(card)}" alt="${card.Name}" data-fallback-step="0"
                              onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
@@ -772,7 +761,7 @@
                             <span class="text-[11px] text-slate-400">${meta.badgeText}</span>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                             ${groupItems.map(renderEntryCard).join('')}
                         </div>
                     </div>
