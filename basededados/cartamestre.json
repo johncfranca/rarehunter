@@ -109319,7 +109319,13 @@
     "Defense": 2500,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 364,
+        "_card2": 380,
+        "_result": 761
+      }
+    ],
     "Ritual": null,
     "Attribute": 1
   },
@@ -110148,7 +110154,13 @@
     "Defense": 3800,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 380,
+        "_card2": 364,
+        "_result": 761
+      }
+    ],
     "Ritual": null,
     "Attribute": 0
   },
@@ -138585,15 +138597,15 @@
     "Attribute": 0
   },
   {
-    "Name": "Carta provisória 761",
-    "Description": "Cadastro provisório. Nome, tipo, atributo, ATK/DEF e efeitos pendentes de conferência visual.",
+    "Name": "Dragon Master Knight",
+    "Description": "Esta carta ganha 500 de ATK para cada monstro do Tipo Dragão que você controla, exceto esta carta.",
     "Id": 761,
     "GuardianStarA": 8,
-    "GuardianStarB": 1,
-    "Level": 1,
+    "GuardianStarB": 10,
+    "Level": 12,
     "Type": 0,
-    "Attack": 0,
-    "Defense": 0,
+    "Attack": 5000,
+    "Defense": 5000,
     "Stars": 999999,
     "CardCode": "00000000",
     "Fusions": [],
