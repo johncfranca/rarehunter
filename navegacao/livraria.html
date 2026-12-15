@@ -1213,20 +1213,16 @@
                 fusionsContainer.innerHTML = fusions.map(f => {
                     const c1 = cardsMap.get(Number(f._card1));
                     const c2 = cardsMap.get(Number(f._card2));
-                    const name1 = c1 ? c1.Name : `Carta ${f._card1}`;
-                    const name2 = c2 ? c2.Name : `Carta ${f._card2}`;
-                    const art1 = getLibraryCardImageCandidates(Number(f._card1));
-                    const art2 = getLibraryCardImageCandidates(Number(f._card2));
+                    const name1 = c1 ? `${String(c1.Id).padStart(3, '0')} ${c1.Name}` : `${f._card1}`;
+                    const name2 = c2 ? `${String(c2.Id).padStart(3, '0')} ${c2.Name}` : `${f._card2}`;
                     return `
-                        <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-lg p-2">
-                            <button type="button" onclick="openCardModal(${Number(f._card1)})" class="min-w-0 flex flex-col items-center gap-1 text-slate-200 hover:text-gold-400 transition">
-                                <img src="${art1[0]}" alt="${name1}" loading="lazy" class="w-16 h-24 object-contain rounded-md" data-image-index="0" data-image-candidates='${JSON.stringify(art1)}' onerror="handleLibraryCardImageError(this)">
-                                <span class="w-full text-center text-xs font-medium leading-tight line-clamp-2">${name1}</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-lg px-3 py-1.5">
+                            <button onclick="openCardModal(${f._card1})" class="text-slate-200 hover:text-gold-400 font-medium text-left transition">
+                                ${name1}
                             </button>
-                            <span class="text-gold-500 font-bold text-lg">+</span>
-                            <button type="button" onclick="openCardModal(${Number(f._card2)})" class="min-w-0 flex flex-col items-center gap-1 text-slate-200 hover:text-gold-400 transition">
-                                <img src="${art2[0]}" alt="${name2}" loading="lazy" class="w-16 h-24 object-contain rounded-md" data-image-index="0" data-image-candidates='${JSON.stringify(art2)}' onerror="handleLibraryCardImageError(this)">
-                                <span class="w-full text-center text-xs font-medium leading-tight line-clamp-2">${name2}</span>
+                            <span class="text-gold-500 font-bold">+</span>
+                            <button onclick="openCardModal(${f._card2})" class="text-slate-200 hover:text-gold-400 font-medium text-right transition">
+                                ${name2}
                             </button>
                         </div>
                     `;
@@ -1264,18 +1260,6 @@
         function closeCardModal() {
             document.getElementById('card-modal').classList.remove('open');
         }
-
-        // Delegação de clique em captura: garante a abertura do modal também em toque no celular.
-        // O listener fica no documento para continuar funcionando após a grade ser renderizada novamente.
-        document.addEventListener('click', (event) => {
-            const cardTile = event.target.closest('.library-card[data-card-id]');
-            if (!cardTile || event.target.closest('#card-modal')) return;
-            const cardId = Number(cardTile.getAttribute('data-card-id'));
-            if (!cardId || !cardsMap.has(cardId)) return;
-            event.preventDefault();
-            event.stopPropagation();
-            openCardModal(cardId);
-        }, true);
 
         window.CardInfoModal = {
             open: openCardModal,
