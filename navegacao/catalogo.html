@@ -96,13 +96,15 @@ function render(){
 }
 function findFusionRecipes(cardId){
  const found=[];
- allCards.forEach(source=>(source.Fusions||[]).forEach(f=>{
+ const seen=new Set();
+ allCards.forEach(source=>(Array.isArray(source.Fusions)?source.Fusions:[]).forEach(f=>{
   if(Number(f._result)!==Number(cardId))return;
-  const ids=[Number(f._card1),Number(f._card2)].filter(Boolean).sort((a,b)=>a-b);
-  if(ids.length!==2)return;
-  const key=ids.join('-');if(found.some(x=>x.key===key))return;
-  const a=allCards.find(x=>Number(x.Id)===ids[0]),b=allCards.find(x=>Number(x.Id)===ids[1]);
-  if(a&&b)found.push({key,names:[a.Name,b.Name]});
+  const id1=Number(f._card1),id2=Number(f._card2);
+  if(!Number.isFinite(id1)||!Number.isFinite(id2)||id1<=0||id2<=0)return;
+  const key=[id1,id2].sort((a,b)=>a-b).join('-');
+  if(seen.has(key))return;
+  const a=allCards.find(x=>Number(x.Id)===id1),b=allCards.find(x=>Number(x.Id)===id2);
+  if(a&&b){seen.add(key);found.push({key,ids:[id1,id2],names:[a.Name||('Carta '+id1),b.Name||('Carta '+id2)]});}
  }));
  return found;
 }
