@@ -180,3 +180,24 @@ Os pares de arquivos abaixo não são duplicatas idênticas; cada extensão cont
 - Não sobrescrever nem renomear arquivos.
 - Manter as candidatas em revisão até confirmar nome, tipo e se são cartas novas, formas alternativas ou artes alternativas.
 - Próximo lote visual: arquivos nomeados restantes, começando pelas artes de Cyber Dragon, Dragões, Magos e fusões.
+
+
+## Cadastro inicial dos IDs 723–725
+
+O usuário confirmou que as imagens antigas dos deuses foram substituídas e que os arquivos atuais correspondem a monstros novos. A branch `homolog` foi sincronizada com as três imagens atuais da `main`, mantendo apenas os arquivos WebP numerados.
+
+Registros adicionados a `basededados/cartamestre.json`:
+
+| ID | Nome cadastrado | Dados lidos da arte | Observação |
+|---:|---|---|---|
+| 723 | Dark Magician Girl | DARK, Nível 6, 2000/1700, Spellcaster | Identificação visual e atributos coincidem. |
+| 724 | D.D. Warrior Lady | LIGHT, Nível 4, 1500/1600, Warrior | Nome provável pela arte e correspondência exata dos atributos; confirmar visualmente. |
+| 725 | Golden Armor Warrior (provisional) | LIGHT, Nível 4, 1600/1400, Warrior | Nome provisório; identidade oficial ainda não confirmada. |
+
+- Total do cadastro após inclusão: 728 registros.
+- IDs 723, 724 e 725 aparecem uma única vez.
+- Arquivos correspondentes: `imagens/cartas/723.webp`, `724.webp`, `725.webp`.
+- Os registros usam `CardCode: "00000000"`, sem inventar códigos oficiais.
+- Nenhuma fusão foi cadastrada para essas cartas.
+- O nome do ID 725 permanece explicitamente provisório até identificação.
+
