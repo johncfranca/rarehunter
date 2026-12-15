@@ -1962,7 +1962,7 @@
       limparCamadaFm();
     }
 
-    async function animarEquipamentoFm(equipCard, monsterCard, targetZone) {
+    async function animarEquipamentoFm(equipCard, monsterCard, targetZone, atkBonus = 0, defBonus = 0) {
       if (!el.fmFxLayer || !equipCard || !monsterCard) { await esperar(120); return; }
 
       limparCamadaFm();
@@ -1983,11 +1983,40 @@
       node.style.transform = "translate(-50%,-50%) scale(.82)";
       await esperar(440);
 
+      const finalAtk = readAtk(monsterCard);
+      const finalDef = readDef(monsterCard);
+      const startAtk = Math.max(0, finalAtk - (Number(atkBonus) || 0));
+      const startDef = Math.max(0, finalDef - (Number(defBonus) || 0));
+
+      // Pulso discreto no monstro para comunicar o aumento de poder.
+      const powerPulse = document.createElement("div");
+      powerPulse.style.cssText = `position:absolute;left:${target.x}px;top:${target.y}px;width:clamp(76px,18vw,116px);height:clamp(104px,24vw,158px);transform:translate(-50%,-50%) scale(.94);border:2px solid rgba(135,225,170,.0);border-radius:7px;box-shadow:0 0 0 rgba(100,220,150,0);pointer-events:none;transition:all 520ms ease;z-index:11;`;
+      el.fmFxLayer.appendChild(powerPulse);
+      requestAnimationFrame(() => {
+        powerPulse.style.transform = "translate(-50%,-50%) scale(1.04)";
+        powerPulse.style.borderColor = "rgba(135,225,170,.72)";
+        powerPulse.style.boxShadow = "0 0 16px rgba(100,220,150,.28)";
+      });
+
       const stats = document.createElement("div");
-      stats.textContent = "EQUIPADO • ATK " + readAtk(monsterCard) + " / DEF " + readDef(monsterCard);
-      stats.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 10px;background:rgba(8,22,18,.92);border:1px solid rgba(100,220,150,.65);border-radius:6px;color:#b8ffd2;font-size:10px;font-weight:800;white-space:nowrap;";
+      stats.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 11px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;box-shadow:0 0 12px rgba(100,220,150,.18);";
       el.fmFxLayer.appendChild(stats);
-      await esperar(420);
+
+      const duration = 650;
+      const started = performance.now();
+      await new Promise(resolve => {
+        const tick = (now) => {
+          const progress = Math.min(1, (now - started) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const atk = Math.round(startAtk + (finalAtk - startAtk) * eased);
+          const def = Math.round(startDef + (finalDef - startDef) * eased);
+          stats.textContent = `ATK ${atk}  (+${Number(atkBonus)||0})  •  DEF ${def}  (+${Number(defBonus)||0})`;
+          if (progress < 1) requestAnimationFrame(tick);
+          else resolve();
+        };
+        requestAnimationFrame(tick);
+      });
+      await esperar(180);
 
       // O equipamento aplica o bônus e segue inteiro ao cemitério, sem clarão ou giro.
       node.style.transition = "left 480ms cubic-bezier(.2,.68,.25,1), top 480ms cubic-bezier(.2,.68,.25,1), transform 480ms ease, opacity 160ms ease";
@@ -2107,20 +2136,12 @@
       ));
       if (!validIndices.length) return false;
 
-      const entries = validIndices.map((idx) => ({
-        idx,
-        card: state.hand[idx],
-        start: getHandCardCenter(idx)
-      }));
+      const entries = validIndices
+        .map((idx) => ({ card: state.hand[idx] }))
+        .filter((entry) => entry.card);
       const names = entries.map((entry) => getCardName(entry.card));
 
       ui.animatingFm = true;
-      const moved = removeHandIndicesToGy(validIndices, true);
-      if (!moved.length) {
-        ui.animatingFm = false;
-        return false;
-      }
-
       state.lastEvent = {
         message: names.length > 1
           ? `Descartando uma a uma para o GY: ${names.join(" → ")}.`
@@ -2130,12 +2151,17 @@
 
       enfileirarAnimacaoFm("descarte manual", async () => {
         for (const entry of entries) {
+          // Mantém a carta na mão até sua própria animação começar.
+          const currentIndex = state.hand.indexOf(entry.card);
+          if (currentIndex < 0) continue;
+          const currentStart = getHandCardCenter(currentIndex);
           try {
-            await animarDescarteFm(entry.card, entry.start);
+            await animarDescarteFm(entry.card, currentStart);
           } catch (error) {
             console.error("Erro ao animar descarte:", error);
           } finally {
-            // A carta só passa a ser o topo do Cemitério quando chega lá.
+            const removeAt = state.hand.indexOf(entry.card);
+            if (removeAt >= 0) state.hand.splice(removeAt, 1);
             pushCardToPlayerGy(entry.card);
             renderAll();
           }
@@ -2368,7 +2394,7 @@
         let animationTask;
         if (feedback.kind === "equip-success") {
           animationTask = async () => {
-            try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone); }
+            try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone, feedback.atkBonus || 0, feedback.defBonus || 0); }
             finally { commitStagedGy(); }
           };
         } else if (feedback.kind === "field-terrain-change") {
