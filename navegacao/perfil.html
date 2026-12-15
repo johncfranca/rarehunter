@@ -340,11 +340,12 @@
                         <div class="mt-1 text-[11px] text-slate-400">ID: <strong id="profile-account-id" class="font-mono text-slate-200">—</strong></div>
                         <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500"><span>Patente: <strong id="profile-tier-name" class="text-amber-300">Não classificado</strong></span><span>Desde <strong id="profile-joined-date" class="text-slate-300">—</strong></span></div>
                     </div>
-                    <div class="shrink-0 self-stretch flex flex-col items-center justify-center pl-1">
-                        <span class="text-[8px] uppercase tracking-wider text-amber-300/80 mb-1">Assinatura</span>
+                    <div id="signature-card-display" class="shrink-0 self-stretch flex flex-col items-center justify-center pl-1">
+                        <span class="text-[8px] uppercase tracking-wider text-amber-300/80 mb-1">Carta Assinatura</span>
                         <button id="signature-card-trigger" type="button" onclick="openSignatureCardDetails()" aria-label="Ver detalhes da carta assinatura" title="Toque para conhecer esta carta" class="group w-[48px] h-[68px] sm:w-[58px] sm:h-[82px] rounded-lg p-[2px] bg-gradient-to-br from-amber-200 via-yellow-600 to-amber-900 shadow-[0_0_14px_rgba(234,179,8,0.22)] transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amber-300">
                             <img id="signature-card-mini" src="" alt="Carta assinatura do duelista" class="w-full h-full object-contain rounded-md bg-slate-950">
                         </button>
+                        <button id="signature-card-visibility-toggle" type="button" onclick="toggleSignatureCardVisibility()" class="mt-1 text-[9px] text-slate-400 hover:text-amber-300 underline">Ocultar</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-800/90">
@@ -534,6 +535,7 @@
 
         const DEFAULT_PROFILE = {
             displayName: 'Duelista',
+            signatureCardVisible: true,
             accountId: '',
             titleBadge: 'Duelista',
             joinedDate: '—',
@@ -633,6 +635,12 @@
             imgEl.alt = 'Arte da carta indisponível';
         }
 
+        function toggleSignatureCardVisibility() {
+            profileState.signatureCardVisible = profileState.signatureCardVisible === false;
+            saveProfileState();
+            renderProfile();
+        }
+
         function renderProfile() {
             const fullName = `${profileState.displayName.toUpperCase()}`;
 
@@ -651,6 +659,11 @@
             document.getElementById('profile-display-name').textContent = fullName;
             document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
             document.getElementById('profile-account-id').textContent = `${profileState.accountId}`;
+            const signatureVisible = profileState.signatureCardVisible !== false;
+            const signatureDisplay = document.getElementById('signature-card-display');
+            const signatureToggle = document.getElementById('signature-card-visibility-toggle');
+            if (signatureDisplay) signatureDisplay.classList.toggle('hidden', !signatureVisible);
+            if (signatureToggle) signatureToggle.textContent = signatureVisible ? 'Ocultar' : 'Mostrar carta assinatura';
 
             document.getElementById('profile-joined-date').textContent = profileState.joinedDate;
             document.getElementById('profile-tier-name').textContent = profileState.tierName;
