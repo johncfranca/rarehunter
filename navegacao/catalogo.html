@@ -5,28 +5,28 @@
 <title>RARE HUNTER TCG — Catálogo</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#06303b 0%,#06131e 38%,#030a12 78%);color:#e5f3f7;font-family:Inter,sans-serif}
-.header{background:linear-gradient(110deg,rgba(0,54,68,.96),rgba(8,23,39,.96));border:1px solid rgba(22,211,236,.25);border-top:3px solid #16d3ec;border-radius:0 0 18px 18px}
-.heading{font:800 clamp(20px,4vw,30px) Orbitron,sans-serif;letter-spacing:.07em;color:#f1fbff}
-.muted{color:#8299a7}.panel{background:rgba(5,20,30,.8);border:1px solid rgba(88,170,190,.15);border-radius:18px}
-.search{width:100%;background:#062a36;border:1px solid #08758a;color:#e9fbff;border-radius:12px;padding:16px 16px 16px 48px;outline:none}.search:focus{border-color:#16d3ec;box-shadow:0 0 0 3px #16d3ec22}
-.card{position:relative;min-width:0;cursor:pointer;background:linear-gradient(150deg,#182c3c,#091722);border:1px solid #345063;border-radius:10px;padding:6px;transition:.18s;overflow:hidden}
-.card:hover{border-color:#19d9ef;transform:translateY(-3px);box-shadow:0 8px 24px #00cce522}
-.art{width:100%;aspect-ratio:0.70/1;background:#07121d;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.art img{width:100%;height:100%;object-fit:contain}.fallback{font-size:28px;color:#496475}
-.card-name{font-size:11px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 2px 3px;color:#dffaff}
-.pagination button,.modal-nav button{border:1px solid #285064;background:#0b2634;color:#c9e8ef;border-radius:12px;padding:11px 15px}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#07090e;background-image:radial-gradient(circle at 50% -10%,rgba(212,175,55,.10) 0%,transparent 55%),radial-gradient(circle at 85% 85%,rgba(124,58,237,.06) 0%,transparent 50%),radial-gradient(circle at 15% 85%,rgba(37,99,235,.06) 0%,transparent 50%);color:#e5e7eb;font-family:Inter,sans-serif}
+.header{background:rgba(12,16,26,.88);border:1px solid rgba(212,175,55,.20);border-radius:14px;box-shadow:0 16px 40px -12px rgba(0,0,0,.75);backdrop-filter:blur(12px)}
+.heading{font:800 clamp(20px,4vw,28px) Cinzel,serif;letter-spacing:.055em;color:#f5d061}
+.muted{color:#94a3b8}.panel{background:rgba(12,16,26,.85);border:1px solid rgba(212,175,55,.20);border-radius:16px;box-shadow:0 12px 32px -18px #000}
+.search{width:100%;background:#07090e;border:1px solid rgba(212,175,55,.28);color:#f8fafc;border-radius:10px;padding:14px 14px 14px 44px;outline:none}.search:focus{border-color:#d4af37;box-shadow:0 0 0 3px #d4af3722}
+.card{position:relative;min-width:0;cursor:pointer;background:rgba(12,16,26,.9);border:1px solid rgba(212,175,55,.24);border-radius:8px;padding:4px;transition:.18s;overflow:hidden;box-shadow:0 8px 20px -12px #000}
+.card:hover{border-color:#d4af37;transform:translateY(-2px);box-shadow:0 8px 22px #d4af3720}
+.art{width:100%;aspect-ratio:.70/1;background:#07090e;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.art img{width:100%;height:100%;object-fit:contain}.fallback{font-size:20px;color:#64748b}
+.card-name{font-size:9px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 1px 2px;color:#e5e7eb}
+.pagination button,.modal-nav button{border:1px solid rgba(212,175,55,.3);background:#131929;color:#e5e7eb;border-radius:10px;padding:10px 13px}
 .pagination button:disabled,.modal-nav button:disabled{opacity:.28}
-.pagination button:not(:disabled):active,.modal-nav button:not(:disabled):active{background:#08758a}
+.pagination button:not(:disabled):active,.modal-nav button:not(:disabled):active{background:#3a3018;color:#f5d061}
 #modal{position:fixed;inset:0;z-index:60;background:#020811eF;display:none;align-items:center;justify-content:center;padding:14px}
-#modal.open{display:flex}.dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#102a39,#07131e);border:1px solid #147d91;border-radius:18px;box-shadow:0 20px 70px #000b}
-.detail-art{width:min(230px,62vw);aspect-ratio:.70/1;margin:auto;background:#06111a;border:1px solid #1c899b;border-radius:10px;overflow:hidden}.detail-art img{width:100%;height:100%;object-fit:contain}
-.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#173342;color:#aeeaf2;font-size:10px;font-weight:700;letter-spacing:.05em}
-.stat{background:#071a26;border:1px solid #1a4354;border-radius:10px;padding:10px}.modal-close{width:36px;height:36px;border-radius:50%;border:1px solid #346071;background:#102b39;color:#dffaff}
-@media(min-width:700px){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:699px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#modal.open{display:flex}.dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#131929,#0c101a);border:1px solid rgba(212,175,55,.35);border-radius:18px;box-shadow:0 20px 70px #000b}
+.detail-art{width:min(230px,62vw);aspect-ratio:.70/1;margin:auto;background:#07090e;border:1px solid rgba(212,175,55,.28);border-radius:10px;overflow:hidden}.detail-art img{width:100%;height:100%;object-fit:contain}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#1c253b;color:#f5d061;font-size:10px;font-weight:700;letter-spacing:.05em}
+.stat{background:#07090e;border:1px solid rgba(212,175,55,.18);border-radius:10px;padding:10px}.modal-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.3);background:#1c253b;color:#f5d061}
+#cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:700px){#cards{gap:14px}.card{padding:7px}.card-name{font-size:11px;padding:7px 2px 3px}}
 </style>
 </head>
 <body>
@@ -44,7 +44,7 @@
 <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 muted"></i><input id="search" class="search" type="search" autocomplete="off" placeholder="Buscar cartas pelo nome..."></div>
 <div class="flex justify-between items-center gap-2 mt-4 text-xs muted"><span id="count">Carregando cartas...</span><span>Ordem alfabética</span></div>
 </section>
-<div id="cards" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+<div id="cards" class="grid grid-cols-4 gap-2 sm:gap-3"></div>
 <div id="empty" class="panel p-8 text-center muted hidden">Nenhuma carta encontrada.</div>
 <div class="pagination flex items-center justify-center gap-3 mt-7 mb-8">
 <button id="prev" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></button>
@@ -71,7 +71,7 @@
 </div></div></div>
 <script>
 let allCards=[],visibleCards=[],page=1,selectedIndex=-1;
-const PAGE_SIZE=4;
+const PAGE_SIZE=20;
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',20:'Magia',21:'Armadilha',22:'Ritual',23:'Equipamento',24:'Besta Divina'};
 const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'MAGIA / EQUIPAMENTO / RITUAL',7:'ARMADILHA',8:'DIVINO'};
 const DIRS=['../imagens/cartas','../../imagens/cartas','./imagens/cartas'];
