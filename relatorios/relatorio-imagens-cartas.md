@@ -142,3 +142,41 @@ O cadastro atual contém IDs 1–722 e 999–1000. O intervalo 723–998 está l
 4. Só depois preparar alterações em `cartamestre.json` e qualquer índice/manifesto de imagens.
 
 **Estado desta entrega:** relatório criado; nenhum registro do cadastro mestre foi alterado e nenhuma imagem foi renomeada ou sobrescrita.
+
+
+## Revisão visual adicional — lote 01
+
+As imagens abaixo foram abertas e inspecionadas visualmente. Os dados impressos na própria imagem foram transcritos quando legíveis. Nenhuma associação foi gravada em `cartamestre.json`.
+
+### Candidatas identificadas, ainda sem ID definitivo
+
+| Arquivo | Identificação visual provável | Atributo / estrelas | ATK / DEF | Situação |
+|---|---|---|---:|---|
+| `blue brilhante.jpeg` | Blue-Eyes Shining Dragon (provável) | LIGHT / 10 | 3000 / 2500 | Confirmar nome e se é carta nova |
+| `blue caos.jpeg` | Blue-Eyes Chaos MAX Dragon (provável) | DARK / 8 | 3000 / 0 | Confirmar nome |
+| `blue femea.jpeg` | Dragão Branco de Olhos Azuis em arte feminina/variante (nome incerto) | LIGHT / 8 | 2500 / 2500 | Identificação pendente |
+| `blue max caos.jpeg` | Variante de Blue-Eyes Chaos MAX / dragão de olhos azuis (nome incerto) | DARK / 8 | 4000 / 0 | Confirmar identidade; não duplicar sem validação |
+| `blue twin.jpeg` | Blue-Eyes Twin Burst Dragon (provável) | LIGHT / 10 | 3000 / 2500 | Confirmar nome |
+| `Mago Negro (2).jpeg` | Dark Magician — outra arte | DARK / 7 | 2500 / 2100 | Forte candidata a arte alternativa do ID 35 |
+| `copia mago negro.jpeg` | Mago/feiticeiro sombrio não identificado | DARK / 7 | 2100 / 2500 | Não associar ao ID 35 sem confirmação |
+| `bola de rá.jpeg` | The Winged Dragon of Ra — Sphere Mode (provável) | DIVINE / 10 | ? / ? | Provável forma alternativa/forma distinta do ID 1000; confirmar regra do jogo |
+
+### Arquivos numéricos 723–725 — pares diferentes
+
+Os pares de arquivos abaixo não são duplicatas idênticas; cada extensão contém uma arte diferente. O número no nome não é suficiente para concluir que já sejam IDs oficiais do jogo.
+
+| Arquivo | Leitura visual | Situação |
+|---|---|---|
+| `723.jpeg` | Dragão vermelho, DIVINE, 10 estrelas, ATK/DEF exibidos como X000 | Carta não identificada; conferir se é criação customizada |
+| `723.webp` | Dark Magician Girl, DARK, 6 estrelas, 2000/1700 | Identidade visual provável; nome/registro a confirmar |
+| `724.jpeg` | Criatura/dragão azul, DIVINE, 10 estrelas, 4000/4000 | Carta não identificada; conferir se é criação customizada |
+| `724.webp` | Guerreira com armadura e espadas, LIGHT, 4 estrelas, 1500/1600 | Carta não identificada |
+| `725.jpeg` | Dragão dourado, DIVINE, 10 estrelas, texto/atributos ilegíveis | Carta não identificada |
+| `725.webp` | Guerreiro de armadura dourada, LIGHT, 4 estrelas, 1600/1400 | Carta não identificada |
+
+### Decisão de cadastro
+
+- Não atribuir automaticamente os números 723, 724 e 725 a esses arquivos: há duas imagens diferentes para cada número.
+- Não sobrescrever nem renomear arquivos.
+- Manter as candidatas em revisão até confirmar nome, tipo e se são cartas novas, formas alternativas ou artes alternativas.
+- Próximo lote visual: arquivos nomeados restantes, começando pelas artes de Cyber Dragon, Dragões, Magos e fusões.
