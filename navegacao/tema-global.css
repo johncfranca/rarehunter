@@ -1,0 +1,68 @@
+/* RARE HUNTER TCG — identidade visual global */
+:root{
+  --rh-obsidian-950:#07090e;
+  --rh-obsidian-900:#0c101a;
+  --rh-obsidian-800:#131929;
+  --rh-obsidian-700:#1c253b;
+  --rh-gold-300:#f5d061;
+  --rh-gold-400:#d4af37;
+  --rh-gold-500:#aa8822;
+  --rh-blue:#3b82f6;
+  --rh-purple:#7c3aed;
+  --rh-border:rgba(212,175,55,.24);
+  --rh-glass:rgba(12,16,26,.86);
+  --rh-shadow:0 18px 44px -14px rgba(0,0,0,.78),0 0 24px rgba(212,175,55,.045);
+}
+body:not(.rh-duel){
+  background-color:var(--rh-obsidian-950)!important;
+  background-image:
+    radial-gradient(ellipse at 50% -12%,rgba(212,175,55,.13),transparent 56%),
+    radial-gradient(ellipse at 88% 82%,rgba(124,58,237,.075),transparent 48%),
+    radial-gradient(ellipse at 12% 88%,rgba(37,99,235,.065),transparent 48%)!important;
+  color:#e2e8f0;
+}
+body:not(.rh-duel) h1,
+body:not(.rh-duel) .page-title,
+body:not(.rh-duel) .section-title{
+  font-family:'Cinzel',Georgia,serif;
+  color:var(--rh-gold-300);
+  letter-spacing:.025em;
+}
+.relic-card,.panel,.stat,.dialog,.modal-content,.glass-panel{
+  background:var(--rh-glass)!important;
+  border:1px solid var(--rh-border)!important;
+  box-shadow:var(--rh-shadow);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.btn-gold{
+  background:linear-gradient(135deg,var(--rh-gold-400),var(--rh-gold-500))!important;
+  color:#090b10!important;
+  border:1px solid rgba(245,208,97,.42)!important;
+  transition:filter .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.btn-gold:hover:not(:disabled){
+  filter:brightness(1.12);
+  box-shadow:0 0 20px rgba(212,175,55,.32);
+  transform:translateY(-1px);
+}
+body:not(.rh-duel) input:not([type=checkbox]):not([type=radio]),
+body:not(.rh-duel) select,
+body:not(.rh-duel) textarea{
+  background-color:rgba(7,9,14,.82);
+  border-color:rgba(212,175,55,.24);
+  color:#e2e8f0;
+}
+body:not(.rh-duel) input:focus,
+body:not(.rh-duel) select:focus,
+body:not(.rh-duel) textarea:focus{
+  outline:none;
+  border-color:var(--rh-gold-400);
+  box-shadow:0 0 0 2px rgba(212,175,55,.14);
+}
+body:not(.rh-duel) ::selection{background:rgba(212,175,55,.35);color:#fff;}
+body:not(.rh-duel) :focus-visible{outline:2px solid rgba(245,208,97,.75);outline-offset:2px;}
+@media(prefers-reduced-motion:no-preference){
+  .relic-card,.panel,.stat,.glass-panel{transition:border-color .2s ease,box-shadow .2s ease;}
+  .relic-card:hover,.panel:hover,.glass-panel:hover{border-color:rgba(245,208,97,.36)!important;}
+}
