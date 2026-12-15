@@ -1826,10 +1826,12 @@
       const fallback = getDefaultHandCenter();
       const first = criarCartaFm(materials[0], (sourcePoints[0] || fallback).x, (sourcePoints[0] || fallback).y, "fusao-centro");
       const second = criarCartaFm(materials[1], (sourcePoints[1] || fallback).x, (sourcePoints[1] || fallback).y, "fusao-entrada");
-      [first, second].forEach(n => { n.style.opacity="0"; n.style.transform="translate(-50%,-50%) scale(.82) rotate(0deg)"; });
+      [first, second].forEach(n => { n.style.opacity="1"; n.style.transform="translate(-50%,-50%) scale(.82) rotate(0deg)"; });
       await new Promise(resolve => requestAnimationFrame(resolve));
+      // Os clones já estão visíveis nas posições originais; só agora a mão é redesenhada,
+      // evitando um quadro vazio entre a remoção lógica e o início do movimento.
+      renderAll();
       first.style.transition = second.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1),top 620ms cubic-bezier(.2,.72,.25,1),transform 620ms ease,opacity 260ms ease";
-      first.style.opacity = second.style.opacity = "1";
       first.style.left = `${dest.x-23}px`; second.style.left = `${dest.x+23}px`;
       first.style.top = second.style.top = `${dest.y}px`;
       first.style.transform = "translate(-50%,-50%) scale(.92) rotate(-12deg)";
@@ -1867,14 +1869,15 @@
       const survivor = criarCartaFm(survivorCard, survivorStart.x, survivorStart.y, "fusao-entrada");
       const gy = getCenter(el.playerGySlot) || { x: innerWidth * .15, y: innerHeight * .5 };
 
-      discarded.style.opacity = "0";
-      survivor.style.opacity = "0";
+      discarded.style.opacity = "1";
+      survivor.style.opacity = "1";
       await new Promise(resolve => requestAnimationFrame(resolve));
+      // Mantém os materiais visíveis como clones antes de redesenhar a mão sem eles.
+      renderAll();
 
       const approach = "left 420ms cubic-bezier(.2,.75,.25,1), top 420ms cubic-bezier(.2,.75,.25,1), opacity 160ms ease, transform 420ms cubic-bezier(.2,.75,.25,1)";
       [discarded, survivor].forEach(node => {
         node.style.transition = approach;
-        node.style.opacity = "1";
         node.style.left = `${dest.x}px`;
         node.style.top = `${dest.y}px`;
         node.style.transform = "translate(-50%,-50%) scale(1) rotate(0deg)";
@@ -2272,7 +2275,8 @@
 
       ui.animatingFm = true;
       ui.animatingResultZone = zone;
-      renderAll();
+      // Não redesenha a mão aqui: os materiais permanecem no DOM até os clones
+      // da animação aparecerem em seus pontos de origem.
 
       const animateSequence = async () => {
         const targetCenter = getCenter(getSlotByZone(zone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
