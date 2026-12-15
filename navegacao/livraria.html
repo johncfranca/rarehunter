@@ -1015,9 +1015,10 @@
         }
 
         function changePage(delta) {
+            // Mantém a posição atual da tela ao trocar a página da livraria.
+            // A grade é atualizada sem enviar o jogador de volta ao topo.
             currentPage += delta;
             renderCardsGrid();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function resetFilters() {
