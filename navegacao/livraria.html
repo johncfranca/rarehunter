@@ -310,6 +310,8 @@
     
         .library-card-art { width:100%; aspect-ratio: 0.70 / 1; overflow:hidden; border-radius:8px; background:#080c15; border:1px solid rgba(212,175,55,.22); display:flex; align-items:center; justify-content:center; }
         .library-card-art img { width:100%; height:100%; object-fit:contain; display:block; }
+        .library-card.not-owned .library-card-art img { filter: brightness(.38) grayscale(.28); }
+        .library-card.is-owned .library-card-art img { filter: none; }
         .library-card-fallback { color:#64748b; font-size:1.5rem; }
         @media (max-width: 639px) {
             #cards-grid { grid-template-columns:repeat(8,minmax(0,1fr)) !important; gap:4px !important; }
@@ -487,13 +489,17 @@
                     </div>
 
                     <!-- Filtro por Tipo -->
-                    <div class="lg:col-span-3">
+                    <div class="lg:col-span-5">
                         <select id="filter-type" class="input-relic w-full rounded-xl px-3 py-2 text-xs text-slate-200">
                             <option value="all">Todos os Tipos</option>
                         </select>
                     </div>
-
                 </div>
+                <div class="grid grid-cols-[auto_auto_minmax(76px,1fr)] sm:grid-cols-[auto_auto_110px_minmax(90px,1fr)] gap-2 items-center">
+                    <button id="filter-stat-atk" type="button" onclick="setStatFilter('atk')" class="px-3 py-2 rounded-lg border border-gold-500/50 bg-gold-500/15 text-gold-300 text-[11px] font-bold">ATK</button>
+                    <button id="filter-stat-def" type="button" onclick="setStatFilter('def')" class="px-3 py-2 rounded-lg border border-slate-700 bg-obsidian-950 text-slate-400 text-[11px] font-bold">DEF</button>
+                    <button id="filter-stat-compare" type="button" onclick="toggleStatComparator()" class="px-3 py-2 rounded-lg border border-slate-700 bg-obsidian-950 text-slate-200 text-[11px] font-semibold" aria-label="Alternar maior ou menor que">Maior que</button>
+                    <input id="filter-stat-value" type="number" min="0" inputmode="numeric" placeholder="Valor ATK/DEF" class="input-relic min-w-0 w-full rounded-lg px-2.5 py-2 text-xs text-slate-100 placeholder-slate-500">
                 </div>
 
                 <!-- Contador de Resultados e Aviso de Carregamento -->
@@ -868,10 +874,30 @@
             reader.readAsText(file);
         });
 
+        let activeStatFilter = 'atk';
+        let statComparator = '>';
+        function setStatFilter(stat) {
+            activeStatFilter = stat === 'def' ? 'def' : 'atk';
+            document.getElementById('filter-stat-atk').className = activeStatFilter === 'atk'
+                ? 'px-3 py-2 rounded-lg border border-gold-500/50 bg-gold-500/15 text-gold-300 text-[11px] font-bold'
+                : 'px-3 py-2 rounded-lg border border-slate-700 bg-obsidian-950 text-slate-400 text-[11px] font-bold';
+            document.getElementById('filter-stat-def').className = activeStatFilter === 'def'
+                ? 'px-3 py-2 rounded-lg border border-gold-500/50 bg-gold-500/15 text-gold-300 text-[11px] font-bold'
+                : 'px-3 py-2 rounded-lg border border-slate-700 bg-obsidian-950 text-slate-400 text-[11px] font-bold';
+            applyFilters();
+        }
+        function toggleStatComparator() {
+            statComparator = statComparator === '>' ? '<' : '>';
+            document.getElementById('filter-stat-compare').textContent = statComparator === '>' ? 'Maior que' : 'Menor que';
+            applyFilters();
+        }
+
         function applyFilters() {
             const query = document.getElementById('search-input').value.trim().toLowerCase();
             const typeFilter = document.getElementById('filter-type').value;
             const onlyFusions = document.getElementById('only-fusions').checked;
+            const statRaw = document.getElementById('filter-stat-value').value.trim();
+            const statValue = statRaw === '' ? null : Number(statRaw);
 
             // As cartas divinas ficam na Galeria de Identificação até serem liberadas.
             const GOD_CARD_IDS = new Set([998, 999, 1000]);
@@ -888,6 +914,10 @@
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return false;
 
                 if (onlyFusions && (!card.Fusions || card.Fusions.length === 0)) return false;
+                if (statValue !== null && Number.isFinite(statValue)) {
+                    const stat = activeStatFilter === 'atk' ? Number(card.Attack ?? card.AttackDisplay ?? 0) : Number(card.Defense ?? card.DefenseDisplay ?? 0);
+                    if (statComparator === '>' ? stat <= statValue : stat >= statValue) return false;
+                }
 
                 return true;
             });
@@ -930,7 +960,7 @@
                 return `
                     <article onclick="openCardModal(${card.Id})" data-card-id="${card.Id}"
                         ${chestQty ? `data-qty="${chestQty}"` : ''}
-                        class="library-card relic-card rounded-xl p-2 cursor-pointer hover:border-gold-500/60 transition group animate-fade">
+                        class="library-card relic-card rounded-xl p-2 cursor-pointer hover:border-gold-500/60 transition group animate-fade ${chestQty ? 'is-owned' : 'not-owned'}">
                         <div class="library-card-art">
                             <img src="${imageCandidates[0]}" alt="${card.Name}" loading="lazy"
                                 data-image-index="0" data-image-candidates='${JSON.stringify(imageCandidates)}'
@@ -966,6 +996,11 @@
             document.getElementById('search-input').value = '';
             document.getElementById('filter-type').value = 'all';
             document.getElementById('only-fusions').checked = false;
+            document.getElementById('filter-stat-value').value = '';
+            activeStatFilter = 'atk';
+            statComparator = '>';
+            document.getElementById('filter-stat-compare').textContent = 'Maior que';
+            setStatFilter('atk');
             applyFilters();
         }
 
