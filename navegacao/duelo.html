@@ -1542,12 +1542,18 @@
     function pickRandomDropCandidate() {
       const match = readSavedMatch();
       const ctx = readStoryContext();
-      const poolIds = [
+      const opponentDrops = match?.opponent?.drops || {};
+      // Junta todas as fontes de recompensa e remove repetições: cada carta distinta
+      // participa uma única vez do sorteio, sem notas, categorias ou peso por cópia.
+      const poolIds = [...new Set([
         ...(Array.isArray(ctx?.dropPool) ? ctx.dropPool.map((d) => d?.cardId) : []),
         ...(Array.isArray(match?.opponent?.dropPool) ? match.opponent.dropPool.map((d) => d?.cardId) : []),
+        ...(Array.isArray(opponentDrops.spow) ? opponentDrops.spow : []),
+        ...(Array.isArray(opponentDrops.stec) ? opponentDrops.stec : []),
+        ...(Array.isArray(opponentDrops.bcd) ? opponentDrops.bcd : []),
         ...(Array.isArray(match?.opponent?.deck) ? match.opponent.deck : []),
         ...(Array.isArray(state.enemyGy) ? state.enemyGy.map((c) => getCardId(c)) : [])
-      ].map((id) => parseNum(id)).filter((id) => id && id > 0);
+      ].map((id) => parseNum(id)).filter((id) => id && id > 0))];
 
       if (poolIds.length > 0) {
         const chosenId = poolIds[Math.floor(Math.random() * poolIds.length)];
