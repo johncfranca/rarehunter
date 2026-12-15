@@ -589,7 +589,6 @@
                             <button type="button" class="cim-art-arrow" id="cim-art-prev" aria-label="Arte anterior">‹</button>
                             <button type="button" class="cim-art-arrow" id="cim-art-next" aria-label="Próxima arte">›</button>
                         </div>
-                        <div class="cim-art-counter" id="cim-art-counter" hidden></div>
                         <div class="cim-art-exclusive" id="cim-art-exclusive" hidden>ARTE EXCLUSIVA — DESCUBRA COMO DESBLOQUEAR</div>
                     </div>
 
@@ -1069,7 +1068,6 @@
             const nav = document.getElementById('cim-art-nav');
             const prev = document.getElementById('cim-art-prev');
             const next = document.getElementById('cim-art-next');
-            const counter = document.getElementById('cim-art-counter');
             const exclusive = document.getElementById('cim-art-exclusive');
             if (!box || !modalArtSlides.length) return;
 
@@ -1103,10 +1101,6 @@
 
             const hasAlternatives = modalArtSlides.length > 1;
             if (nav) nav.hidden = !hasAlternatives;
-            if (counter) {
-                counter.hidden = !hasAlternatives;
-                counter.textContent = (modalArtIndex + 1) + ' / ' + modalArtSlides.length;
-            }
             if (prev) prev.disabled = !hasAlternatives;
             if (next) next.disabled = !hasAlternatives;
             if (exclusive) exclusive.hidden = !slide.alternative;
