@@ -34,6 +34,17 @@
         "descricao": "Definir forma de obtenção."
       },
       "padrao": false
+    },
+    {
+      "cardId": 761,
+      "varianteId": "dragon-master-knight-alt-01",
+      "nome": "Dragon Master Knight — Arte Alternativa 01",
+      "imagem": "imagens/cartas/alternativas/761-ALT1.jpg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
     }
   ]
 }
