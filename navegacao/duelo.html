@@ -1851,34 +1851,48 @@
         await animarDescarteFm(discardedCard, sourcePoints[0] || null);
         return;
       }
+
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
+
       const dest = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
       const fallback = getDefaultHandCenter();
-      const center = criarCartaFm(discardedCard, dest.x, dest.y, "fusao-centro");
-      const incomingStart = sourcePoints[1] || fallback;
-      const incoming = criarCartaFm(survivorCard, incomingStart.x, incomingStart.y, "fusao-entrada");
-      incoming.style.opacity = "0";
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      incoming.style.transition = "left 360ms cubic-bezier(.18,.8,.2,1), top 360ms cubic-bezier(.18,.8,.2,1), opacity 180ms ease, transform 360ms ease";
-      incoming.style.opacity = "1";
-      incoming.style.left = `${dest.x}px`;
-      incoming.style.top = `${dest.y}px`;
-      incoming.style.transform = "translate(-50%,-50%) scale(1)";
-      await esperar(380);
-      await impactoFusaoFm(dest.x, dest.y);
-      center.classList.add("fusao-queimada");
+      const discardedStart = sourcePoints[0] || fallback;
+      const survivorStart = sourcePoints[1] || fallback;
+      const discarded = criarCartaFm(discardedCard, discardedStart.x, discardedStart.y, "fusao-entrada");
+      const survivor = criarCartaFm(survivorCard, survivorStart.x, survivorStart.y, "fusao-entrada");
+      const gy = getCenter(el.playerGySlot) || { x: innerWidth * .15, y: innerHeight * .5 };
+
+      discarded.style.opacity = "0";
+      survivor.style.opacity = "0";
+      await new Promise(resolve => requestAnimationFrame(resolve));
+
+      const approach = "left 420ms cubic-bezier(.2,.75,.25,1), top 420ms cubic-bezier(.2,.75,.25,1), opacity 160ms ease, transform 420ms cubic-bezier(.2,.75,.25,1)";
+      [discarded, survivor].forEach(node => {
+        node.style.transition = approach;
+        node.style.opacity = "1";
+        node.style.left = `${dest.x}px`;
+        node.style.top = `${dest.y}px`;
+        node.style.transform = "translate(-50%,-50%) scale(1) rotate(0deg)";
+      });
+      await esperar(430);
+
+      // As cartas se chocam; a combinação falha e uma delas é repelida.
       playSound("fuse_fail");
-      await esperar(640);
-      center.remove();
-      incoming.classList.remove("fusao-entrada");
-      incoming.classList.add("fusao-centro");
-      incoming.style.left = `${dest.x}px`;
-      incoming.style.top = `${dest.y}px`;
-      incoming.style.opacity = "1";
-      incoming.style.transform = "translate(-50%,-50%) scale(1)";
-      await esperar(360);
-      incoming.remove();
+      discarded.style.transition = "left 420ms cubic-bezier(.15,.7,.25,1), top 420ms cubic-bezier(.15,.7,.25,1), transform 420ms ease-in, opacity 380ms ease";
+      discarded.style.left = `${gy.x}px`;
+      discarded.style.top = `${gy.y}px`;
+      discarded.style.transform = "translate(-50%,-50%) scale(.58) rotate(24deg)";
+      discarded.style.opacity = "0";
+      survivor.style.transition = "transform 150ms ease, filter 180ms ease";
+      survivor.style.transform = "translate(-50%,-50%) scale(1.07) rotate(-3deg)";
+      await esperar(150);
+      survivor.style.transform = "translate(-50%,-50%) scale(1) rotate(0deg)";
+      survivor.style.filter = "brightness(1.08)";
+      await esperar(300);
+
+      discarded.remove();
+      survivor.remove();
       limparCamadaFm();
     }
 
