@@ -1162,10 +1162,10 @@
                 const image = card ? getPrimaryCardImage(card) : '';
                 const fallback = card ? escapeDeckText(card.Name || 'Carta') : 'Escolha uma carta assinatura';
                 const cover = image
-                    ? '<div class="relative aspect-[.70/1] rounded-lg overflow-hidden border border-gold-500/25 bg-obsidian-950"><img src="' + image + '" alt="' + fallback + '" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ' + card.Id + ', ' + (card.CardCode || 0) + ')" class="absolute inset-0 w-full h-full object-contain"><div class="deck-cover-fallback hidden absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">' + fallback + '</span></div>' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>'
-                    : '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">Escolha uma carta assinatura</span>' + (active ? '<span class="absolute top-2 left-2 rounded-full bg-emerald-500/90 text-emerald-950 text-[9px] font-extrabold px-2 py-1">ATIVO</span>' : '') + '</div>';
+                    ? '<div class="relative aspect-[.70/1] rounded-lg overflow-hidden border border-gold-500/25 bg-obsidian-950"><img src="' + image + '" alt="' + fallback + '" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ' + card.Id + ', ' + (card.CardCode || 0) + ')" class="absolute inset-0 w-full h-full object-contain"><div class="deck-cover-fallback hidden absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">' + fallback + '</span></div></div>'
+                    : '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">Escolha uma carta assinatura</span></div>';
                 return '<button type="button" onclick="openDeckEditorByIndex(' + index + ')" class="deck-gallery-card group text-left rounded-2xl border ' + (active ? 'border-emerald-400/60 bg-emerald-950/20' : 'border-slate-700/80 bg-obsidian-900/80') + ' p-1.5 sm:p-2 transition hover:border-gold-400/70 hover:-translate-y-0.5">' +
-                    cover + '<div class="pt-2 text-center"><p class="text-[10px] sm:text-xs font-bold text-slate-100 truncate">' + escapeDeckText(deck.name || 'Deck sem nome') + '</p><p class="text-[10px] text-slate-500 mt-1">' + (deck.cards || []).length + ' cartas</p></div></button>';
+                    cover + '<div class="pt-2 text-center"><p class="text-[10px] sm:text-xs font-bold text-slate-100 truncate">' + escapeDeckText(deck.name || 'Deck sem nome') + '</p><p class="text-[10px] text-slate-500 mt-1">' + (deck.cards || []).length + ' cartas</p>' + (active ? '<span class="inline-flex mt-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9px] font-bold px-2 py-0.5">✦ DECK ATIVO</span>' : '') + '</div></button>';
             }).join('');
             // A recuperação de extensões é controlada por handleCardImageError.
             // Não esconder a imagem no primeiro erro: a arte pode existir em .jpg/.jpeg/.webp.
@@ -1351,6 +1351,7 @@
             }
 
             deck.cards.push(cardId);
+            sortDeckCards(deck);
             persistAccountData();
             renderAll();
         }
@@ -1438,7 +1439,28 @@
             renderSignatureCardPicker(deck);
         }
 
+        function getDeckCardSortGroup(card) {
+            const type = Number(card?.Type);
+            if (type === 21) return 2; // Armadilhas
+            if ([20, 22, 23].includes(type)) return 1; // Magias de qualquer tipo
+            return 0; // Monstros
+        }
+        function sortDeckCards(deck) {
+            if (!deck || !Array.isArray(deck.cards)) return;
+            deck.cards.sort((a, b) => {
+                const cardA = masterCardsMap.get(Number(a)) || {};
+                const cardB = masterCardsMap.get(Number(b)) || {};
+                const groupDiff = getDeckCardSortGroup(cardA) - getDeckCardSortGroup(cardB);
+                if (groupDiff) return groupDiff;
+                const nameA = String(cardA.NamePt || cardA.NomePt || cardA.Name || '').trim();
+                const nameB = String(cardB.NamePt || cardB.NomePt || cardB.Name || '').trim();
+                return nameA.localeCompare(nameB, 'pt-BR', { sensitivity: 'base', numeric: true });
+            });
+        }
+
         function renderAll() {
+            const deck = getSelectedDeck();
+            sortDeckCards(deck);
             renderDeckControls();
             const deck = getSelectedDeck();
 
