@@ -1550,9 +1550,7 @@
         ...(Array.isArray(match?.opponent?.dropPool) ? match.opponent.dropPool.map((d) => d?.cardId) : []),
         ...(Array.isArray(opponentDrops.spow) ? opponentDrops.spow : []),
         ...(Array.isArray(opponentDrops.stec) ? opponentDrops.stec : []),
-        ...(Array.isArray(opponentDrops.bcd) ? opponentDrops.bcd : []),
-        ...(Array.isArray(match?.opponent?.deck) ? match.opponent.deck : []),
-        ...(Array.isArray(state.enemyGy) ? state.enemyGy.map((c) => getCardId(c)) : [])
+        ...(Array.isArray(opponentDrops.bcd) ? opponentDrops.bcd : [])
       ].map((id) => parseNum(id)).filter((id) => id && id > 0))];
 
       if (poolIds.length > 0) {
