@@ -17,7 +17,7 @@
       "cardId": 35,
       "varianteId": "dark-magician-alternativa-01",
       "nome": "Dark Magician — Arte Alternativa 01",
-      "imagem": "imagens/cartas/alternativas/35_dark-magician_alternativa-01.webp",
+      "imagem": "imagens/cartas/alternativas/35_dark-magician_alternativa-01.jpg",
       "desbloqueio": {
         "tipo": "pendente",
         "descricao": "Definir forma de obtenção."
@@ -28,7 +28,7 @@
       "cardId": 1,
       "varianteId": "blue-eyes-white-dragon-alternativa-01",
       "nome": "Blue-eyes White Dragon — Arte Alternativa 01",
-      "imagem": "imagens/cartas/alternativas/1_blue-eyes-white-dragon_alternativa-01.webp",
+      "imagem": "imagens/cartas/alternativas/1_blue-eyes-white-dragon_alternativa-01.jpg",
       "desbloqueio": {
         "tipo": "pendente",
         "descricao": "Definir forma de obtenção."
