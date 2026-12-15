@@ -502,7 +502,19 @@
                     <input id="filter-stat-value" type="number" min="0" inputmode="numeric" placeholder="Valor ATK/DEF" class="input-relic min-w-0 w-full rounded-lg px-2.5 py-2 text-xs text-slate-100 placeholder-slate-500">
                 </div>
 
-                <!-- Contador de Resultados e Aviso de Carregamento -->
+                <details class="rounded-xl border border-slate-800 bg-obsidian-950/60">
+                    <summary class="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-slate-300 flex items-center justify-between"><span><i class="fa-solid fa-sliders mr-2 text-gold-400"></i>Filtros Avançados</span><i class="fa-solid fa-chevron-down text-slate-500"></i></summary>
+                    <div class="grid grid-cols-2 gap-2 p-3 pt-1">
+                        <label class="text-[10px] text-slate-500">ATK mínimo<input id="filter-atk-min" type="number" min="0" placeholder="ATK mín." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                        <label class="text-[10px] text-slate-500">ATK máximo<input id="filter-atk-max" type="number" min="0" placeholder="ATK máx." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                        <label class="text-[10px] text-slate-500">DEF mínimo<input id="filter-def-min" type="number" min="0" placeholder="DEF mín." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                        <label class="text-[10px] text-slate-500">DEF máximo<input id="filter-def-max" type="number" min="0" placeholder="DEF máx." class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"></label>
+                        <label class="text-[10px] text-slate-500">Nível<select id="filter-level" class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"><option value="all">Todos</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+                        <label class="text-[10px] text-slate-500">Atributo<select id="filter-attribute" class="input-relic mt-1 w-full rounded-lg px-2 py-2 text-xs"><option value="all">Todos</option><option value="0">Luz</option><option value="1">Trevas</option><option value="2">Terra</option><option value="3">Água</option><option value="4">Fogo</option><option value="5">Vento</option><option value="8">Divino</option></select></label>
+                    </div>
+                </details>
+
+                                <!-- Contador de Resultados e Aviso de Carregamento -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/70 text-[11px] text-slate-400">
                     <div class="flex items-center gap-2">
                         <span id="status-badge" class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
@@ -914,6 +926,16 @@
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return false;
 
                 if (onlyFusions && (!card.Fusions || card.Fusions.length === 0)) return false;
+                const readFilterNumber = id => { const raw = document.getElementById(id).value.trim(); return raw === '' ? null : Number(raw); };
+                const atk = Number(card.Attack ?? 0), def = Number(card.Defense ?? 0);
+                const atkMin = readFilterNumber('filter-atk-min'), atkMax = readFilterNumber('filter-atk-max');
+                const defMin = readFilterNumber('filter-def-min'), defMax = readFilterNumber('filter-def-max');
+                const level = document.getElementById('filter-level').value;
+                const attribute = document.getElementById('filter-attribute').value;
+                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return false;
+                if (defMin !== null && def < defMin || defMax !== null && def > defMax) return false;
+                if (level !== 'all' && Number(card.Level) !== Number(level)) return false;
+                if (attribute !== 'all' && String(card.Attribute) !== attribute) return false;
                 if (statValue !== null && Number.isFinite(statValue)) {
                     const stat = activeStatFilter === 'atk' ? Number(card.Attack ?? card.AttackDisplay ?? 0) : Number(card.Defense ?? card.DefenseDisplay ?? 0);
                     if (statComparator === '>' ? stat <= statValue : stat >= statValue) return false;
@@ -997,6 +1019,8 @@
             document.getElementById('filter-type').value = 'all';
             document.getElementById('only-fusions').checked = false;
             document.getElementById('filter-stat-value').value = '';
+            ['filter-atk-min','filter-atk-max','filter-def-min','filter-def-max'].forEach(id => document.getElementById(id).value = '');
+            ['filter-level','filter-attribute'].forEach(id => document.getElementById(id).value = 'all');
             activeStatFilter = 'atk';
             statComparator = '>';
             document.getElementById('filter-stat-compare').textContent = 'Maior que';
@@ -1302,6 +1326,10 @@
         document.getElementById('filter-type').addEventListener('change', applyFilters);
         document.getElementById('only-fusions').addEventListener('change', applyFilters);
         document.getElementById('filter-stat-value').addEventListener('input', applyFilters);
+        ['filter-atk-min','filter-atk-max','filter-def-min','filter-def-max','filter-level','filter-attribute'].forEach(id => {
+            document.getElementById(id).addEventListener('input', applyFilters);
+            document.getElementById(id).addEventListener('change', applyFilters);
+        });
 
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
