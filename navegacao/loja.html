@@ -523,6 +523,7 @@
                 <div class="space-y-2 rounded-xl border border-slate-800 bg-obsidian-950/65 p-3">
                     <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i><input id="store-card-search" type="search" placeholder="Buscar carta por nome ou ID..." class="input-relic w-full rounded-lg pl-8 pr-3 py-2 text-xs"></div>
                     <div class="grid grid-cols-2 gap-2">
+                        <select id="store-card-category" class="input-relic rounded-lg px-2.5 py-2 text-xs"><option value="all">Todas as cartas</option><option value="monsters">Monstros</option><option value="magic">Magias</option><option value="traps">Armadilhas</option></select>
                         <select id="store-card-type" class="input-relic rounded-lg px-2.5 py-2 text-xs"><option value="all">Todos os tipos</option></select>
                         <select id="store-card-attribute" class="input-relic rounded-lg px-2.5 py-2 text-xs"><option value="all">Todos os atributos</option><option value="0">Luz</option><option value="1">Trevas</option><option value="2">Terra</option><option value="3">Água</option><option value="4">Fogo</option><option value="5">Vento</option><option value="8">Divino</option></select>
                     </div>
@@ -1286,6 +1287,11 @@
                 const id = String(card.Id);
                 if (search && !name.includes(search) && !id.includes(search)) return false;
                 if (type !== 'all' && String(card.Type) !== type) return false;
+                const category = document.getElementById('store-card-category')?.value || 'all';
+                const isMonster = Number(card.Type) <= 19 || Number(card.Type) === 24;
+                const isMagic = [20,22,23].includes(Number(card.Type));
+                const isTrap = Number(card.Type) === 21;
+                if (category === 'monsters' && !isMonster || category === 'magic' && !isMagic || category === 'traps' && !isTrap) return false;
                 if (attribute !== 'all' && String(card.Attribute) !== attribute) return false;
                 const atk = Number(card.Attack || 0), def = Number(card.Defense || 0);
                 if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return false;
@@ -1342,7 +1348,7 @@
 
         function resetStoreCardFilters() {
             ['store-card-search','store-atk-min','store-atk-max','store-def-min','store-def-max'].forEach(id => document.getElementById(id).value = '');
-            ['store-card-type','store-card-attribute','store-level-filter'].forEach(id => document.getElementById(id).value = 'all');
+            ['store-card-category','store-card-type','store-card-attribute','store-level-filter'].forEach(id => document.getElementById(id).value = 'all');
             renderWeeklyDealsSection();
         }
 
@@ -1395,7 +1401,7 @@
             renderBoostersSection();
             const storeType = document.getElementById('store-card-type');
             if (storeType && storeType.options.length === 1) Object.entries(CARD_TYPES).forEach(([id,name]) => storeType.add(new Option(name,id)));
-            ['store-card-search','store-card-type','store-card-attribute','store-atk-min','store-atk-max','store-def-min','store-def-max','store-level-filter'].forEach(id => {
+            ['store-card-search','store-card-category','store-card-type','store-card-attribute','store-atk-min','store-atk-max','store-def-min','store-def-max','store-level-filter'].forEach(id => {
                 const input = document.getElementById(id);
                 if (input) { input.addEventListener('input', renderWeeklyDealsSection); input.addEventListener('change', renderWeeklyDealsSection); }
             });
