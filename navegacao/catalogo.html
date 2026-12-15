@@ -42,7 +42,7 @@
 </section>
 <section class="panel p-4 sm:p-6 mb-5">
 <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 muted"></i><input id="search" class="search" type="search" autocomplete="off" placeholder="Buscar cartas pelo nome..."></div>
-<div class="flex justify-between items-center gap-2 mt-4 text-xs muted"><span id="count">Carregando cartas...</span><span>Ordem alfabética</span></div>
+<div class="mt-4 text-xs muted"><span id="count">Carregando cartas...</span></div>
 </section>
 <div id="cards" class="grid grid-cols-4 gap-2 sm:gap-3"></div>
 <div id="empty" class="panel p-8 text-center muted hidden">Nenhuma carta encontrada.</div>
@@ -60,7 +60,8 @@
 <div class="min-w-0">
 <h2 id="detail-name" class="text-xl font-extrabold text-cyan-100"></h2>
 <div id="detail-tags" class="flex flex-wrap gap-2 mt-3"></div>
-<div id="detail-level" class="text-sm text-amber-300 mt-3"></div>\n<div id="detail-guardian-stars" class="flex flex-wrap gap-2 mt-3"></div>
+<div id="detail-level" class="text-sm text-amber-300 mt-3"></div>
+<div id="detail-guardian-stars" class="flex flex-wrap gap-2 mt-3"></div>
 <div id="detail-stats" class="grid grid-cols-2 gap-3 mt-4"></div>
 <div id="detail-content" class="mt-4 space-y-4"></div>
 </div></div>
@@ -73,7 +74,8 @@
 let allCards=[],visibleCards=[],page=1,selectedIndex=-1;
 const PAGE_SIZE=20;
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',20:'Magia',21:'Armadilha',22:'Ritual',23:'Equipamento',24:'Besta Divina'};
-const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'MAGIA / EQUIPAMENTO / RITUAL',7:'ARMADILHA',8:'DIVINO'};\nconst GUARDIAN_STARS={1:{name:'Marte',icon:'♂'},2:{name:'Júpiter',icon:'♃'},3:{name:'Saturno',icon:'♄'},4:{name:'Urano',icon:'♅'},5:{name:'Plutão',icon:'♇'},6:{name:'Netuno',icon:'♆'},7:{name:'Mercúrio',icon:'☿'},8:{name:'Sol',icon:'☀'},9:{name:'Lua',icon:'☽'},10:{name:'Vênus',icon:'♀'}};
+const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'MAGIA / EQUIPAMENTO / RITUAL',7:'ARMADILHA',8:'DIVINO'};
+const GUARDIAN_STARS={1:{name:'Marte',icon:'♂'},2:{name:'Júpiter',icon:'♃'},3:{name:'Saturno',icon:'♄'},4:{name:'Urano',icon:'♅'},5:{name:'Plutão',icon:'♇'},6:{name:'Netuno',icon:'♆'},7:{name:'Mercúrio',icon:'☿'},8:{name:'Sol',icon:'☀'},9:{name:'Lua',icon:'☽'},10:{name:'Vênus',icon:'♀'}};
 const DIRS=['../imagens/cartas','../../imagens/cartas','./imagens/cartas'];
 const EXTS=['webp','jpg','jpeg','png','WEBP','JPG','JPEG','PNG'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -124,7 +126,8 @@ function renderCardDetails(c,index){
  document.getElementById('detail-name').textContent=c.Name||'Carta';
  const type=Number(c.Type),isSpellTrap=[20,21,22,23].includes(type),isRitual=type===22;
  const fusionRecipes=!isSpellTrap?findFusionRecipes(c.Id):[];
- const isFusion=Array.isArray(c.FusionMaterials)&&c.FusionMaterials.length>=2;\n const hasFusionRecipes=fusionRecipes.length>0;
+ const isFusion=Array.isArray(c.FusionMaterials)&&c.FusionMaterials.length>=2;
+ const hasFusionRecipes=fusionRecipes.length>0;
  const tags=[isSpellTrap?(type===21?'ARMADILHA':'MAGIA'):'MONSTRO'];
  if(isFusion)tags.push('FUSÃO');
  if(isRitual)tags.push('RITUAL');
