@@ -136,7 +136,13 @@ function renderCardDetails(c,index){
  document.getElementById('detail-guardian-stars').innerHTML=guardianCodes.map(code=>'<span class="tag">'+GUARDIAN_STARS[code].icon+' '+GUARDIAN_STARS[code].name+'</span>').join('');
  document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat stat-value"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat stat-value"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
  let content='';
- if(isFusion){
+ const effect=String(c.Effect||'').trim();
+ const description=String(c.Description||'').trim();
+ const hasEffect=Boolean(effect);
+ const textContent=hasEffect?effect:description;
+ content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">'+(hasEffect?'EFEITO':'DESCRIÇÃO')+'</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(textContent||'Nenhuma informação cadastrada.')+'</p></section>';
+
+ if(hasFusionRecipes){
   content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">CRIAR ESTA CARTA</h3>'+fusionRecipes.map(r=>'<div class="fusion-pair">'+r.ids.map((id,i)=>'<button type="button" class="fusion-material fusion-material-button" data-open-card-id="'+id+'" aria-label="Abrir detalhes de '+esc(r.names[i])+'"><img class="fusion-thumb" data-card-id="'+id+'" alt="'+esc(r.names[i])+'"><span>'+esc(r.names[i])+'</span></button>'+(i===0?'<span class="fusion-plus">+</span>':'')).join('')+'</div>').join('')+'</section>';
  }
  if(isRitual&&Array.isArray(c.Ritual)&&c.Ritual.length){
