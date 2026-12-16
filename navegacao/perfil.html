@@ -628,8 +628,9 @@
             const paths = [
                 `../imagens/cartas/${imageId}.jpg`,
                 `../imagens/cartas/${imageId}.webp`,
-                `../imagens/cartas/${imageId}.png`
-            ];
+                `../imagens/cartas/${imageId}.png`,
+                Number(imageId) >= 1 && Number(imageId) <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : null
+            ].filter(Boolean);
             if (step < paths.length) {
                 imgEl.dataset.fallbackStep = String(step + 1);
                 imgEl.src = paths[step];
