@@ -296,6 +296,7 @@
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
+    <script src="../basededados/card-art.js"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -926,30 +927,16 @@
         function getCardImageUrl(card) {
             const id = Number(card && card.Id);
             const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
-            return `../imagens/cartas/${imageId}.png`;
+            return window.RHCardArt?.candidates(imageId, card?.CardCode)[0] || `../imagens/cartas/${imageId}.png`;
         }
 
         function handleCardFallback(imgEl, cardId, cardCode) {
-            const step = Number(imgEl.dataset.fallbackStep || '0');
-            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
-            const paths = [
-                `../imagens/cartas/${imageId}.jpg`,
-                `../imagens/cartas/${imageId}.jpeg`,
-                `../imagens/cartas/${imageId}.webp`,
-                Number(imageId) >= 1 && Number(imageId) <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : null,
-                cardCode && Number(cardCode) > 0
-                    ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`
-                    : null
-            ].filter(Boolean);
-
-            if (step < paths.length) {
-                imgEl.dataset.fallbackStep = String(step + 1);
-                imgEl.src = paths[step];
-            } else {
-                imgEl.classList.add('hidden');
-                const placeholder = imgEl.nextElementSibling;
-                if (placeholder) placeholder.classList.remove('hidden');
+            if (window.RHCardArt) {
+                imgEl.dataset.rhFailedSrc = imgEl.currentSrc || imgEl.src || '';
+                window.RHCardArt.load(imgEl, cardId, cardCode, imgEl.nextElementSibling);
+                return;
             }
+            imgEl.classList.add('hidden');
         }
 
         // ===================================================================
@@ -970,19 +957,9 @@
             const cardCode = Number(card?.CardCode);
             if (!id && !cardCode) return;
 
-            const paths = [];
-            if (id) {
-                paths.push(
-                    `../imagens/cartas/${id}.png`,
-                    `../imagens/cartas/${id}.jpg`,
-                    `../imagens/cartas/${id}.jpeg`,
-                    `../imagens/cartas/${id}.webp`
-                );
-                if (id >= 1 && id <= 722) paths.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(id).padStart(3, '0')}.webp`);
-            }
-            if (cardCode) {
-                paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
-            }
+            const paths = window.RHCardArt
+                ? window.RHCardArt.candidates(id, cardCode)
+                : (id ? [`../imagens/cartas/${id}.png`] : []);
 
             const img = document.createElement('img');
             img.alt = fallbackTitle || 'Carta';
