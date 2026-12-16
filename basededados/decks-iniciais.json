@@ -8,7 +8,7 @@
   "decks": {
     "guerreiro": {
       "name": "Guerreiro",
-      "description": "Guerreiros com materiais de apoio e receitas de Fusão para formar monstros do Tipo Guerreiro. Campo Sogen e equipamento próprio.",
+      "description": "36 monstros Guerreiro e materiais de Fusão para chegar ao Espadachim das Chamas Definitivo. Inclui 1 cópia do boss, Campo Sogen, equipamento e Dark Hole.",
       "monstros": [
         38,
         618,
@@ -46,18 +46,19 @@
         417,
         176,
         210,
-        644
+        723
       ],
       "equipamentos_aleatorios": [
         302
       ],
       "campos_aleatorios": [
         333
-      ]
+      ],
+      "boss_id": 723
     },
     "zumbi": {
       "name": "Zumbi",
-      "description": "Zumbis e materiais de apoio para Fusão, com foco em invocações do Tipo Zumbi. Campo Wasteland e equipamento próprio.",
+      "description": "36 monstros Zumbi e materiais de Fusão para chegar ao Pumpking, o Grande Rei Fantasma. Inclui 1 cópia do boss, Campo Wasteland, equipamento e Dark Hole.",
       "monstros": [
         99,
         545,
@@ -95,18 +96,19 @@
         620,
         510,
         488,
-        547
+        725
       ],
       "equipamentos_aleatorios": [
         322
       ],
       "campos_aleatorios": [
         331
-      ]
+      ],
+      "boss_id": 725
     },
     "pyro": {
       "name": "Pyro",
-      "description": "Monstros Pyro e materiais de Fusão de fogo, com apoio de Bestas e Dragões usados nas receitas. Campo Mountain e equipamento próprio.",
+      "description": "36 monstros Pyro/Fogo e materiais de Fusão para chegar ao Espadachim das Chamas Definitivo. Inclui Flame Swordsman como material-chave, 1 cópia do boss, Campo Mountain, equipamento e Dark Hole.",
       "monstros": [
         473,
         291,
@@ -139,19 +141,20 @@
         195,
         538,
         214,
-        231,
         177,
-        188,
-        185,
-        224,
-        182
+        15,
+        467,
+        529,
+        714,
+        723
       ],
       "equipamentos_aleatorios": [
         324
       ],
       "campos_aleatorios": [
         332
-      ]
+      ],
+      "boss_id": 723
     }
   }
 }
