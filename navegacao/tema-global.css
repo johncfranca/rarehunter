@@ -66,3 +66,28 @@ body:not(.rh-duel) :focus-visible{outline:2px solid rgba(245,208,97,.75);outline
   .relic-card,.panel,.stat,.glass-panel{transition:border-color .2s ease,box-shadow .2s ease;}
   .relic-card:hover,.panel:hover,.glass-panel:hover{border-color:rgba(245,208,97,.36)!important;}
 }
+
+
+/* Ajuste de escala das cartas — somente desktop.
+   O mobile permanece intocado. */
+@media (min-width: 1024px) {
+  /* Catálogo e livraria */
+  #cards { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; gap: 10px !important; }
+  #cards .card { max-width: 112px; width: 100%; justify-self: center; padding: 4px; }
+  #cards-grid { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; gap: 9px !important; }
+  #cards-grid .library-card { max-width: 108px; width: 100%; justify-self: center; }
+
+  /* Deck builder e baú */
+  #deck-list { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #deck-list .ygo-deck-slot { max-width: 92px; width: 100%; justify-self: center; }
+  .deck-card-art { max-width: 100%; }
+  .chest-card-art { width: 42px; height: 60px; }
+
+  /* Prévia/detalhes de cartas */
+  .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
+  .cim-art-box { max-width: 190px; }
+
+  /* Miniaturas e cartas exibidas na loja */
+  .weekly-card-art { width: 48px; height: 68px; }
+  .store-pulled-art { max-width: 58px; max-height: 82px; }
+}
