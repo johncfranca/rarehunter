@@ -556,7 +556,7 @@
       attr.innerHTML = '<span>LIGHT<br><b>光</b></span>';
       const values = document.createElement("div");
       values.className = "fm-values";
-      values.innerHTML = '<div class="fm-value">3,000</div><div class="fm-value">2,500</div>';
+      values.innerHTML = '<div class="fm-value">' + (Number(card.Attack ?? 0)).toLocaleString("pt-BR") + '</div><div class="fm-value">' + (Number(card.Defense ?? 0)).toLocaleString("pt-BR") + '</div>';
       artBox.append(panel, stars, attr, values);
     }
 
