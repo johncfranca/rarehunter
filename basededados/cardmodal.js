@@ -507,6 +507,10 @@
         candidates.push(`${dir}/${imageId}.jpeg`);
         candidates.push(`${dir}/${imageId}.webp`);
       }
+      // Arte provisória de Forbidden Memories, somente após tentar as artes locais.
+      if (Number(id) >= 1 && Number(id) <= 722) {
+        candidates.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(Number(id)).padStart(3, "0")}.webp`);
+      }
     }
     if (cardCode) {
       candidates.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
