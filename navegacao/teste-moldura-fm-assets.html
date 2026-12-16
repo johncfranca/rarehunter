@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Hunter TCG — Moldura FM com sprites originais</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d17;color:#e5e7eb;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(92vw,430px);text-align:center}.eyebrow{font-size:11px;letter-spacing:.24em;color:#d8cc87;margin:0 0 18px}
+.card{position:relative;width:100%;aspect-ratio:1030/1500;background:transparent;isolation:isolate}
+.art{position:absolute;z-index:1;left:8.06%;top:7.53%;width:83.3%;height:61.53%;object-fit:cover;object-position:center;display:block}
+.frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.stars{position:absolute;z-index:3;left:19.1%;top:72.5%;width:42%;display:flex;gap:.55%;align-items:center}
+.star{width:11.1%;aspect-ratio:1;background:url('../assets/fm/star.webp') center/contain no-repeat}
+.attribute{position:absolute;z-index:3;left:83.5%;top:73.7%;width:7%;aspect-ratio:1;object-fit:contain}
+.stats{position:absolute;z-index:3;left:13.2%;top:80.3%;width:73.5%;height:9.3%;display:grid;grid-template-columns:1fr 1fr;gap:13.2%;align-items:center;pointer-events:none}
+.stat{display:grid;place-items:center;color:#17120c;font:700 clamp(16px,5.2vw,29px) Georgia,serif;line-height:1;text-shadow:0 1px rgba(255,255,255,.4)}
+.note{margin:20px auto 0;color:#94a3b8;font-size:13px;line-height:1.5;max-width:360px}
+.status{font-size:12px;color:#facc15;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body><main>
+<p class="eyebrow">RARE HUNTER TCG · TESTE DE MOLDURA FM</p>
+<div class="card" id="card">
+<img class="art" id="art" alt="Arte da carta">
+<img class="frame" src="../assets/fm/card-frame.webp" alt="">
+<div class="stars" id="stars"></div>
+<img class="attribute" id="attribute" src="../assets/fm/attribute-light.webp" alt="Atributo Luz">
+<div class="stats"><div class="stat" id="atk">3.000</div><div class="stat" id="def">2.500</div></div>
+</div>
+<p class="note">Composição usando a moldura vazia, o sprite de estrela e o ícone de atributo enviados como referências. A arte original fica em uma camada separada.</p>
+<div class="status" id="status">Carregando dados da carta…</div>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById('status');
+ const art=document.getElementById('art');
+ const candidates=['../imagens/cartas/1.webp','../imagens/cartas/1.png','../imagens/cartas/1.jpg','../imagens/cartas/1.jpeg','../imagens/cartas/001.webp','../imagens/cartas/001.png'];
+ let n=0; art.onerror=()=>{n++;if(n<candidates.length)art.src=candidates[n];else status.textContent='Não localizei a arte local ID 1. A moldura e os sprites estão carregados.'};art.src=candidates[0];
+ try{
+  const res=await fetch('../basededados/cartamestre.json',{cache:'no-store'});if(!res.ok)throw new Error('Cadastro indisponível');
+  const db=await res.json();const card=db.find(x=>Number(x.Id)===1);if(!card)throw new Error('ID 1 não encontrada');
+  document.getElementById('atk').textContent=Number(card.Attack||0).toLocaleString('pt-BR');
+  document.getElementById('def').textContent=Number(card.Defense||0).toLocaleString('pt-BR');
+  const level=Math.max(1,Math.min(12,Number(card.Level)||1));document.getElementById('stars').innerHTML=Array.from({length:level},()=>'<span class="star"></span>').join('');
+  const attrs={0:['attribute-light.webp','Luz'],1:['attribute-dark.webp','Trevas'],2:['attribute-earth.webp','Terra'],3:['attribute-water.webp','Água'],4:['attribute-fire.webp','Fogo'],5:['attribute-wind.webp','Vento']};
+  const a=attrs[Number(card.Attribute)]||attrs[0];const attr=document.getElementById('attribute');attr.src='../assets/fm/'+a[0];attr.alt='Atributo '+a[1];
+  status.textContent='ID 1 · '+card.Name+' · Nível '+level;
+ }catch(e){status.textContent='Falha ao carregar cadastro: '+e.message}
+})();
+</script></body></html>
