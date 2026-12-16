@@ -969,6 +969,7 @@
       .hand-card-wrap { flex-basis: 52px; }
     }
   </style>
+    <script src="../basededados/card-art.js"></script>
 </head>
 <body>
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
@@ -1708,14 +1709,9 @@
       img.className = "card-img-layer";
       img.alt = `Carta ${id}`;
 
-      const paths = [];
-      const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
-      for (const dir of IMG_DIRS) {
-        for (const ext of IMG_EXTS) paths.push(`${dir}/${imageId}.${ext}`);
-      }
-      if (Number(id) >= 1 && Number(id) <= 722) {
-        paths.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(Number(id)).padStart(3, "0")}.webp`);
-      }
+      const paths = window.RHCardArt
+        ? window.RHCardArt.candidates(id, 0)
+        : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
 
       let idx = 0;
       const next = () => {
@@ -2531,19 +2527,9 @@
       const cardCode = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
       if (!id && !cardCode) return;
 
-      const paths = [];
-      if (id) {
-        const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
-        for (const dir of IMG_DIRS) {
-          for (const ext of IMG_EXTS) paths.push(`${dir}/${imageId}.${ext}`);
-        }
-        if (Number(id) >= 1 && Number(id) <= 722) {
-          paths.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(Number(id)).padStart(3, "0")}.webp`);
-        }
-      }
-      if (cardCode) {
-        paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
-      }
+      const paths = window.RHCardArt
+        ? window.RHCardArt.candidates(id, cardCode)
+        : (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []);
 
       const img = document.createElement("img");
       img.alt = fallbackTitle || "Carta";
