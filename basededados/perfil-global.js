@@ -88,27 +88,6 @@
       if (enabled && !permitted && file !== 'home.html') link.dataset.rhComingSoon = '1';
       else delete link.dataset.rhComingSoon;
     });
-    const nav = document.getElementById('rh-bottom-nav');
-    if (nav && enabled) {
-      const entries = [{file:'freeduel.html',label:'Free Duel',icon:'⚔'},{file:'decks.html',label:'Decks',icon:'▤'},{file:'catalogo.html',label:'Catálogo',icon:'◈',play:true},{file:'banlist.html',label:'Banlist',icon:'⊖'},{file:'#menu',label:'Menu',icon:'☰',menu:true}];
-      const current = (location.pathname.split('/').pop() || '').toLowerCase();
-      nav.innerHTML = entries.map(item => '<a href="'+item.file+'" class="'+(item.file===current?'active ':'')+(item.play?'rh-nav-play ':'')+(item.menu?'rh-nav-menu':'')+'" '+(item.file===current?'aria-current="page"':'')+'><span class="rh-nav-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>').join('');
-      nav.querySelector('.rh-nav-menu').addEventListener('click', event => {
-        event.preventDefault();
-        const existing = document.getElementById('rh-quick-menu');
-        if (existing) { existing.remove(); return; }
-        const panel = document.createElement('div');
-        panel.id = 'rh-quick-menu';
-        panel.innerHTML = '<div class="rh-qm-head"><strong>RARE HUNTER TCG</strong><button type="button" aria-label="Fechar">×</button></div><div class="rh-qm-section">LIBERADO</div><a href="freeduel.html">⚔ <span>Free Duel</span></a><a href="decks.html">▣ <span>Meus Decks</span></a><a href="catalogo.html">◈ <span>Catálogo</span></a><a href="banlist.html">⊖ <span>Banlist</span></a><a href="perfil.html">◉ <span>Meu Perfil</span></a><div class="rh-qm-section">EM BREVE</div><a href="ranqueada.html">✦ <span>Ranqueada</span></a><a href="historia.html">❖ <span>Modo História</span></a><a href="torneios.html">✧ <span>Torneios</span></a><a href="livraria.html">▤ <span>Livraria</span></a><a href="loja.html">◉ <span>Loja</span></a><a href="clan.html">♧ <span>Clãs</span></a><a href="rankings.html">≋ <span>Rankings</span></a><a href="recrutamento.html">◇ <span>Recrutamento</span></a><a href="news.html">≡ <span>Notícias</span></a><a href="doacoes.html">◆ <span>Doações</span></a><a href="configuracoes.html">⚒ <span>Configurações</span></a>';
-        const st = document.createElement('style');
-        st.textContent = '#rh-quick-menu{position:fixed;right:12px;bottom:88px;z-index:10001;width:min(320px,calc(100vw - 24px));max-height:min(72vh,620px);overflow-y:auto;padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:18px;background:rgba(8,12,22,.98);box-shadow:0 18px 50px rgba(0,0,0,.65);backdrop-filter:blur(18px);color:#e5e7eb}#rh-quick-menu .rh-qm-section{padding:10px 8px 4px;color:#d4af37;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid rgba(212,175,55,.14);margin-top:5px}#rh-quick-menu .rh-qm-head{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;color:#f5d061;letter-spacing:.12em;font-size:11px}#rh-quick-menu .rh-qm-head button{font-size:24px;color:#94a3b8;padding:0 8px}#rh-quick-menu>a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;color:#e2e8f0;text-decoration:none;font-size:14px}#rh-quick-menu>a:hover{background:rgba(212,175,55,.1);color:#f5d061}#rh-quick-menu .rh-coming-soon-link:after{content:"EM BREVE";margin-left:auto;font-size:9px;color:#f5d061;border:1px solid rgba(245,208,97,.3);border-radius:999px;padding:3px 6px}';
-        document.head.appendChild(st);
-        panel.querySelectorAll('a[href]').forEach(a => { const file=(a.getAttribute('href')||'').split('/').pop().toLowerCase(); if(!PLAYER_ALLOWED_FILES.has(file)) a.classList.add('rh-coming-soon-link'); });
-        document.body.appendChild(panel);
-        panel.querySelector('button').addEventListener('click',()=>{panel.remove();st.remove();});
-        panel.addEventListener('click',e=>{const a=e.target.closest('a');if(a){const file=(a.getAttribute('href')||'').split('/').pop().toLowerCase();if(!PLAYER_ALLOWED_FILES.has(file)){e.preventDefault();showComingSoonNotice();}else{panel.remove();st.remove();}}});
-      });
-    }
     if (enabled) {
       if (!window.__rhComingSoonHandler) {
         window.__rhComingSoonHandler = true;
