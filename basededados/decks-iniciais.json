@@ -8,7 +8,7 @@
   "decks": {
     "guerreiro": {
       "name": "Guerreiro",
-      "description": "27 monstros do Tipo Guerreiro, com apoio de monstros de Fogo e materiais de Fusão para chegar ao Espadachim das Chamas Definitivo. Inclui 1 cópia do boss, Campo Sogen, equipamento e Dark Hole.",
+      "description": "27 monstros do Tipo Guerreiro, com apoio de monstros de Fogo e materiais de Fusão para chegar ao Espadachim das Chamas Definitivo. Inclui 1 cópia do boss, Campo Sogen, Salamandra e Dark Hole.",
       "monstros": [
         38,
         618,
@@ -49,7 +49,7 @@
         723
       ],
       "equipamentos_aleatorios": [
-        302
+        654
       ],
       "campos_aleatorios": [
         333
