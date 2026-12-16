@@ -426,6 +426,7 @@
                 `../imagens/cartas/${imageId}.png`,
                 `../imagens/cartas/${imageId}.jpg`,
                 `../imagens/cartas/${imageId}.webp`,
+                imageId >= 1 && imageId <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : '',
                 code ? `https://images.ygoprodeck.com/images/cards_cropped/${code}.jpg` : ''
             ].filter(Boolean);
             let step = 0;
