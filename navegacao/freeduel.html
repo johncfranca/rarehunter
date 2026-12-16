@@ -752,13 +752,13 @@
             document.getElementById('modal-ace-name').textContent = aceCard.Name;
             document.getElementById('modal-ace-stats').textContent = `ATK ${aceCard.Attack} / DEF ${aceCard.Defense}`;
             const aceImage = document.getElementById('modal-ace-image');
-            const aceImageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(aceCard.Id)] || Number(aceCard.Id);
-            const aceCode = Number(aceCard.CardCode || 0);
-            const acePaths = [`../imagens/cartas/${aceImageId}.png`, `../imagens/cartas/${aceImageId}.jpg`, `../imagens/cartas/${aceImageId}.webp`, aceCode ? `https://images.ygoprodeck.com/images/cards_cropped/${aceCode}.jpg` : ''].filter(Boolean);
-            let aceStep = 0;
-            aceImage.classList.remove('hidden');
-            aceImage.src = acePaths[aceStep];
-            aceImage.onerror = () => { aceStep += 1; if (aceStep < acePaths.length) aceImage.src = acePaths[aceStep]; else aceImage.classList.add('hidden'); };
+            aceImage.classList.remove('hidden', 'rh-card-art-missing');
+            aceImage.alt = aceCard.Name || 'Carta assinatura';
+            if (window.RHCardArt) {
+                window.RHCardArt.load(aceImage, Number(aceCard.Id), Number(aceCard.CardCode || 0));
+            } else {
+                aceImage.src = `../imagens/cartas/${Number(aceCard.Id)}.jpg`;
+            }
 
             document.getElementById('modal-opp-portrait').innerHTML = renderOpponentVisual(opp.id, opp.nome);
 
@@ -767,14 +767,20 @@
                 ...(opp.drops?.stec || []),
                 ...(opp.drops?.bcd || [])
             ].map(Number).filter(Number.isFinite))];
-            document.getElementById('modal-drops-list').innerHTML = dropIds.map(id => {
+            const dropsContainer = document.getElementById('modal-drops-list');
+            dropsContainer.innerHTML = dropIds.map(id => {
                 const card = masterCardsMap.get(id) || { Id: id, Name: 'Carta ' + id };
-                const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(card.Id)] || Number(card.Id);
                 const safeName = String(card.Name || ('Carta ' + id)).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
                 return `<button type="button" data-card-id="${id}" onclick="abrirInfoCarta(${id})" title="${safeName} — ver informações" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400/70 transition">
-                    <img src="../imagens/cartas/${imageId}.png" alt="${safeName}" loading="lazy" class="w-full aspect-[5/7] object-contain rounded" onerror="if(!this.dataset.fallbackStep){this.dataset.fallbackStep='1';this.src='../imagens/cartas/${imageId}.jpg'}else if(this.dataset.fallbackStep==='1'){this.dataset.fallbackStep='2';this.src='../imagens/cartas/${imageId}.webp'}else{this.onerror=null;this.classList.add('opacity-30')}">
+                    <img data-rh-drop-card="${id}" alt="${safeName}" loading="lazy" decoding="async" class="w-full aspect-[5/7] object-contain rounded">
                 </button>`;
             }).join('') || '<p class="col-span-full text-xs text-slate-500">Nenhum drop cadastrado.</p>';
+            dropsContainer.querySelectorAll('img[data-rh-drop-card]').forEach(img => {
+                const id = Number(img.dataset.rhDropCard);
+                const card = masterCardsMap.get(id);
+                if (window.RHCardArt) window.RHCardArt.load(img, id, Number(card?.CardCode || 0));
+                else img.src = `../imagens/cartas/${id}.jpg`;
+            });
 
             document.getElementById('modal-duel-btn').onclick = () => startFreeDuel(opp.id);
 
