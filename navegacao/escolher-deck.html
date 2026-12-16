@@ -50,9 +50,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" class="select-deck mt-4 w-full rounded-xl border border-emerald-400/40 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-400/10">Selecionar Zumbi</button>
 </article>
 <article class="deck-option rounded-2xl p-4" data-deck="pyro">
-<div class="deck-symbol text-orange-300"><img class="deck-preview-art" data-card-preview="723" alt="Espadachim das Chamas Definitivo — deck Harpia"></div>
+<div class="deck-symbol text-orange-300"><img class="deck-preview-art" data-card-preview="724" alt="Cyber Lady Harpia Retalhadora — deck Harpia"></div>
 <h2 class="font-['Cinzel'] text-xl font-bold text-orange-200 mt-4">Harpia</h2>
-<p class="text-xs text-slate-400 mt-1">Fusões Harpia/Fogo com materiais de fogo e criaturas de apoio para chegar ao Espadachim das Chamas Definitivo.</p>
+<p class="text-xs text-slate-400 mt-1">Fusões de Harpia/Besta Alada. Use Harpie Lady com monstros Besta Alada ou de Vento para invocar a Cyber Lady Harpia Retalhadora.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
 <div class="flex justify-between text-xs"><span class="text-slate-400">Cartas no deck</span><strong class="text-orange-200">40</strong></div>
 <p class="text-[11px] text-slate-500 mt-2">37 monstros, 1 equipamento, 1 campo e Dark Hole.</p>
@@ -74,7 +74,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script src="../basededados/supabase-client.js"></script>
 <script>
 (function(){
-  const decks={guerreiro:'Guerreiro',zumbi:'Zumbi',pyro:'Harpia'};
+  const decks={guerreiro:'Guerreiro',zumbi:'Zumbi',harpia:'Harpia'};
   document.querySelectorAll('[data-card-preview]').forEach(img => window.RHCardArt?.load(img, Number(img.dataset.cardPreview), 0));
   let selected=null;
   const feedback=document.getElementById('feedback');
