@@ -1566,13 +1566,14 @@
       }
       const pool = ui.allCards.map(normalizeCard).filter(card => readAtk(card) <= maxAtk && readKind(card) !== "RITUAL");
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
-      return normalizeCard({ Id: 17, Name: "Summoned Skull", Attack: 2500, Defense: 1200, Type: 0 });
+      return null;
     }
 
     function awardDrops(dropCount = DROP_COUNT_PER_WIN, maxAtk = 2200) {
       const grouped = new Map();
       for (let i = 0; i < Math.max(1, Number(dropCount) || 1); i++) {
         const card = pickRandomDropCandidate(maxAtk);
+        if (!card) continue;
         const id = parseNum(getCardId(card)) ?? (1000 + i);
         addDroppedCardToChest(id, 1);
         if (!grouped.has(id)) grouped.set(id, { card, qty: 1 });
@@ -3002,15 +3003,15 @@
 
         pc.addEventListener("click", (event) => {
           if (state.duelEnded || ui.animatingFm) return;
-          const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
-          const selectedHandCard = Number.isInteger(selectedHandIdx) ? state.hand[selectedHandIdx] : null;
-          if (selectedHandCard || getFusionIndices().length) return;
           event.preventDefault();
           event.stopPropagation();
           if (z.startsWith("enemy-") && !state.selectedAttackerZone) {
             openCardInfo(fieldCard);
             return;
           }
+          const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+          const selectedHandCard = Number.isInteger(selectedHandIdx) ? state.hand[selectedHandIdx] : null;
+          if (selectedHandCard || getFusionIndices().length) return;
           if (z.startsWith("enemy-m-") && state.selectedAttackerZone) {
             if (engine.attack(z)) tocarSfx("attack");
             renderAll();
