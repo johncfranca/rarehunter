@@ -17,7 +17,7 @@ main{width:min(92vw,430px);text-align:center}
  border-bottom:8px solid #817792}
 .art-frame:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff5 0%,transparent 12%,transparent 83%,#17122955 100%);pointer-events:none;z-index:2}
 .art-window{height:100%;width:100%;overflow:hidden;position:relative;background:#10142b;border:1px solid #504866;box-shadow:inset 0 0 0 2px #24203d,0 1px 3px #171226}
-.art-window img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.98) contrast(1.02)}
+.art-window img{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;display:block;filter:saturate(.98) contrast(1.02)}
 .stats-panel{height:28.45%;position:relative;padding:4.9% 7.8% 4.3%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
  background-color:#c9b21e;
  background-image:
@@ -94,7 +94,7 @@ main{width:min(92vw,430px);text-align:center}
   const img=document.getElementById('art'),exts=['webp','png','jpg','jpeg','WEBP','PNG','JPG','JPEG'];let i=0;
   img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/1.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Cadastro carregado, mas não encontrei a arte 1 em ../imagens/cartas/.'}};
   img.src='../imagens/cartas/1.'+exts[i++];
-  status.textContent='Composição refeita com moldura lilás em relevo, painel dourado texturizado, estrelas circulares, esfera do atributo e caixas de status com quatro ornamentos.';
+  status.textContent='Prévia ID 1: a imagem da carta está sendo recortada para mostrar somente a área da arte; estrelas, atributo e ATK/DEF são renderizados uma única vez pela interface.';
  }catch(e){status.classList.add('error');status.textContent=e.message}
 })();
 </script>
