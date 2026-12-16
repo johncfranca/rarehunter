@@ -17,7 +17,9 @@
   }
   function load(img, cardId, cardCode, fallback) {
     if (!img) return;
-    const paths = candidates(cardId, cardCode);
+    const failed = String(img.dataset.rhFailedSrc || '');
+    const paths = candidates(cardId, cardCode).filter(path => !failed.endsWith(path.replace(/^\.\.\//, '')));
+    delete img.dataset.rhFailedSrc;
     let index = 0;
     img.loading = img.loading || 'lazy';
     img.decoding = 'async';
