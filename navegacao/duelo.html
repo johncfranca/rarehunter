@@ -968,6 +968,16 @@
       .slot.pile-slot { max-width: 44px; }
       .hand-card-wrap { flex-basis: 52px; }
     }
+/* Cartas menores no tabuleiro e nas áreas de duelo — apenas desktop. */
+@media (min-width: 1024px) {
+  .slot { max-width: 62px; }
+  .slot.pile-slot { max-width: 58px; }
+  .hand-card-wrap { flex-basis: 60px; }
+  .hand-bar { min-height: 120px; gap: 5px; }
+  .reward-card-item { width: 100px; }
+  .gy-thumb { max-width: 58px; }
+  .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
+}
   </style>
     <script src="../basededados/card-art.js"></script>
 </head>
@@ -1098,10 +1108,10 @@
   <!-- TELA DE VITÓRIA ESTILO MEMORIES -->
   <section class="victory-screen" id="victoryScreen" aria-live="polite" aria-label="Tela de Vitória">
     <div class="victory-wrap">
-      <h1 class="victory-heading">VITÓRIA</h1>
+      <h1 class="victory-heading" id="resultHeading">VITÓRIA</h1>
 
       <div class="memories-panel">
-        <div class="memories-title">CARTAS MEMORIES OBTIDAS</div>
+        <div class="memories-title" id="resultCardsTitle">CARTAS MEMORIES OBTIDAS</div>
         <div class="memories-grid" id="victoryCardsGrid"></div>
       </div>
 
@@ -1131,13 +1141,8 @@
     </div>
   </div>
 
-  <script src="../../basededados/engine.js"></script>
   <script src="../basededados/engine.js"></script>
-  <script src="./basededados/engine.js"></script>
-  <script src="../../basededados/audio.js"></script>
   <script src="../basededados/audio.js"></script>
-  <script src="./basededados/audio.js"></script>
-
   <script>
     const DB_CANDIDATES = [
       "../basededados/cartamestre.json",
@@ -1283,6 +1288,8 @@
       cimAtkDef: $("cimAtkDef"),
       cimFooterBadges: $("cimFooterBadges"),
       victoryScreen: $("victoryScreen"),
+      resultHeading: $("resultHeading"),
+      resultCardsTitle: $("resultCardsTitle"),
       victoryCardsGrid: $("victoryCardsGrid"),
       duelAgainBtn: $("duelAgainBtn"),
       backToModeBtn: $("backToModeBtn")
@@ -1540,97 +1547,67 @@
       } catch {}
     }
 
-    function pickRandomDropCandidate() {
+    function pickRandomDropCandidate(maxAtk = 2200) {
       const match = readSavedMatch();
-      const ctx = readStoryContext();
-      const opponentDrops = match?.opponent?.drops || {};
-      // Junta todas as fontes de recompensa e remove repetições: cada carta distinta
-      // participa uma única vez do sorteio, sem notas, categorias ou peso por cópia.
-      const poolIds = [...new Set([
-        ...(Array.isArray(ctx?.dropPool) ? ctx.dropPool.map((d) => d?.cardId) : []),
-        ...(Array.isArray(match?.opponent?.dropPool) ? match.opponent.dropPool.map((d) => d?.cardId) : []),
-        ...(Array.isArray(opponentDrops.spow) ? opponentDrops.spow : []),
-        ...(Array.isArray(opponentDrops.stec) ? opponentDrops.stec : []),
-        ...(Array.isArray(opponentDrops.bcd) ? opponentDrops.bcd : [])
-      ].map((id) => parseNum(id)).filter((id) => id && id > 0))];
-
-      if (poolIds.length > 0) {
-        const chosenId = poolIds[Math.floor(Math.random() * poolIds.length)];
-        return resolveCardByIdOrObj(chosenId, ui.byIdMap);
+      const drops = match?.opponent?.drops || {};
+      const weighted = drops.weights && typeof drops.weights === "object"
+        ? Object.entries(drops.weights).map(([id, weight]) => ({ id: parseNum(id), weight: Number(weight) || 0, card: ui.byIdMap.get(parseNum(id)) }))
+            .filter(x => x.id > 0 && x.weight > 0 && x.card && readAtk(x.card) <= maxAtk && readKind(x.card) !== "RITUAL")
+        : [];
+      if (weighted.length) {
+        const total = weighted.reduce((sum, x) => sum + x.weight, 0);
+        let roll = Math.random() * total;
+        for (const x of weighted) { roll -= x.weight; if (roll < 0) return normalizeCard(x.card); }
+        return normalizeCard(weighted[weighted.length - 1].card);
       }
-
-      if (ui.allCards.length > 0) {
-        const randCard = ui.allCards[Math.floor(Math.random() * ui.allCards.length)];
-        return normalizeCard(randCard);
-      }
-
-      return normalizeCard({
-        Id: 17,
-        Name: "Summoned Skull",
-        Attack: 2500,
-        Defense: 1200,
-        Type: 0
-      });
+      const pool = ui.allCards.map(normalizeCard).filter(card => readAtk(card) <= maxAtk && readKind(card) !== "RITUAL");
+      if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+      return null;
     }
 
-    function awardVictoryDrops(dropCount = DROP_COUNT_PER_WIN) {
+    function awardDrops(dropCount = DROP_COUNT_PER_WIN, maxAtk = 2200) {
       const grouped = new Map();
-      const totalRolls = Math.max(1, Number(dropCount) || 1);
-
-      for (let i = 0; i < totalRolls; i++) {
-        const card = pickRandomDropCandidate();
-        const cid = parseNum(getCardId(card)) ?? (1000 + i);
-        addDroppedCardToChest(cid, 1);
-
-        if (!grouped.has(cid)) {
-          grouped.set(cid, { card, qty: 1 });
-        } else {
-          grouped.get(cid).qty += 1;
-        }
+      for (let i = 0; i < Math.max(1, Number(dropCount) || 1); i++) {
+        const card = pickRandomDropCandidate(maxAtk);
+        if (!card) continue;
+        const id = parseNum(getCardId(card)) ?? (1000 + i);
+        addDroppedCardToChest(id, 1);
+        if (!grouped.has(id)) grouped.set(id, { card, qty: 1 });
+        else grouped.get(id).qty++;
       }
-
       return Array.from(grouped.values());
     }
 
-    function openVictoryScreen() {
+    function openResultScreen(won) {
       if (!ui.victoryAwarded) {
         ui.victoryAwarded = true;
-        ui.lastVictoryDrops = awardVictoryDrops(DROP_COUNT_PER_WIN);
+        ui.lastVictoryDrops = awardDrops(DROP_COUNT_PER_WIN, won ? 2200 : 1200);
       }
-
-      const modeInfo = getMatchModeInfo();
-      el.backToModeBtn.textContent = modeInfo.backLabel;
+      el.backToModeBtn.textContent = getMatchModeInfo().backLabel;
+      el.resultHeading.textContent = won ? "VITÓRIA!" : "VOCÊ PERDEU";
+      el.resultHeading.style.color = won ? "#ffe28a" : "#fca5a5";
+      el.resultCardsTitle.textContent = "CARTAS MEMORIES OBTIDAS";
       el.victoryCardsGrid.innerHTML = "";
-
       ui.lastVictoryDrops.forEach(({ card, qty }) => {
         const item = document.createElement("div");
         item.className = "reward-card-item";
-
         const frame = document.createElement("div");
         frame.className = "reward-card-frame";
-
         const fb = document.createElement("div");
         fb.className = "reward-card-fallback";
-        fb.innerHTML = `
-          <div class="reward-card-mini-name">${getCardName(card)}</div>
-          <div class="reward-card-mini-stats">ATK ${readAtk(card)} / DEF ${readDef(card)}</div>
-        `;
+        fb.innerHTML = `<div class="reward-card-mini-name">${getCardName(card)}</div><div class="reward-card-mini-stats">ATK ${readAtk(card)} / DEF ${readDef(card)}</div>`;
         frame.appendChild(fb);
         attachCardArtwork(frame, card, fb);
-
         const badge = document.createElement("span");
         badge.className = "reward-qty-badge";
         badge.textContent = `x${qty}`;
         frame.appendChild(badge);
-
         const label = document.createElement("div");
         label.className = "reward-card-label";
         label.textContent = getCardName(card);
-
         item.append(frame, label);
         el.victoryCardsGrid.appendChild(item);
       });
-
       el.victoryScreen.classList.add("open");
     }
 
@@ -2451,7 +2428,6 @@
       };
     }
 
-    let lossRedirectTimer = null;
     function verificarFimDeDuelo() {
       if (!state.duelEnded) return;
       pararMusicaDuelo();
@@ -2459,14 +2435,7 @@
       if (!ui.endSoundPlayed) {
         ui.endSoundPlayed = true;
         tocarSfx(won ? "victory" : "defeat");
-      }
-
-      if (won) {
-        openVictoryScreen();
-      } else if (!lossRedirectTimer) {
-        lossRedirectTimer = setTimeout(() => {
-          window.location.href = getLossRedirectUrl();
-        }, 2200);
+        openResultScreen(won);
       }
     }
 
@@ -3030,11 +2999,15 @@
 
         pc.addEventListener("click", (event) => {
           if (state.duelEnded || ui.animatingFm) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (z.startsWith("enemy-") && !state.selectedAttackerZone) {
+            openCardInfo(fieldCard);
+            return;
+          }
           const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
           const selectedHandCard = Number.isInteger(selectedHandIdx) ? state.hand[selectedHandIdx] : null;
           if (selectedHandCard || getFusionIndices().length) return;
-          event.preventDefault();
-          event.stopPropagation();
           if (z.startsWith("enemy-m-") && state.selectedAttackerZone) {
             if (engine.attack(z)) tocarSfx("attack");
             renderAll();
@@ -3342,10 +3315,6 @@
       ui.endSoundPlayed = false;
       ui.victoryAwarded = false;
       ui.lastVictoryDrops = [];
-      if (lossRedirectTimer) {
-        clearTimeout(lossRedirectTimer);
-        lossRedirectTimer = null;
-      }
       el.victoryScreen?.classList.remove("open");
 
       ui.byIdMap = new Map();
@@ -3476,13 +3445,4 @@
 </body>
 </html>
 
-/* Cartas menores no tabuleiro e nas áreas de duelo — apenas desktop. */
-@media (min-width: 1024px) {
-  .slot { max-width: 62px; }
-  .slot.pile-slot { max-width: 58px; }
-  .hand-card-wrap { flex-basis: 60px; }
-  .hand-bar { min-height: 120px; gap: 5px; }
-  .reward-card-item { width: 100px; }
-  .gy-thumb { max-width: 58px; }
-  .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
-}
+
