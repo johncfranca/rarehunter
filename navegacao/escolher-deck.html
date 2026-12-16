@@ -97,7 +97,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     const {data,error}=await window.RH_SUPABASE.auth.getSession();
     const user=data.session?.user;
     if(error||!user){location.replace('../index.html');return;}
-    if(user.user_metadata?.starter_deck){location.replace('home.html');return;}
+    if(user.user_metadata?.starter_deck){const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
     confirmButton.addEventListener('click',async()=>{
       if(!selected)return;
       confirmButton.disabled=true;
@@ -108,7 +108,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         confirmButton.disabled=false;confirmButton.textContent='Confirmar escolha';return;
       }
       message('Deck '+decks[selected]+' vinculado à sua conta!', 'success');
-      setTimeout(()=>location.replace('home.html'),650);
+      setTimeout(()=>{const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');},650);
     });
   }
   init().catch(()=>location.replace('../index.html'));
