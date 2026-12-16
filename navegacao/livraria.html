@@ -928,7 +928,7 @@
                 const timeout = setTimeout(() => controller.abort(), 12000);
                 try {
                     const response = await fetch(url, {
-                        cache: 'no-store',
+                        cache: 'default',
                         signal: controller.signal
                     });
                     if (!response.ok) continue;
@@ -1116,7 +1116,7 @@
 
         function loadAlternativeArts() {
             if (alternativeArtsLoadPromise) return alternativeArtsLoadPromise;
-            alternativeArtsLoadPromise = fetch('../basededados/alternativamestre.json', { cache: 'no-store' })
+            alternativeArtsLoadPromise = fetch('../basededados/alternativamestre.json', { cache: 'default' })
                 .then(response => response.ok ? response.json() : { alternativas: [] })
                 .then(data => {
                     alternativeArtsByCard = new Map();
