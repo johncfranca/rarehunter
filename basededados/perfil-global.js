@@ -142,6 +142,16 @@
   }
   async function init() {
     if (document.getElementById('rh-global-player-bar')) return;
+    // Mostra a estrutura da barra imediatamente enquanto a sessão é validada.
+    const cachedSession = read(SESSION_KEY) || {};
+    const cachedUser = cachedSession.user || cachedSession;
+    const cachedName = cachedUser.displayName || cachedUser.username || 'Carregando...';
+    const instantBar = document.createElement('header');
+    instantBar.id = 'rh-global-player-bar-loading';
+    instantBar.innerHTML = '<div class="rh-gpb-account"><span class="rh-gpb-profile"><img class="rh-gpb-avatar" src="' + (cachedUser.avatarUrl || DEFAULT_AVATAR) + '" alt="Avatar"><span class="rh-gpb-identity"><strong>' + cachedName + '</strong><small>Conectando...</small></span></span></div><div class="rh-gpb-stats"><span>◈</span><span>★</span></div>';
+    instantBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#05080f;border-bottom:1px solid rgba(212,175,55,.22);color:#e5e7eb;min-height:62px;box-sizing:border-box';
+    const instantHost = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
+    if (instantHost) instantHost.insertBefore(instantBar, instantHost.firstChild); else document.body.insertBefore(instantBar, document.body.firstChild);
     let user;
     try { user = await requireSupabaseSession(); }
     catch (error) {
@@ -173,7 +183,9 @@
     style.textContent += '@media(min-width:1024px){#rh-bottom-nav{display:none!important}body.rh-has-bottom-nav{padding-top:76px!important;padding-bottom:0!important}#rh-global-player-bar{top:0!important}body{padding-top:76px!important;padding-bottom:0!important}}';
     document.head.appendChild(style);
     const host = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
-    if (host) host.insertBefore(bar, host.firstChild); else document.body.insertBefore(bar, document.body.firstChild);
+    if (instantBar.isConnected) instantBar.replaceWith(bar);
+    else if (host) host.insertBefore(bar, host.firstChild);
+    else document.body.insertBefore(bar, document.body.firstChild);
     const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
     if (isPrimaryAdmin) {
       const previewKey = 'rh_admin_player_preview_v1';
