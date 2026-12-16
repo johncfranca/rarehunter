@@ -1544,8 +1544,24 @@
       const match = readSavedMatch();
       const ctx = readStoryContext();
       const opponentDrops = match?.opponent?.drops || {};
-      // Junta todas as fontes de recompensa e remove repetições: cada carta distinta
-      // participa uma única vez do sorteio, sem notas, categorias ou peso por cópia.
+      // Usa os pesos originais MOD13 combinados entre POW, TEC e BCD.
+      // Cada rank soma 2048 pontos; somar os pesos preserva a escala relativa
+      // ao combinar as três rotas sem exigir rank no Rare Hunter.
+      const weighted = opponentDrops.weights && typeof opponentDrops.weights === 'object'
+        ? Object.entries(opponentDrops.weights)
+            .map(([id, weight]) => ({ id: parseNum(id), weight: Number(weight) || 0 }))
+            .filter(item => item.id > 0 && item.weight > 0)
+        : [];
+      if (weighted.length) {
+        const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const item of weighted) {
+          roll -= item.weight;
+          if (roll < 0) return resolveCardByIdOrObj(item.id, ui.byIdMap);
+        }
+        return resolveCardByIdOrObj(weighted[weighted.length - 1].id, ui.byIdMap);
+      }
+
       const poolIds = [...new Set([
         ...(Array.isArray(ctx?.dropPool) ? ctx.dropPool.map((d) => d?.cardId) : []),
         ...(Array.isArray(match?.opponent?.dropPool) ? match.opponent.dropPool.map((d) => d?.cardId) : []),
@@ -1553,7 +1569,6 @@
         ...(Array.isArray(opponentDrops.stec) ? opponentDrops.stec : []),
         ...(Array.isArray(opponentDrops.bcd) ? opponentDrops.bcd : [])
       ].map((id) => parseNum(id)).filter((id) => id && id > 0))];
-
       if (poolIds.length > 0) {
         const chosenId = poolIds[Math.floor(Math.random() * poolIds.length)];
         return resolveCardByIdOrObj(chosenId, ui.byIdMap);
