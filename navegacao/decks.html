@@ -1003,7 +1003,8 @@
                         const card = masterCardsMap.get(id);
                         return list.indexOf(id) === index && card &&
                             Number(card.Type) < 20 &&
-                            Number(card.Attack || 0) <= 1500 &&
+                            !card.Ritual &&
+                            Number(card.Attack || 0) <= 2300 &&
                             Number(card.Id) <= 722;
                     });
                 if (monsterIds.length !== 37) throw new Error('O deck escolhido precisa ter exatamente 37 monstros válidos e únicos.');
