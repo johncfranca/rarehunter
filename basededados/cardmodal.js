@@ -233,6 +233,67 @@
         object-fit: cover;
         display: block;
       }
+
+      /* Teste FM aplicado somente ao Blue-Eyes ID 1 na homolog */
+      .ygo-cim-art-box.fm-id1 {
+        aspect-ratio: 1054 / 1536;
+        border: 3px solid #77758b;
+        border-radius: 2px;
+        background: #d9c82b;
+        box-shadow: 0 0 0 2px #292936, 0 8px 22px rgba(0,0,0,.55);
+        overflow: hidden;
+      }
+      .ygo-cim-art-box.fm-id1 img {
+        position: absolute;
+        z-index: 1;
+        left: -7%;
+        top: -2%;
+        width: 114%;
+        height: 73.5%;
+        object-fit: fill;
+        max-width: none;
+      }
+      .ygo-cim-art-box.fm-id1 .fm-panel {
+        position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
+        height: 28.5%;
+        background:
+          radial-gradient(ellipse at 50% 40%, rgba(255,255,190,.55), transparent 65%),
+          repeating-linear-gradient(12deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),
+          linear-gradient(135deg,#e5d62a,#fff15a 48%,#c8b719);
+        border-top: 5px solid #35383b;
+        box-shadow: inset 0 0 0 8px rgba(130,111,0,.22);
+      }
+      .ygo-cim-art-box.fm-id1 .fm-stars {
+        position:absolute; z-index:4; top:75.2%; left:7%; right:22%;
+        display:flex; gap:1.2%; justify-content:center;
+      }
+      .ygo-cim-art-box.fm-id1 .fm-star {
+        width:8.5%; aspect-ratio:1; border-radius:50%;
+        background: radial-gradient(circle at 35% 28%,#fff87a 0 12%,#ff9e16 35%,#e43a08 72%,#8d2309 100%);
+        border:1px solid #ffe6a0; box-shadow:0 1px 2px #74400b;
+        position:relative;
+      }
+      .ygo-cim-art-box.fm-id1 .fm-star:after {
+        content:"★"; position:absolute; inset:0; display:grid; place-items:center;
+        color:#ffed19; font-size:clamp(9px,2.2vw,18px); text-shadow:0 1px 2px #bd4a00;
+      }
+      .ygo-cim-art-box.fm-id1 .fm-attribute {
+        position:absolute; z-index:4; top:74.5%; right:5%; width:13%; aspect-ratio:1;
+        border-radius:50%; display:grid; place-items:center; text-align:center;
+        color:#fff; font-family:serif; font-size:clamp(8px,1.6vw,13px);
+        background:radial-gradient(circle at 35% 25%,#b7a77a,#392f1d 68%,#111);
+        border:2px solid #e8d94d; box-shadow:0 0 5px #fff3a0;
+      }
+      .ygo-cim-art-box.fm-id1 .fm-attribute b {font-size:1.65em;line-height:.9}
+      .ygo-cim-art-box.fm-id1 .fm-values {
+        position:absolute; z-index:4; bottom:5%; left:7%; right:7%;
+        display:grid; grid-template-columns:1fr 1fr; gap:6%; height:24%;
+      }
+      .ygo-cim-art-box.fm-id1 .fm-value {
+        display:grid; place-items:center; color:#17120b; font: bold clamp(15px,4vw,30px) Georgia,serif;
+        background:linear-gradient(110deg,#fff4c9,#fffdf0 48%,#f0dfb4);
+        border:4px solid #9c4b19; box-shadow:inset 0 0 0 2px #e6b65e,0 2px 4px #65400c;
+      }
       .ygo-cim-art-fallback {
         padding: 12px;
         text-align: center;
@@ -481,6 +542,23 @@
 
     document.getElementById("ygoCimTitle").textContent = displayTitle;
     setArtImage(card, enName);
+    const artBox = document.getElementById("ygoCimArtBox");
+    artBox.classList.toggle("fm-id1", Number(id) === 1);
+    artBox.querySelectorAll(".fm-panel,.fm-stars,.fm-attribute,.fm-values").forEach((el) => el.remove());
+    if (Number(id) === 1) {
+      const panel = document.createElement("div");
+      panel.className = "fm-panel";
+      const stars = document.createElement("div");
+      stars.className = "fm-stars";
+      stars.innerHTML = Array.from({length: Math.max(1, Math.min(12, Number(card.Level) || 8))}, () => '<span class="fm-star"></span>').join("");
+      const attr = document.createElement("div");
+      attr.className = "fm-attribute";
+      attr.innerHTML = '<span>LIGHT<br><b>光</b></span>';
+      const values = document.createElement("div");
+      values.className = "fm-values";
+      values.innerHTML = '<div class="fm-value">3,000</div><div class="fm-value">2,500</div>';
+      artBox.append(panel, stars, attr, values);
+    }
 
     const typeNum = parseNum(card.Type ?? card.type);
     const isSpell = typeNum === 20 || /magic|spell|mágica/i.test(String(card.CardType || ""));
