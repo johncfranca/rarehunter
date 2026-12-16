@@ -138808,7 +138808,148 @@
     "Defense": 1600,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 15,
+        "_card2": 33,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 38,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 40,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 68,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 101,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 133,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 142,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 176,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 210,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 291,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 357,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 364,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 374,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 378,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 390,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 417,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 467,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 473,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 519,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 529,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 555,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 572,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 598,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 702,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 704,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 713,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 714,
+        "_result": 723
+      },
+      {
+        "_card1": 15,
+        "_card2": 716,
+        "_result": 723
+      }
+    ],
     "Ritual": null,
     "Attribute": 4,
     "Published": true
@@ -138825,7 +138966,263 @@
     "Defense": 1400,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 62,
+        "_card2": 4,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 7,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 13,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 37,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 53,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 63,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 69,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 106,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 117,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 122,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 125,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 144,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 174,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 181,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 191,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 200,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 207,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 211,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 266,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 272,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 294,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 296,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 298,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 300,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 372,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 383,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 386,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 395,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 409,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 411,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 424,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 458,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 464,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 465,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 466,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 467,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 468,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 472,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 478,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 491,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 521,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 522,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 537,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 552,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 561,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 577,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 581,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 595,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 603,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 609,
+        "_result": 724
+      },
+      {
+        "_card1": 62,
+        "_card2": 636,
+        "_result": 724
+      }
+    ],
     "Ritual": null,
     "Attribute": 5,
     "Published": true
@@ -138842,7 +139239,328 @@
     "Defense": 2600,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 99,
+        "_card2": 9,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 22,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 24,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 30,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 35,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 36,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 39,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 82,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 85,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 96,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 97,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 98,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 108,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 132,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 135,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 139,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 146,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 153,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 154,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 197,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 203,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 215,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 217,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 228,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 241,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 351,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 359,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 360,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 364,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 365,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 368,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 370,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 374,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 378,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 379,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 385,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 391,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 392,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 401,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 415,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 470,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 471,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 500,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 523,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 539,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 545,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 548,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 551,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 556,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 564,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 594,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 596,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 702,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 705,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 706,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 707,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 708,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 709,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 711,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 715,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 716,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 719,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 720,
+        "_result": 725
+      },
+      {
+        "_card1": 99,
+        "_card2": 722,
+        "_result": 725
+      }
+    ],
     "Ritual": null,
     "Attribute": 1,
     "Published": true
