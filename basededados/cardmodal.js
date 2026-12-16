@@ -97,7 +97,7 @@
     loadingPromise = (async () => {
       for (const url of DB_CANDIDATES) {
         try {
-          const res = await fetch(url, { cache: "no-store" });
+          const res = await fetch(url, { cache: "default" });
           if (!res.ok) continue;
           const data = await res.json();
           const arr = Array.isArray(data) ? data : (data?.cards || data?.cartas || []);
@@ -126,7 +126,7 @@
     effectsLoadingPromise = (async () => {
       for (const url of EFFECTS_CANDIDATES) {
         try {
-          const response = await fetch(url, { cache: "no-store" });
+          const response = await fetch(url, { cache: "default" });
           if (!response.ok) continue;
           const data = await response.json();
           if (data && typeof data === "object" && !Array.isArray(data)) return (effectsCache = data);
