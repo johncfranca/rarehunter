@@ -122,16 +122,7 @@
   }
   async function init() {
     if (document.getElementById('rh-global-player-bar')) return;
-    // Mostra a estrutura da barra imediatamente enquanto a sessão é validada.
-    const cachedSession = read(SESSION_KEY) || {};
-    const cachedUser = cachedSession.user || cachedSession;
-    const cachedName = cachedUser.displayName || cachedUser.username || 'Carregando...';
-    const instantBar = document.createElement('header');
-    instantBar.id = 'rh-global-player-bar-loading';
-    instantBar.innerHTML = '<div class="rh-gpb-account"><span class="rh-gpb-profile"><img class="rh-gpb-avatar" src="' + (cachedUser.avatarUrl || DEFAULT_AVATAR) + '" alt="Avatar"><span class="rh-gpb-identity"><strong>' + cachedName + '</strong><small>Conectando...</small></span></span></div><div class="rh-gpb-stats"><span>◈</span><span>★</span></div>';
-    instantBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#05080f;border-bottom:1px solid rgba(212,175,55,.22);color:#e5e7eb;min-height:62px;box-sizing:border-box';
-    const instantHost = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
-    if (instantHost) instantHost.insertBefore(instantBar, instantHost.firstChild); else document.body.insertBefore(instantBar, document.body.firstChild);
+    // Não exibe barra provisória: evita o flash de 'Conectando...' durante cada navegação.
     let user;
     try { user = await requireSupabaseSession(); }
     catch (error) {
@@ -163,8 +154,7 @@
     style.textContent += '@media(min-width:1024px){#rh-bottom-nav{display:none!important}body.rh-has-bottom-nav{padding-top:76px!important;padding-bottom:0!important}#rh-global-player-bar{top:0!important}body{padding-top:76px!important;padding-bottom:0!important}}';
     document.head.appendChild(style);
     const host = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
-    if (instantBar.isConnected) instantBar.replaceWith(bar);
-    else if (host) host.insertBefore(bar, host.firstChild);
+    if (host) host.insertBefore(bar, host.firstChild);
     else document.body.insertBefore(bar, document.body.firstChild);
     const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
     if (isPrimaryAdmin) {
@@ -182,16 +172,24 @@
       };
       applyView();
       playerButton.addEventListener('click', () => {
-        if (sessionStorage.getItem(previewKey) !== '1') { sessionStorage.setItem(previewKey, '1'); location.reload(); }
+        if (sessionStorage.getItem(previewKey) !== '1') {
+          sessionStorage.setItem(previewKey, '1');
+          applyView();
+        }
       });
       adminButton.addEventListener('click', () => {
-        if (sessionStorage.getItem(previewKey) === '1') { sessionStorage.setItem(previewKey, '0'); location.reload(); }
+        if (sessionStorage.getItem(previewKey) === '1') {
+          sessionStorage.setItem(previewKey, '0');
+          applyView();
+          const current = (location.pathname.split('/').pop() || '').toLowerCase();
+          if (!PLAYER_ALLOWED_FILES.has(current) && current !== 'home.html') location.reload();
+        }
       });
     }
         if (user.id !== '0391f922-8bfb-4998-8816-4f66bc99f2a4') applyPlayerAccessPolicy(true);
     const avatar = bar.querySelector('img');
     avatar.addEventListener('error', () => { avatar.src = DEFAULT_AVATAR; }, { once: true });
-    window.addEventListener('storage', () => location.reload());
+    // Atualizações locais de preferências não devem provocar recarga integral da página.
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { initBottomNavigation(); init(); }); else { initBottomNavigation(); init(); }
 })();
