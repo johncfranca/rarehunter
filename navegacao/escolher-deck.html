@@ -15,7 +15,8 @@
 .deck-option:hover{border-color:rgba(212,175,55,.55);transform:translateY(-2px)}
 .deck-option.selected{border-color:#d4af37;box-shadow:0 0 0 1px rgba(212,175,55,.35),0 15px 45px rgba(0,0,0,.35)}
 .deck-symbol{height:150px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle,rgba(212,175,55,.14),rgba(7,9,14,.3) 65%);border:1px solid rgba(212,175,55,.12)}
- .deck-symbol i{font-size:64px;filter:drop-shadow(0 0 18px rgba(212,175,55,.18))}.deck-preview-art{height:132px;width:94px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));}
+ .deck-symbol i{font-size:64px;filter:drop-shadow(0 0 18px rgba(212,175,55,.18))}.deck-preview-art{height:132px;width:94px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
+.preview-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.86);backdrop-filter:blur(7px)}.preview-backdrop.open{display:flex}.preview-dialog{width:min(100%,980px);max-height:92dvh;display:flex;flex-direction:column;background:linear-gradient(160deg,#111827,#07090e);border:1px solid rgba(212,175,55,.42);border-radius:18px;box-shadow:0 25px 80px #000}.preview-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:14px;overflow:auto}.preview-card{min-width:0;border:1px solid rgba(148,163,184,.18);background:rgba(2,6,23,.72);border-radius:9px;padding:6px;text-align:center}.preview-card img{display:block;width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:5px}.preview-card-name{font-size:10px;line-height:1.25;color:#e2e8f0;margin-top:5px;min-height:25px}.preview-card-meta{font-size:9px;color:#94a3b8;margin-top:3px}@media(max-width:600px){.preview-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:9px}.preview-card{padding:4px}.preview-card-name{font-size:9px;min-height:32px}.preview-dialog{max-height:94dvh}}
 button:disabled{opacity:.5;cursor:not-allowed}
 </style>
     <script src="../basededados/card-art.js"></script>
@@ -31,7 +32,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <section id="deck-options" class="grid grid-cols-1 md:grid-cols-3 gap-4">
 <article class="deck-option rounded-2xl p-4" data-deck="guerreiro">
 <div class="deck-symbol text-amber-300"><img class="deck-preview-art" data-card-preview="723" alt="Espadachim das Chamas Definitivo — deck Guerreiro"></div>
-<h2 class="font-['Cinzel'] text-xl font-bold text-amber-200 mt-4">Guerreiro</h2>
+<h2 class="font-['Cinzel'] text-xl font-bold text-amber-200 mt-4">Guerreiro / Fogo</h2>
 <p class="text-xs text-slate-400 mt-1">Fusões do Tipo Guerreiro. Seu objetivo é combinar Flame Swordsman com os materiais certos para invocar o boss.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
 <div class="flex justify-between text-xs"><span class="text-slate-400">Cartas no deck</span><strong class="text-amber-200">40</strong></div>
@@ -41,7 +42,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </article>
 <article class="deck-option rounded-2xl p-4" data-deck="zumbi">
 <div class="deck-symbol text-emerald-300"><img class="deck-preview-art" data-card-preview="725" alt="Pumpking, o Grande Rei Fantasma — deck Zumbi"></div>
-<h2 class="font-['Cinzel'] text-xl font-bold text-emerald-200 mt-4">Zumbi</h2>
+<h2 class="font-['Cinzel'] text-xl font-bold text-emerald-200 mt-4">Zumbi / Trevas</h2>
 <p class="text-xs text-slate-400 mt-1">Fusões do Tipo Zumbi. Use Pumpking e os materiais sombrios para chegar ao boss.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
 <div class="flex justify-between text-xs"><span class="text-slate-400">Cartas no deck</span><strong class="text-emerald-200">40</strong></div>
@@ -49,9 +50,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 <button type="button" class="select-deck mt-4 w-full rounded-xl border border-emerald-400/40 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-400/10">Selecionar Zumbi</button>
 </article>
-<article class="deck-option rounded-2xl p-4" data-deck="pyro">
+<article class="deck-option rounded-2xl p-4" data-deck="harpia">
 <div class="deck-symbol text-orange-300"><img class="deck-preview-art" data-card-preview="724" alt="Cyber Lady Harpia Retalhadora — deck Harpia"></div>
-<h2 class="font-['Cinzel'] text-xl font-bold text-orange-200 mt-4">Harpia</h2>
+<h2 class="font-['Cinzel'] text-xl font-bold text-orange-200 mt-4">Harpia / Besta Alada</h2>
 <p class="text-xs text-slate-400 mt-1">Fusões de Harpia/Besta Alada. Use Harpie Lady com monstros Besta Alada ou de Vento para invocar a Cyber Lady Harpia Retalhadora.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
 <div class="flex justify-between text-xs"><span class="text-slate-400">Cartas no deck</span><strong class="text-orange-200">40</strong></div>
@@ -70,13 +71,49 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button id="cancel-selection" type="button" class="ml-2 rounded-xl border border-slate-700 px-5 py-3 text-sm text-slate-300">Voltar</button>
 </div>
 </main>
+
+<div id="deck-preview-modal" class="preview-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+<section class="preview-dialog">
+<header class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-700"><div class="min-w-0"><h2 id="preview-title" class="font-['Cinzel'] text-lg font-bold text-amber-200">Prévia do deck</h2><p id="preview-subtitle" class="text-xs text-slate-400 mt-1">40 cartas</p></div><button id="close-deck-preview" type="button" class="w-9 h-9 rounded-lg border border-slate-600 text-slate-300" aria-label="Fechar prévia"><i class="fa-solid fa-xmark"></i></button></header>
+<div class="flex flex-wrap items-center gap-3 px-4 py-2 text-[11px] text-slate-400 border-b border-slate-800"><span id="preview-monster-count">37 monstros</span><span>•</span><span>1 equipamento</span><span>•</span><span>1 campo</span><span>•</span><span>1 Dark Hole</span></div>
+<div id="preview-cards-grid" class="preview-grid"><p class="col-span-full text-center text-slate-400 py-8">Carregando cartas...</p></div>
+<footer class="flex flex-col-reverse sm:flex-row justify-end gap-2 p-3 border-t border-slate-700"><button id="preview-back" type="button" class="rounded-xl border border-slate-600 px-5 py-3 text-sm text-slate-300">Voltar</button><button id="preview-choose" type="button" class="rounded-xl bg-gradient-to-r from-amber-300 to-yellow-600 px-6 py-3 text-sm font-bold text-slate-950"><i class="fa-solid fa-check mr-2"></i>Escolher este deck</button></footer>
+</section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../basededados/supabase-client.js"></script>
 <script>
 (function(){
-  const decks={guerreiro:'Guerreiro',zumbi:'Zumbi',harpia:'Harpia'};
+  const decks={guerreiro:'Guerreiro / Fogo',zumbi:'Zumbi / Trevas',harpia:'Harpia / Besta Alada'};
   document.querySelectorAll('[data-card-preview]').forEach(img => window.RHCardArt?.load(img, Number(img.dataset.cardPreview), 0));
-  let selected=null;
+  let selected=null, previewing=null, starterConfig=null, masterCards=new Map();
+  const previewModal=document.getElementById('deck-preview-modal');
+  const previewGrid=document.getElementById('preview-cards-grid');
+  async function loadPreviewData(){
+    const responses=await Promise.all([fetch('../basededados/decks-iniciais.json',{cache:'no-cache'}),fetch('../basededados/cartamestre.json',{cache:'default'})]);
+    if(!responses[0].ok||!responses[1].ok)throw new Error('Não foi possível carregar os dados dos decks.');
+    starterConfig=await responses[0].json();
+    const cards=await responses[1].json();masterCards=new Map(cards.map(card=>[Number(card.Id),card]));
+  }
+  function closePreview(){previewModal.classList.remove('open');previewing=null;}
+  function renderPreview(key){
+    const deck=starterConfig?.decks?.[key];if(!deck)throw new Error('A lista deste deck não foi encontrada.');
+    const ids=[...(deck.monstros||[]),...(deck.equipamentos_aleatorios||[]).slice(0,1),...(deck.campos_aleatorios||[]).slice(0,1),Number(starterConfig.common_cards?.dark_hole||336)];
+    previewing=key;document.getElementById('preview-title').textContent='Deck '+decks[key];
+    document.getElementById('preview-subtitle').textContent=ids.length+' cartas • '+(deck.description||'Confira todas as cartas antes de escolher.');
+    document.getElementById('preview-monster-count').textContent=(deck.monstros||[]).length+' monstros';
+    previewGrid.innerHTML=ids.map((id,index)=>{
+      const card=masterCards.get(Number(id))||{};const name=card.NamePt||card.NomePt||card.Name||('Carta ID '+id);
+      const monsterCount=(deck.monstros||[]).length;const kind=index<monsterCount?'Monstro':index===monsterCount?'Equipamento':index===monsterCount+1?'Campo':'Magia';
+      const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return '<article class="preview-card"><img data-preview-id="'+Number(id)+'" alt="'+safeName+'" loading="lazy"><p class="preview-card-name">'+safeName+'</p><p class="preview-card-meta">ID '+String(id).padStart(3,'0')+' • '+kind+'</p></article>';
+    }).join('');
+    previewGrid.querySelectorAll('img[data-preview-id]').forEach(img=>window.RHCardArt?.load(img,Number(img.dataset.previewId),Number(masterCards.get(Number(img.dataset.previewId))?.CardCode||0)));
+    previewModal.classList.add('open');
+  }
+  document.getElementById('close-deck-preview').addEventListener('click',closePreview);
+  document.getElementById('preview-back').addEventListener('click',closePreview);
+  previewModal.addEventListener('click',event=>{if(event.target===previewModal)closePreview();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closePreview();});
   const feedback=document.getElementById('feedback');
   const confirmArea=document.getElementById('confirm-area');
   const confirmButton=document.getElementById('confirm-selection');
@@ -91,7 +128,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
     document.getElementById('selection-label').textContent='Você selecionou: '+decks[id]+'. Confirme para salvar na sua conta.';
     confirmArea.classList.remove('hidden');
   }
-  document.querySelectorAll('.select-deck').forEach(button=>button.addEventListener('click',()=>choose(button.closest('.deck-option').dataset.deck)));
+  document.querySelectorAll('.select-deck').forEach(button=>{button.textContent='Ver cartas do deck';button.addEventListener('click',async()=>{
+    const key=button.closest('.deck-option').dataset.deck;
+    try{button.disabled=true;button.textContent='Carregando...';if(!starterConfig)await loadPreviewData();renderPreview(key);}
+    catch(error){message(error.message||'Não foi possível abrir a prévia do deck.','error');}
+    finally{button.disabled=false;button.textContent='Ver cartas do deck';}
+  });});
+  document.getElementById('preview-choose').addEventListener('click',()=>{if(!previewing)return;const key=previewing;closePreview();choose(key);document.getElementById('confirm-area').scrollIntoView({behavior:'smooth',block:'center'});});
   document.getElementById('cancel-selection').addEventListener('click',()=>{selected=null;confirmArea.classList.add('hidden');document.querySelectorAll('.deck-option').forEach(card=>card.classList.remove('selected'));});
   async function init(){
     const {data,error}=await window.RH_SUPABASE.auth.getSession();
