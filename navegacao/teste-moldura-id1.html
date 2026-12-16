@@ -3,24 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teste de Moldura — ID 1 | Rare Hunter TCG</title>
+<title>Rare Hunter TCG — Teste da moldura ID 1</title>
 <style>
-:root{color-scheme:dark;--gold:#c9a45b;--paper:#d7c7a0;--ink:#211b12}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080b12;color:#eee;font-family:Arial,sans-serif;display:grid;place-items:center;padding:22px}
-main{width:min(100%,520px);text-align:center}.eyebrow{color:#d4af37;font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 14px}
-.card{width:min( min(82vw,350px),100%);aspect-ratio:421/614;margin:auto;padding:3.1%;position:relative;background:linear-gradient(135deg,#eee0b8,#9c8352 24%,#e6d7b0 48%,#8b7448 78%,#eadbb4);border:2px solid #5d4a2c;box-shadow:0 18px 55px #000c,inset 0 0 0 2px #f3e7c8;display:flex;flex-direction:column;color:var(--ink)}
-.inner{height:100%;border:2px solid #74613c;background:linear-gradient(135deg,#e8d9b5,#c8b58b);padding:2.1%;display:flex;flex-direction:column;gap:1.4%}
-.top{height:8.5%;display:flex;align-items:center;gap:5px;text-align:left}.name{font-family:Georgia,serif;font-weight:bold;font-size:clamp(13px,3.4vw,19px);line-height:1.05;flex:1;white-space:nowrap;letter-spacing:-.04em}.attr{width:9%;aspect-ratio:1;border-radius:50%;border:1px solid #5c4b2e;background:radial-gradient(circle at 35% 30%,#fff5cf,#9d8757 75%);display:grid;place-items:center;font-size:clamp(12px,3vw,18px);font-weight:bold}
-.stars{height:5.5%;display:flex;align-items:center;justify-content:flex-end;gap:1.1%;color:#d17c16;text-shadow:0 1px #70420c;font-size:clamp(12px,3.5vw,19px);line-height:1}
-.art{height:54%;border:5px solid #8b7449;outline:1px solid #4e4028;background:#171717;overflow:hidden;display:grid;place-items:center;position:relative}
-.art img{width:100%;height:100%;object-fit:contain;display:block;background:#111}
-.art:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #f2e3bd66;box-shadow:inset 0 0 12px #0008}
-.info{height:20%;border:1px solid #8d7a55;background:linear-gradient(#e5d9bc,#c9b991);padding:2.2% 3%;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
-.kind{font-family:Georgia,serif;font-size:clamp(9px,2.4vw,12px);font-weight:bold;font-style:italic;border-bottom:1px solid #8d7a55;padding-bottom:3px}
-.desc{font-family:Georgia,serif;font-size:clamp(8px,2vw,10px);line-height:1.2;flex:1;padding-top:4px}
-.stats{height:8%;display:flex;align-items:center;justify-content:flex-end;gap:7%;font-family:Georgia,serif;font-size:clamp(11px,2.7vw,15px);font-weight:bold;padding-right:2%}
-.stats span{white-space:nowrap}.stats b{font-weight:normal;margin-left:3px}
-.note{color:#8f9aab;font-size:12px;line-height:1.5;margin:18px auto 0;max-width:360px}
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;background:#090b12;color:#eee;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(92vw,420px);text-align:center}
+.eyebrow{margin:0 0 14px;color:#d7b75f;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.card{width:100%;aspect-ratio:1054/1536;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#a99bbd;box-shadow:0 20px 55px #000b;border:1px solid #4a405a}
+.art-frame{height:71.8%;flex:0 0 71.8%;padding:2.3%;background:linear-gradient(135deg,#b9b0d0 0%,#77708f 18%,#b2a7c5 48%,#655d7d 80%,#c3bad4 100%);border-bottom:7px solid #827696;position:relative}
+.art-frame:before{content:"";position:absolute;inset:0;border:1px solid #ded6ee88;pointer-events:none}
+.art-window{width:100%;height:100%;background:#101528;border:1px solid #4c4564;overflow:hidden;display:grid;place-items:center}
+.art-window img{width:100%;height:100%;object-fit:cover;display:block}
+.stats-panel{height:28.2%;flex:1;background:linear-gradient(145deg,#e0c72c 0%,#bda51a 48%,#e5d23e 100%);border-top:2px solid #82711b;box-shadow:inset 0 0 0 7px #d6c12b,inset 0 0 0 9px #a18c18;padding:5.1% 7.3% 4.5%;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.top-row{height:32%;display:flex;align-items:center;justify-content:space-between;padding:0 2%}
+.stars{display:flex;align-items:center;gap:clamp(3px,1.1vw,7px);white-space:nowrap}
+.star{width:clamp(18px,5.8vw,29px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(12px,3.6vw,19px);line-height:1;color:#ffe72c;background:radial-gradient(circle at 36% 30%,#ffed76 0 12%,#f79a17 34%,#b72b12 70%,#621c17 100%);border:1px solid #f7d45a;box-shadow:0 0 5px 1px #fff2a8,inset 0 0 3px #fff7}
+.attribute{width:clamp(42px,12vw,58px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff6d6;background:radial-gradient(circle at 35% 28%,#fff2b2,#b69a3e 38%,#4d4326 72%,#18150d);border:2px solid #d9c16d;box-shadow:0 0 8px #fff4b0,inset 0 0 5px #fff8;font-family:serif}
+.attribute small{font-family:Arial,sans-serif;font-size:clamp(5px,1.5vw,8px);font-weight:bold;line-height:1;letter-spacing:.08em}
+.attribute strong{font-size:clamp(20px,5.8vw,29px);line-height:1.05;font-weight:500}
+.values{height:57%;display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+.value-box{height:76%;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff8dc,#eee3b9 45%,#fff9df);border:4px ridge #a64c25;box-shadow:0 2px 5px #594018,inset 0 0 0 2px #d7a45d;color:#090805;font-family:Georgia,'Times New Roman',serif;font-size:clamp(27px,8vw,48px);letter-spacing:-.055em;line-height:1}
+.value-box:before,.value-box:after{content:"";position:absolute;width:12px;height:12px;background:linear-gradient(135deg,#df8a48,#8f3218);border:1px solid #9c3e1d;box-shadow:0 0 2px #5c250e}
+.value-box:before{left:-5px;top:-5px}.value-box:after{right:-5px;bottom:-5px}
+.value-box span{transform:scaleX(1.03)}
+.note{color:#9ba5b8;font-size:12px;line-height:1.5;margin:16px auto 0;max-width:380px}
 .error{color:#fca5a5}
 </style>
 </head>
@@ -28,15 +35,19 @@ main{width:min(100%,520px);text-align:center}.eyebrow{color:#d4af37;font-size:12
 <main>
 <p class="eyebrow">Rare Hunter TCG · protótipo homolog</p>
 <div class="card" aria-label="Blue-eyes White Dragon, carta ID 1">
- <div class="inner">
-  <div class="top"><div class="name" id="name">Blue-eyes White Dragon</div><div class="attr" title="Luz">光</div></div>
-  <div class="stars" id="stars">★★★★★★★★</div>
-  <div class="art"><img id="art" alt="Arte original da carta ID 1"></div>
-  <div class="info"><div class="kind">[ DRAGON ]</div><div class="desc" id="desc">An extremely rare card with unsurpassed attack and defense power.</div></div>
-  <div class="stats"><span>ATK/<b id="atk">3000</b></span><span>DEF/<b id="def">2500</b></span></div>
- </div>
+ <div class="art-frame"><div class="art-window"><img id="art" alt="Arte original da carta ID 1"></div></div>
+ <section class="stats-panel">
+  <div class="top-row">
+   <div class="stars" id="stars" aria-label="Nível 8"></div>
+   <div class="attribute" title="Luz"><small>LIGHT</small><strong>光</strong></div>
+  </div>
+  <div class="values">
+   <div class="value-box"><span id="atk">3000</span></div>
+   <div class="value-box"><span id="def">2500</span></div>
+  </div>
+ </section>
 </div>
-<p class="note" id="status">Carregando dados da ID 1 e procurando a arte original. Esta é uma primeira aproximação em HTML/CSS; a moldura será refinada após comparar com a referência visual.</p>
+<p class="note" id="status">Carregando os dados da carta ID 1 e a arte original.</p>
 </main>
 <script>
 (async()=>{
@@ -46,15 +57,16 @@ main{width:min(100%,520px);text-align:center}.eyebrow{color:#d4af37;font-size:12
   if(!r.ok)throw new Error('Não foi possível carregar cartamestre.json');
   const data=await r.json(),cards=Array.isArray(data)?data:data.cards||[],c=cards.find(x=>Number(x.Id)===1);
   if(!c)throw new Error('ID 1 não encontrada no cadastro');
-  document.getElementById('name').textContent=c.Name||'Blue-eyes White Dragon';
-  document.getElementById('stars').textContent='★'.repeat(Math.max(1,Math.min(12,Number(c.Level)||8)));
-  document.getElementById('desc').textContent=String(c.Description||'').replace(/\s+/g,' ').trim();
+  const level=Math.max(1,Math.min(12,Number(c.Level)||8));
+  const stars=document.getElementById('stars');
+  stars.innerHTML=Array.from({length:level},()=>'<span class="star">★</span>').join('');
+  stars.setAttribute('aria-label','Nível '+level);
   document.getElementById('atk').textContent=c.AttackDisplay??c.Attack??3000;
   document.getElementById('def').textContent=c.DefenseDisplay??c.Defense??2500;
   const img=document.getElementById('art'),exts=['webp','png','jpg','jpeg','WEBP','PNG','JPG','JPEG'];let i=0;
-  img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/1.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Dados da carta carregados, mas a arte ID 1 não foi localizada em imagens/cartas/.'}};
+  img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/1.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Dados carregados, mas a arte ID 1 não foi localizada em imagens/cartas/.'}};
   img.src='../imagens/cartas/1.'+exts[i++];
-  status.textContent='Dados reais do cadastro ID 1 carregados. Protótipo isolado: nenhuma arte ou tela existente foi substituída.';
+  status.textContent='Moldura reorganizada conforme a referência: arte em destaque, painel dourado inferior, estrelas e atributo na faixa superior, ATK/DEF em caixas lado a lado.';
  }catch(e){status.classList.add('error');status.textContent=e.message}
 })();
 </script>
