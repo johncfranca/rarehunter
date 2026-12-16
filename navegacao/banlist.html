@@ -594,16 +594,10 @@
 
         function handleCardFallback(imgEl, cardId, cardCode) {
             const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-            if (step === 0) {
-                imgEl.dataset.fallbackStep = '1';
-                const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
-                imgEl.src = `../imagens/cartas/${imageId}.jpg`;
-            } else if (step === 1 && cardCode && Number(cardCode) > 0) {
-                imgEl.dataset.fallbackStep = '2';
-                imgEl.src = `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`;
-            } else {
-                imgEl.classList.add('hidden');
-            }
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
+            const paths = [`../imagens/cartas/${imageId}.jpg`, `../imagens/cartas/${imageId}.jpeg`, `../imagens/cartas/${imageId}.webp`, Number(imageId) >= 1 && Number(imageId) <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : null, cardCode && Number(cardCode) > 0 ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg` : null].filter(Boolean);
+            if (step < paths.length) { imgEl.dataset.fallbackStep = String(step + 1); imgEl.src = paths[step]; }
+            else imgEl.classList.add('hidden');
         }
 
         function setFormatScope(scope) {
