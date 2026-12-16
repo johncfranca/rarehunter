@@ -65,7 +65,8 @@
     document.body.appendChild(nav);
     document.body.classList.add('rh-has-bottom-nav');
   }
-  const PLAYER_ALLOWED_FILES = new Set(['freeduel.html','duelo.html','decks.html','catalogo.html','banlist.html','perfil.html']);
+  // Aceita tanto o arquivo .html quanto a rota limpa usada pelo Cloudflare Pages.
+  const PLAYER_ALLOWED_FILES = new Set(['freeduel.html','freeduel','duelo.html','duelo','decks.html','decks','catalogo.html','catalogo','banlist.html','banlist','perfil.html','perfil']);
   function showComingSoonNotice() {
     let notice = document.getElementById('rh-coming-soon-toast');
     if (!notice) {
