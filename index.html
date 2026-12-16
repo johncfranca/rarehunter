@@ -538,8 +538,11 @@
       }
       async function enterGame(user) {
         await window.RHAuth.syncLegacySession(user);
+        const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
+        const hasStarterDeck = Boolean(user.user_metadata?.starter_deck);
+        const destination = (!isPrimaryAdmin && !hasStarterDeck) ? 'navegacao/escolher-deck.html' : 'navegacao/home.html';
         showFeedback('success', 'Acesso autorizado! Bem-vindo ao Rare Hunter. Redirecionando...');
-        setTimeout(() => { window.location.href = 'navegacao/home.html'; }, 500);
+        setTimeout(() => { window.location.href = destination; }, 500);
       }
 
       formLogin.addEventListener('submit', async (event) => {
