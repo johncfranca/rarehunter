@@ -783,6 +783,10 @@
             const imageId = Number(cardId);
             [Number(cardId), imageId].filter((id, index, list) => list.indexOf(id) === index)
                 .forEach(id => IMG_DIRS.forEach(dir => IMG_EXTS.forEach(ext => candidates.push(`${dir}/${id}.${ext}`))));
+            // Arte provisória online apenas depois de todas as tentativas locais.
+            if (imageId >= 1 && imageId <= 722) {
+                candidates.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp`);
+            }
             return candidates;
         }
 
