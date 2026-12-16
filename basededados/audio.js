@@ -1,5 +1,5 @@
 window.DuelAudio = (function () {
-  const DIRS = ["../../sons", "../sons", "./sons"];
+  const DIRS = ["../sons"];
   const FILES = {
     click: "clique.mp3",
     summon: "invocar.mp3",
@@ -15,6 +15,7 @@ window.DuelAudio = (function () {
   let sfxOn = true;
   let musicOn = true;
   let musicStarted = false;
+  let musicRequest = 0;
   let ctx = null;
 
   const bgm = new Audio();
@@ -31,22 +32,19 @@ window.DuelAudio = (function () {
 
   function startMusic(ended = false) {
     if (!musicOn || musicStarted || ended) return;
-    musicStarted = true;
-    const candidates = DIRS.map((d) => `${d}/duelo.mp3`);
-    let i = 0;
-    const next = () => {
-      if (i >= candidates.length || !musicOn || ended) {
-        musicStarted = false;
-        return;
-      }
-      bgm.src = candidates[i++];
-      bgm.play().catch(() => next());
-    };
-    next();
+    const request = ++musicRequest;
+    bgm.src = `${DIRS[0]}/duelo.mp3`;
+    const attempt = bgm.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(() => { if (request === musicRequest) musicStarted = true; })
+        .catch(() => { if (request === musicRequest) musicStarted = false; });
+    } else musicStarted = true;
   }
 
   function stopMusic() {
+    musicRequest++;
     bgm.pause();
+    bgm.currentTime = 0;
     musicStarted = false;
   }
 
