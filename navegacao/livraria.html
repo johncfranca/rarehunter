@@ -453,6 +453,7 @@
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
+    <script src="../basededados/card-art.js"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -779,14 +780,11 @@
         const IMG_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'PNG', 'JPG', 'JPEG', 'WEBP'];
 
         function getLibraryCardImageCandidates(cardId) {
+            if (window.RHCardArt) return window.RHCardArt.candidates(cardId, 0);
             const candidates = [];
             const imageId = Number(cardId);
-            [Number(cardId), imageId].filter((id, index, list) => list.indexOf(id) === index)
-                .forEach(id => IMG_DIRS.forEach(dir => IMG_EXTS.forEach(ext => candidates.push(`${dir}/${id}.${ext}`))));
-            // Arte provisória online apenas depois de todas as tentativas locais.
-            if (imageId >= 1 && imageId <= 722) {
-                candidates.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp`);
-            }
+            IMG_DIRS.forEach(dir => IMG_EXTS.forEach(ext => candidates.push(`${dir}/${imageId}.${ext}`)));
+            if (imageId >= 1 && imageId <= 722) candidates.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp`);
             return candidates;
         }
 
@@ -1203,13 +1201,9 @@
                 fallback.textContent = fallbackTitle || 'Sem imagem';
             }
 
-            const originalCandidates = [];
-            if (id) {
-                for (const dir of IMG_DIRS) {
-                    for (const ext of IMG_EXTS) originalCandidates.push(`${dir}/${id}.${ext}`);
-                }
-            }
-            if (cardCode) originalCandidates.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+            const originalCandidates = window.RHCardArt
+                ? window.RHCardArt.candidates(id, cardCode)
+                : (id ? [`../imagens/cartas/${id}.png`] : []);
             modalArtSlides.push({ label: fallbackTitle || 'Arte original', candidates: originalCandidates, alternative: false });
 
             loadAlternativeArts().then(() => {
