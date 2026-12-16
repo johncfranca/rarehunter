@@ -107,6 +107,15 @@
         .animate-fade {
             animation: fadeIn 0.2s ease-out forwards;
         }
+
+        /* No mobile, somente o conteúdo do Free Duel rola; o fundo fica fixo. */
+        html, body { height: 100%; }
+        body { height: 100dvh; min-height: 0; overflow: hidden; }
+        body > .flex-1 { min-height: 0; height: 100dvh; overflow: hidden; }
+        body > .flex-1 > main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        #opponent-modal { overscroll-behavior: contain; }
+        #opponent-modal > div { min-height: 0; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+        #opponent-modal > div > .custom-scroll { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -303,8 +312,8 @@
                     <span id="modal-opp-tier" class="text-[10px] uppercase tracking-wider font-bold text-gold-400">Tier 1 • Iniciante</span>
                     <h3 id="modal-opp-name" class="font-display font-bold text-lg text-slate-100">Nome do Oponente</h3>
                 </div>
-                <button onclick="closeOpponentModal()" class="text-slate-400 hover:text-white p-1.5">
-                    <i class="fa-solid fa-xmark"></i>
+                <button onclick="closeOpponentModal()" class="inline-flex items-center gap-2 rounded-lg border border-gold-500/30 bg-obsidian-900 px-3 py-2 text-[11px] font-semibold text-gold-400 hover:bg-obsidian-800 transition">
+                    <i class="fa-solid fa-arrow-left"></i><span>Voltar aos duelistas</span>
                 </button>
             </div>
 
@@ -787,12 +796,14 @@
             const modal = document.getElementById('opponent-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.dataset.modalOpen = 'true';
         }
 
         function closeOpponentModal() {
             const modal = document.getElementById('opponent-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            delete document.body.dataset.modalOpen;
         }
 
         document.getElementById('opponent-modal').addEventListener('click', (e) => {
