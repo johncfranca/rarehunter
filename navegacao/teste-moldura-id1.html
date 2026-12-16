@@ -3,70 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rare Hunter TCG — Teste da moldura ID 1</title>
+<title>Rare Hunter TCG — Moldura Forbidden Memories ID 1</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark}
-body{margin:0;min-height:100vh;background:#090b12;color:#eee;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}
-main{width:min(92vw,420px);text-align:center}
-.eyebrow{margin:0 0 14px;color:#d7b75f;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
-.card{width:100%;aspect-ratio:1054/1536;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#a99bbd;box-shadow:0 20px 55px #000b;border:1px solid #4a405a}
-.art-frame{height:71.6%;flex:0 0 71.6%;padding:2.15%;background:linear-gradient(135deg,#c8bfd9 0%,#77708f 18%,#aaa0bd 48%,#625a79 80%,#c9c0d7 100%);border-bottom:7px solid #807493;position:relative}
-.art-frame:before{content:"";position:absolute;inset:0;border:1px solid #ded6ee88;pointer-events:none}
-.art-window{width:100%;height:100%;background:#101528;border:1px solid #4c4564;overflow:hidden;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #25203b}
-.art-window img{width:100%;height:100%;object-fit:cover;display:block}
-.stats-panel{height:28.4%;flex:1;background:linear-gradient(145deg,#e4d13a 0%,#c6ae1d 42%,#e6d23d 100%);border-top:2px solid #8b791e;box-shadow:inset 0 0 0 7px #d8c32b,inset 0 0 0 9px #a18d1b;padding:5.0% 7.3% 4.7%;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.top-row{height:32%;display:flex;align-items:center;justify-content:space-between;padding:0 2%}
-.stars{display:flex;align-items:center;gap:clamp(3px,1.1vw,7px);white-space:nowrap}
-.star{width:clamp(19px,6.0vw,31px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(12px,3.7vw,20px);line-height:1;color:#ffe72c;background:radial-gradient(circle at 36% 30%,#fff18a 0 10%,#ffb21c 27%,#e65b0e 54%,#9c2418 78%,#581812 100%);border:1px solid #f7d45a;box-shadow:0 0 6px 1px #fff2a8,inset 0 0 3px #fff7}
-.attribute{width:clamp(42px,12vw,58px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff6d6;background:radial-gradient(circle at 35% 28%,#fff2b2,#b69a3e 38%,#4d4326 72%,#18150d);border:2px solid #d9c16d;box-shadow:0 0 8px #fff4b0,inset 0 0 5px #fff8;font-family:serif}
-.attribute small{font-family:Arial,sans-serif;font-size:clamp(5px,1.5vw,8px);font-weight:bold;line-height:1;letter-spacing:.08em}
-.attribute strong{font-size:clamp(20px,5.8vw,29px);line-height:1.05;font-weight:500}
-.values{height:57%;display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
-.value-box{height:78%;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff9e5,#eee4c3 48%,#fff8df);border:5px ridge #a64c25;box-shadow:0 2px 6px #594018,inset 0 0 0 2px #d7a45d;color:#090805;font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,8.4vw,51px);letter-spacing:-.055em;line-height:1}
-.value-box:before,.value-box:after{content:"";position:absolute;width:13px;height:13px;background:linear-gradient(135deg,#f1a05b,#9b3518);border:1px solid #9c3e1d;box-shadow:0 0 2px #5c250e}
-.value-box:before{left:-5px;top:-5px;box-shadow:calc(min(36vw,150px) - 0px) 0 0 -1px #9b3518}.value-box:after{right:-5px;bottom:-5px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#20283b 0,#0b101b 58%,#05070c 100%);color:#eee;font-family:Arial,sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(92vw,430px);text-align:center}
+.eyebrow{margin:0 0 14px;color:#d8c27c;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.card{width:100%;aspect-ratio:1054/1536;position:relative;overflow:hidden;background:#aaa0be;box-shadow:0 22px 65px #000d,0 0 0 1px #d9d0ed55;border:1px solid #534968}
+.art-frame{height:71.55%;padding:2.1% 2.25% 2.0%;position:relative;background:
+ linear-gradient(135deg,#c9c1d8 0%,#9990ad 9%,#68617e 16%,#b4abc8 25%,#817994 52%,#5e5774 82%,#c4bad2 100%);
+ box-shadow:inset 0 0 0 5px #8a809e,inset 0 0 0 10px #bcb2cf,inset 0 0 0 14px #716984;
+ border-bottom:8px solid #817792}
+.art-frame:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff5 0%,transparent 12%,transparent 83%,#17122955 100%);pointer-events:none;z-index:2}
+.art-window{height:100%;width:100%;overflow:hidden;position:relative;background:#10142b;border:1px solid #504866;box-shadow:inset 0 0 0 2px #24203d,0 1px 3px #171226}
+.art-window img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.98) contrast(1.02)}
+.stats-panel{height:28.45%;position:relative;padding:4.9% 7.8% 4.3%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+ background-color:#c9b21e;
+ background-image:
+ radial-gradient(ellipse at 18% 20%,#fff2 0,transparent 42%),
+ radial-gradient(ellipse at 83% 72%,#fff2 0,transparent 40%),
+ repeating-linear-gradient(8deg,#fff0 0 8px,#fff1 9px,#00000008 11px,#fff0 14px),
+ linear-gradient(105deg,#e1cd32 0%,#c8b31e 24%,#d8c42b 54%,#bba51a 77%,#e1cc37 100%);
+ box-shadow:inset 0 0 0 7px #d6c12a,inset 0 0 0 10px #9f8b19,inset 0 0 18px #77640f66}
+.stats-panel:before{content:"";position:absolute;inset:0;opacity:.24;pointer-events:none;background-image:radial-gradient(#fff 0.55px,transparent .8px);background-size:5px 5px}
+.top-row{height:34%;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;padding:0 2% 0 1%}
+.stars{display:flex;align-items:center;gap:clamp(3px,.95vw,7px);white-space:nowrap}
+.star{width:clamp(19px,5.7vw,30px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;
+ color:#fff02c;font-size:clamp(12px,3.4vw,19px);line-height:1;text-shadow:0 1px 2px #9c3510;
+ background:radial-gradient(circle at 35% 28%,#fff98b 0 8%,#ffdf30 17%,#ff9b08 39%,#e64a0a 66%,#a51d17 84%,#571416 100%);
+ border:1px solid #f7d66b;box-shadow:0 0 5px 1px #fff2a1,0 1px 3px #713b12,inset 0 0 3px #fff9}
+.star:after{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid #ffdc6a66}
+.attribute{width:clamp(43px,11.5vw,62px);aspect-ratio:1;border-radius:50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ color:#fff8df;background:radial-gradient(circle at 32% 24%,#fff8c9 0 5%,#e4d18b 15%,#988044 35%,#3f3828 67%,#17140f 100%);
+ border:2px solid #d9c88d;box-shadow:0 0 9px 2px #fff5b5,0 2px 4px #67511b,inset 0 0 5px #fff8;font-family:serif}
+.attribute:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid #f8e9b9aa}
+.attribute small{font-family:Arial,sans-serif;font-size:clamp(5px,1.45vw,8px);font-weight:bold;line-height:1;letter-spacing:.09em;text-shadow:0 1px 2px #29200b}
+.attribute strong{font-size:clamp(21px,5.8vw,32px);line-height:1.02;font-weight:500;text-shadow:0 1px 2px #2c2615}
+.values{height:57%;display:grid;grid-template-columns:1fr 1fr;gap:8.5%;align-items:center;position:relative;z-index:1}
+.value-box{height:76%;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#fffbe7 0%,#f1e8c9 45%,#fff9df 100%);
+ border:4px ridge #a84d24;box-shadow:0 2px 5px #593b13,inset 0 0 0 2px #d1a05c,inset 0 0 8px #9d7841;color:#080704;
+ font-family:Georgia,'Times New Roman',serif;font-size:clamp(29px,8.2vw,52px);letter-spacing:-.065em;line-height:1}
+.value-box:before,.value-box:after{content:"";position:absolute;width:13px;height:13px;z-index:2;
+ background:linear-gradient(135deg,#f6a05a 0%,#bf5a27 48%,#7d2c19 100%);border:1px solid #9a3b1b;box-shadow:0 0 2px #5c250e}
+.value-box:before{left:-4px;top:-4px}.value-box:after{right:-4px;bottom:-4px}
+.value-box .corner-a,.value-box .corner-b{position:absolute;width:13px;height:13px;z-index:2;background:linear-gradient(135deg,#f6a05a,#b84c20 55%,#762b18);border:1px solid #963719;box-shadow:0 0 2px #5c250e}
+.value-box .corner-a{right:-4px;top:-4px}.value-box .corner-b{left:-4px;bottom:-4px}
 .value-box span{transform:scaleX(1.03)}
-.note{color:#9ba5b8;font-size:12px;line-height:1.5;margin:16px auto 0;max-width:380px}
+.note{color:#aeb6c7;font-size:12px;line-height:1.5;margin:16px auto 0;max-width:390px}
 .error{color:#fca5a5}
+@media(max-width:380px){main{width:96vw}.stars{gap:2px}.star{width:17px}.value-box{font-size:27px}}
 </style>
 </head>
 <body>
 <main>
-<p class="eyebrow">Rare Hunter TCG · protótipo homolog</p>
+<p class="eyebrow">Rare Hunter TCG · estudo de moldura FM</p>
 <div class="card" aria-label="Blue-eyes White Dragon, carta ID 1">
  <div class="art-frame"><div class="art-window"><img id="art" alt="Arte original da carta ID 1"></div></div>
  <section class="stats-panel">
   <div class="top-row">
    <div class="stars" id="stars" aria-label="Nível 8"></div>
-   <div class="attribute" title="Luz"><small>LIGHT</small><strong>光</strong></div>
+   <div class="attribute" title="Luz"><small id="attribute-label">LIGHT</small><strong id="attribute-symbol">光</strong></div>
   </div>
   <div class="values">
-   <div class="value-box"><span id="atk">3000</span></div>
-   <div class="value-box"><span id="def">2500</span></div>
+   <div class="value-box"><i class="corner-a"></i><i class="corner-b"></i><span id="atk">3000</span></div>
+   <div class="value-box"><i class="corner-a"></i><i class="corner-b"></i><span id="def">2500</span></div>
   </div>
  </section>
 </div>
-<p class="note" id="status">Carregando os dados da carta ID 1 e a arte original.</p>
+<p class="note" id="status">Carregando cadastro e arte da carta ID 1.</p>
 </main>
 <script>
 (async()=>{
  const status=document.getElementById('status');
+ const attributeMap={0:['LIGHT','光'],1:['DARK','闇'],2:['EARTH','地'],3:['WATER','水'],4:['FIRE','炎'],5:['WIND','風'],8:['DIVINE','神']};
  try{
   const r=await fetch('../basededados/cartamestre.json',{cache:'no-store'});
   if(!r.ok)throw new Error('Não foi possível carregar cartamestre.json');
   const data=await r.json(),cards=Array.isArray(data)?data:data.cards||[],c=cards.find(x=>Number(x.Id)===1);
   if(!c)throw new Error('ID 1 não encontrada no cadastro');
   const level=Math.max(1,Math.min(12,Number(c.Level)||8));
-  const stars=document.getElementById('stars');
-  stars.innerHTML=Array.from({length:level},()=>'<span class="star">★</span>').join('');
-  stars.setAttribute('aria-label','Nível '+level);
-  document.getElementById('atk').textContent=c.AttackDisplay??c.Attack??3000;
-  document.getElementById('def').textContent=c.DefenseDisplay??c.Defense??2500;
+  document.getElementById('stars').innerHTML=Array.from({length:level},()=>'<span class="star">★</span>').join('');
+  document.getElementById('stars').setAttribute('aria-label','Nível '+level);
+  document.getElementById('atk').textContent=Number(c.Attack??3000).toLocaleString('en-US');
+  document.getElementById('def').textContent=Number(c.Defense??2500).toLocaleString('en-US');
+  const attr=attributeMap[Number(c.Attribute)]||['ATTRIBUTE','?'];
+  document.getElementById('attribute-label').textContent=attr[0];
+  document.getElementById('attribute-symbol').textContent=attr[1];
   const img=document.getElementById('art'),exts=['webp','png','jpg','jpeg','WEBP','PNG','JPG','JPEG'];let i=0;
-  img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/1.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Dados carregados, mas a arte ID 1 não foi localizada em imagens/cartas/.'}};
+  img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/1.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Cadastro carregado, mas não encontrei a arte 1 em ../imagens/cartas/.'}};
   img.src='../imagens/cartas/1.'+exts[i++];
-  status.textContent='Protótipo atualizado para a composição Forbidden Memories: arte em quadro roxo, faixa dourada inferior, oito estrelas em círculos, esfera LIGHT e caixas ATK/DEF ornamentadas.';
+  status.textContent='Composição refeita com moldura lilás em relevo, painel dourado texturizado, estrelas circulares, esfera do atributo e caixas de status com quatro ornamentos.';
  }catch(e){status.classList.add('error');status.textContent=e.message}
 })();
 </script>
