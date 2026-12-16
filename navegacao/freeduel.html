@@ -110,6 +110,7 @@
     </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
+    <script src="../basededados/card-art.js"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -420,15 +421,10 @@
             }
             const card = masterCardsMap.get(signatureId);
             if (!card) return;
-            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[signatureId] || signatureId;
             const code = Number(card.CardCode || 0);
-            const paths = [
-                `../imagens/cartas/${imageId}.png`,
-                `../imagens/cartas/${imageId}.jpg`,
-                `../imagens/cartas/${imageId}.webp`,
-                imageId >= 1 && imageId <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : '',
-                code ? `https://images.ygoprodeck.com/images/cards_cropped/${code}.jpg` : ''
-            ].filter(Boolean);
+            const paths = window.RHCardArt
+                ? window.RHCardArt.candidates(signatureId, code)
+                : [`../imagens/cartas/${signatureId}.png`];
             let step = 0;
             const img = document.createElement('img');
             img.alt = card.Name || 'Carta assinatura';
