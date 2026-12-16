@@ -340,7 +340,7 @@
 
                 <div class="space-y-2">
                     <span class="text-[11px] font-bold text-gold-400 uppercase flex items-center gap-1.5">
-                        <i class="fa-solid fa-gift"></i> Drops possíveis • mesma chance por duelo
+                        <i class="fa-solid fa-gift"></i> Drops possíveis
                     </span>
                     <div id="modal-drops-list" class="grid grid-cols-5 sm:grid-cols-6 gap-2"></div>
                 </div>
@@ -777,11 +777,14 @@
                 ...(opp.drops?.bcd || [])
             ].map(Number).filter(Number.isFinite))];
             const dropsContainer = document.getElementById('modal-drops-list');
+            const chancePerCard = dropIds.length ? (100 / dropIds.length) : 0;
             dropsContainer.innerHTML = dropIds.map(id => {
                 const card = masterCardsMap.get(id) || { Id: id, Name: 'Carta ' + id };
                 const safeName = String(card.Name || ('Carta ' + id)).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-                return `<button type="button" data-card-id="${id}" onclick="abrirInfoCarta(${id})" title="${safeName} — ver informações" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400/70 transition">
+                const chanceLabel = chancePerCard.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+                return `<button type="button" data-card-id="${id}" onclick="abrirInfoCarta(${id})" title="${safeName} — chance de drop: ${chanceLabel}" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400/70 transition flex flex-col gap-1">
                     <img data-rh-drop-card="${id}" alt="${safeName}" loading="lazy" decoding="async" class="w-full aspect-[5/7] object-contain rounded">
+                    <span class="block w-full text-center text-[10px] font-bold text-amber-300 leading-tight py-0.5">${chanceLabel}</span>
                 </button>`;
             }).join('') || '<p class="col-span-full text-xs text-slate-500">Nenhum drop cadastrado.</p>';
             dropsContainer.querySelectorAll('img[data-rh-drop-card]').forEach(img => {
