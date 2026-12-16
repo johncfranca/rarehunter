@@ -36,7 +36,32 @@
     }
     return await window.RHAuth.syncLegacySession(authUser);
   }
+  function initNavigationPrefetch() {
+    if (window.__rhNavigationPrefetchReady) return;
+    window.__rhNavigationPrefetchReady = true;
+    const prefetched = new Set();
+    const warmPage = (event) => {
+      const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+      const raw = link.getAttribute('href') || '';
+      if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
+      const url = new URL(raw, location.href);
+      if (url.origin !== location.origin || !/\\.html?(?:$|[?#])/i.test(url.pathname)) return;
+      if (url.pathname.endsWith('/duelo.html')) return;
+      const key = url.href;
+      if (prefetched.has(key)) return;
+      prefetched.add(key);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = key;
+      hint.as = 'document';
+      document.head.appendChild(hint);
+    };
+    document.addEventListener('pointerover', warmPage, { passive: true });
+    document.addEventListener('focusin', warmPage);
+  }
   function initBottomNavigation() {
+    initNavigationPrefetch();
     const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
     if (currentFile === 'duelo.html' || document.getElementById('rh-bottom-nav')) return;
     const style = document.createElement('style');
