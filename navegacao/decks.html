@@ -453,10 +453,7 @@
                 <span>Decks</span>
             </a>
 <a href="catalogo.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Catálogo</span></a>
-<a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open-reader w-4 text-center text-slate-400"></i><span>Livraria</span></a>
-
-
-            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+<a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
                 <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
                 <span>Banlist</span>
             </a>
@@ -986,6 +983,7 @@
                     if (!selectedDeck) throw new Error('A lista do deck escolhido não foi encontrada.');
                     data = {
                         cartas: (selectedDeck.monstros || []).map(id => ({ id })),
+                        boss_id: Number(selectedDeck.boss_id || 0),
                         equipamentos_aleatorios: selectedDeck.equipamentos_aleatorios || [],
                         campos_aleatorios: selectedDeck.campos_aleatorios || [],
                         cartas_fixas: [config?.common_cards?.dark_hole || 336]
@@ -1001,12 +999,18 @@
                     .map(item => Number(item.id))
                     .filter((id, index, list) => {
                         const card = masterCardsMap.get(id);
+                        const isSelectedBoss = Number(data.boss_id || 0) === id;
                         return list.indexOf(id) === index && card &&
                             Number(card.Type) < 20 &&
-                            Number(card.Attack || 0) <= 1500 &&
-                            Number(card.Id) <= 722;
+                            !card.Ritual &&
+                            (isSelectedBoss
+                                ? [723, 724, 725].includes(id)
+                                : Number(card.Attack || 0) <= 2300 && Number(card.Id) <= 722);
                     });
                 if (monsterIds.length !== 37) throw new Error('O deck escolhido precisa ter exatamente 37 monstros válidos e únicos.');
+                if (data.boss_id && monsterIds.filter(id => id === Number(data.boss_id)).length !== 1) {
+                    throw new Error('O deck precisa conter exatamente uma cópia do boss definido.');
+                }
 
                 const equipIds = (Array.isArray(data.equipamentos_aleatorios) ? data.equipamentos_aleatorios : [])
                     .map(Number)
