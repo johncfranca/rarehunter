@@ -28,6 +28,9 @@
     const authUser = data.session.user;
     const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
     if (currentFile !== 'escolher-deck.html' && !isPrimaryAdmin && !authUser.user_metadata?.starter_deck) {
+      if (currentFile === 'freeduel.html' || currentFile === 'duelo.html') {
+        sessionStorage.setItem('rh_after_starter_deck', currentFile);
+      }
       location.replace('../navegacao/escolher-deck.html');
       return null;
     }
