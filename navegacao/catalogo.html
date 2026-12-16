@@ -30,6 +30,7 @@
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
+    <script src="../basededados/card-art.js"></script>
 </head>
 <body>
 <header class="max-w-6xl mx-auto px-4 pt-4">
@@ -81,7 +82,7 @@ const GUARDIAN_STARS={1:{name:'Marte',icon:'♂'},2:{name:'Júpiter',icon:'♃'}
 const DIRS=['../imagens/cartas','../../imagens/cartas','./imagens/cartas'];
 const EXTS=['webp','jpg','jpeg','png','WEBP','JPG','JPEG','PNG'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function imageCandidates(id){const n=Number(id);const paths=DIRS.flatMap(d=>EXTS.map(e=>d+'/'+n+'.'+e));if(n>=1&&n<=722)paths.push('https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/'+String(n).padStart(3,'0')+'.webp');return paths;}
+function imageCandidates(id){return window.RHCardArt?window.RHCardArt.candidates(id,0):(()=>{const n=Number(id);const paths=DIRS.flatMap(d=>EXTS.map(e=>d+'/'+n+'.'+e));if(n>=1&&n<=722)paths.push('https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/'+String(n).padStart(3,'0')+'.webp');return paths;})();}
 function setImage(img,id,fallback){const paths=imageCandidates(id);let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.onerror=null;img.style.display='none';if(fallback)fallback.classList.remove('hidden');}};img.style.display='block';if(fallback)fallback.classList.add('hidden');img.src=paths[0];}
 function fitCardNames(){document.querySelectorAll('#cards .card-name').forEach(el=>{el.style.fontSize='';let size=window.innerWidth>=700?11:9;const min=window.innerWidth>=700?8:5;while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){size-=.5;el.style.fontSize=size+'px';}el.title=el.textContent;});}
 function render(){
