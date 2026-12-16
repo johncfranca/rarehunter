@@ -205,79 +205,6 @@
             justify-content: center;
         }
         .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-        /* Prévia da moldura FM: somente Blue-Eyes White Dragon (ID 1) */
-        .cim-art-box.fm-preview {
-            aspect-ratio: 1054 / 1536;
-            border: 3px solid #77798b;
-            border-radius: 2px;
-            background: #d7c72a;
-            overflow: hidden;
-            box-shadow: 0 0 0 2px #30323a, 0 12px 28px rgba(0,0,0,.65);
-        }
-        .cim-art-box.fm-preview > img {
-            position:absolute; z-index:1; left:0; top:0;
-            width:100%; height:68%; max-width:none;
-            object-fit:cover; object-position:center 18%;
-        }
-        .cim-art-box.fm-preview .fm-panel {
-            position:absolute; z-index:3; left:0; right:0; bottom:0; height:32%;
-            border-top:4px solid #303638;
-            background:
-              linear-gradient(90deg,rgba(153,126,0,.28),transparent 7%,transparent 93%,rgba(153,126,0,.28)),
-              radial-gradient(ellipse at 50% 22%,rgba(255,255,190,.65),transparent 62%),
-              repeating-linear-gradient(8deg,rgba(255,255,255,.10) 0 1px,rgba(156,133,0,.035) 1px 4px),
-              linear-gradient(110deg,#d9c51c 0%,#fff35a 24%,#f6e947 55%,#fff36a 78%,#c9b51b 100%);
-            box-shadow:inset 0 0 0 3px rgba(255,241,95,.7),inset 0 0 0 7px rgba(130,111,0,.24),inset 0 -7px 0 rgba(91,79,0,.28);
-            pointer-events:none;
-        }
-        .cim-art-box.fm-preview .fm-panel:before {
-            content:""; position:absolute; inset:8px;
-            border:1px solid rgba(141,105,0,.45);
-            box-shadow:inset 0 1px 2px rgba(255,255,220,.55);
-        }
-        .cim-art-box.fm-preview .fm-stars {
-            position:absolute; z-index:4; top:72%; left:7%; right:23%;
-            display:flex; justify-content:center; gap:1%; pointer-events:none;
-        }
-        .cim-art-box.fm-preview .fm-star {
-            position:relative; width:6.2%; aspect-ratio:1; border-radius:50%;
-            border:1px solid #ffe6a0;
-            background:radial-gradient(circle at 35% 28%,#fff87a 0 12%,#ff9e16 35%,#e43a08 72%,#8d2309 100%);
-            box-shadow:0 1px 2px #74400b;
-        }
-        .cim-art-box.fm-preview .fm-star:after {
-            content:"★"; position:absolute; inset:0; display:grid; place-items:center;
-            color:#ffed19; font-size:clamp(8px,2.1vw,17px); text-shadow:0 1px 2px #bd4a00;
-        }
-        .cim-art-box.fm-preview .fm-attribute {
-            position:absolute; z-index:4; top:71.8%; right:5.5%; width:10%; aspect-ratio:1;
-            border-radius:50%; display:grid; place-items:center; text-align:center;
-            color:#fff; font-family:serif; font-size:clamp(7px,1.5vw,12px);
-            background:radial-gradient(circle at 35% 25%,#b7a77a,#392f1d 68%,#111);
-            border:2px solid #e8d94d; box-shadow:0 0 5px #fff3a0; pointer-events:none;
-        }
-        .cim-art-box.fm-preview .fm-attribute b {font-size:1.7em;line-height:.9}
-        .cim-art-box.fm-preview .fm-values {
-            position:absolute; z-index:4; bottom:5.2%; left:8%; right:8%;
-            display:grid; grid-template-columns:1fr 1fr; gap:7%; height:11.5%; pointer-events:none;
-        }
-        .cim-art-box.fm-preview .fm-value {
-            position:relative; display:grid; place-items:center; color:#17120b;
-            font:bold clamp(12px,3.0vw,23px) Georgia,serif;
-            background:
-              linear-gradient(110deg,rgba(180,135,61,.18),transparent 18%,transparent 82%,rgba(180,135,61,.18)),
-              linear-gradient(110deg,#f5e6b9,#fffbe7 48%,#e8d4a4);
-            border:2px solid #9d4d1a;
-            box-shadow:inset 0 0 0 1px #f5d18a,inset 0 0 0 3px rgba(166,103,35,.18),0 2px 4px rgba(68,38,8,.65);
-        }
-        .cim-art-box.fm-preview .fm-value:before,
-        .cim-art-box.fm-preview .fm-value:after {
-            content:""; position:absolute; width:10px; height:10px; background:#a9571c;
-            box-shadow:0 0 0 1px #e2a34a, inset 0 1px 1px rgba(255,230,150,.6);
-        }
-        .cim-art-box.fm-preview .fm-value:before {left:-2px;top:-2px}
-        .cim-art-box.fm-preview .fm-value:after {right:-2px;bottom:-2px}
         .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
         .cim-art-nav { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 7px; pointer-events:none; }
         .cim-art-arrow { pointer-events:auto; width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center; color:#f8fafc; background:rgba(2,6,23,.78); border:1px solid rgba(212,175,55,.7); box-shadow:0 3px 12px rgba(0,0,0,.5); }
@@ -1338,27 +1265,6 @@
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
 
             setModalArt(card, enName);
-            const artBox = document.getElementById('cim-art-box');
-            artBox.classList.toggle('fm-preview', idNum === 1);
-            artBox.querySelectorAll('.fm-panel,.fm-stars,.fm-attribute,.fm-values').forEach(el => el.remove());
-            if (idNum === 1) {
-                const symbols = {0:'光',1:'闇',2:'地',3:'水',4:'炎',5:'風',8:'神'};
-                const labels = {0:'LIGHT',1:'DARK',2:'EARTH',3:'WATER',4:'FIRE',5:'WIND',8:'DIVINE'};
-                const panel = document.createElement('div');
-                panel.className = 'fm-panel';
-                const stars = document.createElement('div');
-                stars.className = 'fm-stars';
-                const level = Math.max(1, Math.min(12, Number(card.Level) || 8));
-                stars.innerHTML = Array.from({length: level}, () => '<span class="fm-star"></span>').join('');
-                const attr = document.createElement('div');
-                attr.className = 'fm-attribute';
-                const attrId = Number(card.Attribute);
-                attr.innerHTML = '<span>' + (labels[attrId] || 'LIGHT') + '<br><b>' + (symbols[attrId] || '光') + '</b></span>';
-                const values = document.createElement('div');
-                values.className = 'fm-values';
-                values.innerHTML = '<div class="fm-value">' + Number(card.AttackDisplay ?? card.Attack ?? 0).toLocaleString('pt-BR') + '</div><div class="fm-value">' + Number(card.DefenseDisplay ?? card.Defense ?? 0).toLocaleString('pt-BR') + '</div>';
-                artBox.append(panel, stars, attr, values);
-            }
 
             const isSpellOrTrap = [20, 21, 22, 23].includes(Number(card.Type));
             const isTrap = Number(card.Type) === 21 || /trap/i.test(CARD_TYPES[card.Type] || '');
