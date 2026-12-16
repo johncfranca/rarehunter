@@ -1004,7 +1004,7 @@
                             Number(card.Type) < 20 &&
                             !card.Ritual &&
                             (isSelectedBoss
-                                ? [723, 725].includes(id)
+                                ? [723, 724, 725].includes(id)
                                 : Number(card.Attack || 0) <= 2300 && Number(card.Id) <= 722);
                     });
                 if (monsterIds.length !== 37) throw new Error('O deck escolhido precisa ter exatamente 37 monstros válidos e únicos.');
