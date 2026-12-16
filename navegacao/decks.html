@@ -726,6 +726,7 @@
                 `../imagens/cartas/${imageId}.jpeg`,
                 `../imagens/cartas/${imageId}.webp`,
                 `../imagens/cartas/${imageId}.png`,
+                Number(imageId) >= 1 && Number(imageId) <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : null,
                 cardCode && Number(cardCode) > 0 ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg` : null
             ].filter(Boolean);
             if (step < paths.length) {
