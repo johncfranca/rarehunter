@@ -986,16 +986,40 @@
 
         async function fetchStarterIds() {
             try {
-                const resp = await fetch('../basededados/deckinicial.json');
-                if (!resp.ok) throw new Error('Não foi possível carregar o deck inicial.');
-                const data = await resp.json();
+                const authResult = await window.RH_SUPABASE.auth.getUser();
+                const selectedDeckKey = authResult?.data?.user?.user_metadata?.starter_deck || '';
+                let data;
+                let deckName = 'Deck Inicial Padrão';
+
+                if (selectedDeckKey) {
+                    const response = await fetch('../basededados/decks-iniciais.json', { cache: 'default' });
+                    if (!response.ok) throw new Error('Não foi possível carregar as listas dos decks iniciais.');
+                    const config = await response.json();
+                    const selectedDeck = config?.decks?.[selectedDeckKey];
+                    if (!selectedDeck) throw new Error('A lista do deck escolhido não foi encontrada.');
+                    data = {
+                        cartas: (selectedDeck.monstros || []).map(id => ({ id })),
+                        equipamentos_aleatorios: selectedDeck.equipamentos_aleatorios || [],
+                        campos_aleatorios: selectedDeck.campos_aleatorios || [],
+                        cartas_fixas: [config?.common_cards?.dark_hole || 336]
+                    };
+                    deckName = selectedDeck.name || deckName;
+                } else {
+                    const response = await fetch('../basededados/deckinicial.json', { cache: 'default' });
+                    if (!response.ok) throw new Error('Não foi possível carregar o deck inicial padrão.');
+                    data = await response.json();
+                }
+
                 const monsterIds = (Array.isArray(data.cartas) ? data.cartas : [])
                     .map(item => Number(item.id))
-                    .filter(id => {
+                    .filter((id, index, list) => {
                         const card = masterCardsMap.get(id);
-                        return card && Number(card.Type) < 20 && Number(card.Attack || 0) <= 1500;
+                        return list.indexOf(id) === index && card &&
+                            Number(card.Type) < 20 &&
+                            Number(card.Attack || 0) <= 1500 &&
+                            Number(card.Id) <= 722;
                     });
-                if (monsterIds.length !== 37) throw new Error('O deck inicial precisa ter exatamente 37 monstros válidos.');
+                if (monsterIds.length !== 37) throw new Error('O deck escolhido precisa ter exatamente 37 monstros válidos e únicos.');
 
                 const equipIds = (Array.isArray(data.equipamentos_aleatorios) ? data.equipamentos_aleatorios : [])
                     .map(Number)
@@ -1018,6 +1042,7 @@
                 if (!equipIds.length || !fieldIds.length || fixedIds.length !== 1) {
                     throw new Error('Não foi possível validar equipamento, campo ou Dark Hole do deck inicial.');
                 }
+                window.RH_STARTER_DECK_NAME = deckName;
                 const pick = list => list[Math.floor(Math.random() * list.length)];
                 return [...monsterIds, pick(equipIds), pick(fieldIds), ...fixedIds];
             } catch (error) {
@@ -1112,7 +1137,7 @@
                 decks: [
                     {
                         id: initialDeckId,
-                        name: 'Deck Inicial Padrão',
+                        name: 'Deck Inicial - ' + (window.RH_STARTER_DECK_NAME || 'Padrão'),
                         cards: [...starterIds],
                         signatureCardId: starterIds[0] || null
                     }
