@@ -316,6 +316,10 @@
                             class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-semibold text-gold-300 transition">
                             Todos os Modos
                         </button>
+                        <button onclick="setFormatScope('RANKED')" id="scope-RANKED"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-medium text-slate-300 transition">
+                            Ranqueada / Geral
+                        </button>
                         <button onclick="setFormatScope('TOURNAMENTS')" id="scope-TOURNAMENTS"
                             class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-medium text-slate-300 transition">
                             Torneios
@@ -579,7 +583,7 @@
 
         function setFormatScope(scope) {
             activeFormatScope = scope;
-            ['ALL', 'TOURNAMENTS'].forEach(s => {
+            ['ALL', 'RANKED', 'TOURNAMENTS'].forEach(s => {
                 const btn = document.getElementById(`scope-${s}`);
                 if (!btn) return;
                 if (s === scope) {
@@ -589,7 +593,7 @@
                 }
             });
             document.getElementById('banlist-format-badge').textContent =
-                scope === 'ALL' ? 'Todos os Modos' : 'Torneios';
+                scope === 'ALL' ? 'Todos os Modos' : scope === 'RANKED' ? 'Ranqueada / Geral' : 'Torneios';
             renderBanlist();
         }
 
