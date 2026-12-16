@@ -1586,7 +1586,7 @@
       el.backToModeBtn.textContent = getMatchModeInfo().backLabel;
       el.resultHeading.textContent = won ? "VITÓRIA!" : "VOCÊ PERDEU";
       el.resultHeading.style.color = won ? "#ffe28a" : "#fca5a5";
-      el.resultCardsTitle.textContent = won ? "CARTAS MEMORIES OBTIDAS" : "RECOMPENSA DE DERROTA — CARTAS FRACAS";
+      el.resultCardsTitle.textContent = "CARTAS MEMORIES OBTIDAS";
       el.victoryCardsGrid.innerHTML = "";
       ui.lastVictoryDrops.forEach(({ card, qty }) => {
         const item = document.createElement("div");
