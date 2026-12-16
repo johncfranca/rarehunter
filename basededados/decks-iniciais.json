@@ -8,7 +8,7 @@
   "decks": {
     "guerreiro": {
       "name": "Guerreiro",
-      "description": "36 monstros Guerreiro e materiais de Fusão para chegar ao Espadachim das Chamas Definitivo. Inclui 1 cópia do boss, Campo Sogen, equipamento e Dark Hole.",
+      "description": "27 monstros do Tipo Guerreiro, com apoio de monstros de Fogo e materiais de Fusão para chegar ao Espadachim das Chamas Definitivo. Inclui 1 cópia do boss, Campo Sogen, equipamento e Dark Hole.",
       "monstros": [
         38,
         618,
@@ -58,7 +58,7 @@
     },
     "zumbi": {
       "name": "Zumbi",
-      "description": "36 monstros Zumbi e materiais de Fusão para chegar ao Pumpking, o Grande Rei Fantasma. Inclui 1 cópia do boss, Campo Wasteland, equipamento e Dark Hole.",
+      "description": "25 monstros do Tipo Zumbi, com monstros de Trevas e materiais de Fusão para chegar ao Pumpking, o Grande Rei Fantasma. Inclui 1 cópia do boss, Campo Wasteland, equipamento e Dark Hole.",
       "monstros": [
         99,
         545,
@@ -108,7 +108,7 @@
     },
     "harpia": {
       "name": "Harpia",
-      "description": "36 monstros Besta Alada e materiais de Vento para chegar à Cyber Lady Harpia Retalhadora. Inclui Harpie Lady como material-chave, 1 cópia do boss, Campo Mountain, Cyber Shield e Dark Hole.",
+      "description": "24 monstros do Tipo Besta Alada e materiais de Vento para chegar à Cyber Lady Harpia Retalhadora. Inclui Harpie Lady como material-chave, 1 cópia do boss, Campo Mountain, Cyber Shield e Dark Hole.",
       "monstros": [
         13,
         62,
