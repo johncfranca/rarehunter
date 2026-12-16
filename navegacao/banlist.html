@@ -255,8 +255,8 @@
 
         <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
 
-            <!-- RESUMO RÁPIDO POR STATUS (BANIDA / LIMITADA A 1 / LIMITADA A 2 / SEMILIMITADA / OBSERVAÇÃO) -->
-            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            <!-- RESUMO RÁPIDO POR STATUS (BANIDA / LIMITADA A 1 / LIMITADA A 2 / OBSERVAÇÃO) -->
+            <section class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 <button onclick="setStatusFilter('BANNED')" class="relic-card rounded-xl p-2.5 text-left hover:border-red-500/50 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Banidas (0)</span>
@@ -282,15 +282,6 @@
                     </div>
                     <strong id="count-lim2" class="font-display text-2xl font-bold text-orange-300 block mt-1">0</strong>
                     <span class="text-[10px] text-slate-400">Máx. 2 cópias por Deck</span>
-                </button>
-
-                <button onclick="setStatusFilter('SEMI_LIMITED')" class="relic-card rounded-2xl p-3.5 text-left hover:border-sky-400/50 transition group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Semilimitada</span>
-                        <i class="fa-solid fa-scale-balanced text-sky-400/80 text-xs"></i>
-                    </div>
-                    <strong id="count-semi" class="font-display text-2xl font-bold text-sky-300 block mt-1">0</strong>
-                    <span class="text-[10px] text-slate-400">Restrição moderada</span>
                 </button>
 
                 <button onclick="setStatusFilter('WATCHLIST')" class="relic-card rounded-2xl p-3.5 text-left hover:border-purple-400/50 transition group col-span-2 sm:col-span-1">
@@ -365,10 +356,6 @@
                             class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
                             Limitada a 2
                         </button>
-                        <button onclick="setStatusFilter('SEMI_LIMITED')" id="tab-SEMI_LIMITED"
-                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
-                            Semilimitada
-                        </button>
                         <button onclick="setStatusFilter('WATCHLIST')" id="tab-WATCHLIST"
                             class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
                             Observação
@@ -392,7 +379,7 @@
                     </div>
                     <div class="bg-obsidian-950/85 border border-sky-400/20 rounded-xl px-3 py-2 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
-                        <span class="text-slate-300"><strong class="text-sky-300">Semilimitada / Obs.:</strong> controle de consistência e meta.</span>
+                        <span class="text-slate-300"><strong class="text-sky-300">Em observação:</strong> carta monitorada no meta, sem limite adicional de cópias.</span>
                     </div>
                 </div>
             </section>
@@ -416,7 +403,7 @@
         const BANLIST_CONFIG = {
             versionLabel: 'Temporada Atual • v1.0',
             updatedAt: '10/12/2026',
-            notes: 'Regras dedicadas exclusivamente à restrição de cópias nas partidas do servidor. Sempre confira aqui antes de montar ou validar seu Deck.',
+            notes: 'Restrições válidas somente para Ranqueada e Torneios. No Free Duel, todas as cartas e quantidades estão liberadas.',
             entries: [
                 // BANIDAS (0 cópias)
                 {
@@ -462,7 +449,7 @@
                 // SEMILIMITADAS
                 {
                     cardId: 657,
-                    status: 'SEMI_LIMITED',
+                    status: 'LIMITED_2',
                     maxCopies: 2,
                     scope: 'ALL',
                     reason: 'Versatilidade em campo; em teste de consistência com limite ajustado.'
@@ -503,14 +490,6 @@
                 cardBorder: 'border-orange-400/25 hover:border-orange-400/50',
                 headerIcon: 'fa-2 text-orange-400',
                 headerColor: 'text-orange-300'
-            },
-            SEMI_LIMITED: {
-                label: 'Semilimitada',
-                badgeText: 'Semilimitada',
-                pillClass: 'bg-sky-950/85 text-sky-300 border-sky-400/40',
-                cardBorder: 'border-sky-400/25 hover:border-sky-400/50',
-                headerIcon: 'fa-scale-balanced text-sky-400',
-                headerColor: 'text-sky-300'
             },
             WATCHLIST: {
                 label: 'Em Observação',
@@ -620,7 +599,7 @@
 
         function setStatusFilter(status) {
             activeStatusFilter = status;
-            ['ALL', 'BANNED', 'LIMITED_1', 'LIMITED_2', 'SEMI_LIMITED', 'WATCHLIST'].forEach(st => {
+            ['ALL', 'BANNED', 'LIMITED_1', 'LIMITED_2', 'WATCHLIST'].forEach(st => {
                 const btn = document.getElementById(`tab-${st}`);
                 if (!btn) return;
                 if (st === status) {
@@ -649,7 +628,6 @@
             document.getElementById('count-banned').textContent = scoped.filter(e => e.status === 'BANNED').length;
             document.getElementById('count-lim1').textContent = scoped.filter(e => e.status === 'LIMITED_1').length;
             document.getElementById('count-lim2').textContent = scoped.filter(e => e.status === 'LIMITED_2').length;
-            document.getElementById('count-semi').textContent = scoped.filter(e => e.status === 'SEMI_LIMITED').length;
             document.getElementById('count-watch').textContent = scoped.filter(e => e.status === 'WATCHLIST').length;
         }
 
@@ -738,7 +716,7 @@
             }
 
             const order = activeStatusFilter === 'ALL'
-                ? ['BANNED', 'LIMITED_1', 'LIMITED_2', 'SEMI_LIMITED', 'WATCHLIST']
+                ? ['BANNED', 'LIMITED_1', 'LIMITED_2', 'WATCHLIST']
                 : [activeStatusFilter];
 
             const sectionsHtml = order.map(statusKey => {
