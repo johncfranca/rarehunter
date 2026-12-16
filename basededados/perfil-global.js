@@ -99,6 +99,7 @@
         const st = document.createElement('style');
         st.textContent = '#rh-quick-menu{position:fixed;right:12px;bottom:88px;z-index:10001;width:min(320px,calc(100vw - 24px));max-height:min(72vh,620px);overflow-y:auto;padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:18px;background:rgba(8,12,22,.98);box-shadow:0 18px 50px rgba(0,0,0,.65);backdrop-filter:blur(18px);color:#e5e7eb}#rh-quick-menu .rh-qm-section{padding:10px 8px 4px;color:#d4af37;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid rgba(212,175,55,.14);margin-top:5px}#rh-quick-menu .rh-qm-head{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;color:#f5d061;letter-spacing:.12em;font-size:11px}#rh-quick-menu .rh-qm-head button{font-size:24px;color:#94a3b8;padding:0 8px}#rh-quick-menu>a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;color:#e2e8f0;text-decoration:none;font-size:14px}#rh-quick-menu>a:hover{background:rgba(212,175,55,.1);color:#f5d061}#rh-quick-menu .rh-coming-soon-link:after{content:"EM BREVE";margin-left:auto;font-size:9px;color:#f5d061;border:1px solid rgba(245,208,97,.3);border-radius:999px;padding:3px 6px}';
         document.head.appendChild(st);
+        panel.querySelectorAll('a[href]').forEach(a => { const file=(a.getAttribute('href')||'').split('/').pop().toLowerCase(); if(!PLAYER_ALLOWED_FILES.has(file)) a.classList.add('rh-coming-soon-link'); });
         document.body.appendChild(panel);
         panel.querySelector('button').addEventListener('click',()=>{panel.remove();st.remove();});
         panel.addEventListener('click',e=>{const a=e.target.closest('a');if(a){const file=(a.getAttribute('href')||'').split('/').pop().toLowerCase();if(!PLAYER_ALLOWED_FILES.has(file)){e.preventDefault();showComingSoonNotice();}else{panel.remove();st.remove();}}});
@@ -177,7 +178,7 @@
       applyView();
       toggle.addEventListener('click', () => {
         sessionStorage.setItem(previewKey, document.body.classList.contains('rh-player-preview') ? '0' : '1');
-        applyView();
+        location.reload();
       });
     }
         if (user.id !== '0391f922-8bfb-4998-8816-4f66bc99f2a4') applyPlayerAccessPolicy(true);
