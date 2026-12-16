@@ -116,6 +116,25 @@
         #opponent-modal { overscroll-behavior: contain; }
         #opponent-modal > div { min-height: 0; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
         #opponent-modal > div > .custom-scroll { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        /* Mantém o modal dentro da área livre entre a barra superior e a navegação inferior. */
+        @media (max-width: 699px) {
+            #opponent-modal {
+                align-items: flex-start !important;
+                justify-content: center !important;
+                padding: calc(74px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom)) !important;
+                box-sizing: border-box;
+            }
+            #opponent-modal > div {
+                width: 100%;
+                max-height: calc(100dvh - 162px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+                margin: 0 auto !important;
+                min-height: 0 !important;
+            }
+            #opponent-modal > div > .custom-scroll {
+                max-height: 100%;
+                overflow-y: auto !important;
+            }
+        }
     </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
