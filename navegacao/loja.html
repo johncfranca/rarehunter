@@ -936,6 +936,7 @@
                 `../imagens/cartas/${imageId}.jpg`,
                 `../imagens/cartas/${imageId}.jpeg`,
                 `../imagens/cartas/${imageId}.webp`,
+                Number(imageId) >= 1 && Number(imageId) <= 722 ? `https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, '0')}.webp` : null,
                 cardCode && Number(cardCode) > 0
                     ? `https://images.ygoprodeck.com/images/cards_cropped/${cardCode}.jpg`
                     : null
@@ -977,6 +978,7 @@
                     `../imagens/cartas/${id}.jpeg`,
                     `../imagens/cartas/${id}.webp`
                 );
+                if (id >= 1 && id <= 722) paths.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(id).padStart(3, '0')}.webp`);
             }
             if (cardCode) {
                 paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
