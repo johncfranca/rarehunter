@@ -24,7 +24,14 @@
       location.replace('../index.html');
       return null;
     }
-    return await window.RHAuth.syncLegacySession(data.session.user);
+    const currentFile = (location.pathname.split('/').pop() || '').toLowerCase();
+    const authUser = data.session.user;
+    const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
+    if (currentFile !== 'escolher-deck.html' && !isPrimaryAdmin && !authUser.user_metadata?.starter_deck) {
+      location.replace('../navegacao/escolher-deck.html');
+      return null;
+    }
+    return await window.RHAuth.syncLegacySession(authUser);
   }
   function initBottomNavigation() {
     const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
