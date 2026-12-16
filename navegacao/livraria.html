@@ -216,19 +216,25 @@
             box-shadow: 0 0 0 2px #30323a, 0 12px 28px rgba(0,0,0,.65);
         }
         .cim-art-box.fm-preview > img {
-            position:absolute; z-index:1; left:-3%; top:-1.5%;
-            width:106%; height:68%; max-width:none;
-            object-fit:cover; object-position:center top;
+            position:absolute; z-index:1; left:0; top:0;
+            width:100%; height:71.5%; max-width:none;
+            object-fit:cover; object-position:center 18%;
         }
         .cim-art-box.fm-preview .fm-panel {
             position:absolute; z-index:3; left:0; right:0; bottom:0; height:28.5%;
-            border-top:5px solid #34383a;
+            border-top:4px solid #303638;
             background:
-              radial-gradient(ellipse at 50% 38%,rgba(255,255,190,.55),transparent 65%),
-              repeating-linear-gradient(12deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),
-              linear-gradient(135deg,#e5d62a,#fff15a 48%,#c8b719);
-            box-shadow:inset 0 0 0 8px rgba(130,111,0,.2);
+              linear-gradient(90deg,rgba(153,126,0,.28),transparent 7%,transparent 93%,rgba(153,126,0,.28)),
+              radial-gradient(ellipse at 50% 22%,rgba(255,255,190,.65),transparent 62%),
+              repeating-linear-gradient(8deg,rgba(255,255,255,.10) 0 1px,rgba(156,133,0,.035) 1px 4px),
+              linear-gradient(110deg,#d9c51c 0%,#fff35a 24%,#f6e947 55%,#fff36a 78%,#c9b51b 100%);
+            box-shadow:inset 0 0 0 3px rgba(255,241,95,.7),inset 0 0 0 7px rgba(130,111,0,.24),inset 0 -7px 0 rgba(91,79,0,.28);
             pointer-events:none;
+        }
+        .cim-art-box.fm-preview .fm-panel:before {
+            content:""; position:absolute; inset:8px;
+            border:1px solid rgba(141,105,0,.45);
+            box-shadow:inset 0 1px 2px rgba(255,255,220,.55);
         }
         .cim-art-box.fm-preview .fm-stars {
             position:absolute; z-index:4; top:73.2%; left:7%; right:23%;
@@ -253,15 +259,25 @@
         }
         .cim-art-box.fm-preview .fm-attribute b {font-size:1.7em;line-height:.9}
         .cim-art-box.fm-preview .fm-values {
-            position:absolute; z-index:4; bottom:4.5%; left:9%; right:9%;
-            display:grid; grid-template-columns:1fr 1fr; gap:7%; height:9.5%; pointer-events:none;
+            position:absolute; z-index:4; bottom:5.2%; left:8%; right:8%;
+            display:grid; grid-template-columns:1fr 1fr; gap:7%; height:11.5%; pointer-events:none;
         }
         .cim-art-box.fm-preview .fm-value {
-            display:grid; place-items:center; color:#17120b;
-            font:bold clamp(11px,2.8vw,21px) Georgia,serif;
-            background:linear-gradient(110deg,#fff4c9,#fffdf0 48%,#f0dfb4);
-            border:2px solid #9c4b19; box-shadow:inset 0 0 0 1px #e6b65e,0 2px 3px #65400c;
+            position:relative; display:grid; place-items:center; color:#17120b;
+            font:bold clamp(12px,3.0vw,23px) Georgia,serif;
+            background:
+              linear-gradient(110deg,rgba(180,135,61,.18),transparent 18%,transparent 82%,rgba(180,135,61,.18)),
+              linear-gradient(110deg,#f5e6b9,#fffbe7 48%,#e8d4a4);
+            border:2px solid #9d4d1a;
+            box-shadow:inset 0 0 0 1px #f5d18a,inset 0 0 0 3px rgba(166,103,35,.18),0 2px 4px rgba(68,38,8,.65);
         }
+        .cim-art-box.fm-preview .fm-value:before,
+        .cim-art-box.fm-preview .fm-value:after {
+            content:""; position:absolute; width:10px; height:10px; background:#a9571c;
+            box-shadow:0 0 0 1px #e2a34a, inset 0 1px 1px rgba(255,230,150,.6);
+        }
+        .cim-art-box.fm-preview .fm-value:before {left:-2px;top:-2px}
+        .cim-art-box.fm-preview .fm-value:after {right:-2px;bottom:-2px}
         .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
         .cim-art-nav { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 7px; pointer-events:none; }
         .cim-art-arrow { pointer-events:auto; width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center; color:#f8fafc; background:rgba(2,6,23,.78); border:1px solid rgba(212,175,55,.7); box-shadow:0 3px 12px rgba(0,0,0,.5); }
