@@ -138552,6 +138552,7 @@
     "Defense": 2000,
     "Stars": 999999,
     "CardCode": "00000000",
+    "FusionMaterials": ["Red-eyes B. Dragon", "Meteor Dragon"],
     "Fusions": [],
     "Ritual": null,
     "Attribute": 4,
