@@ -3422,7 +3422,7 @@
     async function bootDb() {
       for (const path of EFFECTS_CANDIDATES) {
         try {
-          const effectsResponse = await fetch(path, { cache: "no-store" });
+          const effectsResponse = await fetch(path, { cache: "default" });
           if (!effectsResponse.ok) continue;
           const effectsJson = await effectsResponse.json();
           if (effectsJson && typeof effectsJson === "object" && !Array.isArray(effectsJson)) {
@@ -3435,7 +3435,7 @@
 
       for (const path of EQUIPS_CANDIDATES) {
         try {
-          const equipsResponse = await fetch(path, { cache: "no-store" });
+          const equipsResponse = await fetch(path, { cache: "default" });
           if (!equipsResponse.ok) continue;
           const equipsJson = await equipsResponse.json();
           const equipmentRules = equipsJson?.equipamentos;
@@ -3455,7 +3455,7 @@
 
       for (const path of DB_CANDIDATES) {
         try {
-          const res = await fetch(path, { cache: "no-store" });
+          const res = await fetch(path, { cache: "default" });
           if (!res.ok) continue;
           const json = await res.json();
           const list = Array.isArray(json) ? json : json?.cards || json?.cartas || [];
