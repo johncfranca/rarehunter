@@ -107,10 +107,38 @@
         .animate-fade {
             animation: fadeIn 0.2s ease-out forwards;
         }
+
+        /* No mobile, somente o conteúdo do Free Duel rola; o fundo fica fixo. */
+        html, body { height: 100%; }
+        body { height: 100dvh; min-height: 0; overflow: hidden; }
+        body > .flex-1 { min-height: 0; height: 100dvh; overflow: hidden; }
+        body > .flex-1 > main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        #opponent-modal { overscroll-behavior: contain; }
+        #opponent-modal > div { min-height: 0; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+        #opponent-modal > div > .custom-scroll { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        /* Mantém o modal dentro da área livre entre a barra superior e a navegação inferior. */
+        @media (max-width: 699px) {
+            #opponent-modal {
+                align-items: flex-start !important;
+                justify-content: center !important;
+                padding: calc(74px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom)) !important;
+                box-sizing: border-box;
+            }
+            #opponent-modal > div {
+                width: 100%;
+                max-height: calc(100dvh - 162px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+                margin: 0 auto !important;
+                min-height: 0 !important;
+            }
+            #opponent-modal > div > .custom-scroll {
+                max-height: 100%;
+                overflow-y: auto !important;
+            }
+        }
     </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
-    <script src="../basededados/card-art.js"></script>
+    <script src="../basededados/card-art.js?v=20261216-2"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -194,10 +222,7 @@
                 <span>Decks</span>
             </a>
 <a href="catalogo.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Catálogo</span></a>
-<a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open-reader w-4 text-center text-slate-400"></i><span>Livraria</span></a>
-
-
-            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+<a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
                 <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
                 <span>Banlist</span>
             </a>
@@ -303,8 +328,8 @@
                     <span id="modal-opp-tier" class="text-[10px] uppercase tracking-wider font-bold text-gold-400">Tier 1 • Iniciante</span>
                     <h3 id="modal-opp-name" class="font-display font-bold text-lg text-slate-100">Nome do Oponente</h3>
                 </div>
-                <button onclick="closeOpponentModal()" class="text-slate-400 hover:text-white p-1.5">
-                    <i class="fa-solid fa-xmark"></i>
+                <button onclick="closeOpponentModal()" class="inline-flex items-center gap-2 rounded-lg border border-gold-500/30 bg-obsidian-900 px-3 py-2 text-[11px] font-semibold text-gold-400 hover:bg-obsidian-800 transition">
+                    <i class="fa-solid fa-arrow-left"></i><span>Voltar aos duelistas</span>
                 </button>
             </div>
 
@@ -331,7 +356,7 @@
 
                 <div class="space-y-2">
                     <span class="text-[11px] font-bold text-gold-400 uppercase flex items-center gap-1.5">
-                        <i class="fa-solid fa-gift"></i> Drops possíveis • mesma chance por duelo
+                        <i class="fa-solid fa-gift"></i> Drops possíveis
                     </span>
                     <div id="modal-drops-list" class="grid grid-cols-5 sm:grid-cols-6 gap-2"></div>
                 </div>
@@ -752,13 +777,13 @@
             document.getElementById('modal-ace-name').textContent = aceCard.Name;
             document.getElementById('modal-ace-stats').textContent = `ATK ${aceCard.Attack} / DEF ${aceCard.Defense}`;
             const aceImage = document.getElementById('modal-ace-image');
-            const aceImageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(aceCard.Id)] || Number(aceCard.Id);
-            const aceCode = Number(aceCard.CardCode || 0);
-            const acePaths = [`../imagens/cartas/${aceImageId}.png`, `../imagens/cartas/${aceImageId}.jpg`, `../imagens/cartas/${aceImageId}.webp`, aceCode ? `https://images.ygoprodeck.com/images/cards_cropped/${aceCode}.jpg` : ''].filter(Boolean);
-            let aceStep = 0;
-            aceImage.classList.remove('hidden');
-            aceImage.src = acePaths[aceStep];
-            aceImage.onerror = () => { aceStep += 1; if (aceStep < acePaths.length) aceImage.src = acePaths[aceStep]; else aceImage.classList.add('hidden'); };
+            aceImage.classList.remove('hidden', 'rh-card-art-missing');
+            aceImage.alt = aceCard.Name || 'Carta assinatura';
+            if (window.RHCardArt) {
+                window.RHCardArt.load(aceImage, Number(aceCard.Id), Number(aceCard.CardCode || 0));
+            } else {
+                aceImage.src = `../imagens/cartas/${Number(aceCard.Id)}.jpg`;
+            }
 
             document.getElementById('modal-opp-portrait').innerHTML = renderOpponentVisual(opp.id, opp.nome);
 
@@ -767,26 +792,39 @@
                 ...(opp.drops?.stec || []),
                 ...(opp.drops?.bcd || [])
             ].map(Number).filter(Number.isFinite))];
-            document.getElementById('modal-drops-list').innerHTML = dropIds.map(id => {
+            const dropsContainer = document.getElementById('modal-drops-list');
+            const dropWeights = opp.drops?.weights || {};
+            const totalDropWeight = dropIds.reduce((sum, id) => sum + (Number(dropWeights[id]) || 0), 0);
+            dropsContainer.innerHTML = dropIds.map(id => {
                 const card = masterCardsMap.get(id) || { Id: id, Name: 'Carta ' + id };
-                const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(card.Id)] || Number(card.Id);
                 const safeName = String(card.Name || ('Carta ' + id)).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-                return `<button type="button" data-card-id="${id}" onclick="abrirInfoCarta(${id})" title="${safeName} — ver informações" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400/70 transition">
-                    <img src="../imagens/cartas/${imageId}.png" alt="${safeName}" loading="lazy" class="w-full aspect-[5/7] object-contain rounded" onerror="if(!this.dataset.fallbackStep){this.dataset.fallbackStep='1';this.src='../imagens/cartas/${imageId}.jpg'}else if(this.dataset.fallbackStep==='1'){this.dataset.fallbackStep='2';this.src='../imagens/cartas/${imageId}.webp'}else{this.onerror=null;this.classList.add('opacity-30')}">
+                const chance = totalDropWeight > 0 ? ((Number(dropWeights[id]) || 0) / totalDropWeight) * 100 : (dropIds.length ? 100 / dropIds.length : 0);
+                const chanceLabel = chance.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+                return `<button type="button" data-card-id="${id}" onclick="abrirInfoCarta(${id})" title="${safeName} — chance de drop: ${chanceLabel}" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400/70 transition flex flex-col gap-1">
+                    <img data-rh-drop-card="${id}" alt="${safeName}" loading="lazy" decoding="async" class="w-full aspect-[5/7] object-contain rounded">
+                    <span class="block w-full text-center text-[10px] font-bold text-amber-300 leading-tight py-0.5">${chanceLabel}</span>
                 </button>`;
             }).join('') || '<p class="col-span-full text-xs text-slate-500">Nenhum drop cadastrado.</p>';
+            dropsContainer.querySelectorAll('img[data-rh-drop-card]').forEach(img => {
+                const id = Number(img.dataset.rhDropCard);
+                const card = masterCardsMap.get(id);
+                if (window.RHCardArt) window.RHCardArt.load(img, id, Number(card?.CardCode || 0));
+                else img.src = `../imagens/cartas/${id}.jpg`;
+            });
 
             document.getElementById('modal-duel-btn').onclick = () => startFreeDuel(opp.id);
 
             const modal = document.getElementById('opponent-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.dataset.modalOpen = 'true';
         }
 
         function closeOpponentModal() {
             const modal = document.getElementById('opponent-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            delete document.body.dataset.modalOpen;
         }
 
         document.getElementById('opponent-modal').addEventListener('click', (e) => {
