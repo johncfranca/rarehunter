@@ -3483,3 +3483,14 @@
   </script>
 </body>
 </html>
+
+/* Cartas menores no tabuleiro e nas áreas de duelo — apenas desktop. */
+@media (min-width: 1024px) {
+  .slot { max-width: 62px; }
+  .slot.pile-slot { max-width: 58px; }
+  .hand-card-wrap { flex-basis: 60px; }
+  .hand-bar { min-height: 120px; gap: 5px; }
+  .reward-card-item { width: 100px; }
+  .gy-thumb { max-width: 58px; }
+  .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
+}
