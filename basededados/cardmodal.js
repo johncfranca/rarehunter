@@ -498,23 +498,20 @@
     const cardCode = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
     if (!id && !cardCode) return;
 
-    const candidates = [];
-    if (id) {
-      const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
-      for (const dir of IMG_DIRS) {
-        candidates.push(`${dir}/${imageId}.png`);
-        candidates.push(`${dir}/${imageId}.jpg`);
-        candidates.push(`${dir}/${imageId}.jpeg`);
-        candidates.push(`${dir}/${imageId}.webp`);
-      }
-      // Arte provisória de Forbidden Memories, somente após tentar as artes locais.
-      if (Number(id) >= 1 && Number(id) <= 722) {
-        candidates.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(Number(id)).padStart(3, "0")}.webp`);
-      }
-    }
-    if (cardCode) {
-      candidates.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
-    }
+    const candidates = window.RHCardArt
+      ? window.RHCardArt.candidates(id, cardCode)
+      : (() => {
+          const paths = [];
+          if (id) {
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
+            for (const dir of IMG_DIRS) {
+              paths.push(`${dir}/${imageId}.png`, `${dir}/${imageId}.jpg`, `${dir}/${imageId}.jpeg`, `${dir}/${imageId}.webp`);
+            }
+            if (imageId >= 1 && imageId <= 722) paths.push(`https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/${String(imageId).padStart(3, "0")}.webp`);
+          }
+          if (cardCode) paths.push(`https://images.ygoprodeck.com/images/cards/${cardCode}.jpg`);
+          return paths;
+        })();
 
     const img = document.createElement("img");
     img.alt = fallbackTitle || "Carta";
