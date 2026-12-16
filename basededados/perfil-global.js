@@ -39,6 +39,7 @@
     const style = document.createElement('style');
     style.id = 'rh-bottom-nav-critical-style';
     style.textContent = '#rh-bottom-nav{position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;z-index:9999!important;width:min(100%,760px)!important;height:76px!important;padding:7px 12px calc(7px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;gap:5px!important;background:rgba(5,12,23,.97)!important;border:1px solid rgba(71,85,105,.55)!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -12px 35px rgba(0,0,0,.42)!important;backdrop-filter:blur(18px)!important;box-sizing:border-box!important}#rh-bottom-nav a{height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#94a3b8;text-decoration:none;font:600 10px Inter,Arial,sans-serif}#rh-bottom-nav a .rh-nav-icon{font-size:21px;line-height:1}#rh-bottom-nav a.active{color:#25d9ed;background:rgba(6,182,212,.08);border-radius:14px}#rh-bottom-nav a.rh-nav-play{height:66px;margin-top:-25px;color:#07111b}#rh-bottom-nav a.rh-nav-play .rh-nav-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#26e3ef,#00a9cf);border:5px solid rgba(5,12,23,.95);box-shadow:0 0 22px rgba(0,210,235,.35);font-size:26px}@media(min-width:1024px){#rh-bottom-nav{top:0!important;bottom:auto!important;left:0!important;transform:none!important;width:100%!important;max-width:none!important;height:76px!important;padding:8px clamp(24px,4vw,64px)!important;grid-template-columns:repeat(5,minmax(110px,150px))!important;justify-content:end!important;border:0!important;border-bottom:1px solid rgba(212,175,55,.28)!important;border-radius:0!important;background:rgba(5,10,19,.97)!important;box-shadow:0 10px 35px rgba(0,0,0,.38)!important}#rh-bottom-nav:before{content:\"RARE HUNTER TCG\";position:absolute;left:clamp(24px,4vw,64px);top:50%;transform:translateY(-50%);font:800 19px Georgia,serif;letter-spacing:.09em;color:#f2cf68}#rh-bottom-nav a{height:52px;flex-direction:row;gap:9px;font-size:12px;padding:0 14px;border-radius:12px}#rh-bottom-nav a .rh-nav-icon{font-size:19px}#rh-bottom-nav a.rh-nav-play{height:48px;margin:0;color:#07111b;background:linear-gradient(120deg,#f4d36d,#c79a27);border-radius:12px}#rh-bottom-nav a.rh-nav-play .rh-nav-icon{width:auto;height:auto;background:none;border:0;box-shadow:none;font-size:19px}body.rh-has-bottom-nav{padding-top:88px!important;padding-bottom:0!important}#rh-quick-menu{top:84px!important;bottom:auto!important;right:28px!important}}@media(min-width:700px) and (max-width:1023px){#rh-bottom-nav{bottom:14px!important;border:1px solid rgba(71,85,105,.5)!important;border-radius:22px!important}body.rh-has-bottom-nav{padding-bottom:110px!important}}@media(max-width:699px){body.rh-has-bottom-nav{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}#rh-bottom-nav{width:calc(100% - 20px)!important;height:67px!important;padding-left:8px!important;padding-right:8px!important;border-radius:20px 20px 0 0!important}#rh-bottom-nav a{height:50px;font-size:9px}#rh-bottom-nav a .rh-nav-icon{font-size:19px}#rh-bottom-nav a.rh-nav-play{height:62px;margin-top:-23px}#rh-bottom-nav a.rh-nav-play .rh-nav-icon{width:54px;height:54px;font-size:24px}}';
+    style.textContent += 'body.rh-player-access .rh-coming-soon-link:after{content:"EM BREVE";display:inline-block;margin-left:auto;margin-inline-start:auto;font-size:9px;font-weight:800;letter-spacing:.04em;color:#f5d061;border:1px solid rgba(245,208,97,.32);border-radius:999px;padding:3px 6px;white-space:nowrap}#rh-coming-soon-screen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:22px;background:rgba(3,7,14,.96);backdrop-filter:blur(16px)}#rh-coming-soon-screen .rh-coming-soon-card{width:min(440px,100%);padding:34px 24px;text-align:center;border:1px solid rgba(212,175,55,.35);border-radius:22px;background:linear-gradient(160deg,#131929,#080d17);box-shadow:0 22px 70px #000b}#rh-coming-soon-screen .rh-coming-soon-icon{font-size:36px;color:#f5d061}#rh-coming-soon-screen .rh-coming-soon-kicker{margin-top:10px;color:#d4af37;font-size:10px;font-weight:800;letter-spacing:.2em}#rh-coming-soon-screen h1{margin:12px 0;color:#f5d061;font:800 30px Georgia,serif;letter-spacing:.1em}#rh-coming-soon-screen p{color:#aab5c7;font-size:14px;line-height:1.6}#rh-coming-soon-screen a{display:inline-block;margin-top:18px;padding:11px 18px;border-radius:12px;background:linear-gradient(135deg,#d4af37,#aa8822);color:#080d17;font-size:12px;font-weight:900;text-decoration:none}#rh-coming-soon-toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:100002;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border:1px solid rgba(245,208,97,.4);border-radius:12px;background:#111827;color:#f5d061;text-align:center;font-size:12px;font-weight:800;box-shadow:0 12px 30px #0009}';
     document.head.appendChild(style);
     const nav = document.createElement('nav');
     nav.id = 'rh-bottom-nav';
@@ -60,6 +61,72 @@
     });
     document.body.appendChild(nav);
     document.body.classList.add('rh-has-bottom-nav');
+  }
+  const PLAYER_ALLOWED_FILES = new Set(['freeduel.html','duelo.html','decks.html','catalogo.html','banlist.html','perfil.html']);
+  function showComingSoonNotice() {
+    let notice = document.getElementById('rh-coming-soon-toast');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.id = 'rh-coming-soon-toast';
+      notice.textContent = 'EM BREVE — Esta função será liberada em uma próxima atualização.';
+      document.body.appendChild(notice);
+      setTimeout(() => notice && notice.remove(), 2600);
+    }
+  }
+  function applyPlayerAccessPolicy(enabled) {
+    document.body.classList.toggle('rh-player-access', enabled);
+    document.querySelectorAll('a[href]').forEach(link => {
+      const raw = link.getAttribute('href') || '';
+      if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
+      const file = raw.split('?')[0].split('/').pop().toLowerCase();
+      const permitted = PLAYER_ALLOWED_FILES.has(file);
+      link.classList.toggle('rh-coming-soon-link', enabled && !permitted && file !== 'home.html');
+      if (enabled && !permitted && file !== 'home.html') link.dataset.rhComingSoon = '1';
+      else delete link.dataset.rhComingSoon;
+    });
+    const nav = document.getElementById('rh-bottom-nav');
+    if (nav && enabled) {
+      const entries = [{file:'freeduel.html',label:'Free Duel',icon:'⚔'},{file:'decks.html',label:'Decks',icon:'▤'},{file:'catalogo.html',label:'Catálogo',icon:'◈'},{file:'banlist.html',label:'Banlist',icon:'⊖'},{file:'#menu',label:'Menu',icon:'☰',menu:true}];
+      const current = (location.pathname.split('/').pop() || '').toLowerCase();
+      nav.innerHTML = entries.map(item => '<a href="'+item.file+'" class="'+(item.file===current?'active ':'')+(item.menu?'rh-nav-menu':'')+'" '+(item.file===current?'aria-current="page"':'')+'><span class="rh-nav-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>').join('');
+      nav.querySelector('.rh-nav-menu').addEventListener('click', event => {
+        event.preventDefault();
+        const existing = document.getElementById('rh-quick-menu');
+        if (existing) { existing.remove(); return; }
+        const panel = document.createElement('div');
+        panel.id = 'rh-quick-menu';
+        panel.innerHTML = '<div class="rh-qm-head"><strong>RARE HUNTER TCG</strong><button type="button" aria-label="Fechar">×</button></div><div class="rh-qm-section">LIBERADO</div><a href="freeduel.html">⚔ <span>Free Duel</span></a><a href="decks.html">▣ <span>Meus Decks</span></a><a href="catalogo.html">◈ <span>Catálogo</span></a><a href="banlist.html">⊖ <span>Banlist</span></a><a href="perfil.html">◉ <span>Meu Perfil</span></a><div class="rh-qm-section">EM BREVE</div><a href="ranqueada.html">✦ <span>Ranqueada</span></a><a href="historia.html">❖ <span>Modo História</span></a><a href="torneios.html">✧ <span>Torneios</span></a><a href="livraria.html">▤ <span>Livraria</span></a><a href="loja.html">◉ <span>Loja</span></a><a href="clan.html">♧ <span>Clãs</span></a><a href="rankings.html">≋ <span>Rankings</span></a><a href="recrutamento.html">◇ <span>Recrutamento</span></a><a href="news.html">≡ <span>Notícias</span></a><a href="doacoes.html">◆ <span>Doações</span></a><a href="configuracoes.html">⚒ <span>Configurações</span></a>';
+        const st = document.createElement('style');
+        st.textContent = '#rh-quick-menu{position:fixed;right:12px;bottom:88px;z-index:10001;width:min(320px,calc(100vw - 24px));max-height:min(72vh,620px);overflow-y:auto;padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:18px;background:rgba(8,12,22,.98);box-shadow:0 18px 50px rgba(0,0,0,.65);backdrop-filter:blur(18px);color:#e5e7eb}#rh-quick-menu .rh-qm-section{padding:10px 8px 4px;color:#d4af37;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-top:1px solid rgba(212,175,55,.14);margin-top:5px}#rh-quick-menu .rh-qm-head{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;color:#f5d061;letter-spacing:.12em;font-size:11px}#rh-quick-menu .rh-qm-head button{font-size:24px;color:#94a3b8;padding:0 8px}#rh-quick-menu>a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:10px;color:#e2e8f0;text-decoration:none;font-size:14px}#rh-quick-menu>a:hover{background:rgba(212,175,55,.1);color:#f5d061}#rh-quick-menu .rh-coming-soon-link:after{content:"EM BREVE";margin-left:auto;font-size:9px;color:#f5d061;border:1px solid rgba(245,208,97,.3);border-radius:999px;padding:3px 6px}';
+        document.head.appendChild(st);
+        document.body.appendChild(panel);
+        panel.querySelector('button').addEventListener('click',()=>{panel.remove();st.remove();});
+        panel.addEventListener('click',e=>{const a=e.target.closest('a');if(a){const file=(a.getAttribute('href')||'').split('/').pop().toLowerCase();if(!PLAYER_ALLOWED_FILES.has(file)){e.preventDefault();showComingSoonNotice();}else{panel.remove();st.remove();}}});
+      });
+    }
+    if (enabled) {
+      if (!window.__rhComingSoonHandler) {
+        window.__rhComingSoonHandler = true;
+        document.addEventListener('click', event => {
+          const link = event.target.closest && event.target.closest('a[href]');
+          if (!link) return;
+          const raw = link.getAttribute('href') || '';
+          if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
+          const file = raw.split('?')[0].split('/').pop().toLowerCase();
+          if (!PLAYER_ALLOWED_FILES.has(file) && file !== 'home.html') {
+            event.preventDefault(); event.stopImmediatePropagation(); showComingSoonNotice();
+          }
+        }, true);
+      }
+      const current = (location.pathname.split('/').pop() || '').toLowerCase();
+      if (current === 'home.html') { location.replace('freeduel.html'); return; }
+      if (!PLAYER_ALLOWED_FILES.has(current) && !document.getElementById('rh-coming-soon-screen')) {
+        const screen = document.createElement('div');
+        screen.id = 'rh-coming-soon-screen';
+        screen.innerHTML = '<div class="rh-coming-soon-card"><div class="rh-coming-soon-icon">✦</div><div class="rh-coming-soon-kicker">RARE HUNTER TCG</div><h1>EM BREVE</h1><p>Estamos preparando esta função para a próxima etapa do jogo.</p><a href="freeduel.html">Voltar ao Free Duel</a></div>';
+        document.body.appendChild(screen);
+      }
+    }
   }
   async function init() {
     if (document.getElementById('rh-global-player-bar')) return;
@@ -102,6 +169,7 @@
       const applyView = () => {
         const playerPreview = sessionStorage.getItem(previewKey) === '1';
         document.body.classList.toggle('rh-player-preview', playerPreview);
+        applyPlayerAccessPolicy(playerPreview);
         toggle.textContent = playerPreview ? 'Voltar para admin' : 'Visão do jogador';
         toggle.setAttribute('aria-pressed', playerPreview ? 'true' : 'false');
         toggle.title = playerPreview ? 'Você está simulando a visão de um jogador comum' : 'Pré-visualizar o site como um jogador comum';
@@ -112,7 +180,8 @@
         applyView();
       });
     }
-        const avatar = bar.querySelector('img');
+        if (user.id !== '0391f922-8bfb-4998-8816-4f66bc99f2a4') applyPlayerAccessPolicy(true);
+    const avatar = bar.querySelector('img');
     avatar.addEventListener('error', () => { avatar.src = DEFAULT_AVATAR; }, { once: true });
     window.addEventListener('storage', () => location.reload());
   }
