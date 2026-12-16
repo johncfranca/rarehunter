@@ -12,9 +12,26 @@
   });
   window.RH_SUPABASE = client;
 
+  const SYNC_CACHE_KEY = 'ygo_rh_sync_cache_v1';
+  const SYNC_CACHE_TTL = 20000;
+  let syncInFlight = null;
+
   window.RHAuth = {
-    async syncLegacySession(authUser) {
+    async syncLegacySession(authUser, options = {}) {
       if (!authUser) return null;
+      if (!options.forceRefresh) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(SYNC_CACHE_KEY) || 'null');
+          if (cached && cached.userId === authUser.id && Date.now() - cached.savedAt < SYNC_CACHE_TTL && cached.session) {
+            return cached.session;
+          }
+        } catch (_) {}
+        if (syncInFlight) {
+          const pending = await syncInFlight;
+          if (pending && pending.id === authUser.id) return pending;
+        }
+      }
+      const syncTask = (async () => {
       const [{ data: profileData, error: profileError }, { data: progressData, error: progressError }] = await Promise.all([
         client.from('profiles').select('username, display_name, avatar_url, nickname_changed_at').eq('id', authUser.id).maybeSingle(),
         client.from('player_progress').select('level, score, star_chips').eq('user_id', authUser.id).maybeSingle()
@@ -40,13 +57,22 @@
       };
       sessionStorage.setItem('ygo_rh_active_session', JSON.stringify(session));
       localStorage.setItem('ygo_rh_active_session', JSON.stringify(session));
+      try { sessionStorage.setItem(SYNC_CACHE_KEY, JSON.stringify({ userId: authUser.id, savedAt: Date.now(), session })); } catch (_) {}
       return session;
+      })();
+      syncInFlight = syncTask;
+      try { return await syncTask; }
+      finally { if (syncInFlight === syncTask) syncInFlight = null; }
+    },
+    async invalidateSessionCache() {
+      try { sessionStorage.removeItem(SYNC_CACHE_KEY); } catch (_) {}
     },
     async signOut() {
       const { error } = await client.auth.signOut();
       if (error) throw error;
       sessionStorage.removeItem('ygo_rh_active_session');
       localStorage.removeItem('ygo_rh_active_session');
+      sessionStorage.removeItem(SYNC_CACHE_KEY);
     }
   };
 })();
