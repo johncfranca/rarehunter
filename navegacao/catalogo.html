@@ -97,6 +97,28 @@
 <button id="detail-next" aria-label="Próxima carta">Próxima<i class="fa-solid fa-chevron-right ml-2"></i></button>
 </div></div></div>
 <script>
+(function(){
+ function show(message){
+  const target=document.getElementById('count');
+  if(target)target.textContent='Diagnóstico do catálogo: '+message;
+  console.error('[Catálogo diagnóstico]',message);
+ }
+ window.addEventListener('error',function(event){
+  show('Erro JavaScript: '+(event.message||'erro desconhecido')+(event.filename?' ('+event.filename.split('/').pop()+':'+event.lineno+')':''));
+ });
+ window.addEventListener('unhandledrejection',function(event){
+  const reason=event.reason;
+  show('Falha assíncrona: '+(reason&&reason.message?reason.message:String(reason)));
+ });
+ window.setTimeout(function(){
+  const target=document.getElementById('count');
+  if(target&&target.textContent.includes('Carregando cartas')){
+   show('A inicialização não terminou. Verifique a conexão e recarregue; o próximo teste vai identificar se o script ou a requisição travou.');
+  }
+ },12000);
+})();
+</script>
+<script>
 let allCards=[],visibleCards=[],page=1,selectedIndex=-1,alternativeArtsMap={},activeArtList=[],activeArtIndex=0;
 const PAGE_SIZE=20;
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',20:'Magia',21:'Armadilha',22:'Ritual',23:'Equipamento',24:'Besta Divina'};
