@@ -2611,7 +2611,7 @@
       step();
     }
 
-    function setCimArt(card, fallbackTitle) {
+    function setCimArt(card, fallbackTitle, isPlayerOwned = false) {
       el.cimArtBox.querySelectorAll("img").forEach((img) => img.remove());
       el.cimArtFallback.style.display = "";
       el.cimArtFallback.textContent = fallbackTitle || "Sem imagem";
@@ -2620,9 +2620,11 @@
       const cardCode = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
       if (!id && !cardCode) return;
 
-      const paths = window.RHCardArt
+      const artCode=isPlayerOwned && ![723,724,725].includes(Number(id)) ? unlockedDuelAlternateArts.get(Number(id)) : null;
+      const exclusivePath=artCode && /^ALT\d+$/i.test(artCode) ? `../imagens/cartas/alternativas/${id}-${artCode}.jpg` : null;
+      const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, cardCode)
-        : (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []);
+        : (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []));
 
       const img = document.createElement("img");
       img.alt = fallbackTitle || "Carta";
@@ -2665,7 +2667,7 @@
       const enName = getCardName(n);
       el.cimTitle.textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
 
-      setCimArt(n, enName);
+      setCimArt(n, enName, opts.isPlayerOwned === true);
 
       const kind = readKind(n);
       const isMonster = kind === "MONSTER";
@@ -2809,11 +2811,11 @@
           thumbFb.className = "gy-thumb-fallback";
           thumbFb.textContent = getCardName(n);
           thumbEl.appendChild(thumbFb);
-          attachCardArtwork(thumbEl, n, thumbFb);
+          attachCardArtwork(thumbEl, n, thumbFb, side === 'player');
           tile.appendChild(thumbEl);
           tile.addEventListener("click", () => {
             tocarSfx("click");
-            openCardInfo(n);
+            openCardInfo(n,{isPlayerOwned:side === 'player'});
           });
           el.gyModalList.appendChild(tile);
         });
@@ -3002,7 +3004,7 @@
       // A seleção para fusão já acontece ao tocar na carta da mão.
       // Não é necessário um botão extra de fusão no menu.
       addBtn("i", "Informações", false, () => {
-        tocarSfx("click"); openCardInfo(card);
+        tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
       }, "info-btn");
       return pop;
     }
@@ -3141,7 +3143,7 @@
           event.preventDefault();
           event.stopPropagation();
           if (z.startsWith("enemy-") && !state.selectedAttackerZone) {
-            openCardInfo(fieldCard);
+            openCardInfo(fieldCard,{isPlayerOwned:false});
             return;
           }
           const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
@@ -3225,7 +3227,7 @@
           infoBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             tocarSfx("click");
-            openCardInfo(fieldCard);
+            openCardInfo(fieldCard,{isPlayerOwned:z.startsWith('player-')});
           });
 
           bar.append(atkBtn, defBtn, infoBtn);
