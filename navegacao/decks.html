@@ -687,6 +687,7 @@
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let authenticatedUserId = null;
+        let activeStarterDeckKey = '';
         let masterCardsMap = new Map();
         let isDeckEditing = false;
         let accountData = {
@@ -704,7 +705,7 @@
                 zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
                 harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
             };
-            const alternate = starterAltArts[accountData?.starterDeckKey]?.[id];
+            const alternate = starterAltArts[activeStarterDeckKey || accountData?.starterDeckKey]?.[id];
             if (alternate) return alternate + '?v=20261217-alt2';
             return imageId > 0 ? (window.RHCardArt?.candidates(imageId, card?.CardCode)[0] || `../imagens/cartas/${imageId}.png`) : '';
         }
@@ -1692,7 +1693,7 @@
 
         (async function bootstrap() {
             loadSession();
-            try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
+            try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; activeStarterDeckKey = auth?.data?.user?.user_metadata?.starter_deck || ''; if (activeStarterDeckKey) { accountData.starterDeckKey = activeStarterDeckKey; } } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
             populateTypeSelect();
             await loadMasterCards();
             await initAccountDecksAndChest();
