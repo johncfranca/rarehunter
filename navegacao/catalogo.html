@@ -33,8 +33,7 @@
  .detail-layout{grid-template-columns:minmax(0,1fr);gap:16px}
  .detail-art{width:min(210px,58vw);margin:0 auto 18px;aspect-ratio:7/10}
  .detail-info{width:100%;min-width:0}
-}.alt-art-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#081522eF;border:1px solid rgba(212,175,55,.7);color:#f5d061;box-shadow:0 4px 14px #0009}.alt-art-btn:disabled{opacity:.25}.alt-art-btn.prev{left:6px}.alt-art-btn.next{right:6px}.alt-art-label{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:4;padding:3px 8px;border-radius:99px;background:#03060cdd;color:#f8fafc;font-size:9px;white-space:nowrap}
-.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#1c253b;color:#f5d061;font-size:10px;font-weight:700;letter-spacing:.05em}
+}.detail-art-controls{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 auto 18px}.card-step-controls,.alt-step-controls{display:flex;align-items:center;justify-content:center;gap:18px}.alt-step-controls .modal-arrow{font-size:22px}.modal-arrow:disabled{opacity:.25}
 .stat{background:#07090e;border:1px solid rgba(212,175,55,.18);border-radius:10px;padding:10px}.stat-value{text-align:center}.fusion-pair{display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.12)}.fusion-material{width:76px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.fusion-thumb{width:48px;height:66px;border-radius:4px;border:1px solid rgba(212,175,55,.35);background:#111827;object-fit:contain}.fusion-material span{font-size:10px;line-height:1.2;color:#e2e8f0;overflow-wrap:anywhere}.fusion-plus{color:#d4af37;font-weight:800;font-size:18px}.dialog{position:relative;padding-top:0!important;overscroll-behavior:contain}.detail-modal-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 0;background:#131929;border-bottom:1px solid rgba(34,211,238,.24);isolation:isolate}.detail-art{position:relative}.modal-close-near-card{position:absolute;top:8px;right:8px;z-index:5;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(34,211,238,.8);background:#082333f2;color:#a5f3fc;font-size:12px;font-weight:800;box-shadow:0 4px 16px #000c}.modal-close-near-card i{font-size:14px}.modal-arrow{width:38px;height:38px;border-radius:50%;border:1px solid rgba(34,211,238,.45);background:#102535;color:#67e8f9;display:grid;place-items:center}.modal-arrow:disabled{opacity:.25}.modal-close{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,175,55,.5);background:#1c253b;color:#f5d061;display:grid;place-items:center;box-shadow:0 4px 16px #0009}.modal-close:hover{background:#7f1d1d;color:#fff;border-color:#f87171}
 #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:700px){#cards{gap:14px}.card{padding:7px}.card-name{font-size:clamp(8px,1vw,11px);padding:6px 2px 3px}}
 </style>
@@ -80,9 +79,10 @@
 </main>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="detail-name">
 <div class="dialog p-4 sm:p-6">
-<div class="detail-modal-header"><span class="text-xs tracking-widest text-cyan-300 font-bold">DETALHES DA CARTA</span><div class="flex items-center gap-2"><button id="detail-prev-top" type="button" aria-label="Carta anterior" class="modal-arrow"><i class="fa-solid fa-chevron-left"></i></button><button id="detail-next-top" type="button" aria-label="Próxima carta" class="modal-arrow"><i class="fa-solid fa-chevron-right"></i></button><button class="modal-close" id="close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button></div></div>
+<div class="detail-modal-header"><span class="text-xs tracking-widest text-cyan-300 font-bold">DETALHES DA CARTA</span><div class="flex items-center gap-2"><button class="modal-close" id="close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button></div></div>
 <div class="detail-layout">
-<div class="detail-art"><button id="alt-art-prev" class="alt-art-btn prev" type="button" aria-label="Arte anterior" style="display:none">‹</button><button id="alt-art-next" class="alt-art-btn next" type="button" aria-label="Próxima arte" style="display:none">›</button><span id="alt-art-label" class="alt-art-label" style="display:none"></span><button id="close-modal-near-card" type="button" aria-label="Fechar detalhes da carta" title="Fechar" class="modal-close-near-card"><i class="fa-solid fa-xmark"></i></button><img id="detail-image" alt=""><div id="detail-fallback" class="fallback hidden h-full items-center justify-center"><i class="fa-regular fa-image"></i></div></div>
+<div class="detail-art"><button id="close-modal-near-card" type="button" aria-label="Fechar detalhes da carta" title="Fechar" class="modal-close-near-card"><i class="fa-solid fa-xmark"></i></button><img id="detail-image" alt=""><div id="detail-fallback" class="fallback hidden h-full items-center justify-center"><i class="fa-regular fa-image"></i></div></div>
+<div class="detail-art-controls"><div class="card-step-controls"><button id="detail-prev-top" type="button" aria-label="Carta anterior" class="modal-arrow"><i class="fa-solid fa-chevron-left"></i></button><span id="detail-position-top" class="text-xs muted"></span><button id="detail-next-top" type="button" aria-label="Próxima carta" class="modal-arrow"><i class="fa-solid fa-chevron-right"></i></button></div><div class="alt-step-controls" id="alt-step-controls" style="display:none"><button id="alt-art-prev" type="button" aria-label="Arte alternativa anterior" class="modal-arrow">‹</button><span id="alt-art-label" class="text-xs muted"></span><button id="alt-art-next" type="button" aria-label="Próxima arte alternativa" class="modal-arrow">›</button></div></div>
 <div class="detail-info min-w-0">
 <h2 id="detail-name" class="text-xl font-extrabold text-cyan-100"></h2>
 <div id="detail-tags" class="flex flex-wrap gap-2 mt-3"></div>
@@ -129,9 +129,25 @@ const EXTS=['webp','jpg','jpeg','png','WEBP','JPG','JPEG','PNG'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function imageCandidates(id,cardCode){return window.RHCardArt?window.RHCardArt.candidates(id,cardCode||''):(()=>{const n=Number(id);const paths=DIRS.flatMap(d=>EXTS.map(e=>d+'/'+n+'.'+e));if(n>=1&&n<=722)paths.push('https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/'+String(n).padStart(3,'0')+'.webp');return paths;})();}
 function setImage(img,id,fallback,cardCode){const paths=imageCandidates(id,cardCode);let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.onerror=null;img.style.display='none';if(fallback)fallback.classList.remove('hidden');}};img.style.display='block';if(fallback)fallback.classList.add('hidden');img.src=paths[0];}
+let cardEffects={};
+async function loadCardEffects(){
+ try{
+  const response=await fetch('../basededados/effects.json?v=20261217-catalog-effects',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(data&&typeof data==='object'&&!Array.isArray(data))cardEffects=data;
+ }catch(error){
+  console.warn('[Catálogo] Não foi possível carregar effects.json:',error);
+  cardEffects={
+   "723":{displayEffect:"Ao ser invocado, causa 1.000 pontos de dano ao oponente. No início de cada turno do oponente, enquanto permanecer em campo, causa 100 pontos de dano por cada monstro Guerreiro de Fogo nos cemitérios de ambos os duelistas."},
+   "724":{displayEffect:"Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas."},
+   "725":{displayEffect:"Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta."}
+  };
+ }
+}
 async function loadAlternativeArts(){try{const r=await fetch('../basededados/alternativamestre.json',{cache:'no-store'});if(!r.ok)return;const data=await r.json();alternativeArtsMap={};(data.alternativas||[]).forEach(x=>{const k=String(Number(x.cardId));if(!alternativeArtsMap[k])alternativeArtsMap[k]=[];alternativeArtsMap[k].push(x);});}catch(e){console.warn('[Catálogo] Não foi possível carregar artes alternativas',e);}}
 function setDetailArt(card){const id=Number(card.Id);const originals=imageCandidates(id,card.CardCode);const alts=(alternativeArtsMap[String(id)]||[]).map(x=>({src:'../'+String(x.imagem||'').replace(/^\/+/,''),name:x.nome||'Arte alternativa'}));activeArtList=(originals.length?[{src:originals[0],name:'Original'}]:[]).concat(alts);activeArtIndex=0;showDetailArt();}
-function showDetailArt(){const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');const many=activeArtList.length>1;if(activeArtList.length){img.onerror=()=>{img.style.display='none';fallback.classList.remove('hidden');};img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};img.src=activeArtList[activeArtIndex].src;}document.getElementById('alt-art-prev').style.display=many?'grid':'none';document.getElementById('alt-art-next').style.display=many?'grid':'none';document.getElementById('alt-art-prev').disabled=activeArtIndex<=0;document.getElementById('alt-art-next').disabled=activeArtIndex>=activeArtList.length-1;const label=document.getElementById('alt-art-label');label.style.display=many?'block':'none';label.textContent=many?(activeArtList[activeArtIndex].name+' · '+(activeArtIndex+1)+'/'+activeArtList.length):'';}
+function showDetailArt(){const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');const many=activeArtList.length>1;if(activeArtList.length){img.onerror=()=>{img.style.display='none';fallback.classList.remove('hidden');};img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};img.src=activeArtList[activeArtIndex].src;}const controls=document.getElementById('alt-step-controls');controls.style.display=many?'flex':'none';document.getElementById('alt-art-prev').disabled=activeArtIndex<=0;document.getElementById('alt-art-next').disabled=activeArtIndex>=activeArtList.length-1;const label=document.getElementById('alt-art-label');label.textContent=many?(activeArtList[activeArtIndex].name+' · '+(activeArtIndex+1)+'/'+activeArtList.length):'';}
 document.getElementById('alt-art-prev').addEventListener('click',()=>{if(activeArtIndex>0){activeArtIndex--;showDetailArt();}});
 document.getElementById('alt-art-next').addEventListener('click',()=>{if(activeArtIndex<activeArtList.length-1){activeArtIndex++;showDetailArt();}});
 function fitCardNames(){document.querySelectorAll('#cards .card-name').forEach(el=>{el.style.fontSize='';let size=window.innerWidth>=700?11:9;const min=window.innerWidth>=700?8:5;while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){size-=.5;el.style.fontSize=size+'px';}el.title=el.textContent;});}
@@ -208,7 +224,7 @@ function renderCardDetails(c,index){
  document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat stat-value"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat stat-value"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
  let content='';
  const description=String(c.Description||'').trim();
- const effect=String(c.Effect||'').trim();
+ const effect=String(cardEffects[String(c.Id)]?.displayEffect||c.Effect||'').trim();
  content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">DESCRIÇÃO</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(description||'N/D')+'</p></section>';
  content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-cyan-300 mb-2">EFEITO</h3><p class="text-sm leading-relaxed text-slate-200 whitespace-pre-line">'+esc(effect||'N/D')+'</p></section>';
 
@@ -227,7 +243,7 @@ function renderCardDetails(c,index){
  document.getElementById('detail-content').innerHTML=content;
  document.querySelectorAll('#detail-content .fusion-thumb').forEach(el=>{const source=allCards.find(card=>Number(card.Id)===Number(el.dataset.cardId));setImage(el,el.dataset.cardId,null,source?.CardCode);});
  document.querySelectorAll('#detail-content [data-open-card-id]').forEach(el=>el.addEventListener('click',()=>openDetailsById(el.dataset.openCardId)));
- document.getElementById('detail-position').textContent=index>=0?(index+1)+' de '+visibleCards.length:'Carta usada na fusão';
+ document.getElementById('detail-position').textContent=index>=0?(index+1)+' de '+visibleCards.length:'Carta usada na fusão';document.getElementById('detail-position-top').textContent=index>=0?(index+1)+' de '+visibleCards.length:'';
  document.getElementById('detail-prev').disabled=index<=0;document.getElementById('detail-next').disabled=index<0||index>=visibleCards.length-1;document.getElementById('detail-prev-top').disabled=index<=0;document.getElementById('detail-next-top').disabled=index<0||index>=visibleCards.length-1;
  document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
 }
@@ -272,8 +288,15 @@ async function init(){
    if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');
    allCards=data.filter(card=>Number(card.Id)>=1);
    render();
-   // Complementos são carregados em segundo plano, sem atrasar a exibição das cartas.
-   loadAlternativeArts().then(()=>console.info('[Catálogo] Artes alternativas carregadas')).catch(error=>console.warn('[Catálogo] Artes alternativas indisponíveis:',error));
+   // Efeitos e artes alternativas são carregados sem bloquear a grade de cartas.
+   Promise.all([loadCardEffects(),loadAlternativeArts()]).then(()=>{
+    console.info('[Catálogo] Efeitos e artes alternativas carregados');
+    const modal=document.getElementById('modal');
+    if(modal.classList.contains('open')&&selectedIndex>=0){
+     const current=visibleCards[selectedIndex];
+     if(current)renderCardDetails(current,selectedIndex);
+    }
+   }).catch(error=>console.warn('[Catálogo] Complementos indisponíveis:',error));
    return;
   }catch(e){
    lastError=e;
