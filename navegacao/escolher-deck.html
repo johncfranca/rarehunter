@@ -155,7 +155,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     const {data,error}=await window.RH_SUPABASE.auth.getSession();
     const user=data.session?.user;
     if(error||!user){location.replace('../index.html');return;}
-    if(user.user_metadata?.starter_deck){const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
+    if(user.user_metadata?.starter_deck){
+      const {error:claimError}=await window.RH_SUPABASE.rpc('claim_starter_alternate_art');
+      if(claimError){message('Seu deck já está salvo, mas o resgate da arte exclusiva precisa ser concluído. Clique em tentar novamente.', 'error');selected=user.user_metadata.starter_deck;confirmArea.classList.remove('hidden');confirmButton.textContent='Tentar resgate novamente';}
+      else {const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
+    }
     confirmButton.addEventListener('click',async()=>{
       if(!selected)return;
       confirmButton.disabled=true;
@@ -165,7 +169,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
         message('Não foi possível salvar sua escolha. Tente novamente.', 'error');
         confirmButton.disabled=false;confirmButton.textContent='Confirmar escolha';return;
       }
-      message('Deck '+decks[selected]+' vinculado à sua conta!', 'success');
+      const {data:claimData,error:claimError}=await window.RH_SUPABASE.rpc('claim_starter_alternate_art');
+      if(claimError||!claimData?.length){
+        message('Seu deck foi salvo, mas não foi possível concluir o resgate da arte exclusiva. Toque em tentar novamente.', 'error');
+        confirmButton.disabled=false;confirmButton.textContent='Tentar resgate novamente';return;
+      }
+      message('Deck '+decks[selected]+' vinculado! Sua arte exclusiva foi resgatada.', 'success');
       setTimeout(()=>{const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');},650);
     });
   }
