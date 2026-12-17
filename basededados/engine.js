@@ -1152,7 +1152,8 @@
     let bossAtk = 0;
     if (id === 724) {
       const harpiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard =>
-        String(graveCard?.Name ?? graveCard?.name ?? "").toLowerCase().includes("harpie")
+        graveCard && getCardKind(graveCard) === "MONSTER" &&
+        String(graveCard.Name ?? graveCard.name ?? "").toLowerCase().includes("harpie")
       ).length;
       bossAtk = harpiesInGraveyards * 500;
     }
