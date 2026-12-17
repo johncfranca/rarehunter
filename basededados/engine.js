@@ -830,6 +830,7 @@
         summonedTurn: state.turn
       };
       recalculateMonsterStats(state.field[targetZone]);
+      resolveBossSummon(state.field[targetZone]);
 
       pushAnimFeedback({
         kind: fusionOutcome.matched ? "fusion-combine" : "fusion-sequence",
@@ -873,6 +874,7 @@
         sendToGraveyard("player", card);
         state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
+        resolveBossSummon(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
       } else {
@@ -1037,6 +1039,7 @@
       summonedTurn: state.turn
     };
     recalculateMonsterStats(state.field[targetZone]);
+    if (kind === "MONSTER") resolveBossSummon(state.field[targetZone]);
 
     // Magias de terreno permanecem ativas no campo e recalculam todos os monstros.
     if (kind === "MAGIC" && FIELD_TERRAIN_RULES[toFiniteNumber(card.Id ?? card.id)]) {
@@ -1139,10 +1142,44 @@
     const equipAtk = toFiniteNumber(card._rhEquipBonusAtk) ?? 0;
     const equipDef = toFiniteNumber(card._rhEquipBonusDef) ?? 0;
     const terrain = getTerrainBonus(card);
-    card.Attack = card.Atk = card.atk = card._rhBaseAttack + equipAtk + terrain.atk;
+    const id = Number(card.Id ?? card.id);
+    let bossAtk = 0;
+    if (id === 724) bossAtk = [...state.playerGy, ...state.enemyGy].filter(c => Number(c?.Type ?? c?.type) === 6).length * 500;
+    if (id === 725) {
+      const ownPrefix = Object.keys(state.field).find(z => state.field[z] === unit)?.startsWith("enemy-") ? "enemy-" : "player-";
+      bossAtk = Object.entries(state.field).filter(([z,u]) => z.startsWith(ownPrefix) && u?.card && Number(u.card.Type ?? u.card.type) === 2).length * 500;
+    }
+    card.Attack = card.Atk = card.atk = card._rhBaseAttack + equipAtk + terrain.atk + bossAtk;
     card.Defense = card.Def = card.def = card._rhBaseDefense + equipDef + terrain.def;
     unit.terrainBonus = terrain;
     return { atk: card.Attack, def: card.Defense, terrain };
+  }
+
+  function resolveBossSummon(unit) {
+    const id = Number(unit?.card?.Id ?? unit?.card?.id);
+    if (id === 723) {
+      applyLpChange("enemy", -1000);
+      setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 de dano ao ser invocado!");
+    } else if (id === 724) {
+      state.activeTerrainId = 332;
+      setEvent("boss-effect", "Cyber Harpie Lady ativou Mountain!");
+    } else if (id === 725) {
+      state.activeTerrainId = 331;
+      setEvent("boss-effect", "Pumpking the King of Ghosts ativou Wasteland!");
+    }
+    if ([723,724,725].includes(id)) recalculateAllMonsterStats();
+  }
+
+  function applyFlameSwordsmanBurn() {
+    const active = PLAYER_MON_ZONES.some(z => Number(state.field[z]?.card?.Id ?? state.field[z]?.card?.id) === 723);
+    if (!active) return;
+    const count = [...state.playerGy, ...state.enemyGy].filter(c => Number(c?.Type ?? c?.type) === 3 && Number(c?.Attribute ?? c?.attribute) === 4).length;
+    if (count) {
+      const damage = count * 100;
+      applyLpChange("enemy", -damage);
+      setEvent("boss-burn", "Ultimate Flame Swordsman causou " + damage + " de dano (" + count + " Fire Warriors nos cemitérios).");
+      checkVictory();
+    }
   }
 
   function recalculateAllMonsterStats() {
@@ -1449,6 +1486,8 @@
         if (state.field[z]) state.field[z].attackedThisTurn = false;
       }
 
+      applyFlameSwordsmanBurn();
+      if (state.duelEnded) return true;
       const enemySummary = runSimpleEnemyTurn(state.turn);
       if (state.duelEnded) return true;
 
