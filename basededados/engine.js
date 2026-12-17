@@ -1151,11 +1151,10 @@
     const id = Number(card.Id ?? card.id);
     let bossAtk = 0;
     if (id === 724) {
-      const harpiesOnField = Object.values(state.field || {}).filter(fieldUnit =>
-        fieldUnit?.card && getCardKind(fieldUnit.card) === "MONSTER" &&
-        String(fieldUnit.card.Name ?? fieldUnit.card.name ?? "").toLowerCase().includes("harpie")
+      const harpiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard =>
+        String(graveCard?.Name ?? graveCard?.name ?? "").toLowerCase().includes("harpie")
       ).length;
-      bossAtk = harpiesOnField * 500;
+      bossAtk = harpiesInGraveyards * 500;
     }
     if (id === 725) {
       const ownPrefix = Object.keys(state.field).find(z => state.field[z] === unit)?.startsWith("enemy-") ? "enemy-" : "player-";
@@ -1191,6 +1190,16 @@
           setEvent("boss-effect", `${unit.card.Name || "O monstro"} ativou ${fieldName} ao ser invocado!`);
           activated = true;
         }
+      } else if (effect.action === "harpie_feather_duster") {
+        let destroyed = 0;
+        for (const [zone, fieldUnit] of Object.entries(state.field || {})) {
+          if (!zone.startsWith("enemy-") || !fieldUnit?.card || getCardKind(fieldUnit.card) === "MONSTER") continue;
+          sendToGraveyard("enemy", fieldUnit.card);
+          delete state.field[zone];
+          destroyed++;
+        }
+        setEvent("boss-effect", `${unit.card.Name || "Cyber Harpie Lady"} ativou Harpie's Feather Duster e destruiu ${destroyed} carta(s) de Magia/Armadilha do oponente!`);
+        activated = true;
       }
     }
 
