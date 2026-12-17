@@ -2537,9 +2537,18 @@
       pararMusicaDuelo();
       const won = state.enemyLp <= 0 && state.playerLp > 0;
       if (!ui.endSoundPlayed) {
+        // Dá tempo para o jogador ver o dano final e os LPs chegando a zero
+        // antes de apresentar a animação/tela de vitória.
         ui.endSoundPlayed = true;
-        tocarSfx(won ? "victory" : "defeat");
-        openResultScreen(won);
+        if (won) {
+          setTimeout(() => {
+            tocarSfx("victory");
+            openResultScreen(true);
+          }, 1000);
+        } else {
+          tocarSfx("defeat");
+          openResultScreen(false);
+        }
       }
     }
 
