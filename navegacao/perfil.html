@@ -233,6 +233,7 @@
             main > section:first-of-type .grid.grid-cols-3 i { font-size: 1rem; }
         }
 
+@media (max-width: 640px) { body { padding-top: 76px !important; } #rh-global-player-bar { min-height: 68px !important; } main { scroll-margin-top: 82px; } }
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -788,7 +789,10 @@
             if (signatureDisplay) signatureDisplay.classList.toggle('hidden', !signatureVisible);
             if (signatureToggle) { signatureToggle.innerHTML = signatureVisible ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>'; signatureToggle.title = signatureVisible ? 'Ocultar Carta Assinatura' : 'Mostrar Carta Assinatura'; }
 
-            document.getElementById('profile-joined-date').textContent = profileState.joinedDate;
+            const joinedDate = profileState.joinedDate && profileState.joinedDate !== '—' ? new Date(profileState.joinedDate) : null;
+            document.getElementById('profile-joined-date').textContent = joinedDate && !Number.isNaN(joinedDate.getTime())
+                ? new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit' }).format(joinedDate).replace('.', '')
+                : '—';
             document.getElementById('profile-tier-name').textContent = profileState.tierName;
 
             const totalMatches = Number(profileState.wins) + Number(profileState.losses);
@@ -804,7 +808,7 @@
             document.getElementById('stat-winrate').textContent = `${winRate}%`;
             document.getElementById('stat-global-rank').textContent = profileState.globalRank;
             document.getElementById('stat-arena-streak').textContent = `${profileState.arenaStreak} vitórias`;
-            document.getElementById('stat-collection-pct').textContent = `${colPct}% (${profileState.collectionUnlocked}/${profileState.collectionTotal})`;
+            document.getElementById('stat-collection-pct').textContent = `${colPct}%`;
 
             document.getElementById('xp-level-label').textContent = `Level ${profileState.level}`;
             document.getElementById('xp-progress-text').textContent = `${profileState.wins} / ${profileState.nextLevelWins} Vitórias para o Próximo Nível`;
@@ -1124,6 +1128,7 @@
                 const authResult = await window.RH_SUPABASE?.auth.getUser();
                 const authUser = authResult?.data?.user;
                 if (authUser && window.RH_SUPABASE) {
+                    if (authUser.created_at) profileState.joinedDate = authUser.created_at;
                     const [statsResult, progressResult] = await Promise.all([
                         window.RH_SUPABASE.from('player_stats').select('wins,losses,draws,total_duels,current_win_streak,best_win_streak').eq('user_id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_progress').select('level,score,star_chips').eq('user_id', authUser.id).maybeSingle()
@@ -1151,6 +1156,7 @@
                 console.error('[Rare Hunter] Falha ao ler estatísticas direto do Supabase:', error);
             }
             renderProfile();
+            requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
         };
     </script>
 
