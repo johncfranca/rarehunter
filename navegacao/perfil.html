@@ -725,6 +725,7 @@
                 }
             } catch (e) {}
             if (user.displayName) profileState.displayName = user.displayName;
+            if (user.avatarUrl) profileState.avatarUrl = user.avatarUrl;
             if (user.nicknameChangedAt !== undefined) profileState.nicknameChangedAt = user.nicknameChangedAt;
             // Estatísticas e saldo vêm do Supabase; o cache local não pode sobrescrevê-los.
             profileState.level = Number(user.level || profileState.level || 1);
@@ -811,8 +812,13 @@
             document.getElementById('sidebar-clan-label').textContent = 'Duelista';
             document.getElementById('header-account-id').textContent = `ID: ${profileState.accountId}`;
 
-            document.getElementById('profile-avatar-img').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
-            document.getElementById('sidebar-mini-avatar').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
+            const profileAvatar = document.getElementById('profile-avatar-img');
+            const avatarUrl = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
+            if (profileAvatar && profileAvatar.src !== avatarUrl) profileAvatar.src = avatarUrl;
+            if (profileAvatar) { profileAvatar.loading = 'eager'; profileAvatar.decoding = 'async'; profileAvatar.fetchPriority = 'high'; }
+            const miniAvatar = document.getElementById('sidebar-mini-avatar');
+            if (miniAvatar && miniAvatar.src !== avatarUrl) miniAvatar.src = avatarUrl;
+            if (miniAvatar) { miniAvatar.loading = 'eager'; miniAvatar.decoding = 'async'; }
             document.getElementById('card-frame-clan').textContent = 'DUELISTA';
             document.getElementById('card-frame-level').textContent = `${profileState.level}`;
             document.getElementById('card-frame-level-diamond').textContent = profileState.level;
@@ -1201,6 +1207,6 @@
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js?v=profile-remove-signature-20261217d"></script>
+<script src="../basededados/perfil-global.js?v=profile-fresh-avatar-20261217a"></script>
 </body>
 </html>
