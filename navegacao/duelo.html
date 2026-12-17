@@ -953,14 +953,16 @@
       .hand-card-wrap { flex: 0 0 clamp(48px, 15vw, 58px); }
       .card-action-popover {
         z-index: 100;
-        max-width: calc(100vw - 18px);
+        width: max-content;
+        max-width: none;
         left: 50%;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        align-items: center;
         justify-content: center;
-        white-space: normal;
+        white-space: nowrap;
         bottom: calc(100% + 5px);
       }
-      .act-icon-btn { flex: 0 0 24px; }
+      .act-icon-btn { flex: 0 0 28px; min-width: 28px; height: 28px; }
       .reward-card-item { width: 98px; }
     }
 
@@ -2950,27 +2952,14 @@
         addBtn("⬇", "Setar carta de campo", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
-        addBtn("🌄", "Ativar campo", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
-          selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
-        });
       } else {
         addBtn("⬇", "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
-        if (kind === "MAGIC") {
-          addBtn("⚡", "Ativar magia", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
-            selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
-          });
-        }
       }
 
-      const inFusion = getFusionIndices().includes(idx);
-      addBtn("F", inFusion ? "Remover da seleção" : "Selecionar para combinação", inFusion, () => {
-        toggleFusionOnClick(idx); tocarSfx("click"); renderAll();
-      });
-      addBtn("⬇", "Setar carta", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
-        selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
-      });
+      // A seleção para fusão já acontece ao tocar na carta da mão.
+      // Não é necessário um botão extra de fusão no menu.
       addBtn("i", "Informações", false, () => {
         tocarSfx("click"); openCardInfo(card);
       }, "info-btn");
