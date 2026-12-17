@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Escolha seu Deck — Rare Hunterss</title>
+<title>Escolha seu Deck — Rare Hunter TCG</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,14 +24,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <body class="antialiased">
 <main class="max-w-5xl mx-auto px-4 py-8 sm:py-12">
 <header class="text-center mb-8">
-<div class="inline-flex items-center gap-2 text-xs tracking-[.25em] text-amber-300 uppercase mb-3"><i class="fa-solid fa-crown"></i> Rare Hunterss</div>
+<div class="inline-flex items-center gap-2 text-xs tracking-[.25em] text-amber-300 uppercase mb-3"><i class="fa-solid fa-crown"></i> Rare Hunter TCG</div>
 <h1 class="font-['Cinzel'] text-3xl sm:text-4xl font-bold text-amber-200">Escolha seu caminho</h1>
 <p class="text-sm sm:text-base text-slate-400 mt-3 max-w-2xl mx-auto">Todo duelista começa com uma identidade. Escolha sua tribo inicial para continuar.</p>
 </header>
 <div id="feedback" class="hidden mb-5 rounded-xl border px-4 py-3 text-sm"></div>
 <section id="deck-options" class="grid grid-cols-1 md:grid-cols-3 gap-4">
 <article class="deck-option rounded-2xl p-4" data-deck="guerreiro">
-<div class="deck-symbol text-amber-300"><img class="deck-preview-art" data-card-preview="723" alt="Espadachim das Chamas Definitivo — deck Guerreiro"></div>
+<div class="deck-symbol text-amber-300"><img class="deck-preview-art" src="../imagens/cartas/alternativas/15-ALT1.jpg?v=20261217-starter" alt="Flame Swordsman — arte exclusiva do deck inicial Guerreiro"></div>
 <h2 class="font-['Cinzel'] text-xl font-bold text-amber-200 mt-4">Guerreiro / Fogo</h2>
 <p class="text-xs text-slate-400 mt-1">Fusões do Tipo Guerreiro. Seu objetivo é combinar Flame Swordsman com os materiais certos para invocar o boss.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
@@ -41,7 +41,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" class="select-deck mt-4 w-full rounded-xl border border-amber-400/40 py-2.5 text-sm font-semibold text-amber-200 hover:bg-amber-400/10">Selecionar Guerreiro</button>
 </article>
 <article class="deck-option rounded-2xl p-4" data-deck="zumbi">
-<div class="deck-symbol text-emerald-300"><img class="deck-preview-art" data-card-preview="725" alt="Pumpking, o Grande Rei Fantasma — deck Zumbi"></div>
+<div class="deck-symbol text-emerald-300"><img class="deck-preview-art" src="../imagens/cartas/alternativas/99-ALT1.jpg?v=20261217-starter" alt="Pumpking — arte exclusiva do deck inicial Zumbi"></div>
 <h2 class="font-['Cinzel'] text-xl font-bold text-emerald-200 mt-4">Zumbi / Trevas</h2>
 <p class="text-xs text-slate-400 mt-1">Fusões do Tipo Zumbi. Use Pumpking e os materiais sombrios para chegar ao boss.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
@@ -51,7 +51,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button type="button" class="select-deck mt-4 w-full rounded-xl border border-emerald-400/40 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-400/10">Selecionar Zumbi</button>
 </article>
 <article class="deck-option rounded-2xl p-4" data-deck="harpia">
-<div class="deck-symbol text-orange-300"><img class="deck-preview-art" data-card-preview="724" alt="Cyber Lady Harpia Retalhadora — deck Harpia"></div>
+<div class="deck-symbol text-orange-300"><img class="deck-preview-art" src="../imagens/cartas/alternativas/62-ALT1.jpg?v=20261217-starter" alt="Harpie Lady — arte exclusiva do deck inicial Harpia"></div>
 <h2 class="font-['Cinzel'] text-xl font-bold text-orange-200 mt-4">Harpia / Besta Alada</h2>
 <p class="text-xs text-slate-400 mt-1">Fusões de Harpia/Besta Alada. Use Harpie Lady com monstros Besta Alada ou de Vento para invocar a Cyber Lady Harpia Retalhadora.</p>
 <div class="mt-4 rounded-xl bg-black/25 border border-slate-700/70 p-3">
@@ -107,7 +107,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
       const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       return '<article class="preview-card"><img data-preview-id="'+Number(id)+'" alt="'+safeName+'" loading="lazy"><p class="preview-card-name">'+safeName+'</p><p class="preview-card-meta">ID '+String(id).padStart(3,'0')+' • '+kind+'</p></article>';
     }).join('');
-    previewGrid.querySelectorAll('img[data-preview-id]').forEach(img=>window.RHCardArt?.load(img,Number(img.dataset.previewId),Number(masterCards.get(Number(img.dataset.previewId))?.CardCode||0)));
+    const starterAltArts = { guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' }, zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' }, harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' } };
+    previewGrid.querySelectorAll('img[data-preview-id]').forEach(img=>{
+      const id=Number(img.dataset.previewId);
+      const cardCode=Number(masterCards.get(id)?.CardCode||0);
+      const alternate=starterAltArts[key]?.[id];
+      if(alternate){
+        img.onerror=()=>{
+          img.onerror=null;
+          img.dataset.rhFailedSrc=img.currentSrc||img.src||alternate;
+          window.RHCardArt?.load(img,id,cardCode);
+        };
+        img.src=alternate+'?v=20261217-alt1';
+      }else{
+        window.RHCardArt?.load(img,id,cardCode);
+      }
+    });
     previewModal.classList.add('open');
   }
   document.getElementById('close-deck-preview').addEventListener('click',closePreview);
@@ -140,7 +155,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     const {data,error}=await window.RH_SUPABASE.auth.getSession();
     const user=data.session?.user;
     if(error||!user){location.replace('../index.html');return;}
-    if(user.user_metadata?.starter_deck){const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
+    if(user.user_metadata?.starter_deck){
+      const {error:claimError}=await window.RH_SUPABASE.rpc('claim_starter_alternate_art');
+      if(claimError){message('Seu deck já está salvo, mas o resgate da arte exclusiva precisa ser concluído. Clique em tentar novamente.', 'error');selected=user.user_metadata.starter_deck;confirmArea.classList.remove('hidden');confirmButton.textContent='Tentar resgate novamente';}
+      else {const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
+    }
     confirmButton.addEventListener('click',async()=>{
       if(!selected)return;
       confirmButton.disabled=true;
@@ -150,7 +169,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
         message('Não foi possível salvar sua escolha. Tente novamente.', 'error');
         confirmButton.disabled=false;confirmButton.textContent='Confirmar escolha';return;
       }
-      message('Deck '+decks[selected]+' vinculado à sua conta!', 'success');
+      const {data:claimData,error:claimError}=await window.RH_SUPABASE.rpc('claim_starter_alternate_art');
+      if(claimError||!claimData?.length){
+        message('Seu deck foi salvo, mas não foi possível concluir o resgate da arte exclusiva. Toque em tentar novamente.', 'error');
+        confirmButton.disabled=false;confirmButton.textContent='Tentar resgate novamente';return;
+      }
+      message('Deck '+decks[selected]+' vinculado! Sua arte exclusiva foi resgatada.', 'success');
       setTimeout(()=>{const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');},650);
     });
   }
