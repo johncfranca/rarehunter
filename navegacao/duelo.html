@@ -3166,7 +3166,7 @@
         return;
       }
       const orientation = terrainPortraitQuery.matches ? "vertical" : "horizontal";
-      const extension = orientation === "vertical" ? "jpg" : (terrain.folder === "forest" ? "webp" : "webp");
+      const extension = orientation === "vertical" || terrain.folder === "yami" ? "jpg" : "webp";
       const url = "../imagens/campos/" + terrain.folder + "/" + orientation + "." + extension;
       if (url === lastTerrainBackgroundUrl) return;
       lastTerrainBackgroundUrl = url;
