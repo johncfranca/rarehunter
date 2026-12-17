@@ -1421,13 +1421,18 @@
             const banner = document.getElementById('feedback-banner');
             const text = document.getElementById('feedback-text');
             const icon = document.getElementById('feedback-icon');
-            banner.className = 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[10050] w-[min(440px,calc(100vw-32px))] rounded-2xl px-5 py-4 text-sm flex items-start gap-3 border shadow-2xl animate-fade';
-            banner.style.position = 'fixed';
-            banner.style.left = '50%';
-            banner.style.top = '50%';
-            banner.style.transform = 'translate(-50%,-50%)';
-            banner.style.zIndex = '10050';
-            banner.style.boxShadow = '0 24px 80px rgba(0,0,0,.78)';
+            banner.className = 'fixed z-[10050] rounded-2xl px-4 py-4 text-sm flex items-start gap-3 border shadow-2xl animate-fade';
+            Object.assign(banner.style, {
+                position: 'fixed', left: '50%', top: '50%',
+                width: 'calc(100vw - 32px)', maxWidth: '440px',
+                minWidth: '0', boxSizing: 'border-box',
+                transform: 'translate(-50%, -50%)', zIndex: '10050',
+                boxShadow: '0 24px 80px rgba(0,0,0,.78)',
+                overflow: 'hidden'
+            });
+            const messageWrap = banner.querySelector('#feedback-text');
+            messageWrap.style.cssText = 'display:block;flex:1 1 0%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.5;';
+            banner.querySelector('div').style.cssText = 'display:flex;align-items:flex-start;gap:12px;flex:1 1 0%;min-width:0;';
             if (type === 'error') {
                 banner.classList.add('bg-red-950', 'border-red-500/60', 'text-red-100');
                 icon.className = 'fa-solid fa-circle-exclamation text-red-400 text-lg mt-0.5';
