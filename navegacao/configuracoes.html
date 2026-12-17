@@ -655,7 +655,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../basededados/supabase-client.js"></script>
+    <script src="../basededados/supabase-client.js?v=level-rewards-20261217"></script>
     <script>
         const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
         const ROUTES_CONFIG_KEY = 'ygo_rh_routes_config_v1';
@@ -1194,7 +1194,7 @@
     const cfg = routes.find(r => r.file === page);
     if (cfg && cfg.enabled === false) {
       document.documentElement.innerHTML = '<body style="background:#07090e;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h1 style="font-size:48px;margin:0;color:#475569">404</h1><p>Página não encontrada.</p></div>
-<script src="../basededados/perfil-global.js?v=20261217-playerfix"><\/script>
+<script src="../basededados/perfil-global.js?v=level-rewards-20261217"><\/script>
 </body>';
     }
   } catch (e) {}
