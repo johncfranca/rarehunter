@@ -1809,7 +1809,7 @@
       img.alt = `Carta ${id}`;
 
       const artCode=isPlayerOwned&&! [723,724,725].includes(Number(id))?unlockedDuelAlternateArts.get(Number(id)):null;
-      const exclusivePath=artCode&&/^ALT\\d+$/i.test(artCode)?`../imagens/cartas/alternativas/${id}-${artCode}.jpg`:null;
+      const exclusivePath=artCode&&/^ALT\d+$/i.test(artCode)?`../imagens/cartas/alternativas/${id}-${artCode}.jpg`:null;
       const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)));
