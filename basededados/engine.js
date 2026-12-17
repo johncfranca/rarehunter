@@ -827,10 +827,10 @@
         position: mode,
         faceDown: false,
         attackedThisTurn: false,
-        summonedTurn: state.turn
+        summonedTurn: state.turn,
+        summonMethod: "fusion"
       };
       recalculateMonsterStats(state.field[targetZone]);
-      resolveBossSummon(state.field[targetZone]);
 
       pushAnimFeedback({
         kind: fusionOutcome.matched ? "fusion-combine" : "fusion-sequence",
@@ -850,6 +850,7 @@
         fusionOutcome.matched ? "fusion-success" : "fusion-sequence",
         `Sequência: ${sequenceLabel}. ${survivorCard.Name} permaneceu no campo em ${mode}.`
       );
+      resolveBossSummon(state.field[targetZone]);
       return true;
     }
 
@@ -874,15 +875,16 @@
         sendToGraveyard("player", card);
         state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
-        resolveBossSummon(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
+        resolveBossSummon(state.field[targetZone]);
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "tribute-replace" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
+        resolveBossSummon(state.field[targetZone]);
       }
       finishFusionMode();
       state.selectedHand = null;
@@ -1036,10 +1038,10 @@
       position: mode,
       faceDown: isFaceDown,
       attackedThisTurn: false,
-      summonedTurn: state.turn
+      summonedTurn: state.turn,
+      ...(kind === "MONSTER" ? { summonMethod: isFaceDown ? "set" : "normal" } : {})
     };
     recalculateMonsterStats(state.field[targetZone]);
-    if (kind === "MONSTER") resolveBossSummon(state.field[targetZone]);
 
     // Magias de terreno permanecem ativas no campo e recalculam todos os monstros.
     if (kind === "MAGIC" && FIELD_TERRAIN_RULES[toFiniteNumber(card.Id ?? card.id)]) {
@@ -1068,6 +1070,7 @@
       `${card.Name} invocada em ${mode}.`;
 
     setEvent("summon", `${msg} Você já pode encerrar o turno.`);
+    if (kind === "MONSTER" && !isFaceDown) resolveBossSummon(state.field[targetZone]);
     return true;
   }
 
@@ -1156,18 +1159,45 @@
   }
 
   function resolveBossSummon(unit) {
-    const id = Number(unit?.card?.Id ?? unit?.card?.id);
-    if (id === 723) {
-      applyLpChange("enemy", -1000);
-      setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 de dano ao ser invocado!");
-    } else if (id === 724) {
-      state.activeTerrainId = 332;
-      setEvent("boss-effect", "Cyber Harpie Lady ativou Mountain!");
-    } else if (id === 725) {
-      state.activeTerrainId = 331;
-      setEvent("boss-effect", "Pumpking the King of Ghosts ativou Wasteland!");
+    if (!unit?.card || unit.faceDown || unit._rhSummonEffectsResolved) return false;
+    const id = Number(unit.card.Id ?? unit.card.id);
+    const entry = cardEffects[String(id)];
+    const summonEffects = Array.isArray(entry?.effects)
+      ? entry.effects.filter(effect => effect?.trigger === "on_summon")
+      : [];
+    unit._rhSummonEffectsResolved = true;
+    let activated = false;
+
+    for (const effect of summonEffects) {
+      if (effect.action === "boss_flame_blast") {
+        const damage = Math.max(0, toFiniteNumber(effect.damage) ?? 1000);
+        if (damage > 0) applyLpChange("enemy", -damage);
+        setEvent("boss-effect", `${unit.card.Name || "O monstro"} causou ${damage.toLocaleString("pt-BR")} pontos de dano ao ser invocado!`);
+        activated = true;
+      } else if (effect.action === "activate_field") {
+        const fieldId = toFiniteNumber(effect.fieldId);
+        if (fieldId !== null) {
+          state.activeTerrainId = fieldId;
+          const fieldName = fieldId === 332 ? "Mountain" : fieldId === 331 ? "Wasteland" : "Campo";
+          setEvent("boss-effect", `${unit.card.Name || "O monstro"} ativou ${fieldName} ao ser invocado!`);
+          activated = true;
+        }
+      }
     }
-    if ([723,724,725].includes(id)) recalculateAllMonsterStats();
+
+    if (!summonEffects.length) {
+      if (id === 723) {
+        applyLpChange("enemy", -1000);
+        setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 pontos de dano ao ser invocado!");
+        activated = true;
+      } else if (id === 724 || id === 725) {
+        state.activeTerrainId = id === 724 ? 332 : 331;
+        setEvent("boss-effect", id === 724 ? "Cyber Harpie Lady ativou Mountain!" : "Pumpking the King of Ghosts ativou Wasteland!");
+        activated = true;
+      }
+    }
+    if (activated || [723, 724, 725].includes(id)) recalculateAllMonsterStats();
+    return activated;
   }
 
   function applyFlameSwordsmanBurn() {
