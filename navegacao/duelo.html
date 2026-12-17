@@ -1143,6 +1143,8 @@
 
   <script src="../basededados/engine.js"></script>
   <script src="../basededados/audio.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../basededados/supabase-client.js?v=level-rewards-20261217"></script>
   <script>
     const DB_CANDIDATES = [
       "../basededados/cartamestre.json",
@@ -1229,6 +1231,7 @@
       fusionLookup: new Map(),
       turnCounter: 1,
       victoryAwarded: false,
+      duelSaveId: (window.crypto?.randomUUID ? window.crypto.randomUUID() : 'rh-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
       lastVictoryDrops: []
     };
 
@@ -1578,10 +1581,82 @@
       return Array.from(grouped.values());
     }
 
+    const PENDING_DUEL_SAVES_KEY = 'rh_pending_duel_saves_v1';
+    function showCloudSaveNotice(message, isError = false) {
+      let node = document.getElementById('rh-duel-save-notice');
+      if (!node) {
+        node = document.createElement('div');
+        node.id = 'rh-duel-save-notice';
+        node.style.cssText = 'position:fixed;z-index:10005;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:11px 15px;border-radius:12px;font:700 12px Inter,Arial,sans-serif;text-align:center;box-shadow:0 10px 28px #0009';
+        document.body.appendChild(node);
+      }
+      node.style.background = isError ? '#451a1a' : '#102b25';
+      node.style.color = isError ? '#fecaca' : '#a7f3d0';
+      node.textContent = message;
+      clearTimeout(node._rhTimer);
+      node._rhTimer = setTimeout(() => node.remove(), 5000);
+    }
+    function readPendingDuelSaves() {
+      try { return JSON.parse(localStorage.getItem(PENDING_DUEL_SAVES_KEY) || '[]'); } catch { return []; }
+    }
+    function writePendingDuelSaves(items) {
+      try { localStorage.setItem(PENDING_DUEL_SAVES_KEY, JSON.stringify(items.slice(-30))); } catch {}
+    }
+    async function syncPendingDuelSaves() {
+      const client = window.RH_SUPABASE;
+      if (!client) return;
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError || !authData?.user) return;
+      const queue = readPendingDuelSaves();
+      const remaining = [];
+      for (const item of queue) {
+        const { data, error } = await client.rpc('record_player_duel', {
+          p_duel_id: item.duel_id,
+          p_mode: item.mode,
+          p_result: item.result,
+          p_turns: item.turns,
+          p_opponent: item.opponent,
+          p_card_ids: item.card_ids || []
+        });
+        if (error || !data?.saved) remaining.push(item);
+      }
+      writePendingDuelSaves(remaining);
+      if (queue.length && !remaining.length) showCloudSaveNotice('Progresso sincronizado com sua conta.');
+    }
+    async function saveFinishedDuelToCloud(won) {
+      const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+      let localSession = {};
+      try { localSession = raw ? JSON.parse(raw) : {}; } catch {}
+      const match = readSavedMatch();
+      const item = {
+        duel_id: ui.duelSaveId,
+        mode: getMatchModeInfo().mode,
+        result: won ? 'win' : 'loss',
+        turns: Number(state.turn || ui.turnCounter || 0),
+        opponent: match?.opponent?.nome || match?.opponent?.name || engine.profiles?.opponent?.name || 'Oponente',
+        card_ids: (ui.lastVictoryDrops || []).map(entry => parseNum(getCardId(entry.card))).filter(id => id > 0),
+        queued_at: new Date().toISOString()
+      };
+      const queue = readPendingDuelSaves();
+      if (!queue.some(entry => entry.duel_id === item.duel_id)) queue.push(item);
+      writePendingDuelSaves(queue);
+      if (!window.RH_SUPABASE || !localSession.id) {
+        showCloudSaveNotice('Duelo guardado neste aparelho. Aguardando conexão para sincronizar.', true);
+        return;
+      }
+      await syncPendingDuelSaves();
+      if (readPendingDuelSaves().some(entry => entry.duel_id === item.duel_id))
+        showCloudSaveNotice('Não foi possível sincronizar agora. O resultado ficou salvo e tentaremos novamente.', true);
+    }
+
     function openResultScreen(won) {
       if (!ui.victoryAwarded) {
         ui.victoryAwarded = true;
         ui.lastVictoryDrops = awardDrops(DROP_COUNT_PER_WIN, won ? 2200 : 1200);
+        saveFinishedDuelToCloud(won).catch(error => {
+          console.error('[Rare Hunter] Falha ao salvar duelo:', error);
+          showCloudSaveNotice('Falha na sincronização. O resultado continua na fila deste aparelho.', true);
+        });
       }
       el.backToModeBtn.textContent = getMatchModeInfo().backLabel;
       el.resultHeading.textContent = won ? "VITÓRIA!" : "VOCÊ PERDEU";
@@ -3314,6 +3389,7 @@
       state.turn = 1;
       ui.endSoundPlayed = false;
       ui.victoryAwarded = false;
+      ui.duelSaveId = (window.crypto?.randomUUID ? window.crypto.randomUUID() : 'rh-' + Date.now() + '-' + Math.random().toString(36).slice(2));
       ui.lastVictoryDrops = [];
       el.victoryScreen?.classList.remove("open");
 
@@ -3440,6 +3516,7 @@
       }
     }
 
+    syncPendingDuelSaves().catch(error => console.warn('[Rare Hunter] Fila de duelos pendentes:', error));
     bootDb();
   </script>
 </body>
