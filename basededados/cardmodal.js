@@ -126,7 +126,7 @@
     effectsLoadingPromise = (async () => {
       for (const url of EFFECTS_CANDIDATES) {
         try {
-          const response = await fetch(url, { cache: "default" });
+          const response = await fetch(url + (url.includes("?") ? "&" : "?") + "v=20261217-boss-effects", { cache: "no-store" });
           if (!response.ok) continue;
           const data = await response.json();
           if (data && typeof data === "object" && !Array.isArray(data)) return (effectsCache = data);
@@ -150,6 +150,8 @@
         align-items: center;
         justify-content: center;
         padding: 16px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         background: rgba(3, 6, 12, 0.82);
         backdrop-filter: blur(6px);
         font-family: "Inter", "Segoe UI", system-ui, sans-serif;
@@ -160,6 +162,9 @@
       .ygo-cim-dialog {
         width: 100%;
         max-width: 780px;
+        max-height: calc(100dvh - 32px);
+        display: flex;
+        flex-direction: column;
         background: linear-gradient(180deg, rgba(16, 23, 35, 0.98) 0%, rgba(9, 13, 21, 0.99) 100%);
         border: 1px solid rgba(148, 163, 184, 0.24);
         border-radius: 10px;
@@ -173,6 +178,7 @@
         to { opacity: 1; transform: scale(1) translateY(0); }
       }
       .ygo-cim-header {
+        flex: 0 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -208,6 +214,10 @@
         color: #fff;
       }
       .ygo-cim-body {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         display: grid;
         grid-template-columns: 235px minmax(0, 1fr);
         gap: 22px;
@@ -478,9 +488,38 @@
     });
   }
 
+  let ygoCimSavedScrollY = 0;
+  let ygoCimBodyLockActive = false;
+
+  function lockBackgroundScroll() {
+    if (ygoCimBodyLockActive) return;
+    ygoCimSavedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.dataset.ygoCimScrollY = String(ygoCimSavedScrollY);
+    document.body.style.position = "fixed";
+    document.body.style.top = "-" + ygoCimSavedScrollY + "px";
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+    document.body.style.overflow = "hidden";
+    ygoCimBodyLockActive = true;
+  }
+
+  function unlockBackgroundScroll() {
+    if (!ygoCimBodyLockActive) return;
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    document.body.style.overflow = "";
+    ygoCimBodyLockActive = false;
+    window.scrollTo(0, ygoCimSavedScrollY);
+  }
+
   function closeModal() {
     const backdrop = document.getElementById("ygoCardInfoModal");
     if (backdrop) backdrop.classList.remove("open");
+    unlockBackgroundScroll();
   }
 
   function setArtImage(card, fallbackTitle) {
@@ -617,7 +656,13 @@
       gsRow.style.display = "none";
     }
 
+    const effectFallbacks = {
+      "723": "Ao ser invocado, causa 1.000 pontos de dano ao oponente. No início de cada turno do oponente, enquanto permanecer em campo, causa 100 pontos de dano por cada monstro Guerreiro de Fogo nos cemitérios de ambos os duelistas.",
+      "724": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+      "725": "Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta."
+    };
     const effectEntry = effectsCache?.[String(id)] || {};
+    const effectText = effectEntry.displayEffect || effectFallbacks[String(id)] || "";
     const descText = String(card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível.").replace(/\r\n/g, "\n").trim();
     const descEl = document.getElementById("ygoCimDesc");
     descEl.replaceChildren();
@@ -626,13 +671,13 @@
     const descBody = document.createElement("div");
     descBody.textContent = descText;
     descEl.append(descLabel, descBody);
-    if (effectEntry.displayEffect) {
+    if (effectText) {
       const effectLabel = document.createElement("strong");
       effectLabel.textContent = "EFEITO:";
       effectLabel.style.display = "block";
       effectLabel.style.marginTop = "10px";
       const effectBody = document.createElement("div");
-      effectBody.textContent = effectEntry.displayEffect;
+      effectBody.textContent = effectText;
       descEl.append(effectLabel, effectBody);
     }
 
@@ -678,6 +723,7 @@
     }
 
     renderCardDetails(cardObj, opts);
+    lockBackgroundScroll();
     document.getElementById("ygoCardInfoModal").classList.add("open");
   }
 
