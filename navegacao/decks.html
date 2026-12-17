@@ -697,6 +697,18 @@
             selectedDeckId: null
         };
 
+        function getStarterAlternateArt(card) {
+            const id = Number(card && card.Id);
+            const key = activeStarterDeckKey || accountData?.starterDeckKey || '';
+            const paths = {
+                guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' },
+                zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
+                harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
+            };
+            const path = paths[key]?.[id];
+            return path ? path + '?v=20261217-starter-alt3' : '';
+        }
+
         function getPrimaryCardImage(card) {
             const id = Number(card && card.Id);
             const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
@@ -1525,7 +1537,7 @@
                 deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
                     const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta ${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const imgSrc = getPrimaryCardImage(card);
+                    const imgSrc = getStarterAlternateArt(card) || getPrimaryCardImage(card);
                     return `
                         <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
                             title="${card.Name} — Clique no botão vermelho para remover esta cópia"
