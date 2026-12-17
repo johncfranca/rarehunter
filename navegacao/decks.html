@@ -1038,7 +1038,8 @@
                 return [...monsterIds, pick(equipIds), pick(fieldIds), ...fixedIds];
             } catch (error) {
                 console.error('[Rare Hunter] Falha ao montar deck inicial:', error);
-                return [...FALLBACK_STARTER_IDS];
+                showFeedback('error', 'Não foi possível carregar o deck escolhido. Atualize a página e tente novamente.');
+                throw error;
             }
         }
 
@@ -1081,6 +1082,30 @@
                             : []
                     }));
                     if (accountData.decks.length > 0) {
+                        // Vincula o inventário local ao deck temático escolhido na criação da conta.
+                        // Corrige dados locais antigos (ex.: Deck Inicial Padrão) uma única vez.
+                        const authState = await window.RH_SUPABASE.auth.getUser();
+                        const selectedStarterKey = authState?.data?.user?.user_metadata?.starter_deck || '';
+                        if (selectedStarterKey && accountData.starterDeckKey !== selectedStarterKey) {
+                            const starterIds = await fetchStarterIds();
+                            const starterChest = {};
+                            starterIds.forEach(id => { starterChest[id] = (starterChest[id] || 0) + 1; });
+                            const starterDeckId = 'deck_starter_' + selectedStarterKey;
+                            accountData.chest = starterChest;
+                            accountData.decks = [{
+                                id: starterDeckId,
+                                name: 'Deck Inicial - ' + (window.RH_STARTER_DECK_NAME || selectedStarterKey),
+                                cards: [...starterIds],
+                                signatureCardId: starterIds[0] || null
+                            }];
+                            accountData.activeDeckId = starterDeckId;
+                            accountData.selectedDeckId = starterDeckId;
+                            accountData.starterDeckKey = selectedStarterKey;
+                            accountData.testingChestVersion = TESTING_CHEST_VERSION;
+                            persistAccountData();
+                            showFeedback('success', 'Seu deck escolhido foi aplicado corretamente ao inventário!');
+                            return;
+                        }
                         if (!accountData.decks.some(deck => deck.id === accountData.selectedDeckId)) {
                             accountData.selectedDeckId = accountData.decks[0].id;
                         }
