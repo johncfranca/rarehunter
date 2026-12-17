@@ -1625,7 +1625,8 @@
             p_result: item.result,
             p_turns: item.turns,
             p_opponent: item.opponent,
-            p_card_ids: item.card_ids || []
+            p_card_ids: item.card_ids || [],
+            p_stars: item.stars || 0
           });
           if (error || !data?.saved) {
             console.warn('[Rare Hunter] Duelo ainda pendente:', error || data);
@@ -1650,6 +1651,7 @@
         result: won ? 'win' : 'loss',
         turns: Number(state.turn || ui.turnCounter || 0),
         opponent: match?.opponent?.nome || match?.opponent?.name || engine.profiles?.opponent?.name || 'Oponente',
+        stars: won ? Math.max(0, Number(match?.opponent?.star_chips_recompensa || 0)) : 0,
         card_ids: (ui.lastVictoryDrops || []).map(entry => parseNum(getCardId(entry.card))).filter(id => id > 0),
         queued_at: new Date().toISOString()
       };
