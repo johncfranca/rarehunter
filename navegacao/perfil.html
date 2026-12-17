@@ -129,6 +129,38 @@
 
         }
 
+
+        /* Perfil clean inspirado no painel de duelista enviado como referência */
+        .profile-metric {
+            min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:.28rem; padding:.72rem .2rem; border-radius:13px;
+            background:rgba(3,7,18,.34); border:1px solid rgba(148,163,184,.11);
+        }
+        .profile-metric i { color:#d6b34a; font-size:13px; }
+        .profile-metric span { color:#8491a5; font-size:9px; text-transform:uppercase; letter-spacing:.045em; text-align:center; }
+        .profile-metric strong { color:#f1f5f9; font-size:clamp(11px,2.7vw,15px); line-height:1.2; font-weight:750; text-align:center; overflow-wrap:anywhere; }
+        #profile-bio-details { order:1; }
+        #profile-achievements-details { order:2; }
+        #profile-extra-details { order:3; }
+        #profile-history-details { order:4; }
+        main > .space-y-2 { display:flex; flex-direction:column; gap:.8rem; }
+        #profile-bio-details > summary, #profile-achievements-details > summary { display:none; }
+        #profile-bio-details > div, #profile-achievements-details > div { border-top:0; padding-top:.2rem; }
+        #profile-bio-details > div:before, #profile-achievements-details > div:before {
+            display:block; color:#f1f5f9; font-size:14px; font-weight:700; margin:0 0 .65rem .15rem;
+        }
+        #profile-bio-details > div:before { content:"Biografia"; }
+        #profile-achievements-details > div:before { content:"Conquistas"; }
+        #featured-achievements-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+        #featured-achievements-grid > * { min-width:0; }
+        @media (min-width:640px) {
+            #featured-achievements-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+        }
+        @media (max-width:420px) {
+            .profile-metric { padding:.62rem .1rem; }
+            .profile-metric span { font-size:8px; }
+        }
+
         /* Redesign clean do perfil — identidade Rare Hunter preservada */
         body {
             background-color: #090d15;
@@ -425,24 +457,26 @@
                         <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500"><span>Patente: <strong id="profile-tier-name" class="text-amber-300">Não classificado</strong></span><span>Desde <strong id="profile-joined-date" class="text-slate-300">—</strong></span></div>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-800/90">
-                    <div class="flex items-center justify-center gap-2 min-w-0"><i class="fa-solid fa-shield-halved text-amber-300 text-lg"></i><div class="min-w-0"><span class="block text-[9px] uppercase tracking-wide text-slate-500">Nível</span><strong id="card-stat-level" class="block text-base leading-tight text-slate-100">1</strong></div></div>
-                    <div class="flex items-center justify-center gap-2 min-w-0 border-x border-slate-800"><i class="fa-solid fa-trophy text-amber-300 text-lg"></i><div class="min-w-0"><span class="block text-[9px] uppercase tracking-wide text-slate-500">Score</span><strong id="card-stat-total-score" class="block text-base leading-tight text-slate-100">0</strong></div></div>
-                    <div class="flex items-center justify-center gap-2 min-w-0"><i class="fa-solid fa-ranking-star text-amber-300 text-lg"></i><div class="min-w-0"><span class="block text-[9px] uppercase tracking-wide text-slate-500">Ranking</span><strong id="stat-global-rank" class="block text-base leading-tight text-slate-100">—</strong></div></div>
+                <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-800/70">
+                    <div class="profile-metric"><i class="fa-solid fa-shield-halved"></i><span>Nível</span><strong id="card-stat-level">1</strong></div>
+                    <div class="profile-metric"><i class="fa-solid fa-trophy"></i><span>Score total</span><strong id="card-stat-total-score">0</strong></div>
+                    <div class="profile-metric"><i class="fa-solid fa-ranking-star"></i><span>Season score</span><strong id="profile-season-score-summary">0</strong></div>
+                    <div class="profile-metric"><i class="fa-solid fa-star"></i><span>Estrelas</span><strong id="card-stat-stars">0</strong></div>
                 </div>
+                <div class="mt-2 flex items-center justify-between text-[10px] text-slate-500"><span>Ranking global</span><strong id="stat-global-rank" class="text-slate-300">—</strong></div>
                 <div class="mt-3">
                     <div class="flex items-center justify-between gap-2 text-[11px]"><strong id="xp-level-label" class="text-amber-300">Nível 1</strong><span id="xp-progress-text" class="text-slate-400 truncate">0 vitórias para o próximo nível</span><strong id="xp-percent-label" class="text-slate-300 shrink-0">0%</strong></div>
                     <div class="mt-1.5 h-2 rounded-full bg-slate-800 overflow-hidden"><div id="xp-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-amber-400 transition-all duration-500" style="width:0%"></div></div>
                 </div>
             </section>
 
-            <section class="relic-card rounded-xl px-3 py-2.5 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-book-open text-blue-300"></i><span class="text-[11px] text-slate-400">Coleção</span><strong id="stat-collection-pct" class="text-xs text-slate-100">0% (0/722)</strong></div>
-                <div class="flex items-center gap-2 shrink-0"><i class="fa-solid fa-star text-amber-300"></i><span class="text-[11px] text-slate-400">Estrelas</span><strong id="card-stat-stars" class="text-xs text-slate-100">0</strong></div>
+            <section class="relic-card rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-book-open text-sky-300"></i><span class="text-xs text-slate-400">Coleção de cartas</span></div>
+                <strong id="stat-collection-pct" class="text-xs text-slate-100">0% (0/722)</strong>
             </section>
 
             <div class="space-y-2">
-                <details id="profile-achievements-details" class="relic-card rounded-xl overflow-hidden">
+                <details id="profile-achievements-details" open class="relic-card rounded-xl overflow-hidden">
                     <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-4 py-3"><span class="flex items-center gap-3 min-w-0"><i class="fa-solid fa-medal text-amber-300 text-lg"></i><span class="font-semibold text-sm text-slate-100">Conquistas</span></span><span class="flex items-center gap-2 text-[10px] text-slate-400"><span id="medals-unlocked-count">0 / 0</span><i class="fa-solid fa-chevron-down"></i></span></summary>
                     <div class="px-3 pb-4 pt-1 border-t border-slate-800"><div id="featured-achievements-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3"></div><div class="mt-4 pt-3 border-t border-slate-800"><h4 class="text-xs font-semibold text-amber-300 mb-3">Medalhas</h4><div id="medals-coins-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5"></div><div id="medal-selected-info" class="mt-3 bg-obsidian-950/90 border border-slate-800 rounded-xl p-3 text-xs"></div></div></div>
                 </details>
@@ -456,7 +490,7 @@
                     </div><div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-800 text-xs"><div><span class="block text-slate-500">Sequência Arena</span><strong id="stat-arena-streak" class="text-amber-300">0 vitórias</strong></div><div><span class="block text-slate-500">Season Score</span><strong id="card-stat-season-score" class="text-slate-200">0</strong></div></div></div>
                 </details>
 
-                <details id="profile-bio-details" class="relic-card rounded-xl overflow-hidden">
+                <details id="profile-bio-details" open class="relic-card rounded-xl overflow-hidden">
                     <summary class="cursor-pointer list-none flex items-center justify-between gap-3 px-4 py-3"><span class="flex items-center gap-3"><i class="fa-solid fa-scroll text-amber-300 text-lg"></i><span class="font-semibold text-sm text-slate-100">Biografia</span></span><span class="flex items-center gap-2"><button type="button" onclick="event.preventDefault(); event.stopPropagation(); openEditProfileModal();" class="text-[10px] px-2 py-1 rounded-lg border border-slate-700 text-slate-300">Editar</button><i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i></span></summary>
                     <div class="px-4 pb-4 pt-1 border-t border-slate-800"><p id="profile-bio-text" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line mt-3"></p><p class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-400">Modo favorito: <strong id="profile-fav-mode" class="text-slate-200">—</strong></p></div>
                 </details>
@@ -780,6 +814,8 @@
             document.getElementById('card-stat-level').textContent = profileState.level;
             document.getElementById('card-stat-total-score').textContent = profileState.totalScore;
             document.getElementById('card-stat-season-score').textContent = profileState.seasonScore;
+            const seasonSummary = document.getElementById('profile-season-score-summary');
+            if (seasonSummary) seasonSummary.textContent = Number(profileState.seasonScore || 0).toLocaleString('pt-BR');
             document.getElementById('card-stat-stars').textContent = Number(profileState.stars).toLocaleString('pt-BR');
 
             document.getElementById('profile-bio-text').textContent = profileState.bio;
