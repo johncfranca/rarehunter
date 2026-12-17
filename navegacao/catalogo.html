@@ -235,7 +235,34 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 document.getElementById('detail-prev').addEventListener('click',()=>{if(selectedIndex>0)openDetails(selectedIndex-1);});
 document.getElementById('detail-next').addEventListener('click',()=>{if(selectedIndex<visibleCards.length-1)openDetails(selectedIndex+1);});
 document.addEventListener('keydown',e=>{if(!document.getElementById('modal').classList.contains('open'))return;if(e.key==='Escape')closeDetails();if(e.key==='ArrowLeft'&&selectedIndex>0)openDetails(selectedIndex-1);if(e.key==='ArrowRight'&&selectedIndex<visibleCards.length-1)openDetails(selectedIndex+1);});
-async function init(){await loadAlternativeArts();let lastError=null;for(let attempt=1;attempt<=3;attempt++){try{const r=await fetch('../basededados/cartamestre.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');allCards=data.filter(c=>Number(c.Id)>=1);render();return;}catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}}document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';console.error('[Catálogo] Falha após 3 tentativas:',lastError);}
+async function init(){
+ let lastError=null;
+ // Carrega a base principal primeiro; artes alternativas nunca podem bloquear o catálogo.
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),15000);
+   let r;
+   try{r=await fetch('/basededados/cartamestre.json?v=20261217',{cache:'no-store',signal:controller.signal});}
+   finally{clearTimeout(timeout);}
+   if(!r.ok)throw Error('Base de cartas: HTTP '+r.status);
+   const data=await r.json();
+   if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');
+   allCards=data.filter(card=>Number(card.Id)>=1);
+   render();
+   // Complementos são carregados em segundo plano, sem atrasar a exibição das cartas.
+   loadAlternativeArts().then(()=>console.info('[Catálogo] Artes alternativas carregadas')).catch(error=>console.warn('[Catálogo] Artes alternativas indisponíveis:',error));
+   return;
+  }catch(e){
+   lastError=e;
+   console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);
+   if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));
+  }
+ }
+ document.getElementById('count').textContent='Falha ao carregar as cartas. Toque em atualizar e tente novamente.';
+ document.getElementById('empty').classList.remove('hidden');
+ console.error('[Catálogo] Falha após 3 tentativas:',lastError);
+}
 init();
 </script>
 <script src="../basededados/perfil-global.js?v=nav-neutral-20261217"></script>
