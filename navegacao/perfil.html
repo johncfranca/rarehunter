@@ -128,6 +128,79 @@
         @media (max-width: 639px) {
 
         }
+
+        /* Redesign clean do perfil — identidade Rare Hunter preservada */
+        body {
+            background-color: #090d15;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.075), transparent 48%),
+                radial-gradient(ellipse at 100% 40%, rgba(59,130,246,.045), transparent 42%);
+        }
+        .relic-card {
+            background: linear-gradient(145deg, rgba(17,25,39,.96), rgba(12,18,30,.96));
+            border: 1px solid rgba(148,163,184,.13);
+            box-shadow: 0 12px 32px rgba(0,0,0,.22);
+            backdrop-filter: blur(14px);
+        }
+        main { max-width: 1080px !important; }
+        main > section:first-of-type {
+            position: relative;
+            border-color: rgba(212,175,55,.22);
+            background:
+                radial-gradient(ellipse at 92% 0%, rgba(212,175,55,.11), transparent 38%),
+                linear-gradient(135deg, rgba(20,29,44,.98), rgba(12,18,30,.98));
+            padding: 1.15rem;
+        }
+        #profile-display-name { letter-spacing: -.035em; }
+        #profile-avatar-img { background: #111827; }
+        #card-stat-level, #card-stat-total-score, #stat-global-rank {
+            font-size: 1.1rem;
+            font-weight: 750;
+            letter-spacing: -.03em;
+        }
+        main > section:first-of-type .grid.grid-cols-3 {
+            background: rgba(3,7,18,.24);
+            border: 1px solid rgba(148,163,184,.10);
+            border-radius: 14px;
+            padding: .7rem .25rem;
+        }
+        main > section:nth-of-type(2) {
+            background: rgba(15,23,42,.78);
+            border-color: rgba(148,163,184,.12);
+            padding: .85rem 1rem;
+        }
+        main details.relic-card {
+            transition: border-color .18s ease, transform .18s ease;
+        }
+        main details.relic-card[open] {
+            border-color: rgba(212,175,55,.24);
+        }
+        main details > summary {
+            min-height: 54px;
+            transition: background .18s ease;
+        }
+        main details > summary:hover { background: rgba(148,163,184,.045); }
+        main details > summary > span:first-child { gap: .8rem; }
+        main details > summary > span:first-child > i {
+            width: 34px; height: 34px; display: inline-flex;
+            align-items: center; justify-content: center;
+            border-radius: 11px; background: rgba(148,163,184,.08);
+            font-size: 14px;
+        }
+        #xp-progress-bar {
+            background: linear-gradient(90deg, #38bdf8, #d6b34a);
+            box-shadow: 0 0 12px rgba(56,189,248,.18);
+        }
+        .btn-gold { box-shadow: 0 5px 16px rgba(212,175,55,.12); }
+        @media (max-width: 639px) {
+            main { padding-left: .8rem !important; padding-right: .8rem !important; }
+            main > section:first-of-type { padding: .95rem; }
+            #profile-display-name { font-size: 1.2rem; }
+            main > section:first-of-type .grid.grid-cols-3 { gap: .15rem; }
+            main > section:first-of-type .grid.grid-cols-3 > div { gap: .35rem; }
+            main > section:first-of-type .grid.grid-cols-3 i { font-size: 1rem; }
+        }
+
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
