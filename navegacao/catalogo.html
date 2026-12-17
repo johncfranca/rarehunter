@@ -37,6 +37,8 @@
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../basededados/supabase-client.js?v=alternate-art-inventory"></script>
 </head>
 <body>
 <header class="max-w-6xl mx-auto px-4 pt-4">
@@ -94,7 +96,18 @@
 </div></div></div>
 <script>
 let allCards=[],visibleCards=[],page=1,selectedIndex=-1;
-let activeArtList=[],activeArtIndex=0,artScanToken=0,legacyAltManifestPromise=null;
+let activeArtList=[],activeArtIndex=0,artScanToken=0;
+let unlockedAlternateArts=new Map();
+const EXCLUSIVE_STARTER_CARDS=new Set([15,99,62,723,724,725]);
+async function loadUnlockedAlternateArts(){
+ try{
+  const client=window.RH_SUPABASE;if(!client)return;
+  const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)return;
+  const {data,error}=await client.from('player_card_alternate_arts').select('card_id,art_code').eq('user_id',user.id);
+  if(error)throw error;
+  unlockedAlternateArts=new Map((data||[]).map(row=>[Number(row.card_id),String(row.art_code||'')]));
+ }catch(error){console.warn('[Catálogo] Não foi possível carregar artes exclusivas:',error);unlockedAlternateArts=new Map();}
+}
 const PAGE_SIZE=20;
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',20:'Magia',21:'Armadilha',22:'Ritual',23:'Equipamento',24:'Besta Divina'};
 const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'MAGIA / EQUIPAMENTO / RITUAL',7:'ARMADILHA',8:'DIVINO'};
@@ -105,15 +118,11 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function imageCandidates(id){return window.RHCardArt?window.RHCardArt.candidates(id,0):(()=>{const n=Number(id);const paths=DIRS.flatMap(d=>EXTS.map(e=>d+'/'+n+'.'+e));if(n>=1&&n<=722)paths.push('https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/'+String(n).padStart(3,'0')+'.webp');return paths;})();}
 function setImage(img,id,fallback){const paths=imageCandidates(id);let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.onerror=null;img.style.display='none';if(fallback)fallback.classList.remove('hidden');}};img.style.display='block';if(fallback)fallback.classList.add('hidden');img.src=paths[0];}
 
-function loadLegacyAltManifest(){
- if(!legacyAltManifestPromise)legacyAltManifestPromise=fetch('../basededados/alternativamestre.json?v=alt-legacy',{cache:'no-store'}).then(r=>r.ok?r.json():{alternativas:[]}).then(data=>data.alternativas||[]).catch(()=>[]);
- return legacyAltManifestPromise;
-}
 function showDetailArt(){
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback'),item=activeArtList[activeArtIndex];
  if(item){
   let fallbackIndex=0;
-  img.onerror=()=>{if(item.fallbacks&&fallbackIndex<item.fallbacks.length){img.src=item.fallbacks[fallbackIndex++];return;}img.onerror=null;img.style.display='none';fallback.classList.remove('hidden');};
+  img.onerror=()=>{if(!item.exclusive&&item.fallbacks&&fallbackIndex<item.fallbacks.length){img.src=item.fallbacks[fallbackIndex++];return;}img.onerror=null;img.style.display='none';fallback.classList.remove('hidden');};
   img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};
   img.style.display='block';img.src=item.src;
  }
@@ -127,29 +136,15 @@ async function setDetailArt(card){
  const id=Number(card.Id),token=++artScanToken,originals=imageCandidates(id);
  activeArtList=originals.length?[{src:originals[0],fallbacks:originals.slice(1)}]:[];
  activeArtIndex=0;showDetailArt();
- let foundStandard=0;
- for(let variant=1;variant<=30;variant++){
-  if(token!==artScanToken)return;
-  const url='/imagens/cartas/alternativas/'+id+'-ALT'+variant+'.jpg';
-  const exists=await new Promise(resolve=>{const probe=new Image();probe.onload=()=>resolve(true);probe.onerror=()=>resolve(false);probe.src=url+'?alt-probe=1';});
-  if(token!==artScanToken)return;
-  if(!exists)break;
-  foundStandard++;
-  activeArtList.push({src:url+'?alt-art=1'});
-  showDetailArt();
- }
- // Compatibilidade temporária com artes antigas ainda cadastradas com nomes descritivos.
- if(!foundStandard){
-  const legacy=await loadLegacyAltManifest();
-  if(token!==artScanToken)return;
-  const entries=legacy.filter(x=>Number(x.cardId)===id&&x.imagem);
-  for(const entry of entries){
-   const url='/'+String(entry.imagem).replace(/^\/+/, '');
-   const exists=await new Promise(resolve=>{const probe=new Image();probe.onload=()=>resolve(true);probe.onerror=()=>resolve(false);probe.src=url+'?alt-legacy-probe=1';});
-   if(token!==artScanToken)return;
-   if(exists){activeArtList.push({src:url+'?alt-legacy=1'});showDetailArt();}
-  }
- }
+ // Bosses e artes alternativas sem resgate individual nunca entram no carrossel.
+ if([723,724,725].includes(id))return;
+ const artCode=unlockedAlternateArts.get(id);
+ if(!artCode)return;
+ const match=String(artCode).match(/^ALT(\d+)$/i);
+ if(!match)return;
+ const url='/imagens/cartas/alternativas/'+id+'-'+artCode+'.jpg';
+ activeArtList.push({src:url+'?exclusive-art=1',exclusive:true});
+ showDetailArt();
 }
 
 function fitCardNames(){document.querySelectorAll('#cards .card-name').forEach(el=>{el.style.fontSize='';let size=window.innerWidth>=700?11:9;const min=window.innerWidth>=700?8:5;while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){size-=.5;el.style.fontSize=size+'px';}el.title=el.textContent;});}
@@ -277,7 +272,7 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 document.getElementById('detail-prev').addEventListener('click',()=>{if(selectedIndex>0)openDetails(selectedIndex-1);});
 document.getElementById('detail-next').addEventListener('click',()=>{if(selectedIndex<visibleCards.length-1)openDetails(selectedIndex+1);});
 document.addEventListener('keydown',e=>{if(!document.getElementById('modal').classList.contains('open'))return;if(e.key==='Escape')closeDetails();if(e.key==='ArrowLeft'&&selectedIndex>0)openDetails(selectedIndex-1);if(e.key==='ArrowRight'&&selectedIndex<visibleCards.length-1)openDetails(selectedIndex+1);});
-async function init(){let lastError=null;for(let attempt=1;attempt<=3;attempt++){try{const r=await fetch('../basededados/cartamestre.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');allCards=data.filter(c=>Number(c.Id)>=1);render();return;}catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}}document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';console.error('[Catálogo] Falha após 3 tentativas:',lastError);}
+async function init(){await loadUnlockedAlternateArts();let lastError=null;for(let attempt=1;attempt<=3;attempt++){try{const r=await fetch('../basededados/cartamestre.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');allCards=data.filter(c=>Number(c.Id)>=1);render();return;}catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}}document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';console.error('[Catálogo] Falha após 3 tentativas:',lastError);}
 init();
 </script>
 <script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
