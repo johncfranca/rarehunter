@@ -91,7 +91,7 @@
     document.body.classList.add('rh-has-bottom-nav');
   }
   // Aceita tanto o arquivo .html quanto a rota limpa usada pelo Cloudflare Pages.
-  const PLAYER_ALLOWED_FILES = new Set(['ranqueada.html','ranqueada','freeduel.html','freeduel','duelo.html','duelo','decks.html','decks','catalogo.html','catalogo','banlist.html','banlist','perfil.html','perfil']);
+  const PLAYER_ALLOWED_FILES = new Set(['ranqueada.html','ranqueada','freeduel.html','freeduel','duelo.html','duelo','decks.html','decks','jogar.html','jogar','catalogo.html','catalogo','banlist.html','banlist','perfil.html','perfil']);
   function showComingSoonNotice() {
     let notice = document.getElementById('rh-coming-soon-toast');
     if (!notice) {
