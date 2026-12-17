@@ -688,6 +688,7 @@
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let authenticatedUserId = null;
         let activeStarterDeckKey = '';
+        let unlockedAlternateArts = new Map();
         let masterCardsMap = new Map();
         let isDeckEditing = false;
         let accountData = {
@@ -697,28 +698,22 @@
             selectedDeckId: null
         };
 
-        function getStarterAlternateArt(card) {
+        function getUnlockedAlternateArt(card) {
             const id = Number(card && card.Id);
-            const key = activeStarterDeckKey || accountData?.starterDeckKey || '';
-            const paths = {
-                guerreiro: { 15: '/imagens/cartas/alternativas/15-ALT1.jpg' },
-                zumbi: { 99: '/imagens/cartas/alternativas/99-ALT1.jpg' },
-                harpia: { 62: '/imagens/cartas/alternativas/62-ALT1.jpg' }
-            };
-            const path = paths[key]?.[id];
-            return path ? path + '?v=20261217-starter-alt4' : '';
+            const artCode = unlockedAlternateArts.get(id);
+            if (!artCode) return '';
+            return '/imagens/cartas/alternativas/' + artCode + '.jpg?v=20261217-claim1';
+        }
+
+        function getStarterAlternateArt(card) {
+            return getUnlockedAlternateArt(card);
         }
 
         function getPrimaryCardImage(card) {
             const id = Number(card && card.Id);
             const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
-            const starterAltArts = {
-                guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' },
-                zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
-                harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
-            };
-            const alternate = starterAltArts[activeStarterDeckKey || accountData?.starterDeckKey]?.[id];
-            if (alternate) return alternate + '?v=20261217-alt2';
+            const alternate = getUnlockedAlternateArt(card);
+            if (alternate) return alternate;
             return imageId > 0 ? (window.RHCardArt?.candidates(imageId, card?.CardCode)[0] || `../imagens/cartas/${imageId}.png`) : '';
         }
 
@@ -754,16 +749,11 @@
             const cardCode = Number(card?.CardCode);
             if (!id && !cardCode) return;
 
-            const starterAltArts = {
-                guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' },
-                zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
-                harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
-            };
-            const alternate = starterAltArts[accountData?.starterDeckKey]?.[id];
+            const alternate = getUnlockedAlternateArt(card);
             const basePaths = window.RHCardArt
                 ? window.RHCardArt.candidates(id, cardCode)
                 : (id ? [`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`] : []);
-            const paths = [...(alternate ? [alternate + '?v=20261217-alt2'] : []), ...basePaths];
+            const paths = [...(alternate ? [alternate] : []), ...basePaths];
 
             const img = document.createElement('img');
             img.alt = fallbackTitle || 'Carta';
@@ -1715,7 +1705,23 @@
 
         (async function bootstrap() {
             loadSession();
-            try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; activeStarterDeckKey = auth?.data?.user?.user_metadata?.starter_deck || ''; if (activeStarterDeckKey) { accountData.starterDeckKey = activeStarterDeckKey; } } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
+            try {
+                const auth = await window.RH_SUPABASE.auth.getUser();
+                authenticatedUserId = auth?.data?.user?.id || null;
+                activeStarterDeckKey = auth?.data?.user?.user_metadata?.starter_deck || '';
+                if (activeStarterDeckKey) accountData.starterDeckKey = activeStarterDeckKey;
+                if (authenticatedUserId) {
+                    const { data: arts, error: artsError } = await window.RH_SUPABASE
+                        .from('player_card_alternate_arts')
+                        .select('card_id, art_code')
+                        .eq('user_id', authenticatedUserId);
+                    if (artsError) throw artsError;
+                    unlockedAlternateArts = new Map((arts || []).map(art => [Number(art.card_id), String(art.art_code)]));
+                }
+            } catch (e) {
+                console.warn('Não foi possível carregar as artes alternativas resgatadas:', e);
+                unlockedAlternateArts = new Map();
+            }
             populateTypeSelect();
             await loadMasterCards();
             await initAccountDecksAndChest();
