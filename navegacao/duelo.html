@@ -3147,8 +3147,39 @@
     let lastRenderedTerrainId = null;
     let terrainTransitionTimer = null;
 
+    const TERRAIN_CONFIG = {
+      330: { name: "Forest", folder: "forest" },
+      331: { name: "Wasteland", folder: "wasteland" },
+      332: { name: "Mountain", folder: "mountain" },
+      333: { name: "Sogen", folder: "sogen" },
+      334: { name: "Umi", folder: "umi" },
+      335: { name: "Yami", folder: "yami" }
+    };
+    const terrainPortraitQuery = window.matchMedia("(orientation: portrait)");
+    let lastTerrainBackgroundUrl = "";
+
+    function applyTerrainBackground(terrainId) {
+      const terrain = TERRAIN_CONFIG[terrainId];
+      if (!terrain) {
+        document.body.style.removeProperty("background-image");
+        lastTerrainBackgroundUrl = "";
+        return;
+      }
+      const orientation = terrainPortraitQuery.matches ? "vertical" : "horizontal";
+      const extension = orientation === "vertical" ? "jpg" : (terrain.folder === "forest" ? "webp" : "webp");
+      const url = "../imagens/campos/" + terrain.folder + "/" + orientation + "." + extension;
+      if (url === lastTerrainBackgroundUrl) return;
+      lastTerrainBackgroundUrl = url;
+      document.body.style.backgroundImage =
+        "linear-gradient(rgba(4, 8, 16, .30), rgba(4, 8, 16, .46)), url('" + url + "')";
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+      document.body.style.backgroundRepeat = "no-repeat";
+      document.body.style.backgroundAttachment = "fixed";
+    }
+
     function showTerrainChangeEffect(terrainId) {
-      const names = { 330: "Forest", 331: "Wasteland", 332: "Mountain", 334: "Meadow" };
+      const names = { 330: "Forest", 331: "Wasteland", 332: "Mountain", 333: "Sogen", 334: "Umi", 335: "Yami" };
       document.body.classList.remove("terrain-changing");
       void document.body.offsetWidth;
       document.body.classList.add("terrain-changing");
@@ -3173,18 +3204,7 @@
         showTerrainChangeEffect(activeTerrainId);
       }
       lastRenderedTerrainId = activeTerrainId;
-      const terrainArtAvailable = [330, 331, 332, 334].includes(activeTerrainId);
-      const terrainBackgroundProps = ["background-image", "background-size", "background-position", "background-repeat", "background-attachment"];
-      if (terrainArtAvailable) {
-        document.body.style.backgroundImage =
-          "linear-gradient(rgba(4, 8, 16, .34), rgba(4, 8, 16, .48)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
-        document.body.style.backgroundSize = "cover";
-        document.body.style.backgroundPosition = "center";
-        document.body.style.backgroundRepeat = "no-repeat";
-        document.body.style.backgroundAttachment = "fixed";
-      } else {
-        terrainBackgroundProps.forEach((prop) => document.body.style.removeProperty(prop));
-      }
+      applyTerrainBackground(activeTerrainId);
       const fusionList = getFusionIndices();
       const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
@@ -3360,6 +3380,11 @@
         slot.appendChild(pc);
       });
     }
+
+    terrainPortraitQuery.addEventListener?.("change", () => {
+      lastTerrainBackgroundUrl = "";
+      applyTerrainBackground(Number(state.activeTerrainId) || 0);
+    });
 
     function renderAll() {
       renderHud();
