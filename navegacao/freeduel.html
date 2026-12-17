@@ -408,16 +408,27 @@
             } catch (e) {}
         }
 
-        function checkPlayerActiveDeck() {
-            const key = STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+        async function checkPlayerActiveDeck() {
+            // A página Decks salva pelo UUID do Supabase; usar username aqui lia outra chave
+            // e fazia o Free Duel recuperar um deck antigo/fallback.
+            let accountId = '';
             try {
-                const raw = localStorage.getItem(key);
-                if (raw) {
-                    const data = JSON.parse(raw);
-                    const found = (data.decks || []).find(d => d.id === data.activeDeckId) || (data.decks || [])[0];
-                    if (found) {
-                        playerActiveDeck = found;
-                    }
+                const auth = await window.RH_SUPABASE?.auth?.getUser?.();
+                accountId = auth?.data?.user?.id || '';
+            } catch (e) {}
+            const keys = [
+                accountId ? STORAGE_ACCOUNT_DATA_PREFIX + accountId : '',
+                STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase()
+            ].filter(Boolean);
+            try {
+                let data = null;
+                for (const key of keys) {
+                    const raw = localStorage.getItem(key);
+                    if (raw) { data = JSON.parse(raw); break; }
+                }
+                if (data) {
+                    const found = (data.decks || []).find(d => d.id === data.activeDeckId);
+                    playerActiveDeck = found || null;
                 }
             } catch (e) {}
 
@@ -871,13 +882,13 @@
             if (e.target.id === 'opponent-modal') closeOpponentModal();
         });
 
-        function startFreeDuel(oppId) {
+        async function startFreeDuel(oppId) {
             const opp = opponentsList.find(o => o.id === oppId);
             if (!opp) return;
 
             // Rele a conta e o deck ativo no instante de iniciar o duelo.
             // Evita usar uma cópia antiga mantida em memória desde a abertura da tela.
-            checkPlayerActiveDeck();
+            await checkPlayerActiveDeck();
             const deckObj = (playerActiveDeck && Array.isArray(playerActiveDeck.cards) && playerActiveDeck.cards.length === 40)
                 ? {
                     ...playerActiveDeck,
@@ -945,8 +956,8 @@
 
         (async function bootstrap() {
             loadSession();
-            checkPlayerActiveDeck();
             await loadMasterCards();
+            await checkPlayerActiveDeck();
             await loadOpponentsDatabase();
             renderOpponents();
             // perfil-global.js disponibiliza o cliente Supabase após a execução do HTML.
