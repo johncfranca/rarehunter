@@ -32,12 +32,14 @@
         }
       }
       const syncTask = (async () => {
-      const [{ data: profileData, error: profileError }, { data: progressData, error: progressError }] = await Promise.all([
+      const [{ data: profileData, error: profileError }, { data: progressData, error: progressError }, { data: statsData, error: statsError }] = await Promise.all([
         client.from('profiles').select('username, display_name, avatar_url, nickname_changed_at').eq('id', authUser.id).maybeSingle(),
-        client.from('player_progress').select('level, score, star_chips').eq('user_id', authUser.id).maybeSingle()
+        client.from('player_progress').select('level, score, star_chips').eq('user_id', authUser.id).maybeSingle(),
+        client.from('player_stats').select('wins, losses, draws, total_duels, current_win_streak, best_win_streak').eq('user_id', authUser.id).maybeSingle()
       ]);
       if (profileError) throw profileError;
       if (progressError) throw progressError;
+      if (statsError) throw statsError;
       // Concede uma única vez todas as recompensas de nível já alcançadas.
       let levelRewardAwards = [];
       const { data: rewardResult, error: rewardError } = await client.rpc('award_level_rewards');
@@ -63,6 +65,12 @@
         level: Number(currentProgress?.level || 1),
         score: Number(currentProgress?.score || 0),
         starChips: Number(currentProgress?.star_chips || 0),
+        wins: Number(statsData?.wins || 0),
+        losses: Number(statsData?.losses || 0),
+        draws: Number(statsData?.draws || 0),
+        totalDuels: Number(statsData?.total_duels || 0),
+        currentWinStreak: Number(statsData?.current_win_streak || 0),
+        bestWinStreak: Number(statsData?.best_win_streak || 0),
         levelRewardAwards,
         loggedAt: new Date().toISOString()
       };
