@@ -1609,6 +1609,7 @@
     setCardEffects,
     isSupportedEquipment,
     resolveFusionSelection,
+    resolveSummonEffects: resolveBossSummon,
     refreshProfiles,
     setCards,
     applyLpChange,
