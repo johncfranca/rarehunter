@@ -161,7 +161,7 @@
             .profile-metric span { font-size:8px; }
         }
 
-        /* Redesign clean do perfil — identidade Rare Hunters preservada */
+        /* Redesign clean do perfil — identidade Rare Hunterss preservada */
         body {
             background-color: #090d15;
             background-image:
@@ -961,7 +961,7 @@
             } else if (typeof window.abrirInfoCarta === 'function') {
                 window.abrirInfoCarta(cardId);
             } else {
-                console.warn('[Rare Hunters] Visualizador de cartas ainda não foi carregado.');
+                console.warn('[Rare Hunterss] Visualizador de cartas ainda não foi carregado.');
             }
         }
 
@@ -1121,7 +1121,7 @@
                 renderProfile(); document.getElementById('edit-display-name').value = result.display_name; document.getElementById('nickname-change-panel').classList.add('hidden'); input.value = ''; updateNicknameEditorState();
                 const barName = document.querySelector('#rh-global-player-bar .rh-gpb-identity strong'); if (barName) barName.textContent = result.display_name;
                 alert('Nickname alterado! Foram descontadas 1.000 Star Chips. A próxima alteração estará disponível em 30 dias.');
-            } catch (error) { console.error('[Rare Hunters] Erro ao alterar Nickname:', error); alert('Falha ao alterar Nickname. Nenhuma alteração foi confirmada. Tente novamente.'); }
+            } catch (error) { console.error('[Rare Hunterss] Erro ao alterar Nickname:', error); alert('Falha ao alterar Nickname. Nenhuma alteração foi confirmada. Tente novamente.'); }
             finally { button.disabled = false; button.textContent = 'Confirmar alteração por 1.000 ★'; }
         }
         function saveProfileEdits() {
@@ -1199,7 +1199,7 @@
                     if (window.RH_CURRENT_USER) Object.assign(window.RH_CURRENT_USER, session);
                 }
             } catch (error) {
-                console.error('[Rare Hunters] Falha ao ler estatísticas direto do Supabase:', error);
+                console.error('[Rare Hunterss] Falha ao ler estatísticas direto do Supabase:', error);
             }
             renderProfile();
             requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
