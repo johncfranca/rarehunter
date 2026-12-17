@@ -1743,9 +1743,12 @@
       const params = new URLSearchParams(window.location.search);
 
       const clanTag = profile.clanTag ? `[${String(profile.clanTag).toUpperCase()}] ` : "";
-      const playerName = params.get("playerName")
-        || duelProfiles?.account?.name
-        || `${clanTag}${profile.displayName || session.username || session.displayName || session.username || "Duelista"}`;
+      // Prioriza o nome de exibição do perfil; o parâmetro da URL pode conter
+      // apenas o username e sobrescrever o nome completo mostrado no site.
+      const savedDisplayName = profile.displayName || session.displayName || session.username
+        || duelProfiles?.account?.name || params.get("playerName") || "Duelista";
+      const cleanDisplayName = String(savedDisplayName).replace(/^\[[^\]]+\]\s*/, "");
+      const playerName = `${clanTag}${cleanDisplayName}`;
 
       const playerLv = Number(params.get("playerLv") || duelProfiles?.account?.level || profile.level || session.level || 1);
       const playerAvatar = duelProfiles?.account?.avatar || profile.avatarUrl || session.avatarUrl || "";
