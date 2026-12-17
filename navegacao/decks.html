@@ -1221,7 +1221,18 @@
         }
         function getDeckCoverCard(deck) {
             if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) return null;
-            return masterCardsMap.get(Number(deck.cards[0])) || null;
+            const selectedId = Number(deck.coverCardId || deck.cards[0]);
+            const safeId = deck.cards.map(Number).includes(selectedId) ? selectedId : Number(deck.cards[0]);
+            return masterCardsMap.get(safeId) || null;
+        }
+        function setDeckCover(index, cardId) {
+            const deck = accountData.decks[Number(index)];
+            const id = Number(cardId);
+            if (!deck || !Array.isArray(deck.cards) || !deck.cards.map(Number).includes(id)) return;
+            deck.coverCardId = id;
+            persistAccountData();
+            renderDeckGallery();
+            showFeedback('success', 'Capa do deck atualizada!');
         }
         function renderDeckGallery() {
             const grid = document.getElementById('decks-gallery-grid');
@@ -1240,8 +1251,13 @@
                 const cover = image
                     ? '<div class="relative aspect-[.70/1] rounded-lg overflow-hidden border border-gold-500/25 bg-obsidian-950"><img src="' + image + '" alt="' + fallback + '" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ' + card.Id + ', ' + (card.CardCode || 0) + ')" class="absolute inset-0 w-full h-full object-contain"><div class="deck-cover-fallback hidden absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">' + fallback + '</span></div></div>'
                     : '<div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold-500/25 bg-obsidian-950 flex flex-col items-center justify-center gap-2 text-slate-500 px-2 text-center"><i class="fa-solid fa-dragon text-3xl text-gold-500/60"></i><span class="text-[10px]">Escolha uma carta assinatura</span></div>';
-                return '<button type="button" onclick="openDeckEditorByIndex(' + index + ')" class="deck-gallery-card group text-left rounded-2xl border ' + (active ? 'border-emerald-400/60 bg-emerald-950/20' : 'border-slate-700/80 bg-obsidian-900/80') + ' p-1.5 sm:p-2 transition hover:border-gold-400/70 hover:-translate-y-0.5">' +
-                    cover + '<div class="pt-2 text-center"><p class="text-[10px] sm:text-xs font-bold text-slate-100 truncate">' + escapeDeckText(deck.name || 'Deck sem nome') + '</p><p class="text-[10px] text-slate-500 mt-1">' + (deck.cards || []).length + ' cartas</p>' + (active ? '<span class="inline-flex mt-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9px] font-bold px-2 py-0.5">✦ DECK ATIVO</span>' : '') + '</div></button>';
+                const coverOptions = (deck.cards || []).map(id => {
+                    const optionCard = masterCardsMap.get(Number(id));
+                    return '<option value="' + Number(id) + '"' + (Number(deck.coverCardId || deck.cards[0]) === Number(id) ? ' selected' : '') + '>' + escapeDeckText(optionCard?.Name || ('Carta ' + id)) + '</option>';
+                }).join('');
+                return '<div class="deck-gallery-card group rounded-2xl border ' + (active ? 'border-emerald-400/60 bg-emerald-950/20' : 'border-slate-700/80 bg-obsidian-900/80') + ' p-1.5 sm:p-2 transition hover:border-gold-400/70">' +
+                    '<button type="button" onclick="openDeckEditorByIndex(' + index + ')" class="w-full text-left">' + cover + '<div class="pt-2 text-center"><p class="text-[10px] sm:text-xs font-bold text-slate-100 truncate">' + escapeDeckText(deck.name || 'Deck sem nome') + '</p><p class="text-[10px] text-slate-500 mt-1">' + (deck.cards || []).length + ' cartas</p>' + (active ? '<span class="inline-flex mt-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9px] font-bold px-2 py-0.5">✦ DECK ATIVO</span>' : '') + '</div></button>' +
+                    (deck.cards && deck.cards.length ? '<label class="block mt-2 px-1 text-[9px] uppercase tracking-wider text-slate-500">Foto da capa<select aria-label="Escolher foto da capa do deck" onchange="setDeckCover(' + index + ', this.value)" class="mt-1 w-full rounded-lg border border-slate-700 bg-obsidian-950 px-2 py-2 text-[10px] text-slate-200">' + coverOptions + '</select></label>' : '') + '</div>';
             }).join('');
             // A recuperação de extensões é controlada por handleCardImageError.
             // Não esconder a imagem no primeiro erro: a arte pode existir em .jpg/.jpeg/.webp.
