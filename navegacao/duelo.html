@@ -2414,7 +2414,15 @@
           y: Math.max(70, targetCenter.y - 105)
         };
         await esperar(420);
-        await animarCartaParaCampoFm(finalCard, zone, revealStart, true);
+        try {
+          await animarCartaParaCampoFm(finalCard, zone, revealStart, true);
+        } finally {
+          // Esta sequência visual resolve a fusão fora de engine.placeCard.
+          // Portanto, dispara aqui o efeito do monstro FINAL já equipado,
+          // usando a mesma proteção contra ativações duplicadas da engine.
+          engine.resolveSummonEffects?.(state.field[zone]);
+          renderAll();
+        }
       };
 
       enfileirarAnimacaoFm("sequência de fusão", animateSequence)
