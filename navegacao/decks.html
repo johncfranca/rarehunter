@@ -1478,6 +1478,22 @@
             })).filter(item => item.count > item.limit);
         }
 
+        function getAssignedQtyInOtherDecks(cardId, selectedDeck) {
+            const numericId = Number(cardId);
+            return (Array.isArray(accountData.decks) ? accountData.decks : [])
+                .filter(otherDeck => otherDeck && otherDeck.id !== selectedDeck?.id)
+                .reduce((sum, otherDeck) => sum + (Array.isArray(otherDeck.cards)
+                    ? otherDeck.cards.filter(id => Number(id) === numericId).length : 0), 0);
+        }
+
+        function getAvailableCardQty(cardId, selectedDeck = getSelectedDeck()) {
+            const ownedQty = Number(accountData.chest?.[Number(cardId)] ?? accountData.chest?.[String(cardId)] ?? 0);
+            const inSelectedDeck = Array.isArray(selectedDeck?.cards)
+                ? selectedDeck.cards.filter(id => Number(id) === Number(cardId)).length : 0;
+            const assignedElsewhere = getAssignedQtyInOtherDecks(cardId, selectedDeck);
+            return Math.max(0, ownedQty - inSelectedDeck - assignedElsewhere);
+        }
+
         function addCardToEditingDeck(cardId) {
             const deck = getSelectedDeck();
             if (deck.cards.length >= 40) {
@@ -1485,8 +1501,10 @@
                 return;
             }
 
-            const ownedQty = accountData.chest[cardId] || 0;
-            const inDeckQty = deck.cards.filter(id => id === cardId).length;
+            const ownedQty = Number(accountData.chest?.[Number(cardId)] ?? accountData.chest?.[String(cardId)] ?? 0);
+            const inDeckQty = deck.cards.filter(id => Number(id) === Number(cardId)).length;
+            const assignedElsewhere = getAssignedQtyInOtherDecks(cardId, deck);
+            const availableForThisDeck = Math.max(0, ownedQty - assignedElsewhere);
 
             const banLimit = getDeckCardLimit(cardId, 'ALL');
             if (inDeckQty >= banLimit) {
@@ -1495,12 +1513,12 @@
                     : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta no deck.`);
                 return;
             }
-            if (inDeckQty >= ownedQty) {
-                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no inventário.');
+            if (inDeckQty >= availableForThisDeck) {
+                showFeedback('error', 'Não há mais cópias disponíveis na maleta. Retire uma cópia de outro deck ou adquira outra carta.');
                 return;
             }
 
-            deck.cards.push(cardId);
+            deck.cards.push(Number(cardId));
             sortDeckCards(deck);
             persistAccountData();
             renderAll();
@@ -1657,11 +1675,14 @@
             masterCardsMap.forEach((card, id) => {
                 const ownedQty = Number(accountData.chest?.[id] ?? accountData.chest?.[String(id)] ?? 0);
                 if (ownedQty <= 0) return;
-                totalOwnedSum += ownedQty;
 
                 const inDeckQty = deck.cards.filter(cId => Number(cId) === Number(id)).length;
+                const assignedElsewhere = getAssignedQtyInOtherDecks(id, deck);
                 const banLimit = getDeckCardLimit(id, 'ALL');
-                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty, banLimit - inDeckQty));
+                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty - assignedElsewhere, banLimit - inDeckQty));
+                // A maleta exibe somente cópias realmente livres para uso.
+                if (availQty <= 0) return;
+                totalOwnedSum += availQty;
 
                 if (searchQuery) {
                     const matchName = String(card.Name || '').toLowerCase().includes(searchQuery);
@@ -1702,7 +1723,7 @@
 
             const chestContainer = document.getElementById('chest-list');
             if (chestEntries.length === 0) {
-                chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no inventário com esse filtro.</p>';
+                chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta disponível na maleta com esse filtro.</p>';
             } else {
                 chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty, banLimit }) => {
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
@@ -1710,7 +1731,7 @@
                     return `
                         <div onclick="addCardToEditingDeck(${id})"
                             data-card-id="${id}"
-                            data-qty="${ownedQty}"
+                            data-qty="${availQty}"
                             class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
                             <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
                                 onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
@@ -1736,8 +1757,8 @@
                                     class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
                                 <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id});" title="Adicionar ao deck"
                                     class="chest-action-btn chest-action-add"><i class="fa-solid fa-plus"></i></button>
-                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
-                                    ${availQty}/${ownedQty}
+                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Cópias disponíveis na maleta">
+                                    ${availQty} disponível(is)
                                 </span>
                             </div>
                         </div>
