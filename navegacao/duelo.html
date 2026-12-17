@@ -2691,10 +2691,14 @@
       }
 
       const customCardEffect = ui.cardEffects[String(id)] || null;
-      el.cimDesc.textContent = String(
-        customCardEffect?.descriptionOverride ||
+      const normalDescription = String(
         n.DescriptionPt || n.Descricao || n.Description || n.description || "Sem descrição disponível."
       ).replace(/\r\n/g, "\n").trim();
+      const displayEffect = String(customCardEffect?.displayEffect || "").trim();
+      const descriptionText = displayEffect
+        ? `${normalDescription}\n\nEfeito: ${displayEffect}`
+        : String(customCardEffect?.descriptionOverride || normalDescription).trim();
+      el.cimDesc.textContent = descriptionText;
 
       if (isMonster) {
         el.cimAtkDef.style.display = "flex";
