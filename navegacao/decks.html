@@ -122,6 +122,8 @@
         /* ===================================================================== */
         /* MODAL RICO DE INFORMAÇÕES DA CARTA                                   */
         /* ===================================================================== */
+        html.cim-modal-open, body.cim-modal-open { overflow: hidden !important; }
+        body.cim-modal-open { position: fixed !important; width: 100% !important; }
         .cim-backdrop {
             position: fixed;
             inset: 0;
@@ -129,7 +131,10 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 12px;
+            overflow: hidden;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
             background: rgba(3, 6, 12, 0.84);
             backdrop-filter: blur(6px);
         }
@@ -138,11 +143,15 @@
         .cim-dialog {
             width: 100%;
             max-width: 780px;
+            max-height: calc(100dvh - 24px);
+            display: flex;
+            flex-direction: column;
             background: linear-gradient(180deg, rgba(16, 23, 35, 0.99) 0%, rgba(9, 13, 21, 0.99) 100%);
             border: 1px solid rgba(148, 163, 184, 0.25);
             border-radius: 10px;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.16);
             overflow: hidden;
+            min-height: 0;
             color: #e2e8f0;
             animation: cimPopIn 0.16s ease-out;
         }
@@ -152,6 +161,7 @@
         }
 
         .cim-header {
+            flex: 0 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -186,6 +196,12 @@
         }
 
         .cim-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
             display: grid;
             grid-template-columns: 235px minmax(0, 1fr);
             gap: 22px;
@@ -244,7 +260,10 @@
         .cim-gs-label { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
         .cim-gs-val { display: block; font-size: 0.76rem; font-weight: 700; color: #f87171; }
 
-        .cim-desc { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+        .cim-info-section { padding: 10px 12px; border: 1px solid rgba(148,163,184,.18); border-radius: 8px; background: rgba(15,23,42,.58); }
+        .cim-info-heading { margin-bottom: 5px; color: #d4af37; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .cim-desc, .cim-effect { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; overflow-wrap: anywhere; }
+        .cim-effect-section { border-color: rgba(212,175,55,.3); background: rgba(72,53,13,.16); }
 
         .cim-atkdef {
             display: flex;
@@ -647,7 +666,14 @@
                     <div class="cim-tags" id="cim-tags"></div>
                     <div class="cim-stars-row" id="cim-stars-row"></div>
                     <div class="cim-gs-row" id="cim-gs-row"></div>
-                    <p class="cim-desc" id="cim-desc"></p>
+                    <section class="cim-info-section">
+                        <h3 class="cim-info-heading">Descrição</h3>
+                        <p class="cim-desc" id="cim-desc"></p>
+                    </section>
+                    <section class="cim-info-section cim-effect-section">
+                        <h3 class="cim-info-heading">Efeito</h3>
+                        <p class="cim-effect" id="cim-effect">N/D</p>
+                    </section>
                     <div class="cim-atkdef" id="cim-atkdef"></div>
                     <div class="cim-footer-badges" id="cim-footer-badges"></div>
                 </div>
@@ -705,6 +731,8 @@
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let authenticatedUserId = null;
         let masterCardsMap = new Map();
+        let cardEffectsMap = {};
+        let cimModalScrollY = 0;
         let isDeckEditing = false;
         let accountData = {
             chest: {},
@@ -832,6 +860,9 @@
             }
 
             document.getElementById('cim-desc').textContent = card.Description || 'Sem descrição cadastrada.';
+            const effectData = cardEffectsMap[String(idNum)] || {};
+            const effectText = effectData.displayEffect || effectData.descriptionOverride || card.Effect || card.EffectDescription || '';
+            document.getElementById('cim-effect').textContent = String(effectText || 'N/D');
 
             const atkDefEl = document.getElementById('cim-atkdef');
             if (!isSpellOrTrap) {
@@ -856,11 +887,34 @@
                 <span class="cim-qty-badge">ID ${String(idNum).padStart(3, '0')}</span>
             `;
 
+            cimModalScrollY = window.scrollY || window.pageYOffset || 0;
+            document.documentElement.classList.add('cim-modal-open');
+            document.body.classList.add('cim-modal-open');
+            document.body.style.top = '-' + cimModalScrollY + 'px';
             document.getElementById('cim-backdrop').classList.add('open');
         }
 
         function closeCardInfoModal() {
             document.getElementById('cim-backdrop').classList.remove('open');
+            document.documentElement.classList.remove('cim-modal-open');
+            document.body.classList.remove('cim-modal-open');
+            document.body.style.top = '';
+            window.scrollTo(0, cimModalScrollY);
+        }
+
+        async function loadCardEffects() {
+            const paths = ['../basededados/effects.json', '/basededados/effects.json'];
+            for (const path of paths) {
+                try {
+                    const response = await fetch(path, { cache: 'no-store' });
+                    if (!response.ok) continue;
+                    const data = await response.json();
+                    if (data && typeof data === 'object') {
+                        cardEffectsMap = data;
+                        return;
+                    }
+                } catch (error) {}
+            }
         }
 
         window.CardInfoModal = {
@@ -1711,6 +1765,7 @@
             try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
             populateTypeSelect();
             await loadMasterCards();
+            await loadCardEffects();
             await initAccountDecksAndChest();
             renderAll();
         })();
