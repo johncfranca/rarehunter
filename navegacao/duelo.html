@@ -1668,6 +1668,9 @@
     }
 
     function openResultScreen(won) {
+      // O duelo terminou: não permitir que um snapshot antigo seja restaurado
+      // quando o jogador voltar ao Free Duel ou iniciar outra partida.
+      try { localStorage.removeItem(getDuelProgressKey()); } catch {}
       if (!ui.victoryAwarded) {
         ui.victoryAwarded = true;
         ui.lastVictoryDrops = awardDrops(DROP_COUNT_PER_WIN, won ? 2200 : 1200);
@@ -3372,6 +3375,7 @@
 
     el.backToModeBtn.addEventListener("click", () => {
       tocarSfx("click");
+      try { localStorage.removeItem(getDuelProgressKey()); } catch {}
       window.location.href = getBackUrlForResult(true);
     });
 
