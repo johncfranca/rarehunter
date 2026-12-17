@@ -1729,7 +1729,8 @@
       } catch {}
 
       try {
-        const profileKey = session.id ? "ygo_rh_duelist_profile_v1_" + session.id : "";
+        const profileId = session.id || session.userId || window.RH_CURRENT_USER?.id || "";
+        const profileKey = profileId ? "ygo_rh_duelist_profile_v1_" + profileId : "";
         const rawP = profileKey ? localStorage.getItem(profileKey) : null;
         if (rawP) profile = JSON.parse(rawP);
       } catch {}
@@ -2839,6 +2840,30 @@
       }
       if (badgeEl) frameEl.appendChild(badgeEl);
     }
+
+    // perfil-global.js chama este callback assim que valida a sessão Supabase.
+    // Nesse momento já temos o ID real da conta para ler o nickname salvo no perfil.
+    window.RHProfileReady = function(user) {
+      if (user?.id) {
+        try {
+          const raw = localStorage.getItem("ygo_rh_duelist_profile_v1_" + user.id);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved?.displayName) {
+              user.displayName = saved.displayName;
+              sessionStorage.setItem("ygo_rh_active_session", JSON.stringify({
+                ...(JSON.parse(sessionStorage.getItem("ygo_rh_active_session") || "{}")),
+                id: user.id,
+                displayName: saved.displayName
+              }));
+            }
+          }
+        } catch (error) {
+          console.warn("[Rare Hunter] Não foi possível carregar o nickname do perfil:", error);
+        }
+      }
+      applyProfiles();
+    };
 
     function applyProfiles() {
       const merged = readSavedProfiles();
