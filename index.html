@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Rare Hunter TCG — Portal do Duelista</title>
+    <title> Rare Hunterss — Portal do Duelista</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -128,7 +128,7 @@
                 </div>
                 <div>
                     <h1 class="font-display font-bold text-lg sm:text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
-                        RARE HUNTER TCG
+                        RARE HUNTERS
                     </h1>
                     <p class="text-[11px] text-slate-400 tracking-widest uppercase mt-0.5">Card RPG Online</p>
                 </div>
@@ -406,7 +406,7 @@
 
                             <li class="border-l-2 border-slate-600 pl-2.5 py-0.5">
                                 <div class="flex items-center justify-between text-[11px] text-slate-400">
-                                    <span class="text-slate-300 font-semibold">Portal Rare Hunter</span>
+                                    <span class="text-slate-300 font-semibold">Portal Rare Hunters</span>
                                     <span>07/12</span>
                                 </div>
                                 <p class="text-slate-400 mt-0.5 leading-snug">
@@ -426,7 +426,7 @@
     <!-- ===================================================================== -->
     <footer class="w-full py-3 px-4 text-center text-[11px] text-slate-500 border-t border-slate-900/80">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
-            <span>Rare Hunter TCG © 2026 — Projeto Fan-Game Browser RPG.</span>
+            <span>Rare Hunterss © 2026 — Projeto Fan-Game Browser RPG.</span>
             <div class="flex items-center gap-3">
                 <a href="#regras" onclick="showFeedback('info', 'Regras baseadas no sistema clássico de fusões em cadeia e Guardian Stars.')" class="hover:text-gold-400 transition">Regras do Duelo</a>
                 <span>•</span>
@@ -541,7 +541,7 @@
         const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
         const hasStarterDeck = Boolean(user.user_metadata?.starter_deck);
         const destination = (!isPrimaryAdmin && !hasStarterDeck) ? 'navegacao/escolher-deck.html' : 'navegacao/home.html';
-        showFeedback('success', 'Acesso autorizado! Bem-vindo ao Rare Hunter. Redirecionando...');
+        showFeedback('success', 'Acesso autorizado! Bem-vindo ao Rare Hunters. Redirecionando...');
         setTimeout(() => { window.location.href = destination; }, 500);
       }
 
