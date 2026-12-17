@@ -1030,7 +1030,7 @@
     let mode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null);
     if (!mode) mode = isST ? "SET" : "ATK";
     if (kind === "TRAP") mode = "SET";
-    if (kind === "MAGIC" && mode !== "ACTIVATE") mode = "SET";
+    if ((kind === "MAGIC" || kind === "RITUAL") && mode !== "ACTIVATE") mode = "SET";
 
     if (kind === "MONSTER" && !["ATK", "DEF", "SET"].includes(mode)) mode = "ATK";
     const isFaceDown = (isST && mode === "SET") || (kind === "MONSTER" && mode === "SET");
