@@ -72,7 +72,7 @@
     const nav = document.createElement('nav');
     nav.id = 'rh-bottom-nav';
     nav.setAttribute('aria-label','Navegação principal');
-    const items=[{file:'home.html',label:'Home',icon:'<i class="fa-solid fa-house" aria-hidden="true"></i>'},{file:'decks.html',label:'Deck',icon:'<i class="fa-solid fa-layer-group" aria-hidden="true"></i>'},{file:'jogar.html',label:'Jogar',icon:'<i class="fa-solid fa-swords" aria-hidden="true"></i>',play:true},{file:'catalogo.html',label:'Catálogo',icon:'<i class="fa-solid fa-book-open" aria-hidden="true"></i>'},{file:'#menu',label:'Menu',icon:'<i class="fa-solid fa-bars" aria-hidden="true"></i>',menu:true}];
+    const items=[{file:'home.html',label:'Home',icon:'<i class="fa-solid fa-house" aria-hidden="true"></i>'},{file:'decks.html',label:'Deck',icon:'<i class="fa-solid fa-layer-group" aria-hidden="true"></i>'},{file:'jogar.html',label:'Jogar',icon:'<i class="fa-solid fa-gamepad" aria-hidden="true"></i>',play:true},{file:'catalogo.html',label:'Catálogo',icon:'<i class="fa-solid fa-book-open" aria-hidden="true"></i>'},{file:'#menu',label:'Menu',icon:'<i class="fa-solid fa-bars" aria-hidden="true"></i>',menu:true}];
     nav.innerHTML=items.map(item=>'<a href="'+item.file+'" class="'+(item.file===currentFile?'active ':'')+(item.play?'rh-nav-play ':'')+(item.menu?'rh-nav-menu':'')+'" '+(item.file===currentFile?'aria-current="page"':'')+'><span class="rh-nav-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>').join('');
     const menuLink=nav.querySelector('.rh-nav-menu');
     menuLink.addEventListener('click',event=>{
