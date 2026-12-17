@@ -753,7 +753,8 @@
             const basePaths = window.RHCardArt
                 ? window.RHCardArt.candidates(id, cardCode)
                 : (id ? [`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`] : []);
-            const paths = [...(alternate ? [alternate] : []), ...basePaths];
+            // Se a conta possui a variante exclusiva, não revelar a arte comum como fallback.
+            const paths = alternate ? [alternate] : basePaths;
 
             const img = document.createElement('img');
             img.alt = fallbackTitle || 'Carta';
