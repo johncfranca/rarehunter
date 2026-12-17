@@ -289,6 +289,10 @@
     if (!card) return;
     if (side === "enemy") state.enemyGy.push(card);
     else state.playerGy.push(card);
+
+    // Efeitos contínuos que dependem do cemitério devem atualizar no mesmo evento
+    // em que a carta chega ao cemitério, sem esperar outra interação do jogador.
+    recalculateAllMonsterStats();
   }
 
   function pushLpFeedback(target, delta) {
@@ -1151,10 +1155,11 @@
     const id = Number(card.Id ?? card.id);
     let bossAtk = 0;
     if (id === 724) {
-      const harpiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard =>
-        graveCard && getCardKind(graveCard) === "MONSTER" &&
-        String(graveCard.Name ?? graveCard.name ?? "").toLowerCase().includes("harpie")
-      ).length;
+      const harpiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard => {
+        if (!graveCard || getCardKind(graveCard) !== "MONSTER") return false;
+        const name = String(graveCard.Name ?? graveCard.name ?? "").toLowerCase();
+        return name.includes("harpie") || name.includes("harpia");
+      }).length;
       bossAtk = harpiesInGraveyards * 500;
     }
     if (id === 725) {
