@@ -306,6 +306,7 @@
 
             <!-- Botões do Topo (Editar Perfil, Organizar Deck, Histórico de Duelos) -->
             <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" onclick="openPublicProfilePreview()" class="px-3.5 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-emerald-500/35 text-emerald-300 font-semibold transition flex items-center gap-1.5"><i class="fa-solid fa-eye"></i><span>Ver como</span></button>
                 <button type="button" onclick="openEditProfileModal()"
                     class="btn-gold px-3.5 py-2 rounded-xl text-obsidian-950 font-bold flex items-center gap-1.5 shadow-md">
                     <i class="fa-solid fa-pen"></i>
@@ -327,6 +328,7 @@
         <!-- PERFIL REORGANIZADO: VISÃO COMPACTA DO DUELISTA -->
         <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
 
+            <section id="signature-card-manager" class="relic-card rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between gap-3"><div><h2 class="text-sm font-bold text-gold-300">Carta Assinatura</h2><p class="text-[10px] text-slate-400">Escolha uma carta do seu deck ativo para representar seu perfil.</p></div><button type="button" onclick="openSignaturePicker()" class="btn-gold rounded-lg px-3 py-2 text-xs font-bold text-obsidian-950">Escolher carta</button></div><div id="signature-card-picker" class="hidden grid grid-cols-5 sm:grid-cols-8 gap-2 max-h-64 overflow-y-auto custom-scroll"></div><p id="signature-card-picker-feedback" class="text-[10px] text-slate-500">A carta escolhida ficará salva no seu deck e no perfil.</p></section>
             <div id="profile-feedback" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
                 <div class="flex items-center gap-2"><i id="profile-feedback-icon" class="fa-solid"></i><span id="profile-feedback-text" class="font-medium"></span></div>
                 <button onclick="document.getElementById('profile-feedback').classList.add('hidden')" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
@@ -404,6 +406,7 @@
         </main>
     </div>
 
+    <div id="profile-preview-modal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"><div class="max-w-5xl mx-auto space-y-3"><div class="flex items-center justify-between sticky top-0 z-10 rounded-xl bg-obsidian-950/95 border border-slate-700 p-3"><div><strong class="text-emerald-300 text-sm">Visualização pública</strong><p class="text-[10px] text-slate-400">Assim outros duelistas veem seu perfil.</p></div><button type="button" onclick="closePublicProfilePreview()" class="rounded-lg px-3 py-2 border border-slate-600 text-slate-200 text-xs">Fechar</button></div><div id="profile-preview-content" class="relic-card rounded-2xl p-2 sm:p-4"></div></div></div>
     <!-- ===================================================================== -->
     <!-- MODAL: EDITAR PERFIL DO DUELISTA                                      -->
     <!-- ===================================================================== -->
@@ -801,50 +804,60 @@
             }
         }
 
-        async function renderSignatureCardProfile() {
-            const row = document.getElementById('signature-card-profile');
-            const miniCard = document.getElementById('signature-card-mini');
-            try {
-                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
-                const session = raw ? JSON.parse(raw) : {};
-                const accountKey = ACCOUNT_DATA_PREFIX + String(session.username || '').toLowerCase();
-                const account = JSON.parse(localStorage.getItem(accountKey) || '{}');
-                const decks = Array.isArray(account.decks) ? account.decks : [];
-                const deck = decks.find(item => item.id === account.activeDeckId) || decks.find(item => item.id === account.selectedDeckId) || decks[0];
-                if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) {
-                    if (row) row.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum deck criado ainda.</p>';
-                    if (miniCard) { miniCard.removeAttribute('src'); miniCard.removeAttribute('data-card-id'); miniCard.alt = 'Nenhuma carta assinatura definida'; }
-                    document.getElementById('profile-signature-card').textContent = 'Nenhuma carta selecionada';
-                    return;
-                }
-                const selectedId = Number(deck.signatureCardId || deck.cards[0]);
-                const cardId = deck.cards.some(id => Number(id) === selectedId) ? selectedId : Number(deck.cards[0]);
-                let cardName = (KNOWN_CARDS[cardId] || {}).name || ('Carta ' + cardId);
-                try {
-                    const response = await fetch('../basededados/cartamestre.json');
-                    if (response.ok) {
-                        const master = await response.json();
-                        const card = master.find(item => Number(item.Id) === cardId);
-                        if (card && card.Name) cardName = card.Name;
-                    }
-                } catch (_) {}
-                document.getElementById('profile-signature-card').textContent = cardName;
-                const cardImage = resolveCardImage(cardId);
-                if (miniCard) {
-                    miniCard.src = cardImage;
-                    miniCard.dataset.cardId = String(cardId);
-                    miniCard.alt = 'Carta assinatura: ' + cardName;
-                    miniCard.onerror = function () { handleCardImgFallback(this, cardId); };
-                }
-                if (!row) return;
-                row.innerHTML = '<div class="flex items-center gap-3 rounded-xl border border-gold-500/25 bg-obsidian-950/70 p-3">' +
-                    '<img src="' + cardImage + '" alt="' + String(cardName).replace(/"/g, '&quot;') + '" data-fallback-step="0" class="w-20 h-28 rounded-lg object-contain border border-gold-500/30 bg-obsidian-900" onerror="handleCardImgFallback(this, ' + cardId + ')">' +
-                    '<div class="min-w-0"><p class="text-sm font-bold text-gold-300">' + String(cardName).replace(/</g, '&lt;') + '</p><p class="text-[10px] text-slate-500 mt-1">Deck: ' + String(deck.name || 'Deck').replace(/</g, '&lt;') + '</p></div></div>';
-            } catch (error) {
-                console.warn('[Rare Hunter] Não foi possível carregar a Carta Assinatura:', error);
-                if (row) row.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Não foi possível carregar a Carta Assinatura.</p>';
-            }
+        async function getProfileAccountData() {
+            const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+            const session = raw ? JSON.parse(raw) : {};
+            let uid = session.userId || session.id || '';
+            try { const auth = await window.RH_SUPABASE?.auth.getUser(); uid = auth?.data?.user?.id || uid; } catch (_) {}
+            const key = ACCOUNT_DATA_PREFIX + (uid || String(session.username || '').toLowerCase());
+            return { accountKey: key, account: JSON.parse(localStorage.getItem(key) || '{}') };
         }
+        async function saveSignatureCard(cardId) {
+            const feedback = document.getElementById('signature-card-picker-feedback');
+            try {
+                const {accountKey,account}=await getProfileAccountData();
+                const decks=Array.isArray(account.decks)?account.decks:[];
+                const deck=decks.find(item=>item.id===account.activeDeckId)||decks.find(item=>item.id===account.selectedDeckId)||decks[0];
+                if(!deck||!Array.isArray(deck.cards)||!deck.cards.some(id=>Number(id)===Number(cardId)))throw new Error('Escolha uma carta do seu deck ativo.');
+                deck.signatureCardId=Number(cardId);account.decks=decks;localStorage.setItem(accountKey,JSON.stringify(account));
+                feedback.textContent='Carta assinatura salva!';feedback.className='text-[10px] text-emerald-300';
+                document.getElementById('signature-card-picker').classList.add('hidden');await renderSignatureCardProfile();
+            } catch(error){feedback.textContent=error.message||'Não foi possível salvar.';feedback.className='text-[10px] text-red-300';}
+        }
+        async function openSignaturePicker() {
+            const picker=document.getElementById('signature-card-picker'),feedback=document.getElementById('signature-card-picker-feedback');
+            picker.classList.remove('hidden');picker.innerHTML='<p class="col-span-full text-xs text-slate-400">Carregando cartas...</p>';
+            try{
+                const {account}=await getProfileAccountData(),decks=Array.isArray(account.decks)?account.decks:[];
+                const deck=decks.find(item=>item.id===account.activeDeckId)||decks.find(item=>item.id===account.selectedDeckId)||decks[0];
+                if(!deck||!Array.isArray(deck.cards)||!deck.cards.length)throw new Error('Seu deck ativo não possui cartas.');
+                const ids=[...new Set(deck.cards.map(Number).filter(id=>id>0))],response=await fetch('../basededados/cartamestre.json'),master=response.ok?await response.json():[];
+                picker.innerHTML=ids.map(id=>{const card=master.find(item=>Number(item.Id)===id),name=card?.Name||('Carta '+id),image=resolveCardImage(id);return '<button type="button" onclick="saveSignatureCard('+id+')" title="'+String(name).replace(/"/g,'&quot;')+'" class="rounded-lg border border-slate-700 bg-obsidian-950 p-1 hover:border-gold-400"><img src="'+image+'" alt="" class="w-full aspect-[3/4] object-contain rounded" onerror="handleCardImgFallback(this,'+id+')"><span class="block text-[8px] text-slate-400 truncate">'+String(name).replace(/</g,'&lt;')+'</span></button>';}).join('');
+                feedback.textContent='Toque em uma carta para defini-la como assinatura.';feedback.className='text-[10px] text-slate-400';
+            }catch(error){picker.innerHTML='';feedback.textContent=error.message;feedback.className='text-[10px] text-red-300';}
+        }
+        async function renderSignatureCardProfile() {
+            const miniCard=document.getElementById('signature-card-mini');
+            try{
+                const {account}=await getProfileAccountData(),decks=Array.isArray(account.decks)?account.decks:[];
+                const deck=decks.find(item=>item.id===account.activeDeckId)||decks.find(item=>item.id===account.selectedDeckId)||decks[0];
+                if(!deck||!Array.isArray(deck.cards)||!deck.cards.length){if(miniCard){miniCard.removeAttribute('src');miniCard.removeAttribute('data-card-id');}document.getElementById('profile-signature-card').textContent='Nenhuma carta selecionada';return;}
+                const selectedId=Number(deck.signatureCardId||deck.cards[0]),cardId=deck.cards.some(id=>Number(id)===selectedId)?selectedId:Number(deck.cards[0]);
+                let name=(KNOWN_CARDS[cardId]||{}).name||('Carta '+cardId);
+                try{const response=await fetch('../basededados/cartamestre.json');if(response.ok){const master=await response.json(),card=master.find(item=>Number(item.Id)===cardId);if(card?.Name)name=card.Name;}}catch(_){}
+                document.getElementById('profile-signature-card').textContent=name;
+                if(miniCard){miniCard.src=resolveCardImage(cardId);miniCard.dataset.cardId=String(cardId);miniCard.alt='Carta assinatura: '+name;miniCard.onerror=function(){handleCardImgFallback(this,cardId);};}
+            }catch(error){console.warn('Falha ao carregar carta assinatura',error);}
+        }
+        function openPublicProfilePreview(){
+            const source=document.querySelector('main'),target=document.getElementById('profile-preview-content');if(!source||!target)return;
+            const clone=source.cloneNode(true);
+            clone.querySelectorAll('button,input,textarea,select').forEach(el=>el.remove());
+            clone.querySelectorAll('a[href]').forEach(el=>{el.removeAttribute('href');el.classList.remove('cursor-pointer');});
+            clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+            target.replaceChildren(clone);document.getElementById('profile-preview-modal').classList.remove('hidden');document.body.style.overflow='hidden';
+        }
+        function closePublicProfilePreview(){document.getElementById('profile-preview-modal').classList.add('hidden');document.body.style.overflow='';}
 
         function openEditProfileModal() {
             document.getElementById('edit-display-name').value = profileState.displayName || '';
@@ -993,10 +1006,10 @@
             window.location.href = '../index.html';
         }
 
-        window.RHProfileReady = function(user) { loadProfileState(user); renderProfile(); };
+        window.RHProfileReady = function(user) { loadProfileState(user); renderProfile(); renderSignatureCardProfile(); };
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js"></script>
+<script src="../basededados/perfil-global.js?v=20261217-profile-preview"></script>
 </body>
 </html>
