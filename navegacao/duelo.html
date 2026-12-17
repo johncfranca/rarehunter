@@ -3166,7 +3166,8 @@
         return;
       }
       const orientation = terrainPortraitQuery.matches ? "vertical" : "horizontal";
-      const extension = orientation === "vertical" || terrain.folder === "yami" ? "jpg" : "webp";
+      const extensions = { forest: { horizontal: "webp", vertical: "jpg" }, wasteland: { horizontal: "webp", vertical: "jpg" }, mountain: { horizontal: "webp", vertical: "jpg" }, sogen: { horizontal: "webp", vertical: "jpg" }, umi: { horizontal: "webp", vertical: "jpg" }, yami: { horizontal: "jpg", vertical: "jpg" } };
+      const extension = extensions[terrain.folder]?.[orientation] || (orientation === "vertical" ? "jpg" : "webp");
       const url = "../imagens/campos/" + terrain.folder + "/" + orientation + "." + extension;
       if (url === lastTerrainBackgroundUrl) return;
       lastTerrainBackgroundUrl = url;
