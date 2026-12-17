@@ -1092,7 +1092,7 @@
                 const pick = list => list[Math.floor(Math.random() * list.length)];
                 return [...monsterIds, pick(equipIds), pick(fieldIds), ...fixedIds];
             } catch (error) {
-                console.error('[Rare Hunters] Falha ao montar deck inicial:', error);
+                console.error('[Rare Hunterss] Falha ao montar deck inicial:', error);
                 showFeedback('error', 'Não foi possível carregar o deck escolhido. Atualize a página e tente novamente.');
                 throw error;
             }
