@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Rare Huntersss — Portal do Duelista</title>
+    <title> Rare Hunters — Portal do Duelista</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -406,7 +406,7 @@
 
                             <li class="border-l-2 border-slate-600 pl-2.5 py-0.5">
                                 <div class="flex items-center justify-between text-[11px] text-slate-400">
-                                    <span class="text-slate-300 font-semibold">Portal Rare Hunterss</span>
+                                    <span class="text-slate-300 font-semibold">Portal Rare Hunters</span>
                                     <span>07/12</span>
                                 </div>
                                 <p class="text-slate-400 mt-0.5 leading-snug">
@@ -426,7 +426,7 @@
     <!-- ===================================================================== -->
     <footer class="w-full py-3 px-4 text-center text-[11px] text-slate-500 border-t border-slate-900/80">
         <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
-            <span>Rare Huntersss © 2026 — Projeto Fan-Game Browser RPG.</span>
+            <span>Rare Hunters © 2026 — Projeto Fan-Game Browser RPG.</span>
             <div class="flex items-center gap-3">
                 <a href="#regras" onclick="showFeedback('info', 'Regras baseadas no sistema clássico de fusões em cadeia e Guardian Stars.')" class="hover:text-gold-400 transition">Regras do Duelo</a>
                 <span>•</span>
@@ -541,7 +541,7 @@
         const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
         const hasStarterDeck = Boolean(user.user_metadata?.starter_deck);
         const destination = (!isPrimaryAdmin && !hasStarterDeck) ? 'navegacao/escolher-deck.html' : 'navegacao/home.html';
-        showFeedback('success', 'Acesso autorizado! Bem-vindo ao Rare Hunterss. Redirecionando...');
+        showFeedback('success', 'Acesso autorizado! Bem-vindo ao Rare Hunters. Redirecionando...');
         setTimeout(() => { window.location.href = destination; }, 500);
       }
 
