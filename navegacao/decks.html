@@ -222,6 +222,15 @@
             justify-content: center;
         }
         .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cim-art-box { overflow:visible; }
+        .cim-art-frame { position:absolute; inset:0; overflow:hidden; border-radius:8px; }
+        .cim-art-nav { position:absolute; z-index:3; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(7,12,22,.9); border:1px solid rgba(212,175,55,.65); color:#f5d061; font-size:19px; }
+        .cim-art-nav.prev { left:7px; } .cim-art-nav.next { right:7px; } .cim-art-nav:disabled { opacity:.25; }
+        .cim-art-counter { position:absolute; z-index:3; bottom:8px; left:50%; transform:translateX(-50%); padding:3px 8px; border-radius:99px; background:rgba(3,6,12,.85); color:white; font-size:10px; white-space:nowrap; }
+        .cim-queue-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border-top:1px solid rgba(148,163,184,.16); }
+        .cim-queue-btn { padding:9px 12px; border:1px solid rgba(212,175,55,.4); border-radius:9px; color:#f5d061; background:rgba(30,41,59,.65); font-size:11px; font-weight:800; }
+        .cim-queue-btn:disabled { opacity:.28; }
+
         .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
 
         .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -660,7 +669,10 @@
             </div>
             <div class="cim-body">
                 <div class="cim-art-box" id="cim-art-box">
-                    <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                    <div class="cim-art-frame" id="cim-art-frame"><div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div></div>
+                    <button type="button" class="cim-art-nav prev" id="cim-art-prev" onclick="changeModalArt(-1)" aria-label="Arte anterior">‹</button>
+                    <button type="button" class="cim-art-nav next" id="cim-art-next" onclick="changeModalArt(1)" aria-label="Próxima arte">›</button>
+                    <span class="cim-art-counter" id="cim-art-counter"></span>
                 </div>
                 <div class="cim-details">
                     <div class="cim-tags" id="cim-tags"></div>
@@ -677,6 +689,11 @@
                     <div class="cim-atkdef" id="cim-atkdef"></div>
                     <div class="cim-footer-badges" id="cim-footer-badges"></div>
                 </div>
+            </div>
+            <div class="cim-queue-nav">
+                <button type="button" class="cim-queue-btn" id="cim-card-prev" onclick="changeModalCard(-1)">‹ Carta anterior</button>
+                <span id="cim-queue-count" style="color:#94a3b8;font-size:11px"></span>
+                <button type="button" class="cim-queue-btn" id="cim-card-next" onclick="changeModalCard(1)">Próxima carta ›</button>
             </div>
         </div>
     </div>
@@ -1599,7 +1616,7 @@
                             title="${card.Name} — Clique no botão vermelho para remover esta cópia"
                             class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
                             <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
-                                 onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
+                                 onclick="openCardInfoModal(${id}, {queueSource: 'deck'})" title="Toque para ver os detalhes de ${card.Name}">
                                 <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
@@ -1681,7 +1698,7 @@
                             data-qty="${ownedQty}"
                             class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
                             <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
-                                onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
+                                onclick="event.stopPropagation(); openCardInfoModal(${id}, {queueSource: 'chest'})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
                                 <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                             </button>
