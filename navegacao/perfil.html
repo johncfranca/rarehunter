@@ -118,6 +118,12 @@
         }
         #edit-profile-modal { overscroll-behavior: contain; touch-action: pan-y; }
         #edit-profile-modal > div { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+        /* Rolagem confiável do perfil em navegadores móveis, sem travar o documento. */
+        html { min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+        body { min-height: 100dvh; height: auto; overflow-x: hidden; overflow-y: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+        body > .flex-1.flex.flex-col.min-w-0 { min-height: 100dvh; }
+        main { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; touch-action: pan-y; }
+        #profile-preview-modal { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
     
         @media (max-width: 639px) {
 
@@ -548,7 +554,7 @@
             accountId: '',
             titleBadge: 'Duelista',
             joinedDate: '—',
-            tierName: 'Não classificado',
+            tierName: 'Iniciante',
             level: 1,
             wins: 0,
             losses: 0,
@@ -616,6 +622,7 @@
             profileState.wins = Number(user.wins ?? profileState.wins ?? 0);
             profileState.losses = Number(user.losses ?? profileState.losses ?? 0);
             profileState.arenaStreak = Number(user.currentWinStreak ?? profileState.arenaStreak ?? 0);
+            if (!profileState.tierName || profileState.tierName === 'Não classificado') profileState.tierName = 'Iniciante';
             const earnedTitles = Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [];
             if (profileState.titleBadge !== 'Duelista' && !earnedTitles.includes(profileState.titleBadge)) profileState.titleBadge = 'Duelista';
             delete profileState.clanTag;
@@ -859,6 +866,7 @@
         function openPublicProfilePreview(){
             const source=document.querySelector('main'),target=document.getElementById('profile-preview-content');if(!source||!target)return;
             const clone=source.cloneNode(true);
+            clone.querySelectorAll('#signature-card-display, #signature-card-visibility-toggle').forEach(el=>el.remove());
             clone.querySelectorAll('button,input,textarea,select').forEach(el=>el.remove());
             clone.querySelectorAll('a[href]').forEach(el=>{el.removeAttribute('href');el.classList.remove('cursor-pointer');});
             clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
