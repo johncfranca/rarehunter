@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTER TCG — Decks & Baú</title>
+    <title>RARE HUNTERS — Decks & Baú</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -417,7 +417,7 @@
                 </div>
                 <div>
                     <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
-                        RARE HUNTER TCG
+                        RARE HUNTERS
                     </h1>
                     <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
                 </div>
@@ -1092,7 +1092,7 @@
                 const pick = list => list[Math.floor(Math.random() * list.length)];
                 return [...monsterIds, pick(equipIds), pick(fieldIds), ...fixedIds];
             } catch (error) {
-                console.error('[Rare Hunter] Falha ao montar deck inicial:', error);
+                console.error('[Rare Hunters] Falha ao montar deck inicial:', error);
                 showFeedback('error', 'Não foi possível carregar o deck escolhido. Atualize a página e tente novamente.');
                 throw error;
             }
