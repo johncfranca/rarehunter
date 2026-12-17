@@ -45,6 +45,17 @@
         "descricao": "Definir forma de obtenção."
       },
       "padrao": false
+    },
+    {
+      "cardId": 374,
+      "varianteId": "374-alt1",
+      "nome": "Arte Alternativa 1",
+      "imagem": "imagens/cartas/alternativas/374-ALT1.jpg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
     }
   ]
 }
