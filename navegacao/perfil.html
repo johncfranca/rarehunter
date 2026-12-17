@@ -1021,10 +1021,24 @@
             window.location.href = '../index.html';
         }
 
-        window.RHProfileReady = function(user) { loadProfileState(user); renderProfile(); renderSignatureCardProfile(); };
+        window.RHProfileReady = async function(user) {
+            try {
+                // O perfil sempre busca os números mais recentes do servidor, ignorando cache de navegação.
+                const authResult = await window.RH_SUPABASE?.auth.getUser();
+                const authUser = authResult?.data?.user;
+                if (authUser && window.RHAuth?.syncLegacySession) {
+                    user = await window.RHAuth.syncLegacySession(authUser, { forceRefresh: true });
+                }
+            } catch (error) {
+                console.error('[Rare Hunter] Não foi possível atualizar as estatísticas do perfil:', error);
+            }
+            loadProfileState(user);
+            renderProfile();
+            renderSignatureCardProfile();
+        };
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
+<script src="../basededados/perfil-global.js?v=profile-stats-refresh-20261217b"></script>
 </body>
 </html>
