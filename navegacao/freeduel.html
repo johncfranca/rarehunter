@@ -409,42 +409,60 @@
         }
 
         async function checkPlayerActiveDeck() {
-            // A página Decks salva pelo UUID do Supabase; usar username aqui lia outra chave
-            // e fazia o Free Duel recuperar um deck antigo/fallback.
+            // Aguarda o cliente Supabase: este script inline executa antes do perfil-global.js.
+            for (let attempt = 0; attempt < 40 && !window.RH_SUPABASE?.auth?.getUser; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
             let accountId = '';
             try {
                 const auth = await window.RH_SUPABASE?.auth?.getUser?.();
                 accountId = auth?.data?.user?.id || '';
             } catch (e) {}
+
             const keys = [
                 accountId ? STORAGE_ACCOUNT_DATA_PREFIX + accountId : '',
                 STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase()
             ].filter(Boolean);
-            try {
-                let data = null;
-                for (const key of keys) {
+            playerActiveDeck = null;
+            for (const key of keys) {
+                try {
                     const raw = localStorage.getItem(key);
-                    if (raw) { data = JSON.parse(raw); break; }
+                    if (!raw) continue;
+                    const data = JSON.parse(raw);
+                    const decks = Array.isArray(data?.decks) ? data.decks : [];
+                    const active = decks.find(deck => deck && deck.id === data.activeDeckId);
+                    if (active && Array.isArray(active.cards) && active.cards.length === 40) {
+                        playerActiveDeck = { ...active, cards: active.cards.map(Number) };
+                        break;
+                    }
+                } catch (e) {
+                    console.warn('[Rare Hunter] Não foi possível ler o deck da conta:', key, e);
                 }
-                if (data) {
-                    const found = (data.decks || []).find(d => d.id === data.activeDeckId);
-                    playerActiveDeck = found || null;
-                }
-            } catch (e) {}
-
-            if (!playerActiveDeck || !Array.isArray(playerActiveDeck.cards) || playerActiveDeck.cards.length !== 40) {
-                playerActiveDeck = getFallback40Deck();
             }
 
             const nameEl = document.getElementById('active-deck-name');
             const countEl = document.getElementById('active-deck-count');
             const iconEl = document.getElementById('deck-status-icon');
+            if (!playerActiveDeck) {
+                if (nameEl) nameEl.textContent = 'Nenhum deck ativo válido';
+                if (countEl) {
+                    countEl.textContent = '0/40';
+                    countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30 shrink-0';
+                }
+                if (iconEl) iconEl.className = '';
+                const cover = document.getElementById('active-deck-cover');
+                if (cover) cover.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>';
+                return false;
+            }
 
-            nameEl.textContent = playerActiveDeck.name;
-            countEl.textContent = `${playerActiveDeck.cards.length}/40`;
-            countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0';
+            if (nameEl) nameEl.textContent = playerActiveDeck.name;
+            if (countEl) {
+                countEl.textContent = '40/40';
+                countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0';
+            }
             if (iconEl) iconEl.className = 'hidden';
             renderActiveDeckCover();
+            return true;
         }
 
         function renderActiveDeckCover() {
@@ -888,13 +906,15 @@
 
             // Rele a conta e o deck ativo no instante de iniciar o duelo.
             // Evita usar uma cópia antiga mantida em memória desde a abertura da tela.
-            await checkPlayerActiveDeck();
-            const deckObj = (playerActiveDeck && Array.isArray(playerActiveDeck.cards) && playerActiveDeck.cards.length === 40)
-                ? {
-                    ...playerActiveDeck,
-                    cards: [...playerActiveDeck.cards]
-                }
-                : getFallback40Deck();
+            const hasValidActiveDeck = await checkPlayerActiveDeck();
+            if (!hasValidActiveDeck || !playerActiveDeck) {
+                alert('Não foi encontrado um deck ativo válido com 40 cartas nesta conta. Volte à tela Decks, ative seu baralho e tente novamente.');
+                return;
+            }
+            const deckObj = {
+                ...playerActiveDeck,
+                cards: [...playerActiveDeck.cards]
+            };
 
             const finalOpponent = opp.mirror_player_deck
                 ? { ...opp, deck: [...deckObj.cards] }
