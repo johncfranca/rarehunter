@@ -1150,7 +1150,13 @@
     const terrain = getTerrainBonus(card);
     const id = Number(card.Id ?? card.id);
     let bossAtk = 0;
-    if (id === 724) bossAtk = [...state.playerGy, ...state.enemyGy].filter(c => Number(c?.Type ?? c?.type) === 6).length * 500;
+    if (id === 724) {
+      const harpiesOnField = Object.values(state.field || {}).filter(fieldUnit =>
+        fieldUnit?.card && getCardKind(fieldUnit.card) === "MONSTER" &&
+        String(fieldUnit.card.Name ?? fieldUnit.card.name ?? "").toLowerCase().includes("harpie")
+      ).length;
+      bossAtk = harpiesOnField * 500;
+    }
     if (id === 725) {
       const ownPrefix = Object.keys(state.field).find(z => state.field[z] === unit)?.startsWith("enemy-") ? "enemy-" : "player-";
       bossAtk = Object.entries(state.field).filter(([z,u]) => z.startsWith(ownPrefix) && u?.card && Number(u.card.Type ?? u.card.type) === 2).length * 500;
