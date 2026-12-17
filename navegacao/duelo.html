@@ -978,6 +978,58 @@
   .gy-thumb { max-width: 58px; }
   .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
 }
+  
+    /* Destaque visual quando o terreno do duelo é substituído */
+    body.terrain-changing::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(255,245,190,.42) 0%, rgba(226,185,76,.18) 38%, transparent 72%);
+      animation: terrainChangeFlash 1.05s ease-out forwards;
+    }
+    body.terrain-changing::before {
+      border-color: rgba(255, 226, 130, .95);
+      box-shadow: inset 0 0 55px rgba(255, 207, 84, .22), 0 0 32px rgba(255, 207, 84, .5);
+      animation: terrainBorderPulse 1.25s ease-out forwards;
+    }
+    .terrain-change-toast {
+      position: fixed;
+      z-index: 90;
+      left: 50%;
+      top: 18%;
+      transform: translate(-50%, -12px) scale(.92);
+      padding: 11px 20px;
+      border: 1px solid rgba(255, 231, 157, .9);
+      border-radius: 999px;
+      color: #fff4c5;
+      background: linear-gradient(135deg, rgba(45, 32, 9, .96), rgba(12, 17, 29, .96));
+      box-shadow: 0 0 18px rgba(255, 205, 76, .7), 0 0 42px rgba(255, 205, 76, .32);
+      font-size: clamp(.72rem, 2.5vw, .95rem);
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: terrainToastReveal 1.8s ease-out forwards;
+    }
+    @keyframes terrainChangeFlash {
+      0% { opacity: 0; }
+      18% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes terrainBorderPulse {
+      0%, 100% { border-color: rgba(226,185,76,.2); box-shadow: none; }
+      18% { border-color: rgba(255,235,160,1); box-shadow: inset 0 0 65px rgba(255,207,84,.28), 0 0 38px rgba(255,207,84,.62); }
+    }
+    @keyframes terrainToastReveal {
+      0% { opacity: 0; transform: translate(-50%, -12px) scale(.92); }
+      16%, 72% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(.97); }
+    }
+
   </style>
     <script src="../basededados/card-art.js"></script>
 </head>
@@ -3092,8 +3144,35 @@
       return null;
     }
 
+    let lastRenderedTerrainId = null;
+    let terrainTransitionTimer = null;
+
+    function showTerrainChangeEffect(terrainId) {
+      const names = { 330: "Forest", 331: "Wasteland", 332: "Mountain", 334: "Meadow" };
+      document.body.classList.remove("terrain-changing");
+      void document.body.offsetWidth;
+      document.body.classList.add("terrain-changing");
+      if (terrainTransitionTimer) clearTimeout(terrainTransitionTimer);
+      terrainTransitionTimer = setTimeout(() => {
+        document.body.classList.remove("terrain-changing");
+        terrainTransitionTimer = null;
+      }, 1350);
+
+      document.querySelectorAll(".terrain-change-toast").forEach(node => node.remove());
+      const toast = document.createElement("div");
+      toast.className = "terrain-change-toast";
+      toast.textContent = "CAMPO ALTERADO · " + (names[terrainId] || "NOVO TERRENO");
+      document.body.appendChild(toast);
+      toast.addEventListener("animationend", () => toast.remove(), { once: true });
+      setTimeout(() => toast.remove(), 2100);
+    }
+
     function renderField() {
       const activeTerrainId = Number(state.activeTerrainId) || 0;
+      if (lastRenderedTerrainId !== null && activeTerrainId !== lastRenderedTerrainId) {
+        showTerrainChangeEffect(activeTerrainId);
+      }
+      lastRenderedTerrainId = activeTerrainId;
       const terrainArtAvailable = [330, 331, 332, 334].includes(activeTerrainId);
       const terrainBackgroundProps = ["background-image", "background-size", "background-position", "background-repeat", "background-attachment"];
       if (terrainArtAvailable) {
