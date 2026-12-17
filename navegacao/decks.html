@@ -1213,11 +1213,9 @@
             renderDeckGallery();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        function getDeckSignatureCard(deck) {
+        function getDeckCoverCard(deck) {
             if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) return null;
-            const signatureId = Number(deck.signatureCardId || 0);
-            const chosenId = signatureId && deck.cards.some(id => Number(id) === signatureId) ? signatureId : Number(deck.cards[0]);
-            return masterCardsMap.get(chosenId) || null;
+            return masterCardsMap.get(Number(deck.cards[0])) || null;
         }
         function renderDeckGallery() {
             const grid = document.getElementById('decks-gallery-grid');
@@ -1229,7 +1227,7 @@
                 return;
             }
             grid.innerHTML = decks.map((deck, index) => {
-                const card = getDeckSignatureCard(deck);
+                const card = getDeckCoverCard(deck);
                 const active = deck.id === accountData.activeDeckId;
                 const image = card ? getPrimaryCardImage(card) : '';
                 const fallback = card ? escapeDeckText(card.Name || 'Carta') : 'Adicione cartas ao deck';
@@ -1259,7 +1257,7 @@
             persistAccountData();
             renderAll();
             openDeckEditor(newId);
-            showFeedback('info', 'Novo deck criado. Adicione cartas e escolha sua Carta Assinatura.');
+            showFeedback('info', 'Novo deck criado. Adicione cartas para montar seu baralho.');
         }
 
         function renameCurrentDeck() {
