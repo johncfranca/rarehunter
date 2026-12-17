@@ -468,7 +468,7 @@
         function renderActiveDeckCover() {
             const cover = document.getElementById('active-deck-cover');
             if (!cover || !playerActiveDeck) return;
-            const signatureId = Number(playerActiveDeck.signatureCardId || playerActiveDeck.cards?.[0] || 0);
+            const signatureId = Number(playerActiveDeck.coverCardId || playerActiveDeck.signatureCardId || playerActiveDeck.cards?.[0] || 0);
             if (!signatureId) {
                 cover.innerHTML = '<i class="fa-solid fa-layer-group text-gold-400"></i>';
                 return;
