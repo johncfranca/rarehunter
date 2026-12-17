@@ -875,8 +875,14 @@
             const opp = opponentsList.find(o => o.id === oppId);
             if (!opp) return;
 
-            const deckObj = (playerActiveDeck && Array.isArray(playerActiveDeck.cards) && playerActiveDeck.cards.length > 0)
-                ? playerActiveDeck
+            // Rele a conta e o deck ativo no instante de iniciar o duelo.
+            // Evita usar uma cópia antiga mantida em memória desde a abertura da tela.
+            checkPlayerActiveDeck();
+            const deckObj = (playerActiveDeck && Array.isArray(playerActiveDeck.cards) && playerActiveDeck.cards.length === 40)
+                ? {
+                    ...playerActiveDeck,
+                    cards: [...playerActiveDeck.cards]
+                }
                 : getFallback40Deck();
 
             const finalOpponent = opp.mirror_player_deck
