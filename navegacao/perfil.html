@@ -488,6 +488,17 @@
                 </div>
             </section>
 
+            <section class="relic-card rounded-xl px-3 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0"><strong class="block text-sm text-slate-100">Recompensas de Duelista</strong><span class="text-[11px] text-slate-400">Suba até o nível 50 e receba Star Chips.</span></div>
+                <button type="button" onclick="openLevelRewards()" class="shrink-0 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold"><i class="fa-solid fa-gift mr-1"></i>Ver níveis</button>
+            </section>
+            <div id="level-rewards-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm p-3 sm:p-6" onclick="if(event.target===this)closeLevelRewards()">
+                <div class="max-w-3xl mx-auto mt-4 sm:mt-8 max-h-[88dvh] flex flex-col rounded-2xl border border-amber-400/30 bg-slate-950 shadow-2xl overflow-hidden">
+                    <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3"><div><h2 class="font-display text-lg text-amber-300">RECOMPENSAS DE DUELISTA</h2><p class="text-[11px] text-slate-400">Cada nível libera Star Chips automaticamente.</p></div><button type="button" onclick="closeLevelRewards()" class="w-9 h-9 rounded-lg bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button></div>
+                    <div class="p-3 border-b border-slate-800"><div class="flex justify-between text-xs mb-2"><strong id="rewards-current-level" class="text-amber-300">Nível 1</strong><span id="rewards-current-wins" class="text-slate-400">0 vitórias</span></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="rewards-modal-progress" class="h-full bg-gradient-to-r from-cyan-500 to-amber-400" style="width:0%"></div></div></div>
+                    <div id="level-rewards-list" class="p-3 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+            </div>
             <section class="relic-card rounded-xl px-4 py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-book-open text-sky-300"></i><span class="text-xs text-slate-400">Coleção de cartas</span></div>
                 <strong id="stat-collection-pct" class="text-xs text-slate-100">0% (0/722)</strong>
@@ -768,6 +779,30 @@
             renderProfile();
         }
 
+        function winsRequiredForLevel(level) {
+            const n = Math.max(1, Math.min(50, Number(level) || 1));
+            if (n === 1) return 0;
+            if (n === 2) return 70;
+            if (n === 3) return 150;
+            if (n === 4) return 250;
+            return 350 + (n - 5) * 100;
+        }
+        function renderLevelRewards() {
+            const level=Math.max(1,Math.min(50,Number(profileState.level)||1)), wins=Math.max(0,Number(profileState.wins)||0);
+            const current=winsRequiredForLevel(level), next=level>=50?current:winsRequiredForLevel(level+1);
+            const pct=level>=50?100:Math.max(0,Math.min(100,Math.floor(((wins-current)/Math.max(1,next-current))*100)));
+            const a=document.getElementById('rewards-current-level'), b=document.getElementById('rewards-current-wins'), bar=document.getElementById('rewards-modal-progress'), list=document.getElementById('level-rewards-list');
+            if(a)a.textContent=level>=50?'Nível máximo':'Nível '+level;
+            if(b)b.textContent=wins.toLocaleString('pt-BR')+' vitórias';
+            if(bar)bar.style.width=pct+'%';
+            if(list)list.innerHTML=Array.from({length:50},(_,i)=>i+1).map(n=>{
+                const req=winsRequiredForLevel(n), done=level>=n, reward=n===1?0:n*500;
+                return '<div class="rounded-xl border '+(done?'border-emerald-500/35 bg-emerald-500/5':'border-slate-800 bg-slate-900/70')+' p-3 flex items-center justify-between gap-2"><div><strong class="text-sm '+(done?'text-emerald-300':'text-slate-200')+'">Nível '+n+'</strong>'+(done?'<span class="ml-2 text-[9px] text-emerald-300">ALCANÇADO</span>':'')+'<span class="block text-[10px] text-slate-500"><i class="fa-solid fa-trophy mr-1 text-amber-400"></i>'+req.toLocaleString('pt-BR')+' vitórias</span></div><div class="text-right shrink-0"><strong class="block text-sm text-amber-300">'+(reward?reward.toLocaleString('pt-BR')+' ★':'—')+'</strong><span class="text-[9px] text-slate-500">Star Chips</span></div></div>';
+            }).join('');
+        }
+        function openLevelRewards(){renderLevelRewards();document.getElementById('level-rewards-modal')?.classList.remove('hidden');document.body.style.overflow='hidden';}
+        function closeLevelRewards(){document.getElementById('level-rewards-modal')?.classList.add('hidden');document.body.style.overflow='';}
+
         function renderProfile() {
             const fullName = `${profileState.displayName.toUpperCase()}`;
 
@@ -800,7 +835,9 @@
 
             const totalMatches = Number(profileState.wins) + Number(profileState.losses);
             const winRate = totalMatches > 0 ? ((Number(profileState.wins) / totalMatches) * 100).toFixed(1) : '0.0';
-            const xpPct = Math.min(100, Math.round((Number(profileState.wins) / Number(profileState.nextLevelWins || 1)) * 100));
+            const currentLevelWins = winsRequiredForLevel(profileState.level);
+            const nextLevelWins = winsRequiredForLevel(Math.min(50, Number(profileState.level) + 1));
+            const xpPct = Number(profileState.level) >= 50 ? 100 : Math.max(0, Math.min(100, Math.floor(((Number(profileState.wins) - currentLevelWins) / Math.max(1, nextLevelWins - currentLevelWins)) * 100)));
             const collectionCount = getOwnedUniqueCardCount();
             profileState.collectionUnlocked = collectionCount;
             profileState.collectionTotal = 722;
@@ -814,7 +851,7 @@
             document.getElementById('stat-collection-pct').textContent = `${colPct}%`;
 
             document.getElementById('xp-level-label').textContent = `Level ${profileState.level}`;
-            document.getElementById('xp-progress-text').textContent = `${profileState.wins} / ${profileState.nextLevelWins} Vitórias para o Próximo Nível`;
+            document.getElementById('xp-progress-text').textContent = Number(profileState.level) >= 50 ? 'Nível máximo alcançado' : `${profileState.wins} / ${nextLevelWins} vitórias para o próximo nível`;
             document.getElementById('xp-percent-label').textContent = `${xpPct}%`;
             document.getElementById('xp-progress-bar').style.width = `${xpPct}%`;
 
