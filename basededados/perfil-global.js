@@ -175,7 +175,8 @@
     noticeButton.addEventListener('click',async()=>{noticePanel.hidden=!noticePanel.hidden;if(!noticePanel.hidden)await loadNotifications();});
     noticePanel.querySelector('#rh-notifications-close').addEventListener('click',()=>{noticePanel.hidden=true;});
     document.addEventListener('click',event=>{if(!noticePanel.contains(event.target)&&!noticeButton.contains(event.target))noticePanel.hidden=true;});
-    if(Array.isArray(user.levelRewardAwards)&&user.levelRewardAwards.length){
+    if(Array.isArray(user.levelRewardAwards)&&user.levelRewardAwards.length && sessionStorage.getItem('rh_level_reward_toast_seen')!=='1'){
+      sessionStorage.setItem('rh_level_reward_toast_seen','1');
       const total=user.levelRewardAwards.reduce((sum,item)=>sum+Number(item.stars||0),0);
       const toast=document.createElement('div');
       toast.textContent='Recompensa recebida! '+total.toLocaleString('pt-BR')+' Estrelas por alcançar '+user.levelRewardAwards.map(item=>'Nível '+item.level).join(', ')+'.';
