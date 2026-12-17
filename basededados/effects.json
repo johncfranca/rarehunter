@@ -584,5 +584,50 @@
         }
       }
     ]
+  },
+  "723": {
+    "displayEffect": "Ao ser invocado, causa 1.000 pontos de dano ao oponente. No início de cada turno do oponente, enquanto permanecer em campo, causa 100 pontos de dano por cada monstro Guerreiro de Fogo nos cemitérios de ambos os duelistas.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "action": "boss_flame_blast",
+        "damage": 1000
+      },
+      {
+        "trigger": "opponent_turn_start",
+        "action": "graveyard_fire_warrior_burn",
+        "damagePerCard": 100
+      }
+    ]
+  },
+  "724": {
+    "displayEffect": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "action": "activate_field",
+        "fieldId": 332
+      },
+      {
+        "trigger": "continuous",
+        "action": "graveyard_harpie_boost",
+        "atkPerCard": 500
+      }
+    ]
+  },
+  "725": {
+    "displayEffect": "Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "action": "activate_field",
+        "fieldId": 331
+      },
+      {
+        "trigger": "continuous",
+        "action": "own_field_zombie_boost",
+        "atkPerCard": 500
+      }
+    ]
   }
 }
