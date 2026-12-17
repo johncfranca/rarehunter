@@ -3104,7 +3104,21 @@
           }
           const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
           const selectedHandCard = Number.isInteger(selectedHandIdx) ? state.hand[selectedHandIdx] : null;
-          if (selectedHandCard || getFusionIndices().length) return;
+          const selectedFusionIndices = getFusionIndices();
+
+          // Mobile: drag-and-drop HTML não é confiável em telas touch.
+          // Ao selecionar carta(s) da mão e tocar num monstro aliado ocupado,
+          // executa a mesma resolução de fusão/descarte usada pelo drop.
+          if (z.startsWith("player-m-") && (selectedFusionIndices.length > 0 || selectedHandCard)) {
+            if (selectedFusionIndices.length > 0) {
+              executeHandFusionAction(z);
+            } else if (Number.isInteger(selectedHandIdx)) {
+              const placed = engine.placeCard(selectedHandIdx, z, state.pendingPlacement?.mode ?? null);
+              if (placed && !ui.animatingFm) renderAll();
+            }
+            return;
+          }
+          if (selectedHandCard || selectedFusionIndices.length) return;
           if (z.startsWith("enemy-m-") && state.selectedAttackerZone) {
             if (engine.attack(z)) tocarSfx("attack");
             renderAll();
