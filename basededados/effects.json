@@ -601,7 +601,7 @@
     ]
   },
   "724": {
-    "displayEffect": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+    "displayEffect": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpie no campo de ambos os duelistas.",
     "effects": [
       {
         "trigger": "on_summon",
@@ -610,7 +610,7 @@
       },
       {
         "trigger": "continuous",
-        "action": "graveyard_harpie_boost",
+        "action": "field_harpie_boost",
         "atkPerCard": 500
       }
     ]
