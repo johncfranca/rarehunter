@@ -164,11 +164,7 @@
                 <span>Modo História</span>
             </a>
 
-            <a href="freeduel.html" 
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
-                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
-                <span>Free Duel</span>
-            </a>
+            <button type="button" onclick="openDuelModeModal();toggleSidebar();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition text-left"><i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i><span>Jogar</span></button>
 
             <a href="torneios.html" 
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -267,14 +263,10 @@
                         Bem-vindo à Arena, <span id="welcome-user" class="text-gold-400">admin</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        Escolha um modo de duelo no menu lateral ou entre diretamente na fila Ranqueada (PVP).
+                        Escolha como deseja duelar: entre na fila ranqueada, enfrente NPCs ou participe de torneios.
                     </p>
                 </div>
-                <a href="ranqueada.html" 
-                    class="btn-gold shrink-0 px-5 py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-bolt"></i>
-                    <span>Buscar Duelo PVP</span>
-                </a>
+                <button type="button" onclick="openDuelModeModal()" class="btn-gold shrink-0 px-5 py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2"><i class="fa-solid fa-bolt"></i><span>JOGAR</span></button>
             </div>
 
             <!-- Grid Slim de Atalhos Diretos (3 Cards Essenciais) -->
@@ -306,7 +298,7 @@
                     </div>
                     <h3 class="font-display font-bold text-base text-slate-100">Free Duel</h3>
                     <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                        Duele contra NPCs para testar fusões e farmar cartas raras (Ranks S-POW / S-TEC).
+                        Duele contra NPCs para testar fusões e conquistar cartas.
                     </p>
                 </a>
 
@@ -379,7 +371,10 @@
     <!-- ===================================================================== -->
     <!-- JAVASCRIPT (Sessão do Duelista e Menu Mobile)                         -->
     <!-- ===================================================================== -->
+<div id="duel-mode-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this)closeDuelModeModal()"><div class="relic-card w-full max-w-md rounded-2xl p-5"><div class="flex items-center justify-between mb-4"><h2 class="font-display text-xl font-bold text-gold-400">ESCOLHA O MODO</h2><button onclick="closeDuelModeModal()" class="text-slate-400 text-xl">×</button></div><div class="grid gap-3"><a href="ranqueada.html" class="btn-gold rounded-xl p-4 text-center font-bold text-obsidian-950"><i class="fa-solid fa-trophy mr-2"></i>RANQUEADA</a><a href="freeduel.html" class="rounded-xl border border-blue-400/40 bg-blue-500/10 p-4 text-center font-bold text-blue-300"><i class="fa-solid fa-gamepad mr-2"></i>FREE DUEL</a><a href="torneios.html" class="rounded-xl border border-purple-400/40 bg-purple-500/10 p-4 text-center font-bold text-purple-300"><i class="fa-solid fa-medal mr-2"></i>TORNEIOS</a></div></div></div>
     <script>
+        function openDuelModeModal(){const el=document.getElementById('duel-mode-modal');el.classList.remove('hidden');el.classList.add('flex');}
+        function closeDuelModeModal(){const el=document.getElementById('duel-mode-modal');el.classList.add('hidden');el.classList.remove('flex');}
         const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
         const PROFILE_STORAGE_PREFIX = 'ygo_rh_duelist_profile_v1_';
 
