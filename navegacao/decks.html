@@ -699,6 +699,13 @@
         function getPrimaryCardImage(card) {
             const id = Number(card && card.Id);
             const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
+            const starterAltArts = {
+                guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' },
+                zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
+                harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
+            };
+            const alternate = starterAltArts[accountData?.starterDeckKey]?.[id];
+            if (alternate) return alternate + '?v=20261217-alt2';
             return imageId > 0 ? (window.RHCardArt?.candidates(imageId, card?.CardCode)[0] || `../imagens/cartas/${imageId}.png`) : '';
         }
 
@@ -726,9 +733,16 @@
             const cardCode = Number(card?.CardCode);
             if (!id && !cardCode) return;
 
-            const paths = window.RHCardArt
+            const starterAltArts = {
+                guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' },
+                zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
+                harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
+            };
+            const alternate = starterAltArts[accountData?.starterDeckKey]?.[id];
+            const basePaths = window.RHCardArt
                 ? window.RHCardArt.candidates(id, cardCode)
                 : (id ? [`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`] : []);
+            const paths = [...(alternate ? [alternate + '?v=20261217-alt2'] : []), ...basePaths];
 
             const img = document.createElement('img');
             img.alt = fallbackTitle || 'Carta';
