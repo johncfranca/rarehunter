@@ -1140,6 +1140,8 @@
         }
 
         async function restoreStarterDeckAndChest(notify = true) {
+            const authResult = await window.RH_SUPABASE.auth.getUser();
+            const selectedStarterKey = authResult?.data?.user?.user_metadata?.starter_deck || '';
             const starterIds = await fetchStarterIds();
             const chest = {};
             starterIds.forEach(id => {
@@ -1159,7 +1161,8 @@
                     }
                 ],
                 activeDeckId: initialDeckId,
-                selectedDeckId: initialDeckId
+                selectedDeckId: initialDeckId,
+                starterDeckKey: selectedStarterKey
             };
             persistAccountData();
             renderAll();
