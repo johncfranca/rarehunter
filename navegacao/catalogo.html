@@ -153,7 +153,32 @@ async function loadCardEffects(){
  }
 }
 async function loadAlternativeArts(){try{const r=await fetch('/basededados/alternativamestre.json?v=20261217-catalog-alt',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();const next={};(data.alternativas||[]).forEach(x=>{const id=Number(x.cardId);const image=String(x.imagem||'').trim();if(!Number.isFinite(id)||id<1||!image)return;const k=String(id);if(!next[k])next[k]=[];next[k].push(x);});alternativeArtsMap=next;console.info('[Catálogo] Artes alternativas por carta:',Object.keys(next));}catch(e){console.warn('[Catálogo] Não foi possível carregar artes alternativas',e);alternativeArtsMap={};}}
-function setDetailArt(card){const id=Number(card.Id);const originals=imageCandidates(id,card.CardCode);const alts=(alternativeArtsMap[String(id)]||[]).map(x=>({src:'../'+String(x.imagem||'').replace(/^\/+/,''),name:x.nome||'Arte alternativa'}));activeArtList=(originals.length?[{src:originals[0],name:'Original',fallbacks:originals.slice(1)}]:[]).concat(alts);activeArtIndex=0;showDetailArt();}
+let artScanToken=0;
+function setDetailArt(card){
+ const id=Number(card.Id),token=++artScanToken;
+ const originals=imageCandidates(id,card.CardCode);
+ activeArtList=originals.length?[{src:originals[0],name:'Original',fallbacks:originals.slice(1)}]:[];
+ activeArtIndex=0;
+ showDetailArt();
+ // Padrão automático: /imagens/cartas/alternativas/ID-ALT1.jpg, ID-ALT2.jpg...
+ // As variantes devem ser numeradas em sequência, sem pular números.
+ (async()=>{
+  for(let variant=1;variant<=30;variant++){
+   if(token!==artScanToken)return;
+   const url='/imagens/cartas/alternativas/'+id+'-ALT'+variant+'.jpg';
+   const exists=await new Promise(resolve=>{
+    const probe=new Image();
+    probe.onload=()=>resolve(true);
+    probe.onerror=()=>resolve(false);
+    probe.src=url+'?auto-alt-check=1';
+   });
+   if(token!==artScanToken)return;
+   if(!exists)break;
+   activeArtList.push({src:url+'?auto-alt=1',name:'Arte exclusiva '+variant});
+   showDetailArt();
+  }
+ })().catch(error=>console.warn('[Catálogo] Falha ao procurar artes alternativas da carta '+id,error));
+}
 function showDetailArt(){const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');const many=activeArtList.length>1;const item=activeArtList[activeArtIndex];const isExclusive=!!item&&activeArtIndex>0;if(item){let fallbackIndex=0;img.onerror=()=>{if(item.fallbacks&&fallbackIndex<item.fallbacks.length){img.src=item.fallbacks[fallbackIndex++];return;}img.onerror=null;img.style.display='none';fallback.classList.remove('hidden');};img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};img.style.display='block';img.src=item.src;}const controls=document.getElementById('alt-step-controls');controls.style.display=many?'flex':'none';document.getElementById('alt-art-prev').disabled=activeArtIndex<=0;document.getElementById('alt-art-next').disabled=activeArtIndex>=activeArtList.length-1;document.getElementById('exclusive-art-seal').style.display=isExclusive?'flex':'none';}
 document.getElementById('alt-art-prev').addEventListener('click',()=>{if(activeArtIndex>0){activeArtIndex--;showDetailArt();}});
 document.getElementById('alt-art-next').addEventListener('click',()=>{if(activeArtIndex<activeArtList.length-1){activeArtIndex++;showDetailArt();}});
@@ -297,14 +322,8 @@ async function init(){
    allCards=data.filter(card=>Number(card.Id)>=1);
    render();
    // Efeitos e artes alternativas são carregados sem bloquear a grade de cartas.
-   Promise.all([loadCardEffects(),loadAlternativeArts()]).then(()=>{
-    console.info('[Catálogo] Efeitos e artes alternativas carregados');
-    const modal=document.getElementById('modal');
-    if(modal.classList.contains('open')&&selectedCardId!==null){
-     const current=allCards.find(card=>Number(card.Id)===Number(selectedCardId));
-     if(current)renderCardDetails(current,visibleCards.findIndex(card=>Number(card.Id)===Number(selectedCardId)));
-    }
-   }).catch(error=>console.warn('[Catálogo] Complementos indisponíveis:',error));
+   // Efeitos carregam em segundo plano. Artes alternativas são descobertas pelo nome do arquivo.
+   loadCardEffects().then(()=>console.info('[Catálogo] Efeitos carregados')).catch(error=>console.warn('[Catálogo] Efeitos indisponíveis:',error));
    return;
   }catch(e){
    lastError=e;
