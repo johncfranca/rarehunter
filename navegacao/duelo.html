@@ -2965,8 +2965,8 @@
         addBtn("⬇", "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
-        if (kind === "MAGIC") {
-          addBtn("⚡", "Ativar magia", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
+        if (kind === "MAGIC" || kind === "RITUAL") {
+          addBtn("⚡", kind === "RITUAL" ? "Ativar magia ritual" : "Ativar magia", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
             selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
           });
         }
