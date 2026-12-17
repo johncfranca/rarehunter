@@ -1240,7 +1240,11 @@
       turnCounter: 1,
       victoryAwarded: false,
       duelSaveId: createDuelSaveUuid(),
-      lastVictoryDrops: []
+      lastVictoryDrops: [],
+      turnSecondsLeft: 60,
+      turnTimerKey: null,
+      turnTimerInterval: null,
+      turnTimerLabel: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1495,6 +1499,48 @@
         return "./ranqueada.html";
       }
       return "./freeduel.html";
+    }
+
+    function syncTurnTimer() {
+      if (!ui.turnTimerLabel && el.phaseFullText?.parentElement) {
+        ui.turnTimerLabel = document.createElement("span");
+        ui.turnTimerLabel.id = "turnTimerLabel";
+        ui.turnTimerLabel.style.cssText = "float:right;font-weight:800;color:#f5d477;padding-left:10px;";
+        el.phaseFullText.parentElement.appendChild(ui.turnTimerLabel);
+      }
+      const key = state.duelEnded ? "ended" : `${state.turn}:${state.activeSide}`;
+      if (key !== ui.turnTimerKey) {
+        ui.turnTimerKey = key;
+        ui.turnSecondsLeft = 60;
+      }
+      if (ui.turnTimerLabel) {
+        ui.turnTimerLabel.textContent = state.duelEnded ? "" : `⏱ ${ui.turnSecondsLeft}s`;
+        ui.turnTimerLabel.style.color = ui.turnSecondsLeft <= 10 ? "#ff6868" : "#f5d477";
+      }
+      if (ui.turnTimerInterval) return;
+      ui.turnTimerInterval = setInterval(() => {
+        if (state.duelEnded) {
+          clearInterval(ui.turnTimerInterval);
+          ui.turnTimerInterval = null;
+          return;
+        }
+        // O oponente é uma IA que executa sua jogada automaticamente; o
+        // cronômetro de decisão corre no turno humano.
+        if (state.activeSide !== "player") return;
+        ui.turnSecondsLeft = Math.max(0, ui.turnSecondsLeft - 1);
+        if (ui.turnTimerLabel) {
+          ui.turnTimerLabel.textContent = `⏱ ${ui.turnSecondsLeft}s`;
+          ui.turnTimerLabel.style.color = ui.turnSecondsLeft <= 10 ? "#ff6868" : "#f5d477";
+        }
+        if (ui.turnSecondsLeft === 0) {
+          clearInterval(ui.turnTimerInterval);
+          ui.turnTimerInterval = null;
+          if (engine.endTurn(true)) {
+            tocarSfx("draw");
+            renderAll();
+          }
+        }
+      }, 1000);
     }
 
     function syncTurnCounterOnPass() {
@@ -2886,6 +2932,7 @@
       const currentTurn = Number(ui.turnCounter) || 1;
       el.phaseFullText.innerHTML = `DUEL PHASE - <span id="turnLabel">TURNO ${currentTurn}</span>`;
       el.turnOwnerLabel.textContent = state.duelEnded ? "Duelo encerrado" : state.activeSide === "enemy" ? "Turno do Oponente" : "Turno do Jogador";
+      syncTurnTimer();
       if (el.duelLog) {
         const fCount = getFusionIndices().length;
         el.duelLog.textContent = fCount > 0
