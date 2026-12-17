@@ -308,9 +308,52 @@
             color: #f8fafc;
         }
 
+        /* Mobile: mesma hierarquia do Catálogo, com arte em fluxo próprio e texto abaixo. */
         @media (max-width: 680px) {
-            .cim-body { grid-template-columns: 1fr; gap: 16px; }
-            .cim-art-box { max-width: 190px; margin: 0 auto; }
+            .cim-dialog {
+                width: 100%;
+                max-width: 560px;
+                max-height: calc(100dvh - 24px);
+            }
+            .cim-body {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 16px !important;
+                padding: 16px !important;
+                overflow-y: auto !important;
+                min-height: 0 !important;
+            }
+            .cim-art-box {
+                display: block !important;
+                position: relative !important;
+                flex: 0 0 auto !important;
+                width: min(210px, 58vw) !important;
+                max-width: 210px !important;
+                height: auto !important;
+                aspect-ratio: 5 / 7.2 !important;
+                margin: 0 auto 2px !important;
+                align-self: center !important;
+                overflow: hidden !important;
+            }
+            .cim-art-box img {
+                position: absolute !important;
+                inset: 0 !important;
+                display: block !important;
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain !important;
+                object-position: center !important;
+            }
+            .cim-details {
+                display: flex !important;
+                flex: 0 0 auto !important;
+                flex-direction: column !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                position: relative !important;
+                z-index: 1 !important;
+            }
         }
     
         .deck-card-art { aspect-ratio: .70 / 1; }
