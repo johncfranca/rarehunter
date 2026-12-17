@@ -907,12 +907,24 @@
         flex: 0 0 38px;
       }
       #playerProfileCard .duelist-info,
-      #enemyProfileCard .duelist-info { flex: 1; min-width: 0; }
+      #enemyProfileCard .duelist-info {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: visible;
+      }
       #playerProfileCard .duelist-name,
       #enemyProfileCard .duelist-name {
-        font-size: clamp(.55rem, 2.4vw, .7rem);
-        letter-spacing: .025em;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        padding-left: 2px;
+        font-size: clamp(.52rem, 2.2vw, .68rem);
+        letter-spacing: 0;
+        line-height: 1.2;
         margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
       }
       #playerProfileCard .hp-pill,
       #enemyProfileCard .hp-pill { margin-top: 0; padding: 3px 5px; min-width: 0; }
