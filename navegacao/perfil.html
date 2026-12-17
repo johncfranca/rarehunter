@@ -609,6 +609,13 @@
             } catch (e) {}
             if (user.displayName) profileState.displayName = user.displayName;
             if (user.nicknameChangedAt !== undefined) profileState.nicknameChangedAt = user.nicknameChangedAt;
+            // Estatísticas e saldo vêm do Supabase; o cache local não pode sobrescrevê-los.
+            profileState.level = Number(user.level || profileState.level || 1);
+            profileState.totalScore = Number(user.score ?? profileState.totalScore ?? 0);
+            profileState.stars = Number(user.starChips ?? profileState.stars ?? 0);
+            profileState.wins = Number(user.wins ?? profileState.wins ?? 0);
+            profileState.losses = Number(user.losses ?? profileState.losses ?? 0);
+            profileState.arenaStreak = Number(user.currentWinStreak ?? profileState.arenaStreak ?? 0);
             const earnedTitles = Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [];
             if (profileState.titleBadge !== 'Duelista' && !earnedTitles.includes(profileState.titleBadge)) profileState.titleBadge = 'Duelista';
             delete profileState.clanTag;
