@@ -1214,6 +1214,14 @@
     const tocarSfx = (t) => audio?.playSfx(t);
     const pararMusicaDuelo = () => audio?.stopMusic();
 
+    function createDuelSaveUuid() {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+      });
+    }
+
     const ui = {
       endSoundPlayed: false,
       animatingFm: false,
@@ -1231,7 +1239,7 @@
       fusionLookup: new Map(),
       turnCounter: 1,
       victoryAwarded: false,
-      duelSaveId: (window.crypto?.randomUUID ? window.crypto.randomUUID() : 'rh-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
+      duelSaveId: createDuelSaveUuid(),
       lastVictoryDrops: []
     };
 
@@ -1610,15 +1618,23 @@
       const queue = readPendingDuelSaves();
       const remaining = [];
       for (const item of queue) {
-        const { data, error } = await client.rpc('record_player_duel', {
-          p_duel_id: item.duel_id,
-          p_mode: item.mode,
-          p_result: item.result,
-          p_turns: item.turns,
-          p_opponent: item.opponent,
-          p_card_ids: item.card_ids || []
-        });
-        if (error || !data?.saved) remaining.push(item);
+        try {
+          const { data, error } = await client.rpc('record_player_duel', {
+            p_duel_id: item.duel_id,
+            p_mode: item.mode,
+            p_result: item.result,
+            p_turns: item.turns,
+            p_opponent: item.opponent,
+            p_card_ids: item.card_ids || []
+          });
+          if (error || !data?.saved) {
+            console.warn('[Rare Hunter] Duelo ainda pendente:', error || data);
+            remaining.push(item);
+          }
+        } catch (error) {
+          console.warn('[Rare Hunter] Erro ao sincronizar duelo pendente:', error);
+          remaining.push(item);
+        }
       }
       writePendingDuelSaves(remaining);
       if (queue.length && !remaining.length) showCloudSaveNotice('Progresso sincronizado com sua conta.');
@@ -3389,7 +3405,7 @@
       state.turn = 1;
       ui.endSoundPlayed = false;
       ui.victoryAwarded = false;
-      ui.duelSaveId = (window.crypto?.randomUUID ? window.crypto.randomUUID() : 'rh-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+      ui.duelSaveId = createDuelSaveUuid();
       ui.lastVictoryDrops = [];
       el.victoryScreen?.classList.remove("open");
 
@@ -3516,7 +3532,12 @@
       }
     }
 
-    syncPendingDuelSaves().catch(error => console.warn('[Rare Hunter] Fila de duelos pendentes:', error));
+    const retryPendingDuelSaves = () => syncPendingDuelSaves().catch(error => console.warn('[Rare Hunter] Fila de duelos pendentes:', error));
+    window.addEventListener('online', retryPendingDuelSaves);
+    window.addEventListener('pageshow', retryPendingDuelSaves);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retryPendingDuelSaves(); });
+    retryPendingDuelSaves();
+    setTimeout(retryPendingDuelSaves, 1800);
     bootDb();
   </script>
 </body>
