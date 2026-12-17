@@ -1789,7 +1789,18 @@
       return getCenter(node) || getDefaultHandCenter();
     }
 
-    function attachCardArtwork(container, cardOrId, fallbackNode = null) {
+    const unlockedDuelAlternateArts = new Map();
+    async function loadDuelAlternateArts() {
+      try {
+        const client=window.RH_SUPABASE;
+        const {data:{user},error:userError}=await client.auth.getUser();
+        if(userError||!user)return;
+        const {data,error}=await client.from("player_card_alternate_arts").select("card_id,art_code").eq("user_id",user.id);
+        if(error)throw error;
+        (data||[]).forEach(row=>unlockedDuelAlternateArts.set(Number(row.card_id),String(row.art_code||"")));
+      } catch(error) { console.warn("[Duelo] Não foi possível carregar artes exclusivas:",error); }
+    }
+    function attachCardArtwork(container, cardOrId, fallbackNode = null, isPlayerOwned = false) {
       const id = typeof cardOrId === "object" ? getCardId(cardOrId) : cardOrId;
       if (id === null || id === undefined || id === "") return;
 
@@ -1797,9 +1808,11 @@
       img.className = "card-img-layer";
       img.alt = `Carta ${id}`;
 
-      const paths = window.RHCardArt
+      const artCode=isPlayerOwned&&! [723,724,725].includes(Number(id))?unlockedDuelAlternateArts.get(Number(id)):null;
+      const exclusivePath=artCode&&/^ALT\\d+$/i.test(artCode)?`../imagens/cartas/alternativas/${id}-${artCode}.jpg`:null;
+      const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
-        : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
+        : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)));
 
       let idx = 0;
       const next = () => {
@@ -3024,7 +3037,7 @@
         fb.className = "hand-card-fallback";
         fb.innerHTML = `<div class="hand-card-name">${getCardName(card)}</div>`;
         div.appendChild(fb);
-        attachCardArtwork(div, card, fb);
+        attachCardArtwork(div, card, fb, true);
 
         div.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -3236,7 +3249,7 @@
               <div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
             pc.appendChild(stats);
           }
-          attachCardArtwork(pc, fieldCard, fb);
+          attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
         }
 
         slot.appendChild(pc);
@@ -3557,6 +3570,7 @@
         } catch {}
       }
 
+      await loadDuelAlternateArts();
       applyProfiles();
       applyDeck([], false);
       ui.displayedPlayerLp = state.playerLp;
