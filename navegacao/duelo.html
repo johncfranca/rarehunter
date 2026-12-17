@@ -1638,7 +1638,7 @@
         }
       }
       writePendingDuelSaves(remaining);
-      if (queue.length && !remaining.length) showCloudSaveNotice('Progresso sincronizado com sua conta.');
+      // Sincronização em segundo plano: não exibir aviso repetitivo de sucesso.
     }
     async function saveFinishedDuelToCloud(won) {
       const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
