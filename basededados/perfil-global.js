@@ -103,54 +103,11 @@
     }
   }
   function applyPlayerAccessPolicy(enabled) {
-    document.body.classList.toggle('rh-player-access', enabled);
-    document.querySelectorAll('a[href]').forEach(link => {
-      // A navegação inferior deve permanecer idêntica no Player e no Admin.
-      // Os avisos EM BREVE são aplicados somente aos links das páginas, nunca aos botões do menu fixo.
-      if (link.closest('#rh-bottom-nav')) {
-        link.classList.remove('rh-coming-soon-link');
-        delete link.dataset.rhComingSoon;
-        return;
-      }
-      const raw = link.getAttribute('href') || '';
-      if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
-      const file = raw.split('?')[0].split('/').pop().toLowerCase();
-      const permitted = PLAYER_ALLOWED_FILES.has(file);
-      link.classList.toggle('rh-coming-soon-link', enabled && !permitted && file !== 'home.html');
-      if (enabled && !permitted && file !== 'home.html') link.dataset.rhComingSoon = '1';
-      else delete link.dataset.rhComingSoon;
-    });
-    if (enabled) {
-      if (!window.__rhComingSoonHandler) {
-        window.__rhComingSoonHandler = true;
-        document.addEventListener('click', event => {
-          const link = event.target.closest && event.target.closest('a[href]');
-          if (!link) return;
-          const raw = link.getAttribute('href') || '';
-          if (!raw || raw.startsWith('#') || /^(https?:|mailto:|tel:|javascript:)/i.test(raw)) return;
-          const file = raw.split('?')[0].split('/').pop().toLowerCase();
-          if (!PLAYER_ALLOWED_FILES.has(file) && file !== 'home.html') {
-            event.preventDefault(); event.stopImmediatePropagation(); showComingSoonNotice();
-          }
-        }, true);
-      }
-      const current = (location.pathname.split('/').pop() || '').toLowerCase();
-      if (current === 'home.html') { location.replace('freeduel.html'); return; }
-      if (!PLAYER_ALLOWED_FILES.has(current)) {
-        document.body.classList.add('rh-coming-soon-page');
-        const host = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
-        const notice = document.createElement('section');
-        notice.id = 'rh-coming-soon-screen';
-        notice.setAttribute('aria-label', 'Função em breve');
-        notice.innerHTML = '<div class="rh-coming-soon-card"><div class="rh-coming-soon-icon">⚒</div><div class="rh-coming-soon-kicker">RARE HUNTER TCG</div><h1>EM BREVE</h1><p>Esta função está em desenvolvimento e será liberada em uma próxima atualização.</p><a href="freeduel.html">← Voltar ao Free Duel</a></div>';
-        if (host) {
-          host.classList.add('rh-coming-soon-host');
-          host.insertBefore(notice, host.children[1] || null);
-        } else {
-          document.body.insertBefore(notice, document.getElementById('rh-bottom-nav') || null);
-        }
-      }
-    }
+    // O modo Player deve reproduzir a experiência real sem bloquear páginas com avisos falsos.
+    document.body.classList.remove('rh-player-access','rh-coming-soon-page');
+    document.querySelectorAll('a.rh-coming-soon-link').forEach(link=>link.classList.remove('rh-coming-soon-link'));
+    document.querySelectorAll('[data-rh-coming-soon]').forEach(link=>delete link.dataset.rhComingSoon);
+    const notice=document.getElementById('rh-coming-soon-screen'); if(notice) notice.remove();
   }
   async function init() {
     if (document.getElementById('rh-global-player-bar')) return;
