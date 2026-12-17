@@ -1022,23 +1022,44 @@
         }
 
         window.RHProfileReady = async function(user) {
+            loadProfileState(user);
             try {
-                // O perfil sempre busca os números mais recentes do servidor, ignorando cache de navegação.
+                // Leitura direta do banco evita cache ou objeto de sessão desatualizado.
                 const authResult = await window.RH_SUPABASE?.auth.getUser();
                 const authUser = authResult?.data?.user;
-                if (authUser && window.RHAuth?.syncLegacySession) {
-                    user = await window.RHAuth.syncLegacySession(authUser, { forceRefresh: true });
+                if (authUser && window.RH_SUPABASE) {
+                    const [statsResult, progressResult] = await Promise.all([
+                        window.RH_SUPABASE.from('player_stats').select('wins,losses,draws,total_duels,current_win_streak,best_win_streak').eq('user_id', authUser.id).maybeSingle(),
+                        window.RH_SUPABASE.from('player_progress').select('level,score,star_chips').eq('user_id', authUser.id).maybeSingle()
+                    ]);
+                    if (statsResult.error) throw statsResult.error;
+                    if (progressResult.error) throw progressResult.error;
+                    const stats = statsResult.data || {};
+                    const progress = progressResult.data || {};
+                    profileState.wins = Number(stats.wins || 0);
+                    profileState.losses = Number(stats.losses || 0);
+                    profileState.arenaStreak = Number(stats.current_win_streak || 0);
+                    profileState.level = Number(progress.level || 1);
+                    profileState.totalScore = Number(progress.score || 0);
+                    profileState.stars = Number(progress.star_chips || 0);
+                    saveProfileState();
+                    // Atualiza a barra e a sessão usada pelas demais páginas.
+                    const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                    const session = raw ? JSON.parse(raw) : {};
+                    Object.assign(session, { wins: profileState.wins, losses: profileState.losses, currentWinStreak: profileState.arenaStreak, level: profileState.level, score: profileState.totalScore, starChips: profileState.stars });
+                    sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                    if (window.RH_CURRENT_USER) Object.assign(window.RH_CURRENT_USER, session);
                 }
             } catch (error) {
-                console.error('[Rare Hunter] Não foi possível atualizar as estatísticas do perfil:', error);
+                console.error('[Rare Hunter] Falha ao ler estatísticas direto do Supabase:', error);
             }
-            loadProfileState(user);
             renderProfile();
             renderSignatureCardProfile();
         };
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js?v=profile-stats-refresh-20261217b"></script>
+<script src="../basededados/perfil-global.js?v=profile-stats-direct-db-20261217c"></script>
 </body>
 </html>
