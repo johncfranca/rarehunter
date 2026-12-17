@@ -30,7 +30,7 @@
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
-    <script src="../basededados/card-art.js"></script>
+    <script src="../basededados/card-art.js?v=catalog-art-20261217"></script>
 </head>
 <body>
 <header class="max-w-6xl mx-auto px-4 pt-4">
@@ -95,10 +95,10 @@ const GUARDIAN_STARS={1:{name:'Marte',icon:'♂'},2:{name:'Júpiter',icon:'♃'}
 const DIRS=['../imagens/cartas','../../imagens/cartas','./imagens/cartas'];
 const EXTS=['webp','jpg','jpeg','png','WEBP','JPG','JPEG','PNG'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function imageCandidates(id){return window.RHCardArt?window.RHCardArt.candidates(id,0):(()=>{const n=Number(id);const paths=DIRS.flatMap(d=>EXTS.map(e=>d+'/'+n+'.'+e));if(n>=1&&n<=722)paths.push('https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/'+String(n).padStart(3,'0')+'.webp');return paths;})();}
-function setImage(img,id,fallback){const paths=imageCandidates(id);let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.onerror=null;img.style.display='none';if(fallback)fallback.classList.remove('hidden');}};img.style.display='block';if(fallback)fallback.classList.add('hidden');img.src=paths[0];}
+function imageCandidates(id,cardCode){return window.RHCardArt?window.RHCardArt.candidates(id,cardCode||''):(()=>{const n=Number(id);const paths=DIRS.flatMap(d=>EXTS.map(e=>d+'/'+n+'.'+e));if(n>=1&&n<=722)paths.push('https://raw.githubusercontent.com/hzrqftr/yugioh-forbiddenmemories/main/images/'+String(n).padStart(3,'0')+'.webp');return paths;})();}
+function setImage(img,id,fallback,cardCode){const paths=imageCandidates(id,cardCode);let i=0;img.onerror=()=>{i++;if(i<paths.length)img.src=paths[i];else{img.onerror=null;img.style.display='none';if(fallback)fallback.classList.remove('hidden');}};img.style.display='block';if(fallback)fallback.classList.add('hidden');img.src=paths[0];}
 async function loadAlternativeArts(){try{const r=await fetch('../basededados/alternativamestre.json',{cache:'no-store'});if(!r.ok)return;const data=await r.json();alternativeArtsMap={};(data.alternativas||[]).forEach(x=>{const k=String(Number(x.cardId));if(!alternativeArtsMap[k])alternativeArtsMap[k]=[];alternativeArtsMap[k].push(x);});}catch(e){console.warn('[Catálogo] Não foi possível carregar artes alternativas',e);}}
-function setDetailArt(card){const id=Number(card.Id);const originals=imageCandidates(id);const alts=(alternativeArtsMap[String(id)]||[]).map(x=>({src:'../'+String(x.imagem||'').replace(/^\\/+/,''),name:x.nome||'Arte alternativa'}));activeArtList=(originals.length?[{src:originals[0],name:'Original'}]:[]).concat(alts);activeArtIndex=0;showDetailArt();}
+function setDetailArt(card){const id=Number(card.Id);const originals=imageCandidates(id,card.CardCode);const alts=(alternativeArtsMap[String(id)]||[]).map(x=>({src:'../'+String(x.imagem||'').replace(/^\\/+/,''),name:x.nome||'Arte alternativa'}));activeArtList=(originals.length?[{src:originals[0],name:'Original'}]:[]).concat(alts);activeArtIndex=0;showDetailArt();}
 function showDetailArt(){const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');const many=activeArtList.length>1;if(activeArtList.length){img.onerror=()=>{img.style.display='none';fallback.classList.remove('hidden');};img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};img.src=activeArtList[activeArtIndex].src;}document.getElementById('alt-art-prev').style.display=many?'grid':'none';document.getElementById('alt-art-next').style.display=many?'grid':'none';document.getElementById('alt-art-prev').disabled=activeArtIndex<=0;document.getElementById('alt-art-next').disabled=activeArtIndex>=activeArtList.length-1;const label=document.getElementById('alt-art-label');label.style.display=many?'block':'none';label.textContent=many?(activeArtList[activeArtIndex].name+' · '+(activeArtIndex+1)+'/'+activeArtList.length):'';}
 document.getElementById('alt-art-prev').addEventListener('click',()=>{if(activeArtIndex>0){activeArtIndex--;showDetailArt();}});
 document.getElementById('alt-art-next').addEventListener('click',()=>{if(activeArtIndex<activeArtList.length-1){activeArtIndex++;showDetailArt();}});
@@ -129,7 +129,7 @@ function render(){
  document.getElementById('prev').disabled=page<=1;document.getElementById('next').disabled=page>=pages;
  document.getElementById('empty').classList.toggle('hidden',visibleCards.length>0);
  document.getElementById('cards').innerHTML=items.map((c,i)=>'<button class="card text-left" data-index="'+(start+i)+'" aria-label="Ver detalhes de '+esc(c.Name)+'"><div class="art"><img loading="lazy" alt="'+esc(c.Name)+'"><span class="fallback hidden"><i class="fa-regular fa-image"></i></span></div><div class="card-name">'+esc(c.Name)+'</div></button>').join('');
- document.querySelectorAll('#cards .card').forEach((el,i)=>{const card=items[i],img=el.querySelector('img');setImage(img,card.Id,el.querySelector('.fallback'));});
+ document.querySelectorAll('#cards .card').forEach((el,i)=>{const card=items[i],img=el.querySelector('img');setImage(img,card.Id,el.querySelector('.fallback'),card.CardCode);});
  fitCardNames();
 }
 function findFusionRecipes(cardId){
@@ -193,7 +193,7 @@ function renderCardDetails(c,index){
   content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">COMO REALIZAR O RITUAL</h3>'+rituals+'</section>';
  }
  document.getElementById('detail-content').innerHTML=content;
- document.querySelectorAll('#detail-content .fusion-thumb').forEach(el=>setImage(el,el.dataset.cardId,null));
+ document.querySelectorAll('#detail-content .fusion-thumb').forEach(el=>{const source=allCards.find(card=>Number(card.Id)===Number(el.dataset.cardId));setImage(el,el.dataset.cardId,null,source?.CardCode);});
  document.querySelectorAll('#detail-content [data-open-card-id]').forEach(el=>el.addEventListener('click',()=>openDetailsById(el.dataset.openCardId)));
  document.getElementById('detail-position').textContent=index>=0?(index+1)+' de '+visibleCards.length:'Carta usada na fusão';
  document.getElementById('detail-prev').disabled=index<=0;document.getElementById('detail-next').disabled=index<0||index>=visibleCards.length-1;document.getElementById('detail-prev-top').disabled=index<=0;document.getElementById('detail-next-top').disabled=index<0||index>=visibleCards.length-1;
