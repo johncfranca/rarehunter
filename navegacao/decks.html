@@ -703,6 +703,7 @@
         const TESTING_CHEST_VERSION = 4;
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let authenticatedUserId = null;
         let masterCardsMap = new Map();
         let isDeckEditing = false;
         let accountData = {
@@ -1044,7 +1045,7 @@
         }
 
         function getAccountStorageKey() {
-            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+            return STORAGE_ACCOUNT_DATA_PREFIX + (authenticatedUserId || (currentUser.username || 'admin').toLowerCase());
         }
 
         function persistAccountData() {
@@ -1714,6 +1715,7 @@
 
         (async function bootstrap() {
             loadSession();
+            try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
             populateTypeSelect();
             await loadMasterCards();
             await initAccountDecksAndChest();
@@ -1721,6 +1723,6 @@
         })();
     </script>
 
-<script src="../basededados/perfil-global.js?v=20261217-playerfix"></script>
+<script src="../basededados/perfil-global.js?v=20261217-menu-clean"></script>
 </body>
 </html>
