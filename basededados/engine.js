@@ -311,6 +311,9 @@
       state.enemyLp = next;
       if (actual !== 0) pushLpFeedback("enemy", actual);
     }
+    // Toda alteração de LP deve verificar o fim do duelo imediatamente,
+    // inclusive queimaduras e efeitos contínuos que não passam pelo combate.
+    checkVictory();
   }
 
   function getEnemyMonsters() {
