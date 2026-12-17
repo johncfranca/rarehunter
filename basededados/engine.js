@@ -1530,9 +1530,9 @@
     return endEnemyTurn();
   }
 
-  function endTurn() {
+  function endTurn(force = false) {
     if (state.duelEnded) return false;
-    if (
+    if (!force &&
       state.activeSide === "player" &&
       state.hand.length > 0 &&
       !state.playedCardThisTurn &&
