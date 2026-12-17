@@ -38,6 +38,16 @@
       ]);
       if (profileError) throw profileError;
       if (progressError) throw progressError;
+      // Concede uma única vez todas as recompensas de nível já alcançadas.
+      let levelRewardAwards = [];
+      const { data: rewardResult, error: rewardError } = await client.rpc('award_level_rewards');
+      if (rewardError) console.warn('[Rare Hunter] Não foi possível verificar recompensas de nível:', rewardError);
+      else if (Array.isArray(rewardResult?.awarded)) levelRewardAwards = rewardResult.awarded;
+      let currentProgress = progressData;
+      if (levelRewardAwards.length) {
+        const refreshed = await client.from('player_progress').select('level, score, star_chips').eq('user_id', authUser.id).maybeSingle();
+        if (!refreshed.error && refreshed.data) currentProgress = refreshed.data;
+      }
       const metadata = authUser.user_metadata || {};
       const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || authUser.app_metadata?.role === 'admin';
       const username = isPrimaryAdmin ? 'John' : (profileData?.username || metadata.username || (authUser.email || '').split('@')[0]);
@@ -50,9 +60,10 @@
         avatarUrl: profileData?.avatar_url || null,
         role: authUser.app_metadata?.role === 'admin' ? 'admin' : 'Duelista',
         isAdmin: authUser.app_metadata?.role === 'admin',
-        level: Number(progressData?.level || 1),
-        score: Number(progressData?.score || 0),
-        starChips: Number(progressData?.star_chips || 0),
+        level: Number(currentProgress?.level || 1),
+        score: Number(currentProgress?.score || 0),
+        starChips: Number(currentProgress?.star_chips || 0),
+        levelRewardAwards,
         loggedAt: new Date().toISOString()
       };
       sessionStorage.setItem('ygo_rh_active_session', JSON.stringify(session));
