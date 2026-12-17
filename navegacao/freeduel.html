@@ -720,6 +720,46 @@
             }
         }
 
+        async function loadCloudDuelStats() {
+            const client = window.RH_SUPABASE;
+            if (!client) return;
+            try {
+                const { data: authData, error: authError } = await client.auth.getUser();
+                if (authError || !authData?.user) return;
+                const { data, error } = await client
+                    .from('duel_history')
+                    .select('opponent_id,result')
+                    .eq('user_id', authData.user.id);
+                if (error) throw error;
+                const byName = new Map();
+                (data || []).forEach(row => {
+                    const key = String(row.opponent_id || '').trim().toLocaleLowerCase('pt-BR');
+                    const item = byName.get(key) || { wins: 0, losses: 0 };
+                    if (row.result === 'win') item.wins++;
+                    else if (row.result === 'loss') item.losses++;
+                    byName.set(key, item);
+                });
+                const cloudStats = {};
+                opponentsList.forEach(opp => {
+                    const key = String(opp.nome || '').trim().toLocaleLowerCase('pt-BR');
+                    cloudStats[opp.id] = byName.get(key) || { wins: 0, losses: 0 };
+                });
+                const local = getDuelStats();
+                Object.keys(local).forEach(id => {
+                    if (!cloudStats[id]) cloudStats[id] = local[id];
+                    else {
+                        cloudStats[id].wins = Math.max(cloudStats[id].wins, Number(local[id]?.wins || 0));
+                        cloudStats[id].losses = Math.max(cloudStats[id].losses, Number(local[id]?.losses || 0));
+                    }
+                });
+                const storageKey = STORAGE_FREEDUEL_RECORD_PREFIX + (currentUser.username || 'admin').toLowerCase();
+                localStorage.setItem(storageKey, JSON.stringify(cloudStats));
+                renderOpponents();
+            } catch (error) {
+                console.warn('[Rare Hunter] Não foi possível carregar o histórico dos duelistas:', error);
+            }
+        }
+
         // =====================================================================
         // FILTROS E RENDERIZAÇÃO DOS OPONENTES
         // =====================================================================
@@ -903,10 +943,12 @@
             await loadMasterCards();
             await loadOpponentsDatabase();
             renderOpponents();
+            // perfil-global.js disponibiliza o cliente Supabase após a execução do HTML.
+            setTimeout(() => loadCloudDuelStats(), 900);
         })();
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
+<script src="../basededados/perfil-global.js"></script>
 </body>
 </html>
