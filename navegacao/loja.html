@@ -283,14 +283,16 @@
             .cim-art-box { max-width: 190px; margin: 0 auto; }
         }
     
-        .weekly-card-art { width:58px; height:82px; }
+        .weekly-card-art { width:100%; aspect-ratio:5 / 7.2; max-height:260px; }
         .weekly-card-art img, .store-pulled-art img { width:100%; height:100%; object-fit:contain; display:block; }
+        .store-card { min-height:100%; }
+        .store-card .btn-gold:disabled { opacity:.65; cursor:wait; }
         .store-pulled-art { width:42px; height:60px; }
+        @media (min-width: 640px) { #weekly-deals-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } }
         @media (max-width: 639px) {
-            .weekly-card-art { width:44px; height:64px; }
-            #weekly-deals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-            #weekly-deals-grid article { padding:8px !important; }
-            #weekly-deals-grid article .flex.items-start { gap:8px !important; }
+            .weekly-card-art { width:100%; aspect-ratio:5 / 7.2; max-height:220px; }
+            #weekly-deals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            #weekly-deals-grid article { padding:10px !important; }
             .store-pulled-art { width:38px; height:54px; }
         }
 </style>
@@ -778,19 +780,76 @@
         // ===================================================================
         // BLOCO 4: SESSÃO, BANCO DE CARTAS E BAÚ DO JOGADOR
         // ===================================================================
-        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let currentUser = { username: 'admin', score: 9999, starChips: 0 };
+        let authenticatedUserId = null;
         let masterCardsMap = new Map();
+        let storeAccountData = { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+
+        async function ensureStoreAuth() {
+            if (!window.supabase) {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error('Não foi possível carregar o cliente Supabase.'));
+                    document.head.appendChild(script);
+                });
+            }
+            if (!window.RH_SUPABASE) {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = '../basededados/supabase-client.js';
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error('Não foi possível conectar à conta.'));
+                    document.head.appendChild(script);
+                });
+            }
+            const { data, error } = await window.RH_SUPABASE.auth.getUser();
+            if (error || !data?.user) throw new Error('Sessão inválida. Entre novamente.');
+            authenticatedUserId = data.user.id;
+            if (window.RHAuth?.syncLegacySession) {
+                currentUser = await window.RHAuth.syncLegacySession(data.user, { forceRefresh: true }) || currentUser;
+            } else {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            }
+            const progress = await window.RH_SUPABASE.from('player_progress')
+                .select('star_chips, score, level')
+                .eq('user_id', authenticatedUserId).single();
+            if (progress.error) throw progress.error;
+            currentUser.starChips = Number(progress.data.star_chips || 0);
+            currentUser.score = Number(progress.data.score || currentUser.score || 0);
+            savePlayerStarChips();
+            refreshPlayerHeader();
+
+            const accountKey = getAccountStorageKey();
+            const legacyKey = STORAGE_ACCOUNT_DATA_PREFIX + String(currentUser.username || '').toLowerCase();
+            const rawAccount = localStorage.getItem(accountKey) || (legacyKey !== accountKey ? localStorage.getItem(legacyKey) : null);
+            if (rawAccount) {
+                try { storeAccountData = JSON.parse(rawAccount) || storeAccountData; } catch (_) {}
+            }
+            storeAccountData.chest = storeAccountData.chest && typeof storeAccountData.chest === 'object' ? storeAccountData.chest : {};
+            storeAccountData.decks = Array.isArray(storeAccountData.decks) ? storeAccountData.decks : [];
+
+            const cards = await window.RH_SUPABASE.from('player_cards')
+                .select('card_id, quantity').eq('user_id', authenticatedUserId);
+            if (cards.error) throw cards.error;
+            (cards.data || []).forEach(row => {
+                const id = String(row.card_id);
+                storeAccountData.chest[id] = Math.max(Number(storeAccountData.chest[id] || 0), Number(row.quantity || 0));
+            });
+            localStorage.setItem(accountKey, JSON.stringify(storeAccountData));
+        }
 
         function getAccountStorageKey() {
-            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+            return STORAGE_ACCOUNT_DATA_PREFIX + (authenticatedUserId || currentUser.id || (currentUser.username || 'admin').toLowerCase());
         }
 
         function getChestQuantity(cardId) {
             if (!cardId) return null;
             try {
                 const raw = localStorage.getItem(getAccountStorageKey());
-                if (!raw) return null;
-                const acc = JSON.parse(raw);
+                const acc = raw ? JSON.parse(raw) : storeAccountData;
                 const q = Number(acc?.chest?.[cardId] ?? acc?.chest?.[String(cardId)] ?? 0);
                 return q > 0 ? q : null;
             } catch {
@@ -1276,46 +1335,36 @@
                 if (level !== 'all' && Number(card.Level) !== Number(level)) return false;
                 return true;
             });
-            grid.innerHTML = deals.map((deal, idx) => {
+            grid.innerHTML = deals.map((deal) => {
                 const card = getCardInfo(deal.cardId);
                 const normalPrice = card.Stars ?? deal.promoStars;
+                const ownedQty = Number(getChestQuantity(card.Id) || 0);
 
                 return `
                     <article data-card-id="${card.Id}" data-price="${deal.promoStars}"
-                        class="bg-obsidian-950/90 border border-slate-800 hover:border-gold-500/50 rounded-xl p-2 sm:p-3 flex flex-col justify-between transition animate-fade min-w-0">
-                        <div class="flex items-start gap-2 sm:gap-3 min-w-0">
-                            <div class="weekly-card-art rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
-                                <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
-                                     onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
-                                     class="w-full h-full object-cover">
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-mono gap-1">
-                                    <span class="text-gold-400 font-bold">${String(card.Id).padStart(3, '0')}</span>
-                                    <div class="flex items-center gap-1.5">
-                                        
-                                        <button type="button"
-                                            onclick="event.stopPropagation(); openCardInfoModal(${card.Id}, { priceStars: ${deal.promoStars} });"
-                                            title="Informações da carta"
-                                            class="w-4 h-4 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[9px] font-bold flex items-center justify-center transition">
-                                            i
-                                        </button>
-                                    </div>
-                                </div>
-                                <h4 class="font-display font-bold text-[11px] sm:text-xs leading-tight text-slate-100 line-clamp-2 mt-1" title="${card.Name}">${card.Name}</h4>
-                                <p class="text-[9px] sm:text-[10px] font-mono text-slate-400 mt-1 leading-snug">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</p>
-                            </div>
+                        class="store-card bg-obsidian-950/90 border border-slate-800 hover:border-gold-500/50 rounded-xl p-3 sm:p-4 flex flex-col transition animate-fade min-w-0">
+                        <div class="flex justify-between items-center gap-2 mb-2">
+                            <span class="text-gold-400 font-bold text-xs font-mono">ID ${String(card.Id).padStart(3, '0')}</span>
+                            <button type="button"
+                                onclick="event.stopPropagation(); openCardInfoModal(${card.Id}, { priceStars: ${deal.promoStars}, qty: ${ownedQty} });"
+                                title="Informações da carta"
+                                class="w-7 h-7 rounded-lg bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center transition">i</button>
                         </div>
-
-                        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-end justify-between gap-1.5">
+                        <div class="weekly-card-art rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden w-full mx-auto">
+                            <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
+                                 onerror="handleCardFallback(this, ${card.Id}, ${card.CardCode || 0})"
+                                 class="w-full h-full object-contain">
+                        </div>
+                        <h4 class="font-display font-bold text-sm sm:text-base leading-tight text-slate-100 mt-3 min-h-[2.5em]" title="${card.Name}">${card.Name}</h4>
+                        <p class="text-[11px] font-mono text-slate-400 mt-1">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</p>
+                        <div class="text-xs font-bold mt-2 ${ownedQty > 0 ? 'text-emerald-300' : 'text-slate-500'}">Você tem: ${ownedQty}x</div>
+                        <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-end justify-between gap-2">
                             <div class="leading-tight">
                                 <span class="text-[10px] text-slate-500 line-through block font-mono">${normalPrice} ★</span>
-                                <strong class="text-xs font-mono font-bold text-emerald-400">${deal.promoStars} ★</strong>
+                                <strong class="text-sm font-mono font-bold text-emerald-400">${deal.promoStars.toLocaleString('pt-BR')} ★</strong>
                             </div>
                             <button onclick="buyWeeklyPromoCard(${card.Id}, ${deal.promoStars})"
-                                class="btn-gold px-2.5 sm:px-3 py-1.5 rounded-lg text-obsidian-950 font-bold text-[10px] sm:text-[11px] uppercase whitespace-nowrap">
-                                Comprar
-                            </button>
+                                class="btn-gold px-3 py-2 rounded-lg text-obsidian-950 font-bold text-[11px] uppercase whitespace-nowrap">Comprar</button>
                         </div>
                     </article>
                 `;
@@ -1329,31 +1378,67 @@
             renderWeeklyDealsSection();
         }
 
-        function buyWeeklyPromoCard(cardId, promoPrice) {
+        async function buyWeeklyPromoCard(cardId, promoPrice) {
             const card = getCardInfo(cardId);
-            if (!spendStarChips(promoPrice)) return;
-            addCardToPlayerChest(card.Id, 1);
-            showFeedback('success', `Oferta semanal resgatada: ${String(card.Id).padStart(3, '0')} ${card.Name} por ${promoPrice} ★!`);
+            const button = document.querySelector(`[data-card-id="${cardId}"] button.btn-gold`);
+            if (button) { button.disabled = true; button.textContent = 'Comprando...'; }
+            try {
+                if (!authenticatedUserId || !window.RH_SUPABASE) await ensureStoreAuth();
+                const { data, error } = await window.RH_SUPABASE.rpc('purchase_store_card', {
+                    p_card_id: Number(cardId),
+                    p_price: Number(promoPrice)
+                });
+                if (error) throw error;
+                const result = Array.isArray(data) ? data[0] : data;
+                if (!result?.success) throw new Error('A compra não foi confirmada pelo servidor.');
+
+                currentUser.starChips = Number(result.star_chips);
+                savePlayerStarChips();
+                refreshPlayerHeader();
+
+                storeAccountData.chest = storeAccountData.chest || {};
+                storeAccountData.chest[String(cardId)] = Number(result.quantity);
+                localStorage.setItem(getAccountStorageKey(), JSON.stringify(storeAccountData));
+
+                const globalStars = document.querySelector('#rh-global-player-bar .rh-gpb-stats span:nth-child(3)');
+                if (globalStars) globalStars.innerHTML = '<i class="fa-solid fa-star"></i> ' + currentUser.starChips.toLocaleString('pt-BR');
+
+                renderWeeklyDealsSection();
+                showFeedback('success', `${card.Name} comprada! Você agora tem ${result.quantity} cópia(s). Saldo: ${currentUser.starChips.toLocaleString('pt-BR')} ★.`);
+            } catch (error) {
+                console.error('[Loja] Falha na compra:', error);
+                showFeedback('error', error.message || 'Não foi possível concluir a compra. Tente novamente.');
+            } finally {
+                if (button) { button.disabled = false; button.textContent = 'Comprar'; }
+            }
         }
 
         // ===================================================================
         // FEEDBACK, SIDEBAR E LOGOUT
         // ===================================================================
+        let feedbackTimer = null;
         function showFeedback(type, message) {
             const banner = document.getElementById('feedback-banner');
             const text = document.getElementById('feedback-text');
             const icon = document.getElementById('feedback-icon');
-
-            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            banner.className = 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[10050] w-[min(440px,calc(100vw-32px))] rounded-2xl px-5 py-4 text-sm flex items-start gap-3 border shadow-2xl animate-fade';
+            banner.style.position = 'fixed';
+            banner.style.left = '50%';
+            banner.style.top = '50%';
+            banner.style.transform = 'translate(-50%,-50%)';
+            banner.style.zIndex = '10050';
+            banner.style.boxShadow = '0 24px 80px rgba(0,0,0,.78)';
             if (type === 'error') {
-                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
-                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+                banner.classList.add('bg-red-950', 'border-red-500/60', 'text-red-100');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400 text-lg mt-0.5';
             } else {
-                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
-                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+                banner.classList.add('bg-emerald-950', 'border-emerald-400/60', 'text-emerald-100');
+                icon.className = 'fa-solid fa-circle-check text-emerald-300 text-lg mt-0.5';
             }
             text.textContent = message;
             banner.classList.remove('hidden');
+            clearTimeout(feedbackTimer);
+            feedbackTimer = setTimeout(hideFeedback, 4200);
         }
 
         function hideFeedback() {
@@ -1374,6 +1459,7 @@
                 // Inicialização
         (async function bootstrapStore() {
             loadSession();
+            await ensureStoreAuth();
             await loadMasterCards();
             renderBoostersSection();
             const storeType = document.getElementById('store-card-type');
