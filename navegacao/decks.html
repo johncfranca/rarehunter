@@ -1165,7 +1165,11 @@
         }
 
         function getSelectedDeck() {
-            return accountData.decks.find(d => d.id === accountData.selectedDeckId) || accountData.decks[0];
+            if (!accountData || typeof accountData !== 'object') {
+                accountData = { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+            }
+            if (!Array.isArray(accountData.decks)) accountData.decks = [];
+            return accountData.decks.find(d => d.id === accountData.selectedDeckId) || accountData.decks[0] || null;
         }
 
         function selectDeckToEdit(deckId) {
@@ -1247,6 +1251,9 @@
         }
 
         function createNewDeck() {
+            if (!accountData || typeof accountData !== 'object') accountData = { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+            if (!Array.isArray(accountData.decks)) accountData.decks = [];
+            if (!accountData.chest || typeof accountData.chest !== 'object') accountData.chest = {};
             const nextNum = accountData.decks.length + 1;
             const newId = 'deck_' + Date.now();
             accountData.decks.push({
@@ -1494,9 +1501,16 @@
 
         function renderAll() {
             const deck = getSelectedDeck();
+            renderDeckGallery();
+            if (!deck) {
+                const deckContainer = document.getElementById('deck-list');
+                if (deckContainer) deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Crie um deck para começar.</p>';
+                const counter = document.getElementById('deck-counter-badge');
+                if (counter) counter.textContent = '0 / 40';
+                return;
+            }
             sortDeckCards(deck);
             renderDeckControls();
-            renderDeckGallery();
 
             const deckContainer = document.getElementById('deck-list');
             if (deck.cards.length === 0) {
