@@ -119,7 +119,7 @@
 })();
 </script>
 <script>
-let allCards=[],visibleCards=[],page=1,selectedIndex=-1,alternativeArtsMap={},activeArtList=[],activeArtIndex=0;
+let allCards=[],visibleCards=[],page=1,selectedIndex=-1,selectedCardId=null,alternativeArtsMap={},activeArtList=[],activeArtIndex=0;
 const PAGE_SIZE=20;
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',20:'Magia',21:'Armadilha',22:'Ritual',23:'Equipamento',24:'Besta Divina'};
 const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'MAGIA / EQUIPAMENTO / RITUAL',7:'ARMADILHA',8:'DIVINO'};
@@ -145,7 +145,7 @@ async function loadCardEffects(){
   };
  }
 }
-async function loadAlternativeArts(){try{const r=await fetch('../basededados/alternativamestre.json',{cache:'no-store'});if(!r.ok)return;const data=await r.json();alternativeArtsMap={};(data.alternativas||[]).forEach(x=>{const k=String(Number(x.cardId));if(!alternativeArtsMap[k])alternativeArtsMap[k]=[];alternativeArtsMap[k].push(x);});}catch(e){console.warn('[Catálogo] Não foi possível carregar artes alternativas',e);}}
+async function loadAlternativeArts(){try{const r=await fetch('/basededados/alternativamestre.json?v=20261217-catalog-alt',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();const next={};(data.alternativas||[]).forEach(x=>{const id=Number(x.cardId);const image=String(x.imagem||'').trim();if(!Number.isFinite(id)||id<1||!image)return;const k=String(id);if(!next[k])next[k]=[];next[k].push(x);});alternativeArtsMap=next;console.info('[Catálogo] Artes alternativas por carta:',Object.keys(next));}catch(e){console.warn('[Catálogo] Não foi possível carregar artes alternativas',e);alternativeArtsMap={};}}
 function setDetailArt(card){const id=Number(card.Id);const originals=imageCandidates(id,card.CardCode);const alts=(alternativeArtsMap[String(id)]||[]).map(x=>({src:'../'+String(x.imagem||'').replace(/^\/+/,''),name:x.nome||'Arte alternativa'}));activeArtList=(originals.length?[{src:originals[0],name:'Original',fallbacks:originals.slice(1)}]:[]).concat(alts);activeArtIndex=0;showDetailArt();}
 function showDetailArt(){const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');const many=activeArtList.length>1;const item=activeArtList[activeArtIndex];if(item){let fallbackIndex=0;img.onerror=()=>{if(item.fallbacks&&fallbackIndex<item.fallbacks.length){img.src=item.fallbacks[fallbackIndex++];return;}img.onerror=null;img.style.display='none';fallback.classList.remove('hidden');};img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};img.style.display='block';img.src=item.src;}const controls=document.getElementById('alt-step-controls');controls.style.display=many?'flex':'none';document.getElementById('alt-art-prev').disabled=activeArtIndex<=0;document.getElementById('alt-art-next').disabled=activeArtIndex>=activeArtList.length-1;const label=document.getElementById('alt-art-label');label.textContent=many?(item.name+' · '+(activeArtIndex+1)+'/'+activeArtList.length):'';}
 document.getElementById('alt-art-prev').addEventListener('click',()=>{if(activeArtIndex>0){activeArtIndex--;showDetailArt();}});
@@ -205,7 +205,7 @@ function openDetailsById(cardId){
  renderCardDetails(card,index);
 }
 function renderCardDetails(c,index){
- selectedIndex=index;
+ selectedIndex=index;selectedCardId=Number(c.Id);
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name||'Carta';setDetailArt(c);
  document.getElementById('detail-name').textContent=c.Name||'Carta';
  const type=Number(c.Type),isSpellTrap=[20,21,22,23].includes(type),isRitual=type===22;
@@ -224,7 +224,8 @@ function renderCardDetails(c,index){
  document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat stat-value"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat stat-value"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
  let content='';
  const description=String(c.Description||'').trim();
- const effect=String(cardEffects[String(c.Id)]?.displayEffect||c.Effect||'').trim();
+ const bossEffectFallbacks={723:'Ao ser invocado, causa 1.000 pontos de dano ao oponente. No início de cada turno do oponente, enquanto permanecer em campo, causa 100 pontos de dano por cada monstro Guerreiro de Fogo nos cemitérios de ambos os duelistas.',724:'Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.',725:'Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta.'};
+ const effect=String(cardEffects[String(c.Id)]?.displayEffect||c.Effect||bossEffectFallbacks[Number(c.Id)]||'').trim();
  content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">DESCRIÇÃO</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(description||'N/D')+'</p></section>';
  content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-cyan-300 mb-2">EFEITO</h3><p class="text-sm leading-relaxed text-slate-200 whitespace-pre-line">'+esc(effect||'N/D')+'</p></section>';
 
@@ -292,9 +293,9 @@ async function init(){
    Promise.all([loadCardEffects(),loadAlternativeArts()]).then(()=>{
     console.info('[Catálogo] Efeitos e artes alternativas carregados');
     const modal=document.getElementById('modal');
-    if(modal.classList.contains('open')&&selectedIndex>=0){
-     const current=visibleCards[selectedIndex];
-     if(current)renderCardDetails(current,selectedIndex);
+    if(modal.classList.contains('open')&&selectedCardId!==null){
+     const current=allCards.find(card=>Number(card.Id)===Number(selectedCardId));
+     if(current)renderCardDetails(current,visibleCards.findIndex(card=>Number(card.Id)===Number(selectedCardId)));
     }
    }).catch(error=>console.warn('[Catálogo] Complementos indisponíveis:',error));
    return;
