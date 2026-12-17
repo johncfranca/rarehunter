@@ -146,6 +146,42 @@
     const host = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
     if (host) host.insertBefore(bar, host.firstChild);
     else document.body.insertBefore(bar, document.body.firstChild);
+    const statsBox = bar.querySelector('.rh-gpb-stats');
+    const noticeButton = document.createElement('button');
+    noticeButton.type = 'button';
+    noticeButton.id = 'rh-notifications-button';
+    noticeButton.title = 'Notificações';
+    noticeButton.innerHTML = '<i class="fa-solid fa-bell"></i><span id="rh-notifications-count" hidden></span>';
+    statsBox.appendChild(noticeButton);
+    const noticePanel = document.createElement('section');
+    noticePanel.id = 'rh-notifications-panel';
+    noticePanel.hidden = true;
+    noticePanel.innerHTML = '<div class="rh-notice-head"><strong>Notificações</strong><button type="button" id="rh-notifications-close" aria-label="Fechar">×</button></div><div id="rh-notifications-list"><p>Carregando...</p></div>';
+    document.body.appendChild(noticePanel);
+    const noticeStyle = document.createElement('style');
+    noticeStyle.textContent = '#rh-notifications-button{position:relative;width:38px;height:38px;flex:0 0 38px;border:1px solid #334155;border-radius:50%;background:#0c1320;color:#f5d061}#rh-notifications-button span{position:absolute;right:-3px;top:-3px;min-width:15px;height:15px;padding:0 3px;border-radius:9px;background:#ef4444;color:white;font:700 9px/15px Arial}#rh-notifications-panel{position:fixed;z-index:10001;right:12px;top:74px;width:min(360px,calc(100vw - 24px));max-height:min(65vh,520px);overflow:auto;padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:16px;background:#080d19;color:#e5e7eb;box-shadow:0 18px 50px #000b}#rh-notifications-panel .rh-notice-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:1px solid #263244;color:#f5d061}#rh-notifications-panel .rh-notice-head button{font-size:24px;color:#94a3b8}#rh-notifications-list article{padding:10px 4px;border-bottom:1px solid #1e293b;font-size:12px}#rh-notifications-list article small{display:block;color:#94a3b8;margin-top:4px}#rh-notifications-list .rh-empty{padding:18px 4px;color:#94a3b8;text-align:center;font-size:12px}@media(max-width:420px){#rh-notifications-button{width:32px;height:32px;flex-basis:32px}}';
+    document.head.appendChild(noticeStyle);
+    const loadNotifications = async () => {
+      const list = noticePanel.querySelector('#rh-notifications-list');
+      list.innerHTML = '<p class="rh-empty">Carregando...</p>';
+      const {data,error}=await window.RH_SUPABASE.from('player_notifications').select('id,title,message,created_at,is_read').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
+      if(error){list.innerHTML='<p class="rh-empty">Não foi possível carregar as notificações.</p>';return;}
+      const unread=(data||[]).filter(n=>!n.is_read);
+      const count=noticeButton.querySelector('#rh-notifications-count');
+      count.hidden=!unread.length;count.textContent=unread.length>9?'9+':String(unread.length);
+      list.innerHTML=data?.length?data.map(n=>'<article><strong style="color:'+(n.is_read?'#cbd5e1':'#f5d061')+'">'+String(n.title).replace(/</g,'&lt;')+'</strong><p>'+String(n.message).replace(/</g,'&lt;')+'</p><small>'+new Date(n.created_at).toLocaleString('pt-BR')+'</small></article>').join(''):'<p class="rh-empty">Você ainda não tem notificações.</p>';
+      if(unread.length){await window.RH_SUPABASE.from('player_notifications').update({is_read:true}).in('id',unread.map(n=>n.id));}
+    };
+    noticeButton.addEventListener('click',async()=>{noticePanel.hidden=!noticePanel.hidden;if(!noticePanel.hidden)await loadNotifications();});
+    noticePanel.querySelector('#rh-notifications-close').addEventListener('click',()=>{noticePanel.hidden=true;});
+    document.addEventListener('click',event=>{if(!noticePanel.contains(event.target)&&!noticeButton.contains(event.target))noticePanel.hidden=true;});
+    if(Array.isArray(user.levelRewardAwards)&&user.levelRewardAwards.length){
+      const total=user.levelRewardAwards.reduce((sum,item)=>sum+Number(item.stars||0),0);
+      const toast=document.createElement('div');
+      toast.textContent='Recompensa recebida! '+total.toLocaleString('pt-BR')+' Estrelas por alcançar '+user.levelRewardAwards.map(item=>'Nível '+item.level).join(', ')+'.';
+      toast.style.cssText='position:fixed;z-index:10002;left:50%;bottom:105px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:13px 18px;border:1px solid rgba(245,208,97,.5);border-radius:14px;background:#101827;color:#f5d061;font-size:13px;font-weight:800;text-align:center;box-shadow:0 12px 35px #0009';
+      document.body.appendChild(toast);setTimeout(()=>toast.remove(),6500);
+    }
     const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || user.app_metadata?.role === 'admin' || user.role === 'admin';
     if (isPrimaryAdmin) {
       const previewKey = 'rh_admin_player_preview_v1';
