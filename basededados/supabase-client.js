@@ -39,7 +39,7 @@
       if (profileError) throw profileError;
       if (progressError) throw progressError;
       const metadata = authUser.user_metadata || {};
-      const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
+      const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || authUser.app_metadata?.role === 'admin';
       const username = isPrimaryAdmin ? 'John' : (profileData?.username || metadata.username || (authUser.email || '').split('@')[0]);
       const session = {
         id: authUser.id,
