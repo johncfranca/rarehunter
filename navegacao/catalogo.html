@@ -129,7 +129,7 @@ function render(){
  document.getElementById('prev').disabled=page<=1;document.getElementById('next').disabled=page>=pages;
  document.getElementById('empty').classList.toggle('hidden',visibleCards.length>0);
  document.getElementById('cards').innerHTML=items.map((c,i)=>'<button class="card text-left" data-index="'+(start+i)+'" aria-label="Ver detalhes de '+esc(c.Name)+'"><div class="art"><img loading="lazy" alt="'+esc(c.Name)+'"><span class="fallback hidden"><i class="fa-regular fa-image"></i></span></div><div class="card-name">'+esc(c.Name)+'</div></button>').join('');
- document.querySelectorAll('#cards .card').forEach((el,i)=>{const c=items[i],img=el.querySelector('img');setImage(img,c.Id,el.querySelector('.fallback'));el.addEventListener('click',()=>openDetails(Number(el.dataset.index)));});
+ document.querySelectorAll('#cards .card').forEach((el,i)=>{const card=items[i],img=el.querySelector('img');setImage(img,card.Id,el.querySelector('.fallback'));});
  fitCardNames();
 }
 function findFusionRecipes(cardId){
@@ -158,7 +158,7 @@ function openDetailsById(cardId){
 }
 function renderCardDetails(c,index){
  selectedIndex=index;
- const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name;setImage(img,c.Id,fallback);setDetailArt(c);
+ const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name||'Carta';setDetailArt(c);
  document.getElementById('detail-name').textContent=c.Name||'Carta';
  const type=Number(c.Type),isSpellTrap=[20,21,22,23].includes(type),isRitual=type===22;
  const fusionRecipes=!isSpellTrap?findFusionRecipes(c.Id):[];
@@ -200,6 +200,7 @@ function renderCardDetails(c,index){
  document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
 }
 function closeDetails(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('cards').addEventListener('click',event=>{const cardButton=event.target.closest('.card[data-index]');if(!cardButton)return;event.preventDefault();const index=Number(cardButton.dataset.index);try{openDetails(index);}catch(error){console.error('[Catálogo] Erro ao abrir detalhes:',error);const modal=document.getElementById('modal');modal.classList.add('open');document.body.style.overflow='hidden';document.getElementById('detail-name').textContent='Não foi possível carregar os detalhes';document.getElementById('detail-content').textContent='Ocorreu um erro ao abrir esta carta. Atualize a página e tente novamente.';}});
 window.addEventListener('resize',fitCardNames);
 document.getElementById('search').addEventListener('input',()=>{page=1;render();});
 const filterToggle=document.getElementById('filter-toggle'),filterPanel=document.getElementById('advanced-filters');
@@ -227,5 +228,5 @@ document.addEventListener('keydown',e=>{if(!document.getElementById('modal').cla
 async function init(){await loadAlternativeArts();let lastError=null;for(let attempt=1;attempt<=3;attempt++){try{const r=await fetch('../basededados/cartamestre.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');allCards=data.filter(c=>Number(c.Id)>=1);render();return;}catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}}document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';console.error('[Catálogo] Falha após 3 tentativas:',lastError);}
 init();
 </script>
-<script src="../basededados/perfil-global.js?v=catalog-nav-20261217b"></script>
+<script src="../basededados/perfil-global.js?v=catalog-nav-20261217c"></script>
 </body></html>
