@@ -723,6 +723,14 @@
         }
 
         function handleCardImageError(imgEl, cardId, cardCode) {
+            // Cartas de arte exclusiva do deck inicial nunca podem cair para a arte comum.
+            if (imgEl.dataset.starterExclusiveArt === 'true') {
+                imgEl.classList.add('hidden');
+                const fallback = imgEl.parentElement?.querySelector('.starter-art-unavailable');
+                if (fallback) fallback.classList.remove('hidden');
+                console.error('Arte exclusiva do deck inicial não carregou:', imgEl.src);
+                return;
+            }
             if (window.RHCardArt) {
                 imgEl.dataset.rhFailedSrc = imgEl.currentSrc || imgEl.src || '';
                 window.RHCardArt.load(imgEl, cardId, cardCode, imgEl.nextElementSibling);
@@ -1537,15 +1545,17 @@
                 deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
                     const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta ${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const imgSrc = getStarterAlternateArt(card) || getPrimaryCardImage(card);
+                    const starterArt = getStarterAlternateArt(card);
+                    const imgSrc = starterArt || getPrimaryCardImage(card);
                     return `
                         <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
                             title="${card.Name} — Clique no botão vermelho para remover esta cópia"
                             class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
                             <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
                                  onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
-                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
+                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0" ${starterArt ? 'data-starter-exclusive-art="true"' : ''}
                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
+                                ${starterArt ? '<div class="starter-art-unavailable hidden absolute inset-0 items-center justify-center text-[9px] text-amber-300 bg-obsidian-950">Arte exclusiva indisponível</div>' : ''}
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
                                     <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
                                     <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
