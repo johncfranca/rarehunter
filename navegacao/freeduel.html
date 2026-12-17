@@ -909,7 +909,26 @@
                 : opp;
 
             const enemyAvatar = `../imagens/oponentes/${finalOpponent.id}.png`;
-            const playerName = currentUser.username || 'admin';
+            // O nome exibido no perfil é salvo separadamente do username.
+            // Recupera-o do perfil local pelo ID da conta antes de montar o duelo.
+            let savedDuelistProfile = {};
+            const profileIds = [currentUser.id, currentUser.userId, currentUser.accountId].filter(Boolean);
+            for (const profileId of profileIds) {
+                try {
+                    const rawProfile = localStorage.getItem('ygo_rh_duelist_profile_v1_' + profileId);
+                    if (rawProfile) {
+                        savedDuelistProfile = JSON.parse(rawProfile) || {};
+                        if (savedDuelistProfile.displayName) break;
+                    }
+                } catch (e) {}
+            }
+            const playerName = String(
+                savedDuelistProfile.displayName ||
+                currentUser.displayName ||
+                window.RH_CURRENT_USER?.displayName ||
+                currentUser.username ||
+                'admin'
+            ).trim();
             const playerLv = currentUser.level || 19;
 
             const duelProfiles = {
