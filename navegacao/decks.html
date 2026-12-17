@@ -222,15 +222,6 @@
             justify-content: center;
         }
         .cim-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .cim-art-box { overflow:visible; }
-        .cim-art-frame { position:absolute; inset:0; overflow:hidden; border-radius:8px; }
-        .cim-art-nav { position:absolute; z-index:3; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(7,12,22,.9); border:1px solid rgba(212,175,55,.65); color:#f5d061; font-size:19px; }
-        .cim-art-nav.prev { left:7px; } .cim-art-nav.next { right:7px; } .cim-art-nav:disabled { opacity:.25; }
-        .cim-art-counter { position:absolute; z-index:3; bottom:8px; left:50%; transform:translateX(-50%); padding:3px 8px; border-radius:99px; background:rgba(3,6,12,.85); color:white; font-size:10px; white-space:nowrap; }
-        .cim-queue-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border-top:1px solid rgba(148,163,184,.16); }
-        .cim-queue-btn { padding:9px 12px; border:1px solid rgba(212,175,55,.4); border-radius:9px; color:#f5d061; background:rgba(30,41,59,.65); font-size:11px; font-weight:800; }
-        .cim-queue-btn:disabled { opacity:.28; }
-
         .cim-art-fallback { padding: 12px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
 
         .cim-details { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -669,10 +660,7 @@
             </div>
             <div class="cim-body">
                 <div class="cim-art-box" id="cim-art-box">
-                    <div class="cim-art-frame" id="cim-art-frame"><div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div></div>
-                    <button type="button" class="cim-art-nav prev" id="cim-art-prev" onclick="changeModalArt(-1)" aria-label="Arte anterior">‹</button>
-                    <button type="button" class="cim-art-nav next" id="cim-art-next" onclick="changeModalArt(1)" aria-label="Próxima arte">›</button>
-                    <span class="cim-art-counter" id="cim-art-counter"></span>
+                    <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
                 </div>
                 <div class="cim-details">
                     <div class="cim-tags" id="cim-tags"></div>
@@ -689,11 +677,6 @@
                     <div class="cim-atkdef" id="cim-atkdef"></div>
                     <div class="cim-footer-badges" id="cim-footer-badges"></div>
                 </div>
-            </div>
-            <div class="cim-queue-nav">
-                <button type="button" class="cim-queue-btn" id="cim-card-prev" onclick="changeModalCard(-1)">‹ Carta anterior</button>
-                <span id="cim-queue-count" style="color:#94a3b8;font-size:11px"></span>
-                <button type="button" class="cim-queue-btn" id="cim-card-next" onclick="changeModalCard(1)">Próxima carta ›</button>
             </div>
         </div>
     </div>
@@ -750,12 +733,6 @@
         let masterCardsMap = new Map();
         let cardEffectsMap = {};
         let cimModalScrollY = 0;
-        let alternativeArtsMap = {};
-        let modalArtVariants = [];
-        let modalArtIndex = 0;
-        let modalCardQueue = [];
-        let modalCardQueueIndex = 0;
-        let modalQueueSource = 'deck';
         let isDeckEditing = false;
         let accountData = {
             chest: {},
@@ -780,36 +757,45 @@
         }
 
         function setModalArt(card, fallbackTitle) {
-            const id = Number(card && card.Id);
-            const code = Number(card && card.CardCode);
-            const originals = window.RHCardArt ? window.RHCardArt.candidates(id, code) : (id ? ['../imagens/cartas/'+id+'.png','../imagens/cartas/'+id+'.jpg','../imagens/cartas/'+id+'.webp','../imagens/cartas/'+id+'.jpeg'] : []);
-            const alternatives = (alternativeArtsMap[String(id)] || []).map(x => ({src:'../'+String(x.imagem).replace(/^\/+/,''),name:x.nome || 'Arte alternativa'}));
-            modalArtVariants = (originals.length ? [{src:originals[0],name:'Arte original'}] : []).concat(alternatives);
-            modalArtIndex = 0; showModalArt(0, fallbackTitle);
+            const box = document.getElementById('cim-art-box');
+            const fallback = document.getElementById('cim-art-fallback');
+            if (!box) return;
+
+            box.querySelectorAll('img').forEach(img => img.remove());
+            if (fallback) {
+                fallback.style.display = '';
+                fallback.textContent = fallbackTitle || 'Sem imagem';
+            }
+
+            const id = Number(card?.Id);
+            const cardCode = Number(card?.CardCode);
+            if (!id && !cardCode) return;
+
+            const paths = window.RHCardArt
+                ? window.RHCardArt.candidates(id, cardCode)
+                : (id ? [`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`] : []);
+
+            const img = document.createElement('img');
+            img.alt = fallbackTitle || 'Carta';
+            let idx = 0;
+
+            const next = () => {
+                if (idx >= paths.length) {
+                    img.remove();
+                    if (fallback) fallback.style.display = '';
+                    return;
+                }
+                img.src = paths[idx++];
+            };
+
+            img.addEventListener('load', () => {
+                if (fallback) fallback.style.display = 'none';
+            });
+            img.addEventListener('error', next);
+            box.prepend(img);
+            next();
         }
-        function showModalArt(index, fallbackTitle) {
-            const frame=document.getElementById('cim-art-frame'), fallback=document.getElementById('cim-art-fallback');
-            frame.querySelectorAll('img').forEach(x=>x.remove());
-            modalArtIndex=Math.max(0,Math.min(index,modalArtVariants.length-1));
-            if(modalArtVariants.length){
-                if(fallback){fallback.style.display='';fallback.textContent='Carregando arte...';}
-                const img=document.createElement('img'); img.alt=fallbackTitle||'Carta'; img.src=modalArtVariants[modalArtIndex].src;
-                img.onload=()=>{if(fallback)fallback.style.display='none';};
-                img.onerror=()=>{if(fallback){fallback.style.display='';fallback.textContent='Arte não encontrada';}img.remove();}; frame.prepend(img);
-            } else if(fallback){fallback.style.display='';fallback.textContent=fallbackTitle||'Sem imagem';}
-            const many=modalArtVariants.length>1;
-            document.getElementById('cim-art-prev').style.display=many?'flex':'none';
-            document.getElementById('cim-art-next').style.display=many?'flex':'none';
-            document.getElementById('cim-art-prev').disabled=modalArtIndex===0;
-            document.getElementById('cim-art-next').disabled=modalArtIndex>=modalArtVariants.length-1;
-            document.getElementById('cim-art-counter').style.display=many?'block':'none';
-            document.getElementById('cim-art-counter').textContent=many?(modalArtVariants[modalArtIndex].name+' · '+(modalArtIndex+1)+'/'+modalArtVariants.length):'';
-        }
-        function changeModalArt(delta){const n=modalArtIndex+Number(delta);if(n>=0&&n<modalArtVariants.length)showModalArt(n,document.getElementById('cim-title').textContent);}
-        async function loadAlternativeArts(){try{const r=await fetch('../basededados/alternativamestre.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();alternativeArtsMap={};(d.alternativas||[]).forEach(x=>{const k=String(Number(x.cardId));if(!alternativeArtsMap[k])alternativeArtsMap[k]=[];alternativeArtsMap[k].push(x);});}catch(e){console.warn('Falha ao carregar artes alternativas',e);}}
-        function setModalCardQueue(id,source){modalQueueSource=source||'deck';const sel=source==='chest'?'#chest-list [data-card-id]':'#deck-list [data-card-id]';const ids=Array.from(document.querySelectorAll(sel)).map(x=>Number(x.dataset.cardId)).filter(Boolean);modalCardQueue=ids.length?ids:[Number(id)];modalCardQueueIndex=Math.max(0,modalCardQueue.indexOf(Number(id)));updateModalQueueControls();}
-        function updateModalQueueControls(){const total=modalCardQueue.length;document.getElementById('cim-card-prev').disabled=modalCardQueueIndex<=0;document.getElementById('cim-card-next').disabled=modalCardQueueIndex>=total-1;document.getElementById('cim-queue-count').textContent=total>1?(modalCardQueueIndex+1)+' / '+total:'Carta única';}
-        function changeModalCard(delta){const n=modalCardQueueIndex+Number(delta);if(n<0||n>=modalCardQueue.length)return;modalCardQueueIndex=n;openCardInfoModal(modalCardQueue[n],{queueSource:modalQueueSource});}
+
         function openCardInfoModal(cardOrId, opts = {}) {
             let card = cardOrId;
             if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
@@ -819,7 +805,6 @@
             if (!card) return;
 
             const idNum = Number(card.Id);
-            if (opts.queueSource) setModalCardQueue(idNum, opts.queueSource); else if (!modalCardQueue.length) setModalCardQueue(idNum, 'deck');
             const ptName = card.NamePt || card.NomePt || null;
             const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
@@ -907,7 +892,6 @@
             document.body.classList.add('cim-modal-open');
             document.body.style.top = '-' + cimModalScrollY + 'px';
             document.getElementById('cim-backdrop').classList.add('open');
-            updateModalQueueControls();
         }
 
         function closeCardInfoModal() {
@@ -1616,7 +1600,7 @@
                             title="${card.Name} — Clique no botão vermelho para remover esta cópia"
                             class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
                             <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
-                                 onclick="openCardInfoModal(${id}, {queueSource: 'deck'})" title="Toque para ver os detalhes de ${card.Name}">
+                                 onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
                                 <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
@@ -1698,7 +1682,7 @@
                             data-qty="${ownedQty}"
                             class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
                             <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
-                                onclick="event.stopPropagation(); openCardInfoModal(${id}, {queueSource: 'chest'})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
+                                onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
                                 <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                             </button>
@@ -1780,7 +1764,6 @@
             loadSession();
             try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
             populateTypeSelect();
-            await loadAlternativeArts();
             await loadMasterCards();
             await loadCardEffects();
             await initAccountDecksAndChest();
