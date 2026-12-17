@@ -701,12 +701,12 @@
             const id = Number(card && card.Id);
             const key = activeStarterDeckKey || accountData?.starterDeckKey || '';
             const paths = {
-                guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' },
-                zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' },
-                harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' }
+                guerreiro: { 15: '/imagens/cartas/alternativas/15-ALT1.jpg' },
+                zumbi: { 99: '/imagens/cartas/alternativas/99-ALT1.jpg' },
+                harpia: { 62: '/imagens/cartas/alternativas/62-ALT1.jpg' }
             };
             const path = paths[key]?.[id];
-            return path ? path + '?v=20261217-starter-alt3' : '';
+            return path ? path + '?v=20261217-starter-alt4' : '';
         }
 
         function getPrimaryCardImage(card) {
