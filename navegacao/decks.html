@@ -1099,6 +1099,8 @@
                             accountData.starterDeckKey = selectedStarterKey;
                             accountData.testingChestVersion = TESTING_CHEST_VERSION;
                             persistAccountData();
+                            renderAll();
+                            renderDeckGallery();
                             showFeedback('success', 'Seu deck escolhido foi aplicado corretamente ao inventário!');
                             return;
                         }
@@ -1494,6 +1496,7 @@
             const deck = getSelectedDeck();
             sortDeckCards(deck);
             renderDeckControls();
+            renderDeckGallery();
 
             const deckContainer = document.getElementById('deck-list');
             if (deck.cards.length === 0) {
