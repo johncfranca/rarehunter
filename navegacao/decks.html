@@ -733,6 +733,12 @@
         let masterCardsMap = new Map();
         let cardEffectsMap = {};
         let cimModalScrollY = 0;
+        let alternativeArtsMap = {};
+        let modalArtVariants = [];
+        let modalArtIndex = 0;
+        let modalCardQueue = [];
+        let modalCardQueueIndex = 0;
+        let modalQueueSource = 'deck';
         let isDeckEditing = false;
         let accountData = {
             chest: {},
@@ -757,45 +763,36 @@
         }
 
         function setModalArt(card, fallbackTitle) {
-            const box = document.getElementById('cim-art-box');
-            const fallback = document.getElementById('cim-art-fallback');
-            if (!box) return;
-
-            box.querySelectorAll('img').forEach(img => img.remove());
-            if (fallback) {
-                fallback.style.display = '';
-                fallback.textContent = fallbackTitle || 'Sem imagem';
-            }
-
-            const id = Number(card?.Id);
-            const cardCode = Number(card?.CardCode);
-            if (!id && !cardCode) return;
-
-            const paths = window.RHCardArt
-                ? window.RHCardArt.candidates(id, cardCode)
-                : (id ? [`../imagens/cartas/${id}.png`, `../imagens/cartas/${id}.jpg`, `../imagens/cartas/${id}.webp`] : []);
-
-            const img = document.createElement('img');
-            img.alt = fallbackTitle || 'Carta';
-            let idx = 0;
-
-            const next = () => {
-                if (idx >= paths.length) {
-                    img.remove();
-                    if (fallback) fallback.style.display = '';
-                    return;
-                }
-                img.src = paths[idx++];
-            };
-
-            img.addEventListener('load', () => {
-                if (fallback) fallback.style.display = 'none';
-            });
-            img.addEventListener('error', next);
-            box.prepend(img);
-            next();
+            const id = Number(card && card.Id);
+            const code = Number(card && card.CardCode);
+            const originals = window.RHCardArt ? window.RHCardArt.candidates(id, code) : (id ? ['../imagens/cartas/'+id+'.png','../imagens/cartas/'+id+'.jpg','../imagens/cartas/'+id+'.webp','../imagens/cartas/'+id+'.jpeg'] : []);
+            const alternatives = (alternativeArtsMap[String(id)] || []).map(x => ({src:'../'+String(x.imagem).replace(/^\/+/,''),name:x.nome || 'Arte alternativa'}));
+            modalArtVariants = (originals.length ? [{src:originals[0],name:'Arte original'}] : []).concat(alternatives);
+            modalArtIndex = 0; showModalArt(0, fallbackTitle);
         }
-
+        function showModalArt(index, fallbackTitle) {
+            const frame=document.getElementById('cim-art-frame'), fallback=document.getElementById('cim-art-fallback');
+            frame.querySelectorAll('img').forEach(x=>x.remove());
+            modalArtIndex=Math.max(0,Math.min(index,modalArtVariants.length-1));
+            if(modalArtVariants.length){
+                if(fallback){fallback.style.display='';fallback.textContent='Carregando arte...';}
+                const img=document.createElement('img'); img.alt=fallbackTitle||'Carta'; img.src=modalArtVariants[modalArtIndex].src;
+                img.onload=()=>{if(fallback)fallback.style.display='none';};
+                img.onerror=()=>{if(fallback){fallback.style.display='';fallback.textContent='Arte não encontrada';}img.remove();}; frame.prepend(img);
+            } else if(fallback){fallback.style.display='';fallback.textContent=fallbackTitle||'Sem imagem';}
+            const many=modalArtVariants.length>1;
+            document.getElementById('cim-art-prev').style.display=many?'flex':'none';
+            document.getElementById('cim-art-next').style.display=many?'flex':'none';
+            document.getElementById('cim-art-prev').disabled=modalArtIndex===0;
+            document.getElementById('cim-art-next').disabled=modalArtIndex>=modalArtVariants.length-1;
+            document.getElementById('cim-art-counter').style.display=many?'block':'none';
+            document.getElementById('cim-art-counter').textContent=many?(modalArtVariants[modalArtIndex].name+' · '+(modalArtIndex+1)+'/'+modalArtVariants.length):'';
+        }
+        function changeModalArt(delta){const n=modalArtIndex+Number(delta);if(n>=0&&n<modalArtVariants.length)showModalArt(n,document.getElementById('cim-title').textContent);}
+        async function loadAlternativeArts(){try{const r=await fetch('../basededados/alternativamestre.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();alternativeArtsMap={};(d.alternativas||[]).forEach(x=>{const k=String(Number(x.cardId));if(!alternativeArtsMap[k])alternativeArtsMap[k]=[];alternativeArtsMap[k].push(x);});}catch(e){console.warn('Falha ao carregar artes alternativas',e);}}
+        function setModalCardQueue(id,source){modalQueueSource=source||'deck';const sel=source==='chest'?'#chest-list [data-card-id]':'#deck-list [data-card-id]';const ids=Array.from(document.querySelectorAll(sel)).map(x=>Number(x.dataset.cardId)).filter(Boolean);modalCardQueue=ids.length?ids:[Number(id)];modalCardQueueIndex=Math.max(0,modalCardQueue.indexOf(Number(id)));updateModalQueueControls();}
+        function updateModalQueueControls(){const total=modalCardQueue.length;document.getElementById('cim-card-prev').disabled=modalCardQueueIndex<=0;document.getElementById('cim-card-next').disabled=modalCardQueueIndex>=total-1;document.getElementById('cim-queue-count').textContent=total>1?(modalCardQueueIndex+1)+' / '+total:'Carta única';}
+        function changeModalCard(delta){const n=modalCardQueueIndex+Number(delta);if(n<0||n>=modalCardQueue.length)return;modalCardQueueIndex=n;openCardInfoModal(modalCardQueue[n],{queueSource:modalQueueSource});}
         function openCardInfoModal(cardOrId, opts = {}) {
             let card = cardOrId;
             if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
@@ -805,6 +802,7 @@
             if (!card) return;
 
             const idNum = Number(card.Id);
+            if (opts.queueSource) setModalCardQueue(idNum, opts.queueSource); else if (!modalCardQueue.length) setModalCardQueue(idNum, 'deck');
             const ptName = card.NamePt || card.NomePt || null;
             const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
@@ -892,6 +890,7 @@
             document.body.classList.add('cim-modal-open');
             document.body.style.top = '-' + cimModalScrollY + 'px';
             document.getElementById('cim-backdrop').classList.add('open');
+            updateModalQueueControls();
         }
 
         function closeCardInfoModal() {
@@ -1764,6 +1763,7 @@
             loadSession();
             try { const auth = await window.RH_SUPABASE.auth.getUser(); authenticatedUserId = auth?.data?.user?.id || null; } catch (e) { console.warn('Não foi possível identificar a conta autenticada:', e); }
             populateTypeSelect();
+            await loadAlternativeArts();
             await loadMasterCards();
             await loadCardEffects();
             await initAccountDecksAndChest();
