@@ -107,7 +107,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
       const safeName=String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       return '<article class="preview-card"><img data-preview-id="'+Number(id)+'" alt="'+safeName+'" loading="lazy"><p class="preview-card-name">'+safeName+'</p><p class="preview-card-meta">ID '+String(id).padStart(3,'0')+' • '+kind+'</p></article>';
     }).join('');
-    previewGrid.querySelectorAll('img[data-preview-id]').forEach(img=>window.RHCardArt?.load(img,Number(img.dataset.previewId),Number(masterCards.get(Number(img.dataset.previewId))?.CardCode||0)));
+    const starterAltArts = { guerreiro: { 15: '../imagens/cartas/alternativas/15-ALT1.jpg' }, zumbi: { 99: '../imagens/cartas/alternativas/99-ALT1.jpg' }, harpia: { 62: '../imagens/cartas/alternativas/62-ALT1.jpg' } };
+    previewGrid.querySelectorAll('img[data-preview-id]').forEach(img=>{
+      const id=Number(img.dataset.previewId);
+      const cardCode=Number(masterCards.get(id)?.CardCode||0);
+      const alternate=starterAltArts[key]?.[id];
+      if(alternate){
+        img.onerror=()=>{
+          img.onerror=null;
+          img.dataset.rhFailedSrc=img.currentSrc||img.src||alternate;
+          window.RHCardArt?.load(img,id,cardCode);
+        };
+        img.src=alternate+'?v=20261217-alt1';
+      }else{
+        window.RHCardArt?.load(img,id,cardCode);
+      }
+    });
     previewModal.classList.add('open');
   }
   document.getElementById('close-deck-preview').addEventListener('click',closePreview);
