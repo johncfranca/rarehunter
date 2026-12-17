@@ -458,7 +458,7 @@
             <div class="ygo-cim-tags" id="ygoCimTags"></div>
             <div class="ygo-cim-stars-row" id="ygoCimStarsRow"></div>
             <div class="ygo-cim-gs-row" id="ygoCimGsRow"></div>
-            <p class="ygo-cim-desc" id="ygoCimDesc"></p>
+            <div class="ygo-cim-desc" id="ygoCimDesc"></div>
             <div class="ygo-cim-atkdef" id="ygoCimAtkDef"></div>
             <div class="ygo-cim-footer-badges" id="ygoCimFooterBadges"></div>
           </div>
@@ -617,11 +617,24 @@
       gsRow.style.display = "none";
     }
 
-    const customDescription = effectsCache?.[String(id)]?.descriptionOverride;
-    const descText = String(
-      customDescription || card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível."
-    ).replace(/\r\n/g, "\n").trim();
-    document.getElementById("ygoCimDesc").textContent = descText;
+    const effectEntry = effectsCache?.[String(id)] || {};
+    const descText = String(card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível.").replace(/\r\n/g, "\n").trim();
+    const descEl = document.getElementById("ygoCimDesc");
+    descEl.replaceChildren();
+    const descLabel = document.createElement("strong");
+    descLabel.textContent = "DESCRIÇÃO:";
+    const descBody = document.createElement("div");
+    descBody.textContent = descText;
+    descEl.append(descLabel, descBody);
+    if (effectEntry.displayEffect) {
+      const effectLabel = document.createElement("strong");
+      effectLabel.textContent = "EFEITO:";
+      effectLabel.style.display = "block";
+      effectLabel.style.marginTop = "10px";
+      const effectBody = document.createElement("div");
+      effectBody.textContent = effectEntry.displayEffect;
+      descEl.append(effectLabel, effectBody);
+    }
 
     const atkDefEl = document.getElementById("ygoCimAtkDef");
     if (isMonster) {
