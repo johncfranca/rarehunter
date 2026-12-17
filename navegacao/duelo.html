@@ -2624,6 +2624,7 @@
         ui.lastLpSeq = fb.seq;
         showLpPopup(fb.delta, fb.kind);
         if (fb.kind === "damage") {
+          tocarSfx("damage");
           const box = fb.target === "enemy" ? el.enemyProfileCard : el.playerProfileCard;
           box?.classList.remove("shake");
           void box?.offsetWidth;
