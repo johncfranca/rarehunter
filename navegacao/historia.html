@@ -834,7 +834,8 @@
                 return {
                     id: chosen.id || 'story-deck',
                     name: chosen.name || 'Deck Ativo',
-                    cards: chosen.cards.slice()
+                    cards: chosen.cards.slice(),
+                    cardEditions: Array.isArray(chosen.cardEditions) ? chosen.cardEditions.slice() : []
                 };
             }
 
