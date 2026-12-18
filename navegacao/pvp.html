@@ -116,7 +116,7 @@ async function login(){
 async function signup(){
  const email=$('pvp-email').value.trim(),password=$('pvp-password').value;
  if(!email||password.length<6){status('Informe um e-mail e uma senha com pelo menos 6 caracteres.',true);return;}
- const {data,error}=await client.auth.signUp({email,password});
+ const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://homolog.rarehunter.pages.dev/navegacao/pvp.html'}});
  if(error){status('Não foi possível criar a conta: '+error.message,true);return;}
  if(data.session){await enterSession();status('Conta de teste criada e conectada.');}
  else status('Cadastro recebido. Confirme o e-mail enviado e depois entre nesta tela.',false);
