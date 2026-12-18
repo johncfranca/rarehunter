@@ -113,6 +113,22 @@ body.rank-sidebar-hidden #rh-sidebar-reopen{display:grid}
  #rh-sidebar-reopen{top:72px}
 }
 
+/* Correção de respiro global: o cabeçalho de conta é mais alto no mobile.
+   Reserva espaço real para ele e para a navegação inferior em todas as páginas. */
+@media(max-width:1023px){
+ body:has(#sidebar){padding-top:82px!important;padding-bottom:148px!important;scroll-padding-top:90px;scroll-padding-bottom:148px}
+ body:has(#sidebar) #sidebar{top:82px!important;height:calc(100dvh - 82px)!important}
+ body:has(#sidebar)>.flex-1{min-height:calc(100dvh - 82px)!important}
+ body:has(#sidebar)>.flex-1>header{scroll-margin-top:82px}
+ body:has(#sidebar) main{scroll-margin-top:90px}
+ body:has(#sidebar) .sidebar-scroll{padding-bottom:150px!important}
+ #rh-bottom-nav{bottom:0!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:420px){
+ body:has(#sidebar){padding-top:84px!important;padding-bottom:154px!important}
+ body:has(#sidebar) #sidebar{top:84px!important;height:calc(100dvh - 84px)!important}
+}
+
 /* Ajustes finais da navegação compartilhada */
 .rh-sidebar-feature{flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;line-height:1.1;letter-spacing:.025em}
 .rh-sidebar-feature i{flex:0 0 auto}
