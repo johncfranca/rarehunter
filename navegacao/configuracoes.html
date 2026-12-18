@@ -1193,9 +1193,7 @@
     if (cfg && cfg.enabled === false) {
       document.documentElement.innerHTML = '<body style="background:#07090e;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h1 style="font-size:48px;margin:0;color:#475569">404</h1><p>Página não encontrada.</p></div>
 <script src="../basededados/perfil-global.js?v=level-rewards-20261217"><\/script>
-<script>
-(()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
-</script>
+
 </body>';
     }
   } catch (e) {}
@@ -1780,5 +1778,6 @@
         })();
     </script>
 <script src="aviso-desenvolvimento.js?v=20261217-1"></script>
+<script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script>
 </body>
 </html>
