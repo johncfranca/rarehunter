@@ -631,6 +631,7 @@
                     <div class="cim-stars-row" id="cim-stars-row"></div>
                     <div class="cim-gs-row" id="cim-gs-row"></div>
                     <p class="cim-desc" id="cim-desc"></p>
+                    <div class="cim-desc" id="cim-effect" style="display:none;border-top:1px solid rgba(148,163,184,.18);padding-top:12px"></div>
                     <div class="cim-atkdef" id="cim-atkdef"></div>
                     <div class="cim-footer-badges" id="cim-footer-badges"></div>
                 </div>
@@ -690,6 +691,7 @@
         let activeStarterDeckKey = '';
         let unlockedAlternateArts = new Map();
         let masterCardsMap = new Map();
+        let cardDisplayEffects = {};
         let isDeckEditing = false;
         let accountData = {
             chest: {},
@@ -844,6 +846,10 @@
             }
 
             document.getElementById('cim-desc').textContent = card.Description || 'Sem descrição cadastrada.';
+            const effectBox = document.getElementById('cim-effect');
+            const displayEffect = cardDisplayEffects[String(idNum)]?.displayEffect || '';
+            effectBox.style.display = displayEffect ? 'block' : 'none';
+            effectBox.textContent = displayEffect ? 'Efeito: ' + displayEffect : '';
 
             const atkDefEl = document.getElementById('cim-atkdef');
             if (!isSpellOrTrap) {
@@ -1744,6 +1750,7 @@
                 console.warn('Não foi possível carregar as artes alternativas resgatadas:', e);
                 unlockedAlternateArts = new Map();
             }
+            try { const effectsResponse = await fetch('../basededados/effects.json', { cache: 'no-cache' }); if (effectsResponse.ok) cardDisplayEffects = await effectsResponse.json(); } catch (e) { console.warn('Não foi possível carregar os efeitos visuais das cartas:', e); }
             populateTypeSelect();
             await loadMasterCards();
             await initAccountDecksAndChest();
