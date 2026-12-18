@@ -3219,11 +3219,26 @@
 
     function renderField() {
       const activeTerrainId = Number(state.activeTerrainId) || 0;
-      const terrainArtAvailable = [330, 331, 332, 334].includes(activeTerrainId);
+      // Artes oficiais dos campos: nunca usar a miniatura da carta como cenário.
+      // IDs conforme cartamestre.json: Forest 330, Wasteland 331, Mountain 332,
+      // Sogen 333, Umi 334 e Yami 335.
+      const terrainAssets = {
+        330: "forest",
+        331: "wasteland",
+        332: "mountain",
+        333: "sogen",
+        334: "umi",
+        335: "yami"
+      };
+      const terrainKey = terrainAssets[activeTerrainId];
       const terrainBackgroundProps = ["background-image", "background-size", "background-position", "background-repeat", "background-attachment"];
-      if (terrainArtAvailable) {
+      if (terrainKey) {
+        const isMobileField = window.matchMedia("(max-width: 700px)").matches;
+        const terrainImage = isMobileField
+          ? "../imagens/campos/" + terrainKey + "/vertical.jpg"
+          : "../imagens/campos/" + terrainKey + "/horizontal." + (terrainKey === "yami" ? "jpg" : "webp");
         document.body.style.backgroundImage =
-          "linear-gradient(rgba(4, 8, 16, .34), rgba(4, 8, 16, .48)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
+          "linear-gradient(rgba(4, 8, 16, .22), rgba(4, 8, 16, .30)), url('" + terrainImage + "')";
         document.body.style.backgroundSize = "cover";
         document.body.style.backgroundPosition = "center";
         document.body.style.backgroundRepeat = "no-repeat";
