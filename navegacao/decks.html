@@ -693,6 +693,7 @@
         let isDeckEditing = false;
         let accountData = {
             chest: {},
+            chestEditions: {},
             decks: [],
             activeDeckId: null,
             selectedDeckId: null
@@ -1076,24 +1077,18 @@
         }
         async function syncStarterGiftIntoLocalChest() {
             if (!authenticatedUserId) return;
-            const { data: gift, error } = await window.RH_SUPABASE
-                .from('player_starter_gifts')
-                .select('card_id')
-                .eq('user_id', authenticatedUserId)
-                .maybeSingle();
+            const { data, error } = await window.RH_SUPABASE
+                .from('player_card_edition_inventory')
+                .select('card_id, edition_code, quantity')
+                .eq('user_id', authenticatedUserId);
             if (error) throw error;
-            if (!gift?.card_id) return;
-
-            const starterDeck = accountData.decks.find(deck => deck.id === accountData.activeDeckId)
-                || accountData.decks[0];
-            const deckCopies = starterDeck
-                ? starterDeck.cards.filter(id => Number(id) === Number(gift.card_id)).length
-                : 0;
-            const currentChestQty = Number(accountData.chest?.[gift.card_id] ?? accountData.chest?.[String(gift.card_id)] ?? 0);
-            // A carta comum continua no deck; a cópia presenteada fica adicional no Baú.
-            // Math.max torna a sincronização idempotente em cada abertura da página.
-            accountData.chest[gift.card_id] = Math.max(currentChestQty, deckCopies + 1);
-            accountData.starterGiftCardId = Number(gift.card_id);
+            accountData.chestEditions = {};
+            (data || []).forEach(row => {
+                const code = String(row.edition_code || 'ORIGINAL');
+                if (code !== 'ORIGINAL') {
+                    accountData.chestEditions[Number(row.card_id) + '|' + code] = Number(row.quantity || 0);
+                }
+            });
             persistAccountData();
         }
 
@@ -1107,6 +1102,8 @@
                     }
                     accountData.chest = accountData.chest && typeof accountData.chest === 'object' && !Array.isArray(accountData.chest)
                         ? accountData.chest : {};
+                    accountData.chestEditions = accountData.chestEditions && typeof accountData.chestEditions === 'object'
+                        ? accountData.chestEditions : {};
                     accountData.decks = Array.isArray(accountData.decks) ? accountData.decks : [];
                     accountData.decks = accountData.decks.map((deck, index) => ({
                         ...deck,
