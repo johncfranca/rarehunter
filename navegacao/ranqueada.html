@@ -1073,11 +1073,52 @@ body.pvp-duel-active #pvp-room-info{display:none!important}
 }
   
 body.pvp-duel-active{display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:10px;padding:12px 14px;min-height:100dvh;overflow:hidden}
-body.pvp-duel-active #pvp-page{display:contents}
-body.pvp-duel-active #pvp-board.pvp-arena{display:contents!important}
-body.pvp-duel-active #pvp-page>main:not(#pvp-board){display:contents!important}
-body.pvp-duel-active #pvp-match{display:contents!important}
+/* Fullscreen PvP: manter o wrapper e a arena em camadas reais. */
+body.pvp-duel-active{
+ display:block!important;position:fixed!important;inset:0!important;
+ width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ background:#050912!important;
+}
+body.pvp-duel-active #pvp-page{
+ display:block!important;position:fixed!important;inset:0!important;
+ z-index:99990!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;margin:0!important;padding:0!important;
+ background:#050912!important;overflow:auto!important;
+}
+body.pvp-duel-active #pvp-page>main{
+ display:block!important;position:static!important;
+ width:100%!important;max-width:none!important;height:100%!important;
+ margin:0!important;padding:0!important;
+}
+body.pvp-duel-active #pvp-page>main>section,
+body.pvp-duel-active #pvp-page>main>p,
+body.pvp-duel-active #pvp-page>main>div:not(#pvp-match){display:none!important}
+body.pvp-duel-active #pvp-match{
+ display:block!important;position:static!important;visibility:visible!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
 body.pvp-duel-active #pvp-match>*:not(#pvp-board){display:none!important}
+body.pvp-duel-active #pvp-board.pvp-arena{
+ display:grid!important;position:relative!important;inset:auto!important;
+ grid-template-columns:220px minmax(0,1fr) 210px!important;
+ gap:10px!important;align-items:stretch!important;
+ width:100%!important;height:100%!important;min-height:100dvh!important;
+ max-height:none!important;overflow:auto!important;
+ margin:0!important;padding:12px 14px!important;
+ border:0!important;border-radius:0!important;box-sizing:border-box!important;
+ background:radial-gradient(circle at 50% 48%,rgba(226,185,76,.09),#06090f 74%)!important;
+}
+body.pvp-duel-active #pvp-page>main>section#pvp-match{display:block!important}
+body.pvp-duel-active .arena-center{min-width:0!important}
+body.pvp-duel-active .pvp-arena-actions{grid-column:2!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important}
+body.pvp-duel-active .pvp-action-select{background:#0b111d!important;color:#eef1f7!important;border:1px solid #b58d3d!important;border-radius:6px!important;padding:7px!important;max-width:145px!important}
+@media(max-width:760px){
+ body.pvp-duel-active #pvp-board.pvp-arena{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr auto!important;padding:6px!important;gap:5px!important;overflow:auto!important}
+ body.pvp-duel-active .pvp-arena-actions{grid-column:1!important}
+}
 body.pvp-duel-active .pvp-arena-actions{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;z-index:5}
 body.pvp-duel-active .pvp-action-select{background:#0b111d;color:#eef1f7;border:1px solid #b58d3d;border-radius:6px;padding:7px;max-width:145px}
 body.pvp-duel-active .slot.occupied{cursor:pointer}
