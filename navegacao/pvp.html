@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RARE HUNTER — PvP Online</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="tema-global.css?v=1">
+<style>
+body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-gradient(circle at 50% 0,rgba(212,175,55,.12),transparent 55%)}
+.panel{background:rgba(12,16,26,.92);border:1px solid rgba(212,175,55,.24);border-radius:18px}
+.gold{background:linear-gradient(135deg,#d4af37,#aa8822);color:#090d16}
+.gold:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../basededados/supabase-client.js"></script>
+</head>
+<body class="antialiased">
+<main class="max-w-xl mx-auto px-4 py-8 space-y-5">
+<header class="flex items-center justify-between">
+<a href="freeduel.html" class="text-sm text-amber-300"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar</a>
+<span class="text-xs tracking-widest text-amber-300 font-bold">RARE HUNTER TCG</span>
+</header>
+<section class="text-center py-5">
+<div class="text-amber-300 text-4xl mb-3"><i class="fa-solid fa-swords"></i></div>
+<h1 class="text-2xl font-extrabold tracking-wide text-amber-300">PVP ONLINE</h1>
+<p class="text-sm text-slate-400 mt-2">Encontre um duelista online e prepare-se para o confronto.</p>
+</section>
+<section class="panel p-4 space-y-3">
+<label for="pvp-deck" class="block text-xs uppercase tracking-wider text-slate-400">Seu deck</label>
+<select id="pvp-deck" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white"><option value="">Carregando decks...</option></select>
+<p id="pvp-deck-info" class="text-xs text-slate-500">Selecione um deck válido para entrar na fila.</p>
+<div class="grid grid-cols-2 gap-2">
+<button id="pvp-find" class="gold rounded-xl py-3 font-extrabold text-sm" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
+<button id="pvp-cancel" class="rounded-xl py-3 border border-slate-600 text-slate-300 text-sm font-bold" disabled>Cancelar busca</button>
+</div>
+<div id="pvp-status" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-300" role="status" aria-live="polite">Conectando ao servidor...</div>
+</section>
+<section id="pvp-match" class="panel p-4 hidden space-y-3">
+<div class="text-center"><i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i><h2 class="text-lg font-bold text-emerald-300 mt-2">ADVERSÁRIO ENCONTRADO!</h2></div>
+<p class="text-xs text-slate-400 text-center">A sala foi criada. A próxima etapa será conectar o motor de duelo e sincronizar as jogadas.</p>
+<p class="text-[11px] text-slate-500 break-all" id="pvp-match-id"></p>
+</section>
+<p class="text-[11px] leading-relaxed text-slate-500 text-center">Versão de testes. O matchmaking online está em implantação; partidas ainda não concedem ranking ou recompensas.</p>
+</main>
+<script>
+(() => {
+'use strict';
+const client = window.RH_SUPABASE;
+const deckSelect = document.getElementById('pvp-deck');
+const findBtn = document.getElementById('pvp-find');
+const cancelBtn = document.getElementById('pvp-cancel');
+const statusEl = document.getElementById('pvp-status');
+const infoEl = document.getElementById('pvp-deck-info');
+const matchPanel = document.getElementById('pvp-match');
+let user = null, channel = null, currentMatchId = null, searching = false;
+function status(message, error=false){statusEl.textContent=message;statusEl.className='rounded-xl border p-3 text-sm '+(error?'bg-red-950/40 border-red-700 text-red-200':'bg-slate-950 border-slate-800 text-slate-300');}
+async function loadDecks(){
+ const {data:auth,error:authError}=await client.auth.getUser();
+ if(authError||!auth?.user){status('Sua sessão não foi encontrada. Entre novamente na sua conta.',true);return;}
+ user=auth.user;
+ const {data:decks,error}=await client.from('player_decks').select('id,name,is_active').eq('user_id',user.id).order('updated_at',{ascending:false});
+ if(error){status('Não foi possível carregar seus decks: '+error.message,true);return;}
+ deckSelect.innerHTML='<option value="">Selecione seu deck</option>';
+ (decks||[]).forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=(d.is_active?'★ ':'')+d.name+(d.is_active?' (ativo)':'');if(d.is_active)deckSelect.insertBefore(o,deckSelect.children[1]||null);else deckSelect.appendChild(o);});
+ if(!decks?.length){infoEl.textContent='Você ainda não possui decks salvos na nuvem. Monte e salve um deck na tela Decks.';status('Nenhum deck online encontrado.',true);return;}
+ await validateSelectedDeck();
+}
+async function validateSelectedDeck(){
+ const id=deckSelect.value;findBtn.disabled=true;
+ if(!id){infoEl.textContent='Selecione um deck.';return;}
+ const {data:cards,error}=await client.from('player_deck_cards').select('card_id,quantity').eq('deck_id',id);
+ if(error){infoEl.textContent='Falha ao validar o deck.';status(error.message,true);return;}
+ const total=(cards||[]).reduce((s,c)=>s+Number(c.quantity||0),0);
+ infoEl.textContent=total+' cartas cadastradas no deck selecionado.';
+ findBtn.disabled=total!==40;
+ if(total!==40)status('Para o teste online, selecione um deck com exatamente 40 cartas.',true);
+ else status('Deck validado. Você pode procurar um adversário.');
+}
+function subscribeMatches(){
+ if(channel)client.removeChannel(channel);
+ channel=client.channel('rh-pvp-'+user.id)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'pvp_matches'},payload=>{
+  const m=payload.new;
+  if(m && (m.player1_id===user.id||m.player2_id===user.id)) showMatch(m.id);
+ }).subscribe();
+}
+function showMatch(id){
+ currentMatchId=id;searching=false;findBtn.disabled=false;cancelBtn.disabled=true;
+ matchPanel.classList.remove('hidden');document.getElementById('pvp-match-id').textContent='ID da partida: '+id;
+ status('Adversário encontrado. Sala online criada.');
+}
+async function findOpponent(){
+ if(!user)return;
+ const deckId=deckSelect.value;if(!deckId)return;
+ searching=true;findBtn.disabled=true;cancelBtn.disabled=false;matchPanel.classList.add('hidden');
+ status('Procurando adversário... mantenha esta tela aberta.');
+ const {data,error}=await client.rpc('pvp_join_queue',{p_deck_id:deckId});
+ if(error){searching=false;findBtn.disabled=false;cancelBtn.disabled=true;status('Erro ao entrar na fila: '+error.message,true);return;}
+ const result=Array.isArray(data)?data[0]:data;
+ if(result?.queue_status==='matched'&&result.match_id)showMatch(result.match_id);
+ else status('Você está na fila! Assim que outro duelista entrar, a sala será criada.');
+}
+async function cancelSearch(){
+ const {error}=await client.rpc('pvp_leave_queue');
+ if(error){status('Não foi possível cancelar: '+error.message,true);return;}
+ searching=false;findBtn.disabled=false;cancelBtn.disabled=true;status('Busca cancelada.'); 
+}
+deckSelect.addEventListener('change',validateSelectedDeck);
+findBtn.addEventListener('click',findOpponent);
+cancelBtn.addEventListener('click',cancelSearch);
+window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
+(async()=>{if(!client){status('Cliente Supabase indisponível.',true);return;}subscribeMatches();await loadDecks();})();
+})();
+</script>
+<script src="../basededados/perfil-global.js"></script>
+</body></html>
