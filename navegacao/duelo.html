@@ -3458,7 +3458,7 @@
       try {
         const ok = await engine.endTurn();
         if (ok) {
-          syncTurnCounterOnPass();
+          ui.turnCounter = Number(state.turn) || ui.turnCounter || 1;
           tocarSfx("draw");
           renderAll();
         }
