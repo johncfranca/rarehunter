@@ -1072,6 +1072,29 @@
             }
             return 0;
         }
+        async function syncStarterGiftIntoLocalChest() {
+            if (!authenticatedUserId) return;
+            const { data: gift, error } = await window.RH_SUPABASE
+                .from('player_starter_gifts')
+                .select('card_id')
+                .eq('user_id', authenticatedUserId)
+                .maybeSingle();
+            if (error) throw error;
+            if (!gift?.card_id) return;
+
+            const starterDeck = accountData.decks.find(deck => deck.id === accountData.activeDeckId)
+                || accountData.decks[0];
+            const deckCopies = starterDeck
+                ? starterDeck.cards.filter(id => Number(id) === Number(gift.card_id)).length
+                : 0;
+            const currentChestQty = Number(accountData.chest?.[gift.card_id] ?? accountData.chest?.[String(gift.card_id)] ?? 0);
+            // A carta comum continua no deck; a cópia presenteada fica adicional no Baú.
+            // Math.max torna a sincronização idempotente em cada abertura da página.
+            accountData.chest[gift.card_id] = Math.max(currentChestQty, deckCopies + 1);
+            accountData.starterGiftCardId = Number(gift.card_id);
+            persistAccountData();
+        }
+
         async function initAccountDecksAndChest() {
             const saved = localStorage.getItem(getAccountStorageKey());
             if (saved) {
@@ -1116,6 +1139,7 @@
                             renderAll();
                             renderDeckGallery();
                             showFeedback('success', 'Seu deck escolhido foi aplicado corretamente ao inventário!');
+                            await syncStarterGiftIntoLocalChest();
                             return;
                         }
                         if (!accountData.decks.some(deck => deck.id === accountData.selectedDeckId)) {
@@ -1142,12 +1166,14 @@
                             persistAccountData();
                             showFeedback('success', 'Inventário corrigido: agora você tem somente as 40 cartas do deck inicial.');
                         }
+                        await syncStarterGiftIntoLocalChest();
                         return;
                     }
                 } catch (e) {}
             }
 
             await restoreStarterDeckAndChest(false);
+            await syncStarterGiftIntoLocalChest();
             showFeedback('success', 'Deck inicial e inventário básico preparados para sua conta!');
         }
 
