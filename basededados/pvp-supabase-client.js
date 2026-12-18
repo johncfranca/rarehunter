@@ -12,7 +12,10 @@
       storageKey: 'rh_pvp_test_auth',
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true
+      detectSessionInUrl: true,
+      // O PvP de homologação usa uma única sessão por aba. Evita bloqueio
+      // exclusivo do Navigator LockManager que estava impedindo o bootstrap.
+      lock: async (_name, _acquireTimeout, fn) => await fn()
     }
   });
 })();
