@@ -245,6 +245,67 @@
         #profile-achievements-details > summary { display:flex !important; }
         #profile-achievements-details > summary > span:last-child { margin-left:auto; }
         #profile-achievements-details > summary .fa-chevron-down { display:none; }
+
+        /* Perfil mobile: painel compacto, limpo e com hierarquia visual */
+        @media (max-width: 640px) {
+          main { gap: .65rem !important; padding-top: .65rem !important; padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+          main > section:first-of-type {
+            padding: .72rem !important;
+            border-radius: 15px !important;
+            background: linear-gradient(155deg,rgba(17,25,39,.98),rgba(8,13,23,.98)) !important;
+          }
+          main > section:first-of-type > .flex.items-center {
+            gap: .65rem !important;
+            align-items: center !important;
+          }
+          main > section:first-of-type > .flex.items-center > .relative {
+            width: 64px !important; height: 64px !important;
+            border-radius: 12px !important; padding: 2px !important;
+            box-shadow: 0 0 12px rgba(212,175,55,.16) !important;
+          }
+          #profile-display-name { font-size: 1.08rem !important; line-height: 1.15 !important; }
+          #profile-role-badge { font-size: 8px !important; padding: 2px 6px !important; }
+          #profile-account-id { font-size: 10px !important; }
+          main > section:first-of-type .grid.grid-cols-4 {
+            gap: 5px !important;
+          }
+          main > section:first-of-type .grid.grid-cols-4.mt-4 {
+            margin-top: .65rem !important; padding-top: .6rem !important;
+          }
+          .profile-metric {
+            min-height: 55px !important; padding: .42rem .12rem !important;
+            gap: .15rem !important; border-radius: 9px !important;
+            background: rgba(3,7,18,.42) !important;
+          }
+          .profile-metric i { font-size: 11px !important; }
+          .profile-metric span { font-size: 7px !important; letter-spacing: .025em !important; }
+          .profile-metric strong { font-size: 12px !important; }
+          #stat-global-rank { font-size: 12px !important; }
+          main > section:first-of-type > .mt-3 { margin-top: .6rem !important; }
+          #xp-progress-text { font-size: 9px !important; }
+          #xp-level-label,#xp-percent-label { font-size: 10px !important; }
+          main > section:first-of-type .grid.grid-cols-4.mt-3 {
+            margin-top: .65rem !important; padding-top: .6rem !important;
+          }
+          .profile-mini-stat { padding: .4rem .12rem !important; gap: .12rem !important; border-radius: 8px !important; }
+          .profile-mini-stat strong { font-size: 12px !important; }
+          .profile-mini-stat span { font-size: 8px !important; }
+          main > section:nth-of-type(2), main > section:nth-of-type(3) {
+            padding: .65rem .75rem !important; border-radius: 12px !important;
+          }
+          main > .space-y-2 { gap: .55rem !important; }
+          main details.relic-card { border-radius: 12px !important; }
+          main details > summary { min-height: 44px !important; padding: .6rem .75rem !important; }
+          #featured-achievements-grid { gap: .45rem !important; }
+          #featured-achievements-grid > * { min-width: 0; }
+        }
+        @media (max-width: 380px) {
+          main > section:first-of-type > .flex.items-center > .relative { width: 58px !important; height: 58px !important; }
+          #profile-display-name { font-size: 1rem !important; }
+          .profile-metric { min-height: 51px !important; }
+          .profile-metric strong { font-size: 11px !important; }
+          .profile-mini-stat strong { font-size: 11px !important; }
+        }
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
