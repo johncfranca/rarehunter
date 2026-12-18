@@ -693,6 +693,7 @@
         let isDeckEditing = false;
         let accountData = {
             chest: {},
+            chestEditions: {},
             decks: [],
             activeDeckId: null,
             selectedDeckId: null
@@ -1076,24 +1077,16 @@
         }
         async function syncStarterGiftIntoLocalChest() {
             if (!authenticatedUserId) return;
-            const { data: gift, error } = await window.RH_SUPABASE
-                .from('player_starter_gifts')
-                .select('card_id')
-                .eq('user_id', authenticatedUserId)
-                .maybeSingle();
+            const { data, error } = await window.RH_SUPABASE
+                .from('player_card_edition_inventory')
+                .select('card_id, edition_code, quantity')
+                .eq('user_id', authenticatedUserId);
             if (error) throw error;
-            if (!gift?.card_id) return;
-
-            const starterDeck = accountData.decks.find(deck => deck.id === accountData.activeDeckId)
-                || accountData.decks[0];
-            const deckCopies = starterDeck
-                ? starterDeck.cards.filter(id => Number(id) === Number(gift.card_id)).length
-                : 0;
-            const currentChestQty = Number(accountData.chest?.[gift.card_id] ?? accountData.chest?.[String(gift.card_id)] ?? 0);
-            // A carta comum continua no deck; a cópia presenteada fica adicional no Baú.
-            // Math.max torna a sincronização idempotente em cada abertura da página.
-            accountData.chest[gift.card_id] = Math.max(currentChestQty, deckCopies + 1);
-            accountData.starterGiftCardId = Number(gift.card_id);
+            accountData.chestEditions = {};
+            (data || []).forEach(row => {
+                const code = String(row.edition_code || 'ORIGINAL');
+                if (code !== 'ORIGINAL') accountData.chestEditions[Number(row.card_id) + '|' + code] = Number(row.quantity || 0);
+            });
             persistAccountData();
         }
 
@@ -1107,15 +1100,22 @@
                     }
                     accountData.chest = accountData.chest && typeof accountData.chest === 'object' && !Array.isArray(accountData.chest)
                         ? accountData.chest : {};
+                    accountData.chestEditions = accountData.chestEditions && typeof accountData.chestEditions === 'object' ? accountData.chestEditions : {};
                     accountData.decks = Array.isArray(accountData.decks) ? accountData.decks : [];
-                    accountData.decks = accountData.decks.map((deck, index) => ({
-                        ...deck,
-                        id: deck && deck.id ? deck.id : 'deck_recovered_' + index,
-                        name: deck && deck.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
-                        cards: deck && Array.isArray(deck.cards)
-                            ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0)
-                            : []
-                    }));
+                    accountData.decks = accountData.decks.map((deck, index) => {
+                        const cards = Array.isArray(deck?.cards) ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0) : [];
+                        const savedEditions = Array.isArray(deck?.cardEditions) ? deck.cardEditions : [];
+                        return {
+                            ...deck,
+                            id: deck?.id || 'deck_recovered_' + index,
+                            name: deck?.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
+                            cards,
+                            cardEditions: cards.map((id, i) => {
+                                const code = String(savedEditions[i] || 'ORIGINAL');
+                                return code === 'ORIGINAL' || code.startsWith(String(id) + '-ALT') ? code : 'ORIGINAL';
+                            })
+                        };
+                    });
                     if (accountData.decks.length > 0) {
                         // Vincula o inventário local ao deck temático escolhido na criação da conta.
                         // Corrige dados locais antigos (ex.: Deck Inicial Padrão) uma única vez.
@@ -1417,48 +1417,59 @@
             })).filter(item => item.count > item.limit);
         }
 
-        function addCardToEditingDeck(cardId) {
+        function getEditionKey(cardId, editionCode) {
+            return Number(cardId) + '|' + String(editionCode || 'ORIGINAL');
+        }
+
+        function getEditionQty(cardId, editionCode = 'ORIGINAL') {
+            return editionCode === 'ORIGINAL'
+                ? Number(accountData.chest?.[cardId] ?? accountData.chest?.[String(cardId)] ?? 0)
+                : Number(accountData.chestEditions?.[getEditionKey(cardId, editionCode)] || 0);
+        }
+
+        function addCardToEditingDeck(cardId, editionCode = 'ORIGINAL') {
             const deck = getSelectedDeck();
+            cardId = Number(cardId);
+            editionCode = String(editionCode || 'ORIGINAL');
             if (deck.cards.length >= 40) {
                 showFeedback('error', 'Este deck já atingiu o limite máximo de 40 cartas.');
                 return;
             }
-
-            const ownedQty = accountData.chest[cardId] || 0;
-            const inDeckQty = deck.cards.filter(id => id === cardId).length;
-
+            const ownedQty = getEditionQty(cardId, editionCode);
+            const totalInDeck = deck.cards.filter(id => Number(id) === cardId).length;
+            const editionInDeck = deck.cards.reduce((sum, id, i) =>
+                sum + (Number(id) === cardId && String(deck.cardEditions?.[i] || 'ORIGINAL') === editionCode ? 1 : 0), 0);
             const banLimit = getDeckCardLimit(cardId, 'ALL');
-            if (inDeckQty >= banLimit) {
+            if (totalInDeck >= banLimit) {
                 showFeedback('error', banLimit === 0
                     ? 'Esta carta está proibida para uso no deck.'
-                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta no deck.`);
+                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta, somando todas as edições.`);
                 return;
             }
-            if (inDeckQty >= ownedQty) {
-                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no inventário.');
+            if (editionInDeck >= ownedQty) {
+                showFeedback('error', 'Você não possui mais cópias desta edição no Baú.');
                 return;
             }
-
             deck.cards.push(cardId);
-            // A cópia extra do presente mantém sua variante ALT ao entrar no deck.
-            const giftCardId = Number(accountData.starterGiftCardId || 0);
-            if (giftCardId === Number(cardId)) {
-                deck.alternateArtCopies = Number(deck.alternateArtCopies || 0) + 1;
-            }
+            if (!Array.isArray(deck.cardEditions)) deck.cardEditions = [];
+            deck.cardEditions.push(editionCode);
             sortDeckCards(deck);
             persistAccountData();
             renderAll();
         }
 
-        function removeOneCopyFromDeck(cardId) {
+        function removeOneCopyFromDeck(cardId, editionCode = null) {
             const deck = getSelectedDeck();
-            const idx = deck.cards.lastIndexOf(cardId);
-            if (idx !== -1) {
-                const removedWasGift = Number(cardId) === Number(accountData.starterGiftCardId || 0);
-                deck.cards.splice(idx, 1);
-                if (removedWasGift && Number(deck.alternateArtCopies || 0) > 0) {
-                    deck.alternateArtCopies = Math.max(0, Number(deck.alternateArtCopies) - 1);
+            let idx = -1;
+            for (let i = deck.cards.length - 1; i >= 0; i--) {
+                if (Number(deck.cards[i]) === Number(cardId) &&
+                    (editionCode === null || String(deck.cardEditions?.[i] || 'ORIGINAL') === String(editionCode))) {
+                    idx = i; break;
                 }
+            }
+            if (idx !== -1) {
+                deck.cards.splice(idx, 1);
+                if (Array.isArray(deck.cardEditions)) deck.cardEditions.splice(idx, 1);
                 persistAccountData();
                 renderAll();
             }
@@ -1542,15 +1553,18 @@
         }
         function sortDeckCards(deck) {
             if (!deck || !Array.isArray(deck.cards)) return;
-            deck.cards.sort((a, b) => {
-                const cardA = masterCardsMap.get(Number(a)) || {};
-                const cardB = masterCardsMap.get(Number(b)) || {};
-                const groupDiff = getDeckCardSortGroup(cardA) - getDeckCardSortGroup(cardB);
-                if (groupDiff) return groupDiff;
-                const nameA = String(cardA.NamePt || cardA.NomePt || cardA.Name || '').trim();
-                const nameB = String(cardB.NamePt || cardB.NomePt || cardB.Name || '').trim();
-                return nameA.localeCompare(nameB, 'pt-BR', { sensitivity: 'base', numeric: true });
+            const editions = Array.isArray(deck.cardEditions) ? deck.cardEditions : [];
+            const entries = deck.cards.map((id, i) => ({ id, edition: editions[i] || 'ORIGINAL' }));
+            entries.sort((a, b) => {
+                const ca = masterCardsMap.get(Number(a.id)) || {}, cb = masterCardsMap.get(Number(b.id)) || {};
+                const group = getDeckCardSortGroup(ca) - getDeckCardSortGroup(cb);
+                if (group) return group;
+                const na = String(ca.NamePt || ca.NomePt || ca.Name || '').trim();
+                const nb = String(cb.NamePt || cb.NomePt || cb.Name || '').trim();
+                return na.localeCompare(nb, 'pt-BR', { sensitivity: 'base', numeric: true }) || a.edition.localeCompare(b.edition);
             });
+            deck.cards = entries.map(x => x.id);
+            deck.cardEditions = entries.map(x => x.edition);
         }
 
         function renderAll() {
