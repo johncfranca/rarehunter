@@ -1492,6 +1492,7 @@
         function clearEditingDeck() {
             const deck = getSelectedDeck();
             deck.cards = [];
+            deck.cardEditions = [];
             persistAccountData();
             renderAll();
             showFeedback('info', `As cartas de "${deck.name}" foram removidas para edição.`);
@@ -1599,33 +1600,21 @@
             if (deck.cards.length === 0) {
                 deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Toque nas cartas da Biblioteca abaixo para montar seu baralho.</p>';
             } else {
-                const giftCardId = Number(accountData.starterGiftCardId || 0);
-                const giftCopiesInDeck = giftCardId ? deck.cards.filter(id => Number(id) === giftCardId).length : 0;
-                let giftOccurrence = 0;
-                const alternateGiftCopies = Math.min(giftCopiesInDeck, Math.max(0, Number(deck.alternateArtCopies || 0)));
                 deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
                     const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta ${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const isGiftCard = Number(id) === giftCardId;
-                    if (isGiftCard) giftOccurrence++;
-                    const starterArt = isGiftCard && giftOccurrence > giftCopiesInDeck - alternateGiftCopies
-                        ? getUnlockedAlternateArt(card) : '';
-                    const imgSrc = starterArt || getBaseCardImage(card);
+                    const editionCode = String(deck.cardEditions && deck.cardEditions[cardIndex] || 'ORIGINAL');
+                    const editionArt = getEditionArtPath(card.Id, editionCode);
+                    const imgSrc = editionArt || getBaseCardImage(card);
+                    const editionLabel = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode;
                     return `
-                        <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
-                            title="${card.Name} — Clique no botão vermelho para remover esta cópia"
-                            class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
-                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
-                                 onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
-                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0" ${starterArt ? 'data-starter-exclusive-art="true"' : ''}
-                                    onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                                ${starterArt ? '<div class="starter-art-unavailable hidden absolute inset-0 items-center justify-center text-[9px] text-amber-300 bg-obsidian-950">Arte exclusiva indisponível</div>' : ''}
-                                <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
-                                    <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
-                                    <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
-                                </div>
+                        <div data-card-id="${card.Id}" data-edition="${editionCode}" data-qty="${getEditionQty(card.Id, editionCode)}" title="${card.Name} — ${editionLabel}" class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
+                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer" onclick="openCardInfoModal(${id})" title="${card.Name} — ${editionLabel}">
+                                <img src="${imgSrc}" alt="${card.Name} (${editionLabel})" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
+                                <span class="absolute bottom-0 inset-x-0 text-center text-[8px] font-bold tracking-wide bg-black/80 text-amber-300 py-0.5">${editionLabel}</span>
+                                <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950"><i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i><span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span></div>
                             </div>
-                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ')" aria-label="Remover uma cópia de ' + escapeDeckText(card.Name) + '" title="Remover uma cópia"><i class="fa-solid fa-minus"></i></button></div>' : ''}
+                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ', &quot;' + editionCode + '&quot;)" aria-label="Remover edição" title="Remover esta edição"><i class="fa-solid fa-minus"></i></button></div>' : ''}
                         </div>
                     `;
                 }).join('');
@@ -1641,40 +1630,29 @@
             // A lista é baseada no banco mestre para nunca desaparecer por falta
             // de uma chave no inventário salvo. A migração completa as quantidades.
             masterCardsMap.forEach((card, id) => {
-                const ownedQty = Number(accountData.chest?.[id] ?? accountData.chest?.[String(id)] ?? 0);
-                if (ownedQty <= 0) return;
-                totalOwnedSum += ownedQty;
-
-                const inDeckQty = deck.cards.filter(cId => Number(cId) === Number(id)).length;
-                const banLimit = getDeckCardLimit(id, 'ALL');
-                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty, banLimit - inDeckQty));
-
-                if (searchQuery) {
-                    const matchName = String(card.Name || '').toLowerCase().includes(searchQuery);
-                    const matchId = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery;
-                    if (!matchName && !matchId) return;
-                }
+                const originalQty = getEditionQty(id, 'ORIGINAL');
+                const altEditions = Object.entries(accountData.chestEditions || {}).filter(([key, qty]) => key.startsWith(String(id) + '|') && Number(qty) > 0).map(([key, qty]) => ({ code: key.split('|')[1], qty: Number(qty) }));
+                totalOwnedSum += originalQty + altEditions.reduce((sum, item) => sum + item.qty, 0);
+                if (originalQty <= 0 && altEditions.length === 0) return;
+                if (searchQuery) { const matchName = String(card.Name || '').toLowerCase().includes(searchQuery); const matchId = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery; if (!matchName && !matchId) return; }
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
                 const category = document.getElementById('chest-category-filter').value;
-                const isMonster = Number(card.Type) <= 19 || Number(card.Type) === 24;
-                const isMagic = [20,22,23].includes(Number(card.Type));
-                const isTrap = Number(card.Type) === 21;
+                const isMonster = Number(card.Type) <= 19 || Number(card.Type) === 24, isMagic = [20,22,23].includes(Number(card.Type)), isTrap = Number(card.Type) === 21;
                 if (category === 'monsters' && !isMonster || category === 'magic' && !isMagic || category === 'traps' && !isTrap) return;
-                const num = (field) => {
-                    const raw = document.getElementById(field).value.trim();
-                    return raw === '' ? null : Number(raw);
-                };
-                const atkMin = num('chest-atk-min'), atkMax = num('chest-atk-max');
-                const defMin = num('chest-def-min'), defMax = num('chest-def-max');
-                const level = document.getElementById('chest-level-filter').value;
-                const attribute = document.getElementById('chest-attribute-filter').value;
+                const num = field => { const raw = document.getElementById(field).value.trim(); return raw === '' ? null : Number(raw); };
+                const atkMin = num('chest-atk-min'), atkMax = num('chest-atk-max'), defMin = num('chest-def-min'), defMax = num('chest-def-max');
+                const level = document.getElementById('chest-level-filter').value, attribute = document.getElementById('chest-attribute-filter').value;
                 const atk = Number(card.Attack || 0), def = Number(card.Defense || 0);
-                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return;
-                if (defMin !== null && def < defMin || defMax !== null && def > defMax) return;
-                if (level !== 'all' && Number(card.Level) !== Number(level)) return;
-                if (attribute !== 'all' && String(card.Attribute) !== attribute) return;
-
-                chestEntries.push({ id: Number(id), card, ownedQty, availQty, inDeckQty, banLimit });
+                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax || defMin !== null && def < defMin || defMax !== null && def > defMax) return;
+                if (level !== 'all' && Number(card.Level) !== Number(level) || attribute !== 'all' && String(card.Attribute) !== attribute) return;
+                const editions = []; if (originalQty > 0) editions.push({ code: 'ORIGINAL', qty: originalQty }); altEditions.forEach(item => editions.push(item));
+                editions.forEach(item => {
+                    const editionCode = item.code;
+                    const inDeckQty = deck.cards.reduce((sum, cId, i) => sum + (Number(cId) === Number(id) && String(deck.cardEditions && deck.cardEditions[i] || 'ORIGINAL') === editionCode ? 1 : 0), 0);
+                    const totalInDeck = deck.cards.filter(cId => Number(cId) === Number(id)).length, banLimit = getDeckCardLimit(id, 'ALL');
+                    const availQty = Math.max(0, Math.min(item.qty - inDeckQty, banLimit - totalInDeck));
+                    chestEntries.push({ id: Number(id), card, editionCode, ownedQty: item.qty, availQty, inDeckQty, banLimit });
+                });
             });
 
             document.getElementById('chest-total-count').textContent = totalOwnedSum;
@@ -1690,44 +1668,16 @@
             if (chestEntries.length === 0) {
                 chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no inventário com esse filtro.</p>';
             } else {
-                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty, banLimit }) => {
-                    const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
+                chestContainer.innerHTML = chestEntries.map(({ id, card, editionCode, ownedQty, availQty, inDeckQty }) => {
+                    const isSpell = [20, 21, 22, 23].includes(Number(card.Type)), editionArt = getEditionArtPath(id, editionCode), imagePath = editionArt || getBaseCardImage(card);
+                    const editionLabel = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode;
                     const disabledClass = availQty <= 0 ? 'opacity-45 cursor-not-allowed' : 'hover:border-blue-500/50 cursor-pointer';
                     return `
-                        <div onclick="addCardToEditingDeck(${id})"
-                            data-card-id="${id}"
-                            data-qty="${ownedQty}"
-                            class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
-                            <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
-                                onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
-                                <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
-                                    onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                            </button>
-                            <div class="chest-card-info flex-1 min-w-0">
-                                <div class="chest-card-meta">
-                                    <span class="font-mono text-blue-400 font-bold">${String(id).padStart(3, '0')}</span>
-                                    <span class="text-slate-500">• ${card.TypeLabel}</span>
-                                </div>
-                                <p class="chest-card-name text-slate-100">${card.Name}</p>
-                                <div class="chest-card-stats">
-                                    ${isSpell
-                                        ? '<span class="text-purple-300">MAGIA</span>'
-                                        : `<span class="text-gold-400">ATK ${card.Attack}</span><span class="text-blue-400">DEF ${card.Defense}</span>`
-                                    }
-                                </div>
-                            </div>
-
-                            <div class="chest-card-actions shrink-0">
-                                <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id});" title="Remover uma cópia do deck"
-                                    class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
-                                <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id});" title="Adicionar ao deck"
-                                    class="chest-action-btn chest-action-add"><i class="fa-solid fa-plus"></i></button>
-                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
-                                    ${availQty}/${ownedQty}
-                                </span>
-                            </div>
-                        </div>
-                    `;
+                        <div onclick="addCardToEditingDeck(${id}, &quot;${editionCode}&quot;)" data-card-id="${id}" data-edition="${editionCode}" data-qty="${ownedQty}" class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
+                            <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in" onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}"><img src="${imagePath}" alt="${card.Name} — ${editionLabel}" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain"></button>
+                            <div class="chest-card-info flex-1 min-w-0"><div class="chest-card-meta"><span class="font-mono text-blue-400 font-bold">${String(id).padStart(3, '0')}</span><span class="text-amber-300 font-bold">${editionLabel}</span></div><p class="chest-card-name text-slate-100">${card.Name}</p><div class="chest-card-stats">${isSpell ? '<span class="text-purple-300">MAGIA</span>' : `<span class="text-gold-400">ATK ${card.Attack}</span><span class="text-blue-400">DEF ${card.Defense}</span>`}</div></div>
+                            <div class="chest-card-actions shrink-0"><button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id}, &quot;${editionCode}&quot;);" title="Remover esta edição do deck" class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button><button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id}, &quot;${editionCode}&quot;);" title="Adicionar esta edição ao deck" class="chest-action-btn chest-action-add" ${availQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-plus"></i></button><span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total desta edição">${availQty}/${ownedQty}</span></div>
+                        </div>`;
                 }).join('');
             }
             renderDeckGallery();
