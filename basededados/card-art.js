@@ -16,6 +16,11 @@
     const id = GOD_IDS[Number(cardId)] || Number(cardId);
     const paths = [];
     if (LOCAL[id]) paths.push(LOCAL[id]);
+    // Procura a arte local em todos os formatos usados pelo projeto.
+    // Isso evita depender de uma extensão fixa registrada no mapa LOCAL.
+    for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP']) {
+      paths.push('../imagens/cartas/' + id + '.' + ext);
+    }
     const source = SOURCE_ART[id];
     if (source) paths.push(source);
     const fm = REMOTE_FM(id);
