@@ -1175,7 +1175,7 @@
         const name = String(graveCard.Name ?? graveCard.name ?? "").toLowerCase();
         return name.includes("harpie") || name.includes("harpia");
       }).length;
-      bossAtk = harpiesInGraveyards * 500;
+      bossAtk = harpiesInGraveyards * 300;
     }
     if (id === 725) {
       const ownPrefix = Object.keys(state.field).find(z => state.field[z] === unit)?.startsWith("enemy-") ? "enemy-" : "player-";
