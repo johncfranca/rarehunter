@@ -54,6 +54,10 @@
 </section>
 <section class="panel p-4 sm:p-6 mb-5">
 <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 muted"></i><input id="search" class="search" type="search" autocomplete="off" placeholder="Buscar por nome da carta..."></div>
+<button id="effect-monsters-toggle" type="button" aria-pressed="false" class="w-full mt-3 flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left font-bold transition" style="background:linear-gradient(120deg,rgba(212,175,55,.16),rgba(17,24,39,.95));border:1px solid rgba(212,175,55,.42);color:#f5d061">
+ <span><i class="fa-solid fa-bolt mr-2"></i>Monstros com efeito</span>
+ <span id="effect-monsters-count" class="text-xs rounded-full px-2.5 py-1" style="background:#d4af3722;color:#f5d061">0</span>
+</button>
 <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filters" class="w-full mt-3 flex items-center justify-between gap-3 rounded-xl px-4 py-4 text-left font-semibold" style="background:#111827;border:1px solid rgba(212,175,55,.2);color:#cbd5e1"><span><i class="fa-solid fa-sliders mr-3 text-cyan-300"></i>Filtros avançados</span><i id="filter-chevron" class="fa-solid fa-chevron-down transition-transform"></i></button>
 <div id="advanced-filters" class="hidden mt-4 rounded-xl p-4 space-y-4" style="background:#070d16;border:1px solid rgba(148,163,184,.14)">
 <div class="grid grid-cols-2 gap-3">
@@ -96,7 +100,7 @@
 <button id="detail-next" aria-label="Próxima carta">Próxima<i class="fa-solid fa-chevron-right ml-2"></i></button>
 </div></div></div>
 <script>
-let allCards=[],visibleCards=[],page=1,selectedIndex=-1;
+let allCards=[],visibleCards=[],page=1,selectedIndex=-1,cardEffects={},showOnlyEffectMonsters=false;
 let activeArtList=[],activeArtIndex=0,artScanToken=0;
 let unlockedAlternateArts=new Map();
 let catalogAlternateArts=[];
@@ -200,6 +204,9 @@ function render(){
   if(c.Published===false|| (q&&!String(c.Name||'').toLocaleLowerCase('pt-BR').includes(q)))return false;
   if(idFilter&&String(c.Id)!==idFilter)return false;
   const t=Number(c.Type),isTrap=t===21,isSpell=[20,22,23].includes(t),isMonster=!isTrap&&!isSpell;
+  const effectEntry=cardEffects[String(c.Id)]||{};
+  const hasCardEffect=Boolean(String(effectEntry.displayEffect||effectEntry.descriptionOverride||'').trim()||(Array.isArray(effectEntry.effects)&&effectEntry.effects.length));
+  if(showOnlyEffectMonsters&&(!isMonster||!hasCardEffect))return false;
   if(category&&!(category==='monster'?isMonster:category==='spell'?isSpell:isTrap))return false;
   if(type&&t!==Number(type))return false;
   if(attribute&&Number(c.Attribute)!==Number(attribute))return false;
@@ -262,11 +269,13 @@ function renderCardDetails(c,index){
  document.getElementById('detail-guardian-stars').innerHTML=guardianCodes.map(code=>'<span class="tag">'+GUARDIAN_STARS[code].icon+' '+GUARDIAN_STARS[code].name+'</span>').join('');
  document.getElementById('detail-stats').innerHTML=isSpellTrap?'':'<div class="stat stat-value"><div class="text-xs muted">ATK</div><strong class="text-cyan-300 text-lg">'+Number(c.Attack||0)+'</strong></div><div class="stat stat-value"><div class="text-xs muted">DEF</div><strong class="text-violet-300 text-lg">'+Number(c.Defense||0)+'</strong></div>';
  let content='';
- const effect=String(c.Effect||'').trim();
- const description=String(c.Description||'').trim();
- const hasEffect=Boolean(effect);
- const textContent=(hasEffect?effect:description).replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim();
- content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">'+(hasEffect?'EFEITO':'DESCRIÇÃO')+'</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(textContent||'Nenhuma informação cadastrada.')+'</p></section>';
+ const effectEntry=cardEffects[String(c.Id)]||{};
+ const effectText=String(effectEntry.displayEffect||effectEntry.descriptionOverride||c.Effect||'').trim();
+ const description=String(c.DescriptionPt||c.Descricao||c.Description||c.description||'').trim();
+ const cleanText=value=>String(value||'').replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim();
+ if(description)content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">DESCRIÇÃO</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(cleanText(description))+'</p></section>';
+ if(effectText)content+='<section class="mt-4 pt-4 border-t border-slate-700/70"><h3 class="text-xs font-bold tracking-widest text-cyan-300 mb-2"><i class="fa-solid fa-bolt mr-2"></i>EFEITO</h3><p class="text-sm leading-relaxed text-slate-200 whitespace-pre-line">'+esc(cleanText(effectText))+'</p></section>';
+ if(!description&&!effectText)content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">DESCRIÇÃO</h3><p class="text-sm leading-relaxed text-slate-300">Nenhuma informação cadastrada.</p></section>';
 
  if(hasFusionRecipes){
   content+='<section class="stat"><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">CRIAR ESTA CARTA</h3>'+fusionRecipes.map(r=>'<div class="fusion-pair">'+r.ids.map((id,i)=>'<button type="button" class="fusion-material fusion-material-button" data-open-card-id="'+id+'" aria-label="Abrir detalhes de '+esc(r.names[i])+'"><img class="fusion-thumb" data-card-id="'+id+'" alt="'+esc(r.names[i])+'"><span>'+esc(r.names[i])+'</span></button>'+(i===0?'<span class="fusion-plus">+</span>':'')).join('')+'</div>').join('')+'</section>';
@@ -290,6 +299,15 @@ function renderCardDetails(c,index){
 function closeDetails(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
 window.addEventListener('resize',fitCardNames);
 document.getElementById('search').addEventListener('input',()=>{page=1;render();});
+document.getElementById('effect-monsters-toggle').addEventListener('click',()=>{
+ showOnlyEffectMonsters=!showOnlyEffectMonsters;
+ const button=document.getElementById('effect-monsters-toggle');
+ button.setAttribute('aria-pressed',String(showOnlyEffectMonsters));
+ button.style.background=showOnlyEffectMonsters?'linear-gradient(120deg,rgba(34,211,238,.2),rgba(17,24,39,.98))':'linear-gradient(120deg,rgba(212,175,55,.16),rgba(17,24,39,.95))';
+ button.style.borderColor=showOnlyEffectMonsters?'rgba(34,211,238,.65)':'rgba(212,175,55,.42)';
+ button.style.color=showOnlyEffectMonsters?'#67e8f9':'#f5d061';
+ page=1;render();
+});
 const filterToggle=document.getElementById('filter-toggle'),filterPanel=document.getElementById('advanced-filters');
 filterToggle.addEventListener('click',()=>{const opened=filterPanel.classList.toggle('hidden')===false;filterToggle.setAttribute('aria-expanded',String(opened));document.getElementById('filter-chevron').style.transform=opened?'rotate(180deg)':'';});
 function buildFilterOptions(){
@@ -314,7 +332,37 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 document.getElementById('detail-prev').addEventListener('click',()=>{if(selectedIndex>0)openDetails(selectedIndex-1);});
 document.getElementById('detail-next').addEventListener('click',()=>{if(selectedIndex<visibleCards.length-1)openDetails(selectedIndex+1);});
 document.addEventListener('keydown',e=>{if(!document.getElementById('modal').classList.contains('open'))return;if(e.key==='Escape')closeDetails();if(e.key==='ArrowLeft'&&selectedIndex>0)openDetails(selectedIndex-1);if(e.key==='ArrowRight'&&selectedIndex<visibleCards.length-1)openDetails(selectedIndex+1);});
-async function init(){await Promise.all([loadUnlockedAlternateArts(),loadCatalogAlternateArts()]);let lastError=null;for(let attempt=1;attempt<=3;attempt++){try{const r=await fetch('../basededados/cartamestre.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');allCards=data.filter(c=>Number(c.Id)>=1);render();return;}catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}}document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';console.error('[Catálogo] Falha após 3 tentativas:',lastError);}
+async function loadCardEffects(){
+ try{
+  const response=await fetch('../basededados/effects.json',{cache:'no-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  cardEffects=data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+  const effectMonsterCount=allCards.filter(c=>{
+   const type=Number(c.Type),isMonster=type!==20&&type!==21&&type!==22&&type!==23;
+   const entry=cardEffects[String(c.Id)]||{};
+   return isMonster&&Boolean(String(entry.displayEffect||entry.descriptionOverride||'').trim()||(Array.isArray(entry.effects)&&entry.effects.length));
+  }).length;
+  document.getElementById('effect-monsters-count').textContent=String(effectMonsterCount);
+ }catch(error){cardEffects={};console.warn('[Catálogo] Não foi possível carregar effects.json:',error);document.getElementById('effect-monsters-count').textContent='—';}
+}
+async function init(){
+ await Promise.all([loadUnlockedAlternateArts(),loadCatalogAlternateArts()]);
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const r=await fetch('../basededados/cartamestre.json',{cache:'no-cache'});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const data=await r.json();
+   if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');
+   allCards=data.filter(c=>Number(c.Id)>=1);
+   await loadCardEffects();
+   render();return;
+  }catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}
+ }
+ document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';
+ console.error('[Catálogo] Falha após 3 tentativas:',lastError);
+}
 init();
 </script>
 <script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
