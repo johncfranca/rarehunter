@@ -1808,8 +1808,9 @@
       img.className = "card-img-layer";
       img.alt = `Carta ${id}`;
 
-      const artCode=isPlayerOwned&&! [723,724,725].includes(Number(id))?unlockedDuelAlternateArts.get(Number(id)):null;
-      const exclusivePath=artCode&&/^ALT\d+$/i.test(artCode)?`../imagens/cartas/alternativas/${id}-${artCode}.jpg`:null;
+      const editionCode = cardOrId && typeof cardOrId === "object" ? String(cardOrId.editionCode || "ORIGINAL") : "ORIGINAL";
+      const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
+      const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
       const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)));
@@ -2620,8 +2621,9 @@
       const cardCode = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
       if (!id && !cardCode) return;
 
-      const artCode=isPlayerOwned && ![723,724,725].includes(Number(id)) ? unlockedDuelAlternateArts.get(Number(id)) : null;
-      const exclusivePath=artCode && /^ALT\d+$/i.test(artCode) ? `../imagens/cartas/alternativas/${id}-${artCode}.jpg` : null;
+      const editionCode = card && typeof card === "object" ? String(card.editionCode || "ORIGINAL") : "ORIGINAL";
+      const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
+      const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
       const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, cardCode)
         : (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []));
@@ -3486,8 +3488,13 @@
         : null;
 
       if (playerDeckIds) {
+        const playerEditions = Array.isArray(match?.playerDeck?.cardEditions) ? match.playerDeck.cardEditions : [];
         state.deck = playerDeckIds
-          .map((id) => resolveCardByIdOrObj(id, ui.byIdMap))
+          .map((id, index) => {
+            const card = resolveCardByIdOrObj(id, ui.byIdMap);
+            if (card) card.editionCode = String(playerEditions[index] || "ORIGINAL");
+            return card;
+          })
           .filter(Boolean)
           .sort(() => Math.random() - 0.5);
       } else {
