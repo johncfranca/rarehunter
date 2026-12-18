@@ -1530,6 +1530,7 @@
     function getMatchModeInfo() {
       const params = new URLSearchParams(window.location.search);
       const ctx = readStoryContext();
+      const match = readSavedMatch();
 
       const storyChapter = params.get("storyChapter")
         || ctx?.chapterId
