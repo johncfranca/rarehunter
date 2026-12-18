@@ -161,12 +161,7 @@
         </div>
 
         <!-- Botão Destaque: RANQUEADA (PVP) -->
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
-        </div>
+        <div class="rh-sidebar-top"><a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a><button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button></div>
 
         <!-- Lista de Navegação -->
         <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
@@ -1034,5 +1029,5 @@
 
 <script src="../basededados/cardmodal.js"></script>
 <script src="../basededados/perfil-global.js"></script>
-</body>
+<script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script></body>
 </html>
