@@ -1447,6 +1447,77 @@
       }
     }
 
+    // Persistência local da partida: permite retomar após atualizar ou reabrir a página.
+    const DUEL_SNAPSHOT_VERSION = 1;
+    let duelSnapshotReady = false;
+    function getDuelSnapshotKey() {
+      const matchData = readSavedMatch() || {};
+      let session = {};
+      try {
+        session = JSON.parse(sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY) || "{}");
+      } catch {}
+      const userId = String(window.RH_CURRENT_USER?.id || session.id || session.userId || session.username || "guest");
+      const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
+      const mode = getMatchModeInfo().mode;
+      return "rh_duel_snapshot_v1:" + [userId, mode, opponentId].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
+    }
+    function saveDuelSnapshot() {
+      if (!duelSnapshotReady || !state || !Array.isArray(state.hand) || state.duelSaveBusy) return;
+      try {
+        const savedState = { ...state };
+        delete savedState.onEnemyAction;
+        const payload = {
+          version: DUEL_SNAPSHOT_VERSION,
+          savedAt: Date.now(),
+          state: savedState,
+          ui: {
+            turnCounter: ui.turnCounter,
+            duelSaveId: ui.duelSaveId,
+            victoryAwarded: ui.victoryAwarded,
+            lastVictoryDrops: ui.lastVictoryDrops || [],
+            endSoundPlayed: ui.endSoundPlayed
+          }
+        };
+        localStorage.setItem(getDuelSnapshotKey(), JSON.stringify(payload));
+      } catch (error) {
+        console.warn("[Rare Hunter] Não foi possível salvar o estado local do duelo:", error);
+      }
+    }
+    function restoreDuelSnapshot() {
+      try {
+        const key = getDuelSnapshotKey();
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const snapshot = JSON.parse(raw);
+        const saved = snapshot?.state;
+        if (snapshot?.version !== DUEL_SNAPSHOT_VERSION || !saved ||
+            !Array.isArray(saved.hand) || !Array.isArray(saved.deck) ||
+            !saved.field || typeof saved.field !== "object" ||
+            !Array.isArray(saved.playerGy) || !Array.isArray(saved.enemyGy)) {
+          localStorage.removeItem(key);
+          return false;
+        }
+        const callback = state.onEnemyAction;
+        Object.assign(state, saved);
+        state.onEnemyAction = callback;
+        ui.turnCounter = Number(snapshot.ui?.turnCounter || state.turn || 1);
+        ui.duelSaveId = snapshot.ui?.duelSaveId || ui.duelSaveId;
+        ui.victoryAwarded = snapshot.ui?.victoryAwarded === true;
+        ui.lastVictoryDrops = Array.isArray(snapshot.ui?.lastVictoryDrops) ? snapshot.ui.lastVictoryDrops : [];
+        ui.endSoundPlayed = snapshot.ui?.endSoundPlayed === true;
+        ui.displayedPlayerLp = state.playerLp;
+        ui.displayedEnemyLp = state.enemyLp;
+        return true;
+      } catch (error) {
+        console.warn("[Rare Hunter] Não foi possível restaurar a partida salva:", error);
+        return false;
+      }
+    }
+    function clearDuelSnapshot() {
+      try { localStorage.removeItem(getDuelSnapshotKey()); } catch {}
+      duelSnapshotReady = false;
+    }
+
     function readStoryContext() {
       try {
         const raw = sessionStorage.getItem("ygo_rh_story_duel_context");
@@ -3336,6 +3407,7 @@
       renderField();
       updateAttackArrow();
       verificarFimDeDuelo();
+      saveDuelSnapshot();
     }
 
     document.addEventListener("click", (e) => {
@@ -3486,6 +3558,7 @@
 
     el.backToModeBtn.addEventListener("click", () => {
       tocarSfx("click");
+      clearDuelSnapshot();
       window.location.href = getBackUrlForResult(true);
     });
 
@@ -3598,9 +3671,20 @@
             ? `cartamestre.json carregado (${normalizedAll.length} cartas · ${ui.loadedDbPath || "JSON"}).`
             : `Sem acesso ao JSON (abra via servidor local, não por file://).`)
       };
+      if (fromJson) {
+        const restored = restoreDuelSnapshot();
+        duelSnapshotReady = true;
+        if (restored) {
+          state.lastEvent = { type: "resume", message: state.duelEnded ? "Duelo encerrado. Resultado restaurado." : "Partida restaurada do salvamento automático." };
+          console.info("[Rare Hunter] Partida restaurada do salvamento local.");
+        } else {
+          saveDuelSnapshot();
+        }
+      }
     }
 
     function restartDuelMatch() {
+      clearDuelSnapshot();
       applyProfiles();
       applyDeck(ui.allCards, ui.allCards.length > 0);
       ui.displayedPlayerLp = state.playerLp;
@@ -3678,6 +3762,9 @@
       }
     }
 
+    window.addEventListener("pagehide", saveDuelSnapshot);
+    window.addEventListener("beforeunload", saveDuelSnapshot);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveDuelSnapshot(); });
     const retryPendingDuelSaves = () => syncPendingDuelSaves().catch(error => console.warn('[Rare Hunter] Fila de duelos pendentes:', error));
     window.addEventListener('online', retryPendingDuelSaves);
     window.addEventListener('pageshow', retryPendingDuelSaves);
