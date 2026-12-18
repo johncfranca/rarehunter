@@ -905,7 +905,11 @@
             };
 
             const finalOpponent = opp.mirror_player_deck
-                ? { ...opp, deck: [...deckObj.cards] }
+                ? {
+                    ...opp,
+                    deck: [...deckObj.cards],
+                    cardEditions: Array.isArray(deckObj.cardEditions) ? [...deckObj.cardEditions] : []
+                }
                 : opp;
 
             const enemyAvatar = `../imagens/oponentes/${finalOpponent.id}.png`;
