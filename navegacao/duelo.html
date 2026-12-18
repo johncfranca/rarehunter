@@ -1714,18 +1714,23 @@
             p_stars: item.stars || 0
           });
           if (error || data?.saved !== true) {
-            console.warn('[Rare Hunter] Duelo ainda pendente:', error || data);
+            const reason = error?.message || error?.details || (data ? JSON.stringify(data) : 'O banco não confirmou o salvamento.');
+            item.last_error = String(reason).slice(0, 500);
+            console.warn('[Rare Hunter] Duelo ainda pendente:', item.last_error, error || data);
             remaining.push(item);
-            if (error) item.last_error = error.message || String(error);
-            else item.last_error = 'O banco não confirmou o salvamento do duelo.';
           }
         } catch (error) {
-          console.warn('[Rare Hunter] Erro ao sincronizar duelo pendente:', error);
+          item.last_error = String(error?.message || error || 'Erro desconhecido').slice(0, 500);
+          console.warn('[Rare Hunter] Erro ao sincronizar duelo pendente:', item.last_error, error);
           remaining.push(item);
         }
       }
       writePendingDuelSaves(remaining);
-      // Sincronização em segundo plano: não exibir aviso repetitivo de sucesso.
+      if (remaining.length) {
+        const reason = remaining[0]?.last_error || 'Falha ao confirmar o salvamento no banco.';
+        showCloudSaveNotice('Sincronização pendente: ' + reason, true);
+      }
+      return { pending: remaining.length, saved: queue.length - remaining.length };
     }
     async function saveFinishedDuelToCloud(won) {
       let localSession = {};
