@@ -174,8 +174,9 @@ function status(message,error=false){$('pvp-status').textContent=message;$('pvp-
 function readLocalDecks(){
   let session=null;
   try{session=JSON.parse(localStorage.getItem('ygo_rh_active_session')||sessionStorage.getItem('ygo_rh_active_session')||'null');}catch(_){}
-  if(!session?.id){throw new Error('Entre primeiro na sua conta normal do Rare Hunter neste navegador e volte aqui.');}
-  const key='ygo_rh_account_data_'+session.id;
+  const primaryId=window.RH_PRIMARY_USER_ID||session?.id;
+  if(!primaryId){throw new Error('Entre primeiro na sua conta normal do Rare Hunter neste navegador e volte aqui.');}
+  const key='ygo_rh_account_data_'+primaryId;
   let account=null;
   try{account=JSON.parse(localStorage.getItem(key)||'null');}catch(_){}
   if(!account||!Array.isArray(account.decks))throw new Error('Não encontrei seus decks locais. Abra a tela Decks, confirme que o deck está salvo e volte.');
@@ -282,7 +283,7 @@ async function cancelSearch(){
 $('pvp-find').addEventListener('click',findOpponent);$('pvp-cancel').addEventListener('click',cancelSearch);
 $('pvp-open-match').addEventListener('click',openMatch);
 deckSelect.addEventListener('change',validateDeck);
-$('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.reload();});
+$('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.href='freeduel.html';});
 window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
 (async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;await window.RHPVPAuth.connectFromPrimary();if(await enterSession())status('Conta principal reconhecida. PvP conectado automaticamente.');else throw new Error('Não foi possível abrir sua identidade PvP.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
 })();
