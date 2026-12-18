@@ -1348,7 +1348,7 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
 </main></main>
 <script>
 function toggleRankSidebar(){const mobile=window.matchMedia('(max-width:1023px)').matches;document.body.classList.toggle(mobile?'rank-sidebar-open':'rank-sidebar-hidden');const b=document.getElementById('rank-sidebar-toggle');if(b){const hidden=document.body.classList.contains('rank-sidebar-hidden');b.innerHTML=hidden?'<i class="fa-solid fa-angles-right"></i> Mostrar menu':'<i class="fa-solid fa-angles-left"></i> Ocultar menu';}}
-document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rank-sidebar-toggle')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-mobile-menu')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-sidebar')?.querySelector('button[onclick]')?.addEventListener('click',e=>{e.preventDefault();document.body.classList.remove('rank-sidebar-open');});document.querySelectorAll('#rank-sidebar a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));});
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rank-sidebar-toggle')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-mobile-menu')?.addEventListener('click',toggleRankSidebar);document.querySelectorAll('#rank-sidebar a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));});
 </script>
 <script>
 
