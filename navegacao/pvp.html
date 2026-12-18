@@ -219,5 +219,23 @@ window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue
 (async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;if(await enterSession())status('Conta de teste conectada.');else status('Entre ou crie uma conta exclusiva para o PvP de testes.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
 })();
 </script>
+<script>
+(function(){
+ const box=document.getElementById('pvp-status');
+ const show=(msg,bad=true)=>{if(!box)return;box.textContent=msg;box.className='rounded-xl border p-3 text-sm '+(bad?'bg-red-950/40 border-red-700 text-red-200':'bg-slate-950 border-slate-800 text-slate-300');};
+ window.addEventListener('error',e=>{console.error('[PvP bootstrap]',e.error||e.message);show('Erro ao iniciar o PvP: '+(e.message||'falha de JavaScript'));});
+ window.addEventListener('unhandledrejection',e=>{console.error('[PvP promise]',e.reason);show('Falha na conexão PvP: '+(e.reason?.message||String(e.reason)));});
+ setTimeout(async()=>{
+  if(!box||box.textContent!=='Conectando ao servidor de testes...')return;
+  if(!window.supabase?.createClient){show('A biblioteca Supabase não carregou. Verifique a conexão ou bloqueio de scripts.');return;}
+  if(!window.RH_PVP_SUPABASE){show('O cliente Supabase do PvP não foi criado. Verifique a configuração pvp-supabase-client.js.');return;}
+  try{
+   const result=await Promise.race([window.RH_PVP_SUPABASE.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao conectar ao Supabase.')),10000))]);
+   if(result.error)throw result.error;
+   show('Conexão com o servidor estabelecida. Atualize a página para continuar.',false);
+  }catch(e){show('Servidor de testes não respondeu: '+(e.message||'erro desconhecido'));}
+ },5000);
+})();
+</script>
 
 </body></html>
