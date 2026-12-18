@@ -1458,7 +1458,6 @@
 
     function getMatchModeInfo() {
       const params = new URLSearchParams(window.location.search);
-      const match = readSavedMatch();
       const ctx = readStoryContext();
 
       const storyChapter = params.get("storyChapter")
@@ -3470,6 +3469,10 @@
         ui.allCards = normalizedAll;
         if (typeof engine.setCards === "function") engine.setCards(normalizedAll);
       }
+      const match = readSavedMatch();
+      const configuredEnemyIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
+      const configuredEnemyCards = configuredEnemyIds.map(id => ui.byIdMap.get(Number(id))).filter(Boolean);
+      engine.setEnemyDeck?.(configuredEnemyCards);
       engine.initDuel();
 
       state.field = {};
