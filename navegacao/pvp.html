@@ -72,6 +72,15 @@ html,body{min-height:100%;} .relic-card{background:rgba(12,16,26,.85);backdrop-f
  .pvp-hand-row>button{flex-basis:61px;max-width:61px}
 }
 
+
+/* Ranqueada: seletor visual de deck e placar público da sala. */
+#pvp-status{display:none!important}
+#pvp-deck-preview{min-height:78px}
+#pvp-deck-cover img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:5px}
+#pvp-live-matches .pvp-live-match{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(212,175,55,.18);border-radius:10px;background:rgba(7,9,14,.55)}
+#pvp-live-matches .pvp-live-match strong{font-size:12px;color:#e2e8f0}
+#pvp-live-matches .pvp-live-match span{font-size:10px;color:#94a3b8}
+
 </style>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
@@ -294,7 +303,7 @@ function renderPvPBoard(snapshot){
  const surrender=document.createElement('button');surrender.className='w-full mt-2 rounded border border-red-900 p-2 text-xs text-red-300';surrender.textContent='DESISTIR DA PARTIDA';surrender.disabled=duelFinished; surrender.addEventListener('click',async()=>{if(!confirm('Tem certeza que deseja desistir? O adversário vencerá.'))return;try{await matchSync.submit({type:'surrender'});}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(surrender);
  const feedback=document.createElement('p');feedback.id='pvp-board-feedback';feedback.className='mt-2 text-[10px] text-amber-300';feedback.textContent='Armadilhas: selecione uma carta do tipo armadilha, escolha uma zona de suporte e use SET. Widespread Ruin (686) pode destruir o atacante quando ele tiver o maior ATK. Ataques liberados a partir do Turno 2.';arena.append(feedback);
 }
-function status(message,error=false){$('pvp-status').textContent=message;$('pvp-status').className='rounded-xl border p-3 text-sm '+(error?'bg-red-950/40 border-red-700 text-red-200':'bg-slate-950 border-slate-800 text-slate-300');}
+function status(message,error=false){const el=$('pvp-status');if(!el)return;if(!error&&/Conta principal reconhecida|Verificando conexão com o servidor|Conectando ao servidor de testes/i.test(message)){el.classList.add('hidden');return;}el.textContent=message;el.className='rounded-xl border p-3 text-sm '+(error?'bg-red-950/40 border-red-700 text-red-200':'bg-slate-950 border-slate-800 text-slate-300');el.classList.toggle('hidden',!error&&!searching);}
 function readLocalDecks(){
   let session=null;
   try{session=JSON.parse(localStorage.getItem('ygo_rh_active_session')||sessionStorage.getItem('ygo_rh_active_session')||'null');}catch(_){}
@@ -310,14 +319,31 @@ async function loadDecks(){
   try{localDecks=readLocalDecks();}catch(e){status(e.message,true);$('pvp-deck-info').textContent=e.message;return;}
   deckSelect.innerHTML='<option value="">Selecione seu deck de 40 cartas</option>';
   localDecks.forEach((d,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=d.name||('Deck '+(i+1));deckSelect.appendChild(o);});
-  const preferred=localDecks.findIndex(d=>d.id===JSON.parse(localStorage.getItem('ygo_rh_account_data_'+(JSON.parse(localStorage.getItem('ygo_rh_active_session')||'{}').id||'{}'))||'{}').activeDeckId);
+  let preferred=-1;try{const sid=JSON.parse(localStorage.getItem('ygo_rh_active_session')||'{}').id;const account=JSON.parse(localStorage.getItem('ygo_rh_account_data_'+sid)||'{}');preferred=localDecks.findIndex(d=>d.id===account.activeDeckId);}catch(_){}
   if(preferred>=0)deckSelect.value=String(preferred);
   await validateDeck();
 }
 async function validateDeck(){
  const d=localDecks[Number(deckSelect.value)];
  $('pvp-find').disabled=!d||d.cards.length!==40;
- $('pvp-deck-info').textContent=d?'40 cartas prontas para enviar ao servidor de testes.':'Selecione um deck válido com exatamente 40 cartas.';
+ $('pvp-deck-info').textContent=d?'40 cartas':'Deck de 40 cartas';
+ const preview=$('pvp-deck-cover'),name=$('pvp-deck-cover-name');
+ preview.innerHTML='';
+ if(d&&Array.isArray(d.cards)&&d.cards.length){const coverId=Number(d.coverCardId)&&d.cards.some(id=>Number(id)===Number(d.coverCardId))?Number(d.coverCardId):Number(d.cards[0]);preview.append(cardArtNode(coverId));name.textContent=d.name||'Meu deck';}
+ else{name.textContent='Capa do deck';}
+}
+async function refreshPublicLobby(){
+ if(!client||!user)return;
+ const {data,error}=await client.rpc('pvp_public_lobby');
+ if(error){console.warn('[PvP lobby]',error.message);return;}
+ const info=data||{},matches=Array.isArray(info.matches)?info.matches:[];
+ const q=$('pvp-queue-count'),n=$('pvp-live-count'),list=$('pvp-live-matches');
+ if(q)q.textContent=Number(info.queue_count||0).toLocaleString('pt-BR');
+ if(n)n.textContent=matches.length.toLocaleString('pt-BR');
+ if(!list)return;
+ list.innerHTML='';
+ if(!matches.length){const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Nenhum duelo em andamento neste momento.';list.append(empty);return;}
+ matches.forEach(match=>{const row=document.createElement('div');row.className='pvp-live-match';const players=document.createElement('strong');players.textContent=(match.player1||'Duelista')+'  ×  '+(match.player2||'Duelista');const live=document.createElement('span');live.textContent='● AO VIVO';row.append(players,live);list.append(row);});
 }
 function subscribeMatches(){
  if(channel)client.removeChannel(channel);
@@ -372,7 +398,7 @@ async function enterSession(){
  const {data,error}=await client.auth.getUser();
  if(error||!data?.user)return false;
  user=data.user;authPanel.classList.add('hidden');queuePanel.classList.remove('hidden');
- $('pvp-user-label').textContent=user.email||user.id;subscribeMatches();await loadDecks();return true;
+ $('pvp-user-label').textContent='';subscribeMatches();await loadPvPCatalog();await loadDecks();await refreshPublicLobby();return true;
 }
 async function login(){
  const email=$('pvp-email').value.trim(),password=$('pvp-password').value;
@@ -407,6 +433,7 @@ async function cancelSearch(){
 $('pvp-find').addEventListener('click',findOpponent);$('pvp-cancel').addEventListener('click',cancelSearch);
 $('pvp-open-match').addEventListener('click',openMatch);
 deckSelect.addEventListener('change',validateDeck);
+setInterval(refreshPublicLobby,15000);
 $('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.href='freeduel.html';});
 window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
 (async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;await window.RHPVPAuth.connectFromPrimary();if(await enterSession())status('Conta principal reconhecida. PvP conectado automaticamente.');else throw new Error('Não foi possível abrir sua identidade PvP.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
