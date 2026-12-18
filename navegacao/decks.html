@@ -693,7 +693,6 @@
         let isDeckEditing = false;
         let accountData = {
             chest: {},
-            chestEditions: {},
             decks: [],
             activeDeckId: null,
             selectedDeckId: null
@@ -701,9 +700,9 @@
 
         function getUnlockedAlternateArt(card) {
             const id = Number(card && card.Id);
-            const stored = unlockedAlternateArts.get(id);
-            const artCode = Array.isArray(stored) ? stored[0] : stored;
-            return artCode ? '/imagens/cartas/alternativas/' + artCode + '.jpg' : '';
+            const artCode = unlockedAlternateArts.get(id);
+            if (!artCode) return '';
+            return '/imagens/cartas/alternativas/' + artCode + '.jpg?v=20261217-claim1';
         }
 
         function getStarterAlternateArt(card) {
@@ -717,7 +716,7 @@
         }
 
         function getPrimaryCardImage(card) {
-            return getBaseCardImage(card);
+            return getUnlockedAlternateArt(card) || getBaseCardImage(card);
         }
 
         function handleCardImageError(imgEl, cardId, cardCode) {
@@ -1077,16 +1076,24 @@
         }
         async function syncStarterGiftIntoLocalChest() {
             if (!authenticatedUserId) return;
-            const { data, error } = await window.RH_SUPABASE
-                .from('player_card_edition_inventory')
-                .select('card_id, edition_code, quantity')
-                .eq('user_id', authenticatedUserId);
+            const { data: gift, error } = await window.RH_SUPABASE
+                .from('player_starter_gifts')
+                .select('card_id')
+                .eq('user_id', authenticatedUserId)
+                .maybeSingle();
             if (error) throw error;
-            accountData.chestEditions = {};
-            (data || []).forEach(row => {
-                const code = String(row.edition_code || 'ORIGINAL');
-                if (code !== 'ORIGINAL') accountData.chestEditions[Number(row.card_id) + '|' + code] = Number(row.quantity || 0);
-            });
+            if (!gift?.card_id) return;
+
+            const starterDeck = accountData.decks.find(deck => deck.id === accountData.activeDeckId)
+                || accountData.decks[0];
+            const deckCopies = starterDeck
+                ? starterDeck.cards.filter(id => Number(id) === Number(gift.card_id)).length
+                : 0;
+            const currentChestQty = Number(accountData.chest?.[gift.card_id] ?? accountData.chest?.[String(gift.card_id)] ?? 0);
+            // A carta comum continua no deck; a cópia presenteada fica adicional no Baú.
+            // Math.max torna a sincronização idempotente em cada abertura da página.
+            accountData.chest[gift.card_id] = Math.max(currentChestQty, deckCopies + 1);
+            accountData.starterGiftCardId = Number(gift.card_id);
             persistAccountData();
         }
 
@@ -1100,22 +1107,15 @@
                     }
                     accountData.chest = accountData.chest && typeof accountData.chest === 'object' && !Array.isArray(accountData.chest)
                         ? accountData.chest : {};
-                    accountData.chestEditions = accountData.chestEditions && typeof accountData.chestEditions === 'object' ? accountData.chestEditions : {};
                     accountData.decks = Array.isArray(accountData.decks) ? accountData.decks : [];
-                    accountData.decks = accountData.decks.map((deck, index) => {
-                        const cards = Array.isArray(deck?.cards) ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0) : [];
-                        const savedEditions = Array.isArray(deck?.cardEditions) ? deck.cardEditions : [];
-                        return {
-                            ...deck,
-                            id: deck?.id || 'deck_recovered_' + index,
-                            name: deck?.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
-                            cards,
-                            cardEditions: cards.map((id, i) => {
-                                const code = String(savedEditions[i] || 'ORIGINAL');
-                                return code === 'ORIGINAL' || code.startsWith(String(id) + '-ALT') ? code : 'ORIGINAL';
-                            })
-                        };
-                    });
+                    accountData.decks = accountData.decks.map((deck, index) => ({
+                        ...deck,
+                        id: deck && deck.id ? deck.id : 'deck_recovered_' + index,
+                        name: deck && deck.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
+                        cards: deck && Array.isArray(deck.cards)
+                            ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0)
+                            : []
+                    }));
                     if (accountData.decks.length > 0) {
                         // Vincula o inventário local ao deck temático escolhido na criação da conta.
                         // Corrige dados locais antigos (ex.: Deck Inicial Padrão) uma única vez.
@@ -1417,64 +1417,48 @@
             })).filter(item => item.count > item.limit);
         }
 
-        function getEditionKey(cardId, editionCode) {
-            return Number(cardId) + '|' + String(editionCode || 'ORIGINAL');
-        }
-
-        function getEditionQty(cardId, editionCode = 'ORIGINAL') {
-            return editionCode === 'ORIGINAL'
-                ? Number(accountData.chest?.[cardId] ?? accountData.chest?.[String(cardId)] ?? 0)
-                : Number(accountData.chestEditions?.[getEditionKey(cardId, editionCode)] || 0);
-        }
-
-        function getEditionArtPath(cardId, editionCode) {
-            if (!editionCode || editionCode === 'ORIGINAL') return '';
-            const code = String(editionCode);
-            return new RegExp('^' + Number(cardId) + '-ALT[0-9]+
-
-        function addCardToEditingDeck(cardId, editionCode = 'ORIGINAL') {
+        function addCardToEditingDeck(cardId) {
             const deck = getSelectedDeck();
-            cardId = Number(cardId);
-            editionCode = String(editionCode || 'ORIGINAL');
             if (deck.cards.length >= 40) {
                 showFeedback('error', 'Este deck já atingiu o limite máximo de 40 cartas.');
                 return;
             }
-            const ownedQty = getEditionQty(cardId, editionCode);
-            const totalInDeck = deck.cards.filter(id => Number(id) === cardId).length;
-            const editionInDeck = deck.cards.reduce((sum, id, i) =>
-                sum + (Number(id) === cardId && String(deck.cardEditions?.[i] || 'ORIGINAL') === editionCode ? 1 : 0), 0);
+
+            const ownedQty = accountData.chest[cardId] || 0;
+            const inDeckQty = deck.cards.filter(id => id === cardId).length;
+
             const banLimit = getDeckCardLimit(cardId, 'ALL');
-            if (totalInDeck >= banLimit) {
+            if (inDeckQty >= banLimit) {
                 showFeedback('error', banLimit === 0
                     ? 'Esta carta está proibida para uso no deck.'
-                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta, somando todas as edições.`);
+                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta no deck.`);
                 return;
             }
-            if (editionInDeck >= ownedQty) {
-                showFeedback('error', 'Você não possui mais cópias desta edição no Baú.');
+            if (inDeckQty >= ownedQty) {
+                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no inventário.');
                 return;
             }
+
             deck.cards.push(cardId);
-            if (!Array.isArray(deck.cardEditions)) deck.cardEditions = [];
-            deck.cardEditions.push(editionCode);
+            // A cópia extra do presente mantém sua variante ALT ao entrar no deck.
+            const giftCardId = Number(accountData.starterGiftCardId || 0);
+            if (giftCardId === Number(cardId)) {
+                deck.alternateArtCopies = Number(deck.alternateArtCopies || 0) + 1;
+            }
             sortDeckCards(deck);
             persistAccountData();
             renderAll();
         }
 
-        function removeOneCopyFromDeck(cardId, editionCode = null) {
+        function removeOneCopyFromDeck(cardId) {
             const deck = getSelectedDeck();
-            let idx = -1;
-            for (let i = deck.cards.length - 1; i >= 0; i--) {
-                if (Number(deck.cards[i]) === Number(cardId) &&
-                    (editionCode === null || String(deck.cardEditions?.[i] || 'ORIGINAL') === String(editionCode))) {
-                    idx = i; break;
-                }
-            }
+            const idx = deck.cards.lastIndexOf(cardId);
             if (idx !== -1) {
+                const removedWasGift = Number(cardId) === Number(accountData.starterGiftCardId || 0);
                 deck.cards.splice(idx, 1);
-                if (Array.isArray(deck.cardEditions)) deck.cardEditions.splice(idx, 1);
+                if (removedWasGift && Number(deck.alternateArtCopies || 0) > 0) {
+                    deck.alternateArtCopies = Math.max(0, Number(deck.alternateArtCopies) - 1);
+                }
                 persistAccountData();
                 renderAll();
             }
@@ -1558,18 +1542,15 @@
         }
         function sortDeckCards(deck) {
             if (!deck || !Array.isArray(deck.cards)) return;
-            const editions = Array.isArray(deck.cardEditions) ? deck.cardEditions : [];
-            const entries = deck.cards.map((id, i) => ({ id, edition: editions[i] || 'ORIGINAL' }));
-            entries.sort((a, b) => {
-                const ca = masterCardsMap.get(Number(a.id)) || {}, cb = masterCardsMap.get(Number(b.id)) || {};
-                const group = getDeckCardSortGroup(ca) - getDeckCardSortGroup(cb);
-                if (group) return group;
-                const na = String(ca.NamePt || ca.NomePt || ca.Name || '').trim();
-                const nb = String(cb.NamePt || cb.NomePt || cb.Name || '').trim();
-                return na.localeCompare(nb, 'pt-BR', { sensitivity: 'base', numeric: true }) || a.edition.localeCompare(b.edition);
+            deck.cards.sort((a, b) => {
+                const cardA = masterCardsMap.get(Number(a)) || {};
+                const cardB = masterCardsMap.get(Number(b)) || {};
+                const groupDiff = getDeckCardSortGroup(cardA) - getDeckCardSortGroup(cardB);
+                if (groupDiff) return groupDiff;
+                const nameA = String(cardA.NamePt || cardA.NomePt || cardA.Name || '').trim();
+                const nameB = String(cardB.NamePt || cardB.NomePt || cardB.Name || '').trim();
+                return nameA.localeCompare(nameB, 'pt-BR', { sensitivity: 'base', numeric: true });
             });
-            deck.cards = entries.map(x => x.id);
-            deck.cardEditions = entries.map(x => x.edition);
         }
 
         function renderAll() {
@@ -1587,31 +1568,35 @@
 
             const deckContainer = document.getElementById('deck-list');
             if (deck.cards.length === 0) {
-                deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Toque nas cartas do Baú para montar seu baralho.</p>';
+                deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Toque nas cartas da Biblioteca abaixo para montar seu baralho.</p>';
             } else {
+                const giftCardId = Number(accountData.starterGiftCardId || 0);
+                const giftCopiesInDeck = giftCardId ? deck.cards.filter(id => Number(id) === giftCardId).length : 0;
+                let giftOccurrence = 0;
+                const alternateGiftCopies = Math.min(giftCopiesInDeck, Math.max(0, Number(deck.alternateArtCopies || 0)));
                 deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
                     const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta ${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
-                    const editionCode = String(deck.cardEditions?.[cardIndex] || 'ORIGINAL');
-                    const editionArt = getEditionArtPath(id, editionCode);
-                    const imgSrc = editionArt || getBaseCardImage(card);
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const editionLabel = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode.replace(String(id) + '-', '');
+                    const isGiftCard = Number(id) === giftCardId;
+                    if (isGiftCard) giftOccurrence++;
+                    const starterArt = isGiftCard && giftOccurrence > giftCopiesInDeck - alternateGiftCopies
+                        ? getUnlockedAlternateArt(card) : '';
+                    const imgSrc = starterArt || getBaseCardImage(card);
                     return `
-                        <div data-card-id="${card.Id}" data-edition="${editionCode}" data-qty="${getEditionQty(id, editionCode)}"
-                            title="${card.Name} — ${editionLabel}"
+                        <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
+                            title="${card.Name} — Clique no botão vermelho para remover esta cópia"
                             class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
                             <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
-                                 onclick="openCardInfoModal(${id})" title="Detalhes: ${card.Name} — ${editionLabel}">
-                                <img src="${imgSrc}" alt="${card.Name} — ${editionLabel}" loading="lazy" data-fallback-step="0"
-                                    ${editionArt ? 'data-starter-exclusive-art="true"' : ''}
+                                 onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
+                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0" ${starterArt ? 'data-starter-exclusive-art="true"' : ''}
                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                                <span class="absolute bottom-1 left-1 rounded bg-black/75 border border-amber-400/30 px-1 text-[8px] text-amber-200">${editionLabel}</span>
+                                ${starterArt ? '<div class="starter-art-unavailable hidden absolute inset-0 items-center justify-center text-[9px] text-amber-300 bg-obsidian-950">Arte exclusiva indisponível</div>' : ''}
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
                                     <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
                                     <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
                                 </div>
                             </div>
-                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ', &quot;' + editionCode + '&quot;)" aria-label="Remover edição ' + editionLabel + '" title="Remover esta edição"><i class="fa-solid fa-minus"></i></button></div>' : ''}
+                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ')" aria-label="Remover uma cópia de ' + escapeDeckText(card.Name) + '" title="Remover uma cópia"><i class="fa-solid fa-minus"></i></button></div>' : ''}
                         </div>
                     `;
                 }).join('');
@@ -1626,50 +1611,41 @@
 
             // A lista é baseada no banco mestre para nunca desaparecer por falta
             // de uma chave no inventário salvo. A migração completa as quantidades.
-            const filtersMatch = (card, id) => {
+            masterCardsMap.forEach((card, id) => {
+                const ownedQty = Number(accountData.chest?.[id] ?? accountData.chest?.[String(id)] ?? 0);
+                if (ownedQty <= 0) return;
+                totalOwnedSum += ownedQty;
+
+                const inDeckQty = deck.cards.filter(cId => Number(cId) === Number(id)).length;
+                const banLimit = getDeckCardLimit(id, 'ALL');
+                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty, banLimit - inDeckQty));
+
                 if (searchQuery) {
-                    const nameMatch = String(card.Name || '').toLowerCase().includes(searchQuery);
-                    const idMatch = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery;
-                    if (!nameMatch && !idMatch) return false;
+                    const matchName = String(card.Name || '').toLowerCase().includes(searchQuery);
+                    const matchId = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery;
+                    if (!matchName && !matchId) return;
                 }
-                if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return false;
+                if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
                 const category = document.getElementById('chest-category-filter').value;
                 const isMonster = Number(card.Type) <= 19 || Number(card.Type) === 24;
                 const isMagic = [20,22,23].includes(Number(card.Type));
                 const isTrap = Number(card.Type) === 21;
-                if (category === 'monsters' && !isMonster || category === 'magic' && !isMagic || category === 'traps' && !isTrap) return false;
-                const num = field => { const raw = document.getElementById(field).value.trim(); return raw === '' ? null : Number(raw); };
+                if (category === 'monsters' && !isMonster || category === 'magic' && !isMagic || category === 'traps' && !isTrap) return;
+                const num = (field) => {
+                    const raw = document.getElementById(field).value.trim();
+                    return raw === '' ? null : Number(raw);
+                };
                 const atkMin = num('chest-atk-min'), atkMax = num('chest-atk-max');
                 const defMin = num('chest-def-min'), defMax = num('chest-def-max');
                 const level = document.getElementById('chest-level-filter').value;
                 const attribute = document.getElementById('chest-attribute-filter').value;
                 const atk = Number(card.Attack || 0), def = Number(card.Defense || 0);
-                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return false;
-                if (defMin !== null && def < defMin || defMax !== null && def > defMax) return false;
-                if (level !== 'all' && Number(card.Level) !== Number(level)) return false;
-                if (attribute !== 'all' && String(card.Attribute) !== attribute) return false;
-                return true;
-            };
+                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return;
+                if (defMin !== null && def < defMin || defMax !== null && def > defMax) return;
+                if (level !== 'all' && Number(card.Level) !== Number(level)) return;
+                if (attribute !== 'all' && String(card.Attribute) !== attribute) return;
 
-            const addEditionEntry = (id, card, editionCode, ownedQty) => {
-                if (ownedQty <= 0 || !filtersMatch(card, id)) return;
-                totalOwnedSum += ownedQty;
-                const inDeckQty = deck.cards.filter((cId, i) =>
-                    Number(cId) === Number(id) && String(deck.cardEditions?.[i] || 'ORIGINAL') === editionCode).length;
-                const totalInDeck = deck.cards.filter(cId => Number(cId) === Number(id)).length;
-                const banLimit = getDeckCardLimit(id, 'ALL');
-                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty, banLimit - totalInDeck));
-                chestEntries.push({ id: Number(id), card, editionCode, ownedQty, availQty, inDeckQty, banLimit });
-            };
-
-            masterCardsMap.forEach((card, id) => {
-                addEditionEntry(id, card, 'ORIGINAL', Number(accountData.chest?.[id] ?? accountData.chest?.[String(id)] ?? 0));
-            });
-            Object.entries(accountData.chestEditions || {}).forEach(([key, qty]) => {
-                const [idText, editionCode] = key.split('|');
-                const id = Number(idText);
-                const card = masterCardsMap.get(id);
-                if (card && editionCode && editionCode !== 'ORIGINAL') addEditionEntry(id, card, editionCode, Number(qty || 0));
+                chestEntries.push({ id: Number(id), card, ownedQty, availQty, inDeckQty, banLimit });
             });
 
             document.getElementById('chest-total-count').textContent = totalOwnedSum;
@@ -1685,39 +1661,41 @@
             if (chestEntries.length === 0) {
                 chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no inventário com esse filtro.</p>';
             } else {
-                chestContainer.innerHTML = chestEntries.map(({ id, card, editionCode, ownedQty, availQty, inDeckQty }) => {
+                chestContainer.innerHTML = chestEntries.map(({ id, card, ownedQty, availQty, inDeckQty, banLimit }) => {
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const artPath = getEditionArtPath(id, editionCode);
-                    const imagePath = artPath || getBaseCardImage(card);
-                    const label = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode.replace(String(id) + '-', '');
                     const disabledClass = availQty <= 0 ? 'opacity-45 cursor-not-allowed' : 'hover:border-blue-500/50 cursor-pointer';
                     return `
-                        <div onclick="addCardToEditingDeck(${id}, '${editionCode}')"
-                            data-card-id="${id}" data-edition="${editionCode}" data-qty="${ownedQty}"
+                        <div onclick="addCardToEditingDeck(${id})"
+                            data-card-id="${id}"
+                            data-qty="${ownedQty}"
                             class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
                             <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
                                 onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
-                                <img src="${imagePath}" alt="${card.Name} — ${label}" loading="lazy" data-fallback-step="0"
-                                    ${artPath ? 'data-starter-exclusive-art="true"' : ''}
+                                <img src="${getPrimaryCardImage(card)}" alt="${card.Name}" loading="lazy" data-fallback-step="0"
                                     onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                             </button>
                             <div class="chest-card-info flex-1 min-w-0">
                                 <div class="chest-card-meta">
                                     <span class="font-mono text-blue-400 font-bold">${String(id).padStart(3, '0')}</span>
-                                    <span class="text-amber-300 font-bold">${label}</span>
                                     <span class="text-slate-500">• ${card.TypeLabel}</span>
                                 </div>
                                 <p class="chest-card-name text-slate-100">${card.Name}</p>
                                 <div class="chest-card-stats">
-                                    ${isSpell ? '<span class="text-purple-300">MAGIA</span>' : `<span class="text-gold-400">ATK ${card.Attack}</span><span class="text-blue-400">DEF ${card.Defense}</span>`}
+                                    ${isSpell
+                                        ? '<span class="text-purple-300">MAGIA</span>'
+                                        : `<span class="text-gold-400">ATK ${card.Attack}</span><span class="text-blue-400">DEF ${card.Defense}</span>`
+                                    }
                                 </div>
                             </div>
+
                             <div class="chest-card-actions shrink-0">
-                                <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id}, '${editionCode}');" title="Remover esta edição do deck"
+                                <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id});" title="Remover uma cópia do deck"
                                     class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
-                                <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id}, '${editionCode}');" title="Adicionar esta edição ao deck"
-                                    class="chest-action-btn chest-action-add" ${availQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-plus"></i></button>
-                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total desta edição">${availQty}/${ownedQty}</span>
+                                <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id});" title="Adicionar ao deck"
+                                    class="chest-action-btn chest-action-add"><i class="fa-solid fa-plus"></i></button>
+                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total no Baú">
+                                    ${availQty}/${ownedQty}
+                                </span>
                             </div>
                         </div>
                     `;
@@ -1783,389 +1761,7 @@
                         .select('card_id, art_code')
                         .eq('user_id', authenticatedUserId);
                     if (artsError) throw artsError;
-                    unlockedAlternateArts = new Map();
-                    (arts || []).forEach(art => {
-                        const id = Number(art.card_id);
-                        const list = unlockedAlternateArts.get(id) || [];
-                        list.push(String(art.art_code));
-                        unlockedAlternateArts.set(id, list);
-                    });
-                }
-            } catch (e) {
-                console.warn('Não foi possível carregar as artes alternativas resgatadas:', e);
-                unlockedAlternateArts = new Map();
-            }
-            populateTypeSelect();
-            await loadMasterCards();
-            await initAccountDecksAndChest();
-            renderAll();
-        })();
-    </script>
-
-<script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
-</body>
-</html>).test(code)
-                ? '../imagens/cartas/alternativas/' + code + '.jpg' : '';
-        }
-
-        function addCardToEditingDeck(cardId, editionCode = 'ORIGINAL') {
-            const deck = getSelectedDeck();
-            cardId = Number(cardId);
-            editionCode = String(editionCode || 'ORIGINAL');
-            if (deck.cards.length >= 40) {
-                showFeedback('error', 'Este deck já atingiu o limite máximo de 40 cartas.');
-                return;
-            }
-            const ownedQty = getEditionQty(cardId, editionCode);
-            const totalInDeck = deck.cards.filter(id => Number(id) === cardId).length;
-            const editionInDeck = deck.cards.reduce((sum, id, i) =>
-                sum + (Number(id) === cardId && String(deck.cardEditions?.[i] || 'ORIGINAL') === editionCode ? 1 : 0), 0);
-            const banLimit = getDeckCardLimit(cardId, 'ALL');
-            if (totalInDeck >= banLimit) {
-                showFeedback('error', banLimit === 0
-                    ? 'Esta carta está proibida para uso no deck.'
-                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta, somando todas as edições.`);
-                return;
-            }
-            if (editionInDeck >= ownedQty) {
-                showFeedback('error', 'Você não possui mais cópias desta edição no Baú.');
-                return;
-            }
-            deck.cards.push(cardId);
-            if (!Array.isArray(deck.cardEditions)) deck.cardEditions = [];
-            deck.cardEditions.push(editionCode);
-            sortDeckCards(deck);
-            persistAccountData();
-            renderAll();
-        }
-
-        function removeOneCopyFromDeck(cardId, editionCode = null) {
-            const deck = getSelectedDeck();
-            let idx = -1;
-            for (let i = deck.cards.length - 1; i >= 0; i--) {
-                if (Number(deck.cards[i]) === Number(cardId) &&
-                    (editionCode === null || String(deck.cardEditions?.[i] || 'ORIGINAL') === String(editionCode))) {
-                    idx = i; break;
-                }
-            }
-            if (idx !== -1) {
-                deck.cards.splice(idx, 1);
-                if (Array.isArray(deck.cardEditions)) deck.cardEditions.splice(idx, 1);
-                persistAccountData();
-                renderAll();
-            }
-        }
-
-        function clearEditingDeck() {
-            const deck = getSelectedDeck();
-            deck.cards = [];
-            persistAccountData();
-            renderAll();
-            showFeedback('info', `As cartas de "${deck.name}" foram removidas para edição.`);
-        }
-
-        function populateTypeSelect() {
-            const sel = document.getElementById('chest-type-filter');
-            Object.entries(CARD_TYPES).forEach(([id, label]) => {
-                const opt = document.createElement('option');
-                opt.value = id;
-                opt.textContent = label;
-                sel.appendChild(opt);
-            });
-        }
-
-        function renderDeckControls() {
-            const deck = getSelectedDeck();
-            const selector = document.getElementById('deck-selector');
-            selector.innerHTML = accountData.decks.map(d => {
-                const isActive = d.id === accountData.activeDeckId;
-                return `<option value="${d.id}" ${d.id === deck.id ? 'selected' : ''}>
-                    ${d.name} (${d.cards.length}/40) ${isActive ? '★ ATIVO' : ''}
-                </option>`;
-            }).join('');
-
-            const nameInput = document.getElementById('deck-name-input');
-            nameInput.value = deck.name;
-            nameInput.readOnly = !isDeckEditing;
-            nameInput.classList.toggle('opacity-70', !isDeckEditing);
-            const renameBtn = document.getElementById('btn-rename-deck');
-            if (renameBtn) renameBtn.classList.toggle('hidden', !isDeckEditing);
-            const editBtn = document.getElementById('btn-toggle-deck-edit');
-            if (editBtn) {
-                editBtn.innerHTML = isDeckEditing ? '<i class="fa-solid fa-lock mr-1"></i>Concluir edição' : '<i class="fa-solid fa-pen mr-1"></i>Editar';
-                editBtn.className = isDeckEditing ? 'px-4 py-2 rounded-xl bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 text-xs font-bold' : 'px-4 py-2 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-bold';
-            }
-            const editActions = document.getElementById('deck-edit-actions');
-            if (editActions) editActions.classList.toggle('hidden', !isDeckEditing);
-            const librarySection = document.getElementById('deck-library-section');
-            if (librarySection) librarySection.classList.toggle('hidden', !isDeckEditing);
-            const clearBtn = document.getElementById('btn-clear-deck');
-            if (clearBtn) clearBtn.classList.toggle('hidden', !isDeckEditing);
-
-            const isCurrentActive = deck.id === accountData.activeDeckId;
-            const activeBadge = document.getElementById('active-badge');
-            if (isCurrentActive) {
-                activeBadge.classList.remove('hidden');
-            } else {
-                activeBadge.classList.add('hidden');
-            }
-
-            const counterBadge = document.getElementById('deck-counter-badge');
-            counterBadge.textContent = `${deck.cards.length} / 40`;
-            if (deck.cards.length === 40) {
-                counterBadge.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-950/80 border border-emerald-500/40 text-emerald-400';
-            } else {
-                counterBadge.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold bg-amber-950/80 border border-amber-500/40 text-amber-400';
-            }
-
-            const activateBtn = document.getElementById('btn-activate-deck');
-            activateBtn.disabled = deck.cards.length !== 40;
-            activateBtn.title = deck.cards.length === 40 
-                ? 'Definir este deck como ativo para duelar' 
-                : 'Complete 40 cartas para ativar este deck';
-            // Capa do deck é automática; não há seleção de Carta Assinatura.
-        }
-
-        function getDeckCardSortGroup(card) {
-            const type = Number(card?.Type);
-            if (type === 21) return 2; // Armadilhas
-            if ([20, 22, 23].includes(type)) return 1; // Magias de qualquer tipo
-            return 0; // Monstros
-        }
-        function sortDeckCards(deck) {
-            if (!deck || !Array.isArray(deck.cards)) return;
-            const editions = Array.isArray(deck.cardEditions) ? deck.cardEditions : [];
-            const entries = deck.cards.map((id, i) => ({ id, edition: editions[i] || 'ORIGINAL' }));
-            entries.sort((a, b) => {
-                const ca = masterCardsMap.get(Number(a.id)) || {}, cb = masterCardsMap.get(Number(b.id)) || {};
-                const group = getDeckCardSortGroup(ca) - getDeckCardSortGroup(cb);
-                if (group) return group;
-                const na = String(ca.NamePt || ca.NomePt || ca.Name || '').trim();
-                const nb = String(cb.NamePt || cb.NomePt || cb.Name || '').trim();
-                return na.localeCompare(nb, 'pt-BR', { sensitivity: 'base', numeric: true }) || a.edition.localeCompare(b.edition);
-            });
-            deck.cards = entries.map(x => x.id);
-            deck.cardEditions = entries.map(x => x.edition);
-        }
-
-        function renderAll() {
-            const deck = getSelectedDeck();
-            renderDeckGallery();
-            if (!deck) {
-                const deckContainer = document.getElementById('deck-list');
-                if (deckContainer) deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Crie um deck para começar.</p>';
-                const counter = document.getElementById('deck-counter-badge');
-                if (counter) counter.textContent = '0 / 40';
-                return;
-            }
-            sortDeckCards(deck);
-            renderDeckControls();
-
-            const deckContainer = document.getElementById('deck-list');
-            if (deck.cards.length === 0) {
-                deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Toque nas cartas do Baú para montar seu baralho.</p>';
-            } else {
-                deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
-                    const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta ${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
-                    const editionCode = String(deck.cardEditions?.[cardIndex] || 'ORIGINAL');
-                    const editionArt = getEditionArtPath(id, editionCode);
-                    const imgSrc = editionArt || getBaseCardImage(card);
-                    const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const editionLabel = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode.replace(String(id) + '-', '');
-                    return `
-                        <div data-card-id="${card.Id}" data-edition="${editionCode}" data-qty="${getEditionQty(id, editionCode)}"
-                            title="${card.Name} — ${editionLabel}"
-                            class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
-                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
-                                 onclick="openCardInfoModal(${id})" title="Detalhes: ${card.Name} — ${editionLabel}">
-                                <img src="${imgSrc}" alt="${card.Name} — ${editionLabel}" loading="lazy" data-fallback-step="0"
-                                    ${editionArt ? 'data-starter-exclusive-art="true"' : ''}
-                                    onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                                <span class="absolute bottom-1 left-1 rounded bg-black/75 border border-amber-400/30 px-1 text-[8px] text-amber-200">${editionLabel}</span>
-                                <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
-                                    <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
-                                    <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
-                                </div>
-                            </div>
-                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ', &quot;' + editionCode + '&quot;)" aria-label="Remover edição ' + editionLabel + '" title="Remover esta edição"><i class="fa-solid fa-minus"></i></button></div>' : ''}
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const searchQuery = document.getElementById('chest-search').value.trim().toLowerCase().replace(/^#/, '');
-            const typeFilter = document.getElementById('chest-type-filter').value;
-            const sortBy = document.getElementById('chest-sort').value;
-
-            let totalOwnedSum = 0;
-            const chestEntries = [];
-
-            // A lista é baseada no banco mestre para nunca desaparecer por falta
-            // de uma chave no inventário salvo. A migração completa as quantidades.
-            const filtersMatch = (card, id) => {
-                if (searchQuery) {
-                    const nameMatch = String(card.Name || '').toLowerCase().includes(searchQuery);
-                    const idMatch = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery;
-                    if (!nameMatch && !idMatch) return false;
-                }
-                if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return false;
-                const category = document.getElementById('chest-category-filter').value;
-                const isMonster = Number(card.Type) <= 19 || Number(card.Type) === 24;
-                const isMagic = [20,22,23].includes(Number(card.Type));
-                const isTrap = Number(card.Type) === 21;
-                if (category === 'monsters' && !isMonster || category === 'magic' && !isMagic || category === 'traps' && !isTrap) return false;
-                const num = field => { const raw = document.getElementById(field).value.trim(); return raw === '' ? null : Number(raw); };
-                const atkMin = num('chest-atk-min'), atkMax = num('chest-atk-max');
-                const defMin = num('chest-def-min'), defMax = num('chest-def-max');
-                const level = document.getElementById('chest-level-filter').value;
-                const attribute = document.getElementById('chest-attribute-filter').value;
-                const atk = Number(card.Attack || 0), def = Number(card.Defense || 0);
-                if (atkMin !== null && atk < atkMin || atkMax !== null && atk > atkMax) return false;
-                if (defMin !== null && def < defMin || defMax !== null && def > defMax) return false;
-                if (level !== 'all' && Number(card.Level) !== Number(level)) return false;
-                if (attribute !== 'all' && String(card.Attribute) !== attribute) return false;
-                return true;
-            };
-
-            const addEditionEntry = (id, card, editionCode, ownedQty) => {
-                if (ownedQty <= 0 || !filtersMatch(card, id)) return;
-                totalOwnedSum += ownedQty;
-                const inDeckQty = deck.cards.filter((cId, i) =>
-                    Number(cId) === Number(id) && String(deck.cardEditions?.[i] || 'ORIGINAL') === editionCode).length;
-                const totalInDeck = deck.cards.filter(cId => Number(cId) === Number(id)).length;
-                const banLimit = getDeckCardLimit(id, 'ALL');
-                const availQty = Math.max(0, Math.min(ownedQty - inDeckQty, banLimit - totalInDeck));
-                chestEntries.push({ id: Number(id), card, editionCode, ownedQty, availQty, inDeckQty, banLimit });
-            };
-
-            masterCardsMap.forEach((card, id) => {
-                addEditionEntry(id, card, 'ORIGINAL', Number(accountData.chest?.[id] ?? accountData.chest?.[String(id)] ?? 0));
-            });
-            Object.entries(accountData.chestEditions || {}).forEach(([key, qty]) => {
-                const [idText, editionCode] = key.split('|');
-                const id = Number(idText);
-                const card = masterCardsMap.get(id);
-                if (card && editionCode && editionCode !== 'ORIGINAL') addEditionEntry(id, card, editionCode, Number(qty || 0));
-            });
-
-            document.getElementById('chest-total-count').textContent = totalOwnedSum;
-
-            chestEntries.sort((a, b) => {
-                if (sortBy === 'atk-desc') return (b.card.Attack || 0) - (a.card.Attack || 0);
-                if (sortBy === 'def-desc') return (b.card.Defense || 0) - (a.card.Defense || 0);
-                if (sortBy === 'name-asc') return a.card.Name.localeCompare(b.card.Name);
-                return a.id - b.id;
-            });
-
-            const chestContainer = document.getElementById('chest-list');
-            if (chestEntries.length === 0) {
-                chestContainer.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Nenhuma carta encontrada no inventário com esse filtro.</p>';
-            } else {
-                chestContainer.innerHTML = chestEntries.map(({ id, card, editionCode, ownedQty, availQty, inDeckQty }) => {
-                    const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const artPath = getEditionArtPath(id, editionCode);
-                    const imagePath = artPath || getBaseCardImage(card);
-                    const label = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode.replace(String(id) + '-', '');
-                    const disabledClass = availQty <= 0 ? 'opacity-45 cursor-not-allowed' : 'hover:border-blue-500/50 cursor-pointer';
-                    return `
-                        <div onclick="addCardToEditingDeck(${id}, '${editionCode}')"
-                            data-card-id="${id}" data-edition="${editionCode}" data-qty="${ownedQty}"
-                            class="chest-card-row flex items-center justify-between gap-2 bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3 py-2 text-xs transition ${disabledClass}">
-                            <button type="button" class="chest-card-art chest-card-art-button shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700 cursor-zoom-in"
-                                onclick="event.stopPropagation(); openCardInfoModal(${id})" title="Ver detalhes de ${card.Name}" aria-label="Ver detalhes de ${card.Name}">
-                                <img src="${imagePath}" alt="${card.Name} — ${label}" loading="lazy" data-fallback-step="0"
-                                    ${artPath ? 'data-starter-exclusive-art="true"' : ''}
-                                    onerror="handleCardImageError(this, ${id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                            </button>
-                            <div class="chest-card-info flex-1 min-w-0">
-                                <div class="chest-card-meta">
-                                    <span class="font-mono text-blue-400 font-bold">${String(id).padStart(3, '0')}</span>
-                                    <span class="text-amber-300 font-bold">${label}</span>
-                                    <span class="text-slate-500">• ${card.TypeLabel}</span>
-                                </div>
-                                <p class="chest-card-name text-slate-100">${card.Name}</p>
-                                <div class="chest-card-stats">
-                                    ${isSpell ? '<span class="text-purple-300">MAGIA</span>' : `<span class="text-gold-400">ATK ${card.Attack}</span><span class="text-blue-400">DEF ${card.Defense}</span>`}
-                                </div>
-                            </div>
-                            <div class="chest-card-actions shrink-0">
-                                <button type="button" onclick="event.stopPropagation(); removeOneCopyFromDeck(${id}, '${editionCode}');" title="Remover esta edição do deck"
-                                    class="chest-action-btn chest-action-remove" ${inDeckQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-minus"></i></button>
-                                <button type="button" onclick="event.stopPropagation(); addCardToEditingDeck(${id}, '${editionCode}');" title="Adicionar esta edição ao deck"
-                                    class="chest-action-btn chest-action-add" ${availQty <= 0 ? 'disabled style="opacity:.3;cursor:not-allowed"' : ''}><i class="fa-solid fa-plus"></i></button>
-                                <span class="chest-qty px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 font-mono text-[10px] ${availQty > 0 ? 'text-emerald-400' : 'text-slate-500'}" title="Disponíveis / Total desta edição">${availQty}/${ownedQty}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            renderDeckGallery();
-        }
-
-        function showFeedback(type, message) {
-            const banner = document.getElementById('feedback-banner');
-            const text = document.getElementById('feedback-text');
-            const icon = document.getElementById('feedback-icon');
-
-            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
-            if (type === 'error') {
-                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
-                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
-            } else if (type === 'success') {
-                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
-                icon.className = 'fa-solid fa-circle-check text-emerald-400';
-            } else {
-                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
-                icon.className = 'fa-solid fa-circle-info text-blue-400';
-            }
-            text.textContent = message;
-            banner.classList.remove('hidden');
-        }
-
-        function hideFeedback() {
-            document.getElementById('feedback-banner').classList.add('hidden');
-        }
-
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('-translate-x-full');
-            document.getElementById('sidebar-overlay').classList.toggle('hidden');
-        }
-
-        function logout() {
-            sessionStorage.removeItem(STORAGE_SESSION_KEY);
-            localStorage.removeItem(STORAGE_SESSION_KEY);
-            window.location.href = '../index.html';
-        }
-
-        document.getElementById('chest-search').addEventListener('input', renderAll);
-        document.getElementById('chest-type-filter').addEventListener('change', renderAll);
-        document.getElementById('chest-category-filter').addEventListener('change', renderAll);
-        document.getElementById('chest-sort').addEventListener('change', renderAll);
-        ['chest-atk-min','chest-atk-max','chest-def-min','chest-def-max','chest-level-filter','chest-attribute-filter'].forEach(id => {
-            document.getElementById(id).addEventListener('input', renderAll);
-            document.getElementById(id).addEventListener('change', renderAll);
-        });
-
-        (async function bootstrap() {
-            loadSession();
-            try {
-                const auth = await window.RH_SUPABASE.auth.getUser();
-                authenticatedUserId = auth?.data?.user?.id || null;
-                activeStarterDeckKey = auth?.data?.user?.user_metadata?.starter_deck || '';
-                if (activeStarterDeckKey) accountData.starterDeckKey = activeStarterDeckKey;
-                if (authenticatedUserId) {
-                    const { data: arts, error: artsError } = await window.RH_SUPABASE
-                        .from('player_card_alternate_arts')
-                        .select('card_id, art_code')
-                        .eq('user_id', authenticatedUserId);
-                    if (artsError) throw artsError;
-                    unlockedAlternateArts = new Map();
-                    (arts || []).forEach(art => {
-                        const id = Number(art.card_id);
-                        const list = unlockedAlternateArts.get(id) || [];
-                        list.push(String(art.art_code));
-                        unlockedAlternateArts.set(id, list);
-                    });
+                    unlockedAlternateArts = new Map((arts || []).map(art => [Number(art.card_id), String(art.art_code)]));
                 }
             } catch (e) {
                 console.warn('Não foi possível carregar as artes alternativas resgatadas:', e);
