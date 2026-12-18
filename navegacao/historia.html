@@ -137,6 +137,8 @@
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../basededados/supabase-client.js?v=level-rewards-20261217"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -773,6 +775,7 @@
         // BLOCO 2: SESSÃO, PROGRESSO DA HISTÓRIA, BAÚ E BANCO DE CARTAS
         // ===================================================================
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let authenticatedUserId = null;
         let masterCardsMap = new Map();
         let activeActFilter = 'ALL';
         let storyState = {
@@ -784,7 +787,7 @@
         };
 
         function getAccountStorageKey() {
-            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+            return STORAGE_ACCOUNT_DATA_PREFIX + (authenticatedUserId || (currentUser.username || 'admin').toLowerCase());
         }
 
         function readAccountData() {
@@ -801,7 +804,6 @@
             const decks = Array.isArray(acc.decks) ? acc.decks : [];
             const chosen = decks.find(d => d.id === acc.activeDeckId)
                 || decks.find(d => d.id === acc.selectedDeckId)
-                || decks[0]
                 || null;
 
             if (chosen && Array.isArray(chosen.cards) && chosen.cards.length > 0) {
@@ -813,23 +815,7 @@
                 };
             }
 
-            const chestEntries = Object.entries(acc.chest || {});
-            const fromChest = [];
-            for (const [cid, qty] of chestEntries) {
-                const count = Math.min(Number(qty) || 0, 3);
-                for (let i = 0; i < count && fromChest.length < 40; i++) {
-                    fromChest.push(Number(cid));
-                }
-            }
-            if (fromChest.length >= 10) {
-                return { id: 'chest-deck', name: 'Deck do Baú', cards: fromChest };
-            }
-
-            return {
-                id: 'starter-deck',
-                name: 'Deck Inicial da História',
-                cards: [17, 21, 14, 58, 29, 227, 22, 42, 74, 134, 197, 11, 3, 1, 380]
-            };
+            return null;
         }
 
         function loadSessionAndStoryState() {
@@ -1081,6 +1067,10 @@
             const chapter = getChapterById(storyState.currentChapterId);
             const drops = getChapterDropsConfig(chapter.id);
             const playerDeck = getActivePlayerDeckCards();
+            if (!playerDeck || !Array.isArray(playerDeck.cards) || playerDeck.cards.length !== 40) {
+                showFeedback('error', 'Seu Deck ativo não está disponível ou não possui 40 cartas. Vá até Decks, ative o deck desejado e tente novamente.');
+                return;
+            }
             const enemyDeck = buildOpponentDeckForChapter(chapter, drops);
 
             const storyContext = {
@@ -1422,6 +1412,12 @@
         }
 
         (async function bootstrapStory() {
+            try {
+                const authResult = await window.RH_SUPABASE?.auth?.getUser?.();
+                authenticatedUserId = authResult?.data?.user?.id || null;
+            } catch (error) {
+                console.warn('[Rare Hunter História] Não foi possível identificar a conta autenticada; usando sessão local.', error);
+            }
             loadSessionAndStoryState();
             await loadMasterCards();
             renderAllStoryUI();
