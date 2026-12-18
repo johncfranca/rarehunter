@@ -112,3 +112,10 @@ body.rank-sidebar-hidden #rh-sidebar-reopen{display:grid}
  body:has(#sidebar)>.flex-1{margin-left:0!important;width:100%!important}
  #rh-sidebar-reopen{top:72px}
 }
+
+/* Ajustes finais da navegação compartilhada */
+.rh-sidebar-feature{flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;line-height:1.1;letter-spacing:.025em}
+.rh-sidebar-feature i{flex:0 0 auto}
+.rh-sidebar-feature span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-sidebar-top{min-width:0}
+#sidebar{box-sizing:border-box}
