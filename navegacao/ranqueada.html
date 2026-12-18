@@ -1227,19 +1227,23 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
 .rank-deck-actions #pvp-cancel{min-height:45px;white-space:nowrap}
 #pvp-user-label,#pvp-logout{display:none!important}
 @media(max-width:520px){.rank-deck-picker{grid-template-columns:70px minmax(0,1fr);gap:10px}.rank-deck-cover{width:70px}.rank-deck-actions{flex-direction:column}.rank-deck-actions #pvp-cancel{width:100%}}
+
+/* Cabeçalho compacto: ranqueada e alternância lado a lado */
+.rank-sidebar-top{display:flex;align-items:center;gap:7px;padding:11px 10px}
+.rank-sidebar-feature{flex:1;min-width:0;min-height:42px;padding:9px 8px;border-radius:11px;color:#111827;font-size:10px;font-weight:800;letter-spacing:.045em;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.rank-sidebar-icon-btn{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid rgba(212,175,55,.28);border-radius:10px;background:rgba(212,175,55,.08);color:#e8c45b;transition:background .18s,border-color .18s}
+.rank-sidebar-icon-btn:hover{background:rgba(212,175,55,.17);border-color:rgba(212,175,55,.55)}
+#rank-sidebar-reopen{display:none;position:fixed;z-index:95;top:88px;left:10px;width:38px;height:38px;place-items:center;border:1px solid rgba(212,175,55,.35);border-radius:10px;background:#0b1220;color:#e8c45b;box-shadow:0 6px 20px #0008}
+body.rank-sidebar-hidden #rank-sidebar-reopen{display:grid}
+@media(max-width:1023px){.rank-sidebar-top{padding:10px}.rank-sidebar-feature{min-height:40px}#rank-sidebar-reopen{top:72px}}
 </style>
 </head><body class="text-slate-200 antialiased">
 <aside id="rank-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
         
-        <div class="px-3 py-2 border-b border-slate-800/70 flex justify-end"><button id="rank-sidebar-toggle" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:text-gold-400"><i class="fa-solid fa-angles-left"></i> Ocultar menu</button></div>
-
-        <!-- Botão Destaque: RANQUEADA (PVP) -->
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" 
-                class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
+        <!-- Ação principal e controle da navegação no mesmo alinhamento -->
+        <div class="rank-sidebar-top border-b border-slate-800/70">
+          <a href="ranqueada.html" class="btn-gold rank-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a>
+          <button id="rank-sidebar-toggle" type="button" class="rank-sidebar-icon-btn" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button>
         </div>
 
         <!-- Lista de Navegação com Caminhos Prontos -->
@@ -1339,6 +1343,7 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
         </nav>
 
     </aside>
+<button id="rank-sidebar-reopen" type="button" aria-label="Mostrar menu" title="Mostrar menu"><i class="fa-solid fa-angles-right"></i></button>
 <button id="rank-mobile-menu" type="button" aria-label="Abrir menu" class="fixed left-3 top-[84px] z-[101] rounded-xl border border-slate-700 bg-slate-950/95 px-3 py-2 text-gold-400 shadow-lg lg:hidden"><i class="fa-solid fa-bars"></i></button>
 <main id="pvp-page"><main class="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5">
 
@@ -1390,8 +1395,9 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
 <p class="text-[10px] leading-relaxed text-slate-500 text-center pb-3">Homologação isolada. Sem ranking, recompensas ou alterações na conta principal.</p>
 </main></main>
 <script>
-function toggleRankSidebar(){const mobile=window.matchMedia('(max-width:1023px)').matches;document.body.classList.toggle(mobile?'rank-sidebar-open':'rank-sidebar-hidden');const b=document.getElementById('rank-sidebar-toggle');if(b){const hidden=document.body.classList.contains('rank-sidebar-hidden');b.innerHTML=hidden?'<i class="fa-solid fa-angles-right"></i> Mostrar menu':'<i class="fa-solid fa-angles-left"></i> Ocultar menu';}}
-document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rank-sidebar-toggle')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-mobile-menu')?.addEventListener('click',toggleRankSidebar);document.querySelectorAll('#rank-sidebar a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));});
+function toggleRankSidebar(){const mobile=window.matchMedia('(max-width:1023px)').matches;if(mobile){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}syncRankSidebarButtons();}
+function syncRankSidebarButtons(){const hidden=document.body.classList.contains('rank-sidebar-hidden');const b=document.getElementById('rank-sidebar-toggle');if(b){b.innerHTML=hidden?'<i class="fa-solid fa-angles-right"></i>':'<i class="fa-solid fa-angles-left"></i>';b.setAttribute('aria-label','Ocultar menu');b.title='Ocultar menu';}}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rank-sidebar-toggle')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-sidebar-reopen')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-mobile-menu')?.addEventListener('click',toggleRankSidebar);document.querySelectorAll('#rank-sidebar a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));syncRankSidebarButtons();});
 </script>
 <script>
 
