@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="tema-global.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
-<script src="../basededados/pvp-supabase-client.js?v=3"></script>
+<script src="../basededados/supabase-client.js?v=1"></script>
+<script src="../basededados/pvp-supabase-client.js?v=4"></script>
 <script src="../basededados/pvp-sync.js?v=2"></script>
 <script src="../basededados/card-art.js?v=20261217-art-sync"></script>
 <style>
@@ -83,14 +84,9 @@ body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-
 <p class="text-sm text-slate-400 mt-2">Ambiente separado para testes de duelo online.</p>
 </section>
 <section id="auth-panel" class="panel p-4 space-y-3">
-<h2 class="font-bold text-amber-200">Conta de teste do PvP</h2>
-<p class="text-xs text-slate-400">O PvP usa um banco de autenticação separado. Sua conta normal do jogo não é alterada; crie uma conta de teste aqui.</p>
-<input id="pvp-email" class="field" type="email" autocomplete="email" placeholder="E-mail">
-<input id="pvp-password" class="field" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)">
-<div class="grid grid-cols-2 gap-2">
-<button id="pvp-login" class="gold rounded-xl py-3 font-bold text-sm">ENTRAR</button>
-<button id="pvp-signup" class="rounded-xl py-3 border border-amber-500/50 text-amber-200 font-bold text-sm">CRIAR CONTA</button>
-</div>
+<h2 class="font-bold text-amber-200">Conectando sua conta</h2>
+<p class="text-xs text-slate-400">O Rare Hunter reconhece automaticamente seu login principal. Não é necessário criar outra conta nem informar senha novamente.</p>
+<div class="text-sm text-amber-200">Validando sua sessão segura...</div>
 </section>
 <section id="queue-panel" class="panel p-4 space-y-3 hidden">
 <div class="flex items-center justify-between gap-2">
@@ -103,7 +99,7 @@ body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-
 <button id="pvp-find" class="gold rounded-xl py-3 font-extrabold text-sm" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
 <button id="pvp-cancel" class="rounded-xl py-3 border border-slate-600 text-slate-300 text-sm font-bold" disabled>Cancelar busca</button>
 </div>
-<button id="pvp-logout" class="text-xs text-slate-500 underline">Sair da conta de teste</button>
+<button id="pvp-logout" class="text-xs text-slate-500 underline">Desconectar PvP</button>
 </section>
 <div id="pvp-status" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-300" role="status" aria-live="polite">Conectando ao servidor de testes...</div>
 <section id="pvp-match" class="panel p-4 hidden space-y-3">
@@ -282,13 +278,13 @@ async function cancelSearch(){
  if(error){status('Não foi possível cancelar: '+error.message,true);return;}
  searching=false;$('pvp-find').disabled=false;$('pvp-cancel').disabled=true;status('Busca cancelada.');
 }
-$('pvp-login').addEventListener('click',login);$('pvp-signup').addEventListener('click',signup);
+// Login PvP independente removido: autenticação herdada da sessão principal.
 $('pvp-find').addEventListener('click',findOpponent);$('pvp-cancel').addEventListener('click',cancelSearch);
 $('pvp-open-match').addEventListener('click',openMatch);
 deckSelect.addEventListener('change',validateDeck);
 $('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.reload();});
 window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
-(async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;if(await enterSession())status('Conta de teste conectada.');else status('Entre ou crie uma conta exclusiva para o PvP de testes.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
+(async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;await window.RHPVPAuth.connectFromPrimary();if(await enterSession())status('Conta principal reconhecida. PvP conectado automaticamente.');else throw new Error('Não foi possível abrir sua identidade PvP.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
 })();
 </script>
 
