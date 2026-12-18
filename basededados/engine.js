@@ -1178,8 +1178,10 @@
       bossAtk = harpiesInGraveyards * 300;
     }
     if (id === 725) {
-      const ownPrefix = Object.keys(state.field).find(z => state.field[z] === unit)?.startsWith("enemy-") ? "enemy-" : "player-";
-      bossAtk = Object.entries(state.field).filter(([z,u]) => z.startsWith(ownPrefix) && u?.card && Number(u.card.Type ?? u.card.type) === 2).length * 500;
+      const zombiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard =>
+        graveCard && getCardKind(graveCard) === "MONSTER" && Number(graveCard.Type ?? graveCard.type) === 2
+      ).length;
+      bossAtk = zombiesInGraveyards * 100;
     }
     card.Attack = card.Atk = card.atk = card._rhBaseAttack + equipAtk + terrain.atk + bossAtk;
     card.Defense = card.Def = card.def = card._rhBaseDefense + equipDef + terrain.def;
