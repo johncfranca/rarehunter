@@ -100,6 +100,17 @@ let activeArtList=[],activeArtIndex=0,artScanToken=0;
 let unlockedAlternateArts=new Map();
 let catalogAlternateArts=[];
 const EXCLUSIVE_STARTER_CARDS=new Set([15,99,62,723,724,725]);
+// Artes já presentes em imagens/cartas/alternativas; entram no catálogo mesmo sem registro no JSON central.
+const REPOSITORY_ALTERNATE_ARTS=[
+ {cardId:15,imagem:'imagens/cartas/alternativas/15-ALT1.jpg',varianteId:'15-ALT1'},
+ {cardId:62,imagem:'imagens/cartas/alternativas/62-ALT1.jpg',varianteId:'62-ALT1'},
+ {cardId:64,imagem:'imagens/cartas/alternativas/64-ALT1.jpg',varianteId:'64-ALT1'},
+ {cardId:99,imagem:'imagens/cartas/alternativas/99-ALT1.jpg',varianteId:'99-ALT1'},
+ {cardId:364,imagem:'imagens/cartas/alternativas/364-ALT1.jpg',varianteId:'364-ALT1'},
+ {cardId:374,imagem:'imagens/cartas/alternativas/374-ALT1.jpg',varianteId:'374-ALT1'},
+ {cardId:380,imagem:'imagens/cartas/alternativas/380-ALT1.jpg',varianteId:'380-ALT1'},
+ {cardId:761,imagem:'imagens/cartas/alternativas/761-ALT1.jpg',varianteId:'761-ALT1'}
+];
 async function loadUnlockedAlternateArts(){
  try{
   const client=window.RH_SUPABASE;if(!client)return;
@@ -154,7 +165,7 @@ async function setDetailArt(card){
  activeArtList=originals.length?[{src:originals[0],fallbacks:originals.slice(1)}]:[];
  activeArtIndex=0;showDetailArt();
  // Carrega todas as variantes cadastradas, sem exigir resgate prévio na conta.
- const registered=(catalogAlternateArts||[]).filter(art=>Number(art.cardId)===id);
+ const registered=[...(catalogAlternateArts||[]),...REPOSITORY_ALTERNATE_ARTS].filter(art=>Number(art.cardId)===id);
  registered.forEach(art=>{
   const path=String(art.imagem||'').trim();
   if(!path)return;
