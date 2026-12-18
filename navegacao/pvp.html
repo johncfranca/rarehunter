@@ -6,6 +6,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="tema-global.css?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
 <script src="../basededados/supabase-client.js?v=1"></script>
 <script src="../basededados/pvp-supabase-client.js?v=4"></script>
@@ -13,6 +14,7 @@
 <script src="../basededados/card-art.js?v=20261217-art-sync"></script>
 <style>
 body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-gradient(circle at 50% 0,rgba(212,175,55,.12),transparent 55%)}
+html,body{min-height:100%;} .relic-card{background:rgba(12,16,26,.85);backdrop-filter:blur(12px);border:1px solid rgba(212,175,55,.20);box-shadow:0 16px 40px -12px rgba(0,0,0,.75)}
 .panel{background:rgba(12,16,26,.92);border:1px solid rgba(212,175,55,.24);border-radius:18px}
 .gold{background:linear-gradient(135deg,#d4af37,#aa8822);color:#090d16}
 .gold:disabled{opacity:.45;cursor:not-allowed}
@@ -72,46 +74,163 @@ body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-
 
 </style>
 </head>
-<body class="antialiased">
-<main class="max-w-xl mx-auto px-4 py-8 space-y-5">
-<header class="flex items-center justify-between">
-<a href="freeduel.html" class="text-sm text-amber-300"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar</a>
-<span class="text-xs tracking-widest text-amber-300 font-bold">RARE HUNTER TCG</span>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
+        
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5 min-w-0" aria-label="Rare Hunters - Início">
+                <img src="../imagens/logo/rare-hunters.webp" alt="RARE HUNTERS" class="w-[142px] h-auto max-h-[64px] object-contain object-left drop-shadow-[0_0_10px_rgba(212,175,55,.20)]">
+            </a>        </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="pvp.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação -->
+        <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <!-- Item Ativo: Free Duel -->
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="pvp.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">\n                <i class="fa-solid fa-swords w-4 text-center"></i>\n                <span>PvP Online</span>\n            </a>\n\n            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+<a href="catalogo.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Catálogo</span></a>
+<a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="p-3 shrink-0 border-t border-slate-800/80 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <a href="home.html" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-obsidian-800/70 border border-transparent transition"><i class="fa-solid fa-arrow-left"></i><span>Voltar ao jogo</span></a>
+        </div>
+    </aside>
+
+
+<div class="flex-1 flex flex-col min-w-0 min-h-0">
+<header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+ <div class="flex items-center gap-3">
+  <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400"><i class="fa-solid fa-bars"></i></button>
+  <div><h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2"><i class="fa-solid fa-swords text-sm"></i><span>RANQUEADA ONLINE</span></h2><p class="text-[11px] text-slate-400">Encontre um duelista e dispute partidas online.</p></div>
+ </div>
+ <span class="hidden sm:inline-flex items-center gap-2 text-[10px] uppercase tracking-wider text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 rounded-full px-3 py-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Servidor de testes</span>
 </header>
-<section class="text-center py-5">
-<div class="text-amber-300 text-4xl mb-3"><i class="fa-solid fa-swords"></i></div>
-<h1 class="text-2xl font-extrabold tracking-wide text-amber-300">PVP ONLINE</h1>
-<p class="text-sm text-slate-400 mt-2">Ambiente separado para testes de duelo online.</p>
+<main class="flex-1 w-full max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4 sm:space-y-5">
+<section class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+ <div><p class="text-[10px] uppercase tracking-[.22em] text-gold-400/80 font-bold mb-1">Rare Hunter TCG · PvP</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold text-gold-400">RANQUEADA</h1><p class="text-xs sm:text-sm text-slate-400 mt-1">Prepare seu deck e encontre seu próximo adversário.</p></div>
+ <span class="text-[10px] text-slate-500">Ambiente isolado de homologação</span>
 </section>
-<section id="auth-panel" class="panel p-4 space-y-3">
-<h2 class="font-bold text-amber-200">Conectando sua conta</h2>
-<p class="text-xs text-slate-400">O Rare Hunter reconhece automaticamente seu login principal. Não é necessário criar outra conta nem informar senha novamente.</p>
-<div class="text-sm text-amber-200">Validando sua sessão segura...</div>
+<section id="auth-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
+ <h2 class="font-bold text-gold-400 flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i>Conectando sua conta</h2>
+ <p class="text-xs text-slate-400">O Rare Hunter reconhece automaticamente seu login principal. Não é necessário criar outra conta nem informar senha novamente.</p>
+ <div class="text-sm text-amber-200">Validando sua sessão segura...</div>
 </section>
-<section id="queue-panel" class="panel p-4 space-y-3 hidden">
-<div class="flex items-center justify-between gap-2">
-<h2 class="font-bold text-amber-200">Seu deck</h2>
-<span id="pvp-user-label" class="text-[11px] text-slate-500 truncate"></span>
-</div>
-<select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select>
-<p id="pvp-deck-info" class="text-xs text-slate-500">Selecione um deck válido com 40 cartas.</p>
-<div class="grid grid-cols-2 gap-2">
-<button id="pvp-find" class="gold rounded-xl py-3 font-extrabold text-sm" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
-<button id="pvp-cancel" class="rounded-xl py-3 border border-slate-600 text-slate-300 text-sm font-bold" disabled>Cancelar busca</button>
-</div>
-<button id="pvp-logout" class="text-xs text-slate-500 underline">Desconectar PvP</button>
+<section id="queue-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 hidden">
+ <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Preparação de duelo</p><h2 class="font-display text-lg font-bold text-gold-400">Seu deck</h2></div>
+  <span id="pvp-user-label" class="text-[11px] text-slate-500 truncate"></span>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end">
+  <label class="block space-y-2"><span class="text-[10px] uppercase tracking-wider text-slate-400">Deck para a partida</span><select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select></label>
+  <div class="text-xs text-slate-400 md:max-w-[220px]" id="pvp-deck-info">Selecione um deck válido com 40 cartas.</div>
+ </div>
+ <div class="flex flex-col sm:flex-row gap-2">
+  <button id="pvp-find" class="gold rounded-xl py-3 px-6 font-extrabold text-sm flex-1" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
+  <button id="pvp-cancel" class="rounded-xl py-3 px-5 border border-slate-600 text-slate-300 text-sm font-bold sm:min-w-[190px]" disabled>Cancelar busca</button>
+ </div>
+ <button id="pvp-logout" class="text-xs text-slate-500 underline hover:text-gold-400">Desconectar PvP</button>
 </section>
-<div id="pvp-status" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-300" role="status" aria-live="polite">Conectando ao servidor de testes...</div>
-<section id="pvp-match" class="panel p-4 hidden space-y-3">
-<div class="text-center"><i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i><h2 class="text-lg font-bold text-emerald-300 mt-2">ADVERSÁRIO ENCONTRADO!</h2></div>
-<p class="text-xs text-slate-400 text-center">O servidor encontrou o adversário. Abra a sala para iniciar o duelo online sincronizado.</p>
-<p class="text-[11px] text-slate-500 break-all" id="pvp-match-id"></p>
-<button id="pvp-open-match" class="gold w-full rounded-xl py-3 font-extrabold text-sm">ABRIR SALA ONLINE</button>
-<div id="pvp-room-info" class="hidden rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300"></div>
-<div id="pvp-board" class="hidden rounded-xl border border-slate-700 bg-slate-950 p-3 space-y-2"></div>
+<div id="pvp-status" class="rounded-xl bg-obsidian-900/80 border border-slate-800 p-3 sm:p-4 text-sm text-slate-300" role="status" aria-live="polite">Conectando ao servidor de testes...</div>
+<section id="pvp-match" class="relic-card rounded-2xl p-4 sm:p-5 hidden space-y-3">
+ <div class="text-center"><i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i><h2 class="font-display text-lg font-bold text-emerald-300 mt-2">ADVERSÁRIO ENCONTRADO!</h2></div>
+ <p class="text-xs text-slate-400 text-center">O servidor encontrou o adversário. Abra a sala para iniciar o duelo online sincronizado.</p>
+ <p class="text-[11px] text-slate-500 break-all" id="pvp-match-id"></p>
+ <button id="pvp-open-match" class="gold w-full rounded-xl py-3 font-extrabold text-sm">ABRIR SALA ONLINE</button>
+ <div id="pvp-room-info" class="hidden rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300"></div>
+ <div id="pvp-board" class="hidden rounded-xl border border-slate-700 bg-slate-950 p-3 space-y-2"></div>
 </section>
-<p class="text-[11px] leading-relaxed text-slate-500 text-center">Homologação isolada. Sem ranking, recompensas ou alterações na conta principal.</p>
+<p class="text-[10px] leading-relaxed text-slate-500 text-center pb-3">Homologação isolada. Sem ranking, recompensas ou alterações na conta principal.</p>
 </main>
+</div>
+<script>
+function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebar-overlay');if(!s||!o)return;const open=s.classList.contains('-translate-x-full');s.classList.toggle('-translate-x-full',!open);o.classList.toggle('hidden',!open);}
+</script>
 <script>
 (() => {
 'use strict';
