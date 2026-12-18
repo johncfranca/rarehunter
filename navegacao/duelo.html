@@ -3509,11 +3509,6 @@
         state.deck = Array.from({ length: 30 }, (_, i) => normalizeCard({ ...pool[i % pool.length] }));
       }
 
-      const enemyDeckIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
-      if (enemyDeckIds.length > 0) {
-        state.enemyDeck = enemyDeckIds.length;
-      }
-
       state.hand = [];
       state.playerGy = [];
       state.enemyGy = [];
