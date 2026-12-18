@@ -1186,6 +1186,27 @@ body.rank-sidebar-hidden #pvp-page{margin-left:0!important;width:100%!important}
  #rank-sidebar-toggle{font-size:0}#rank-sidebar-toggle i{font-size:14px}
 }
 body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.pvp-duel-active #rh-global-player-bar{display:none!important}
+
+/* Cabeçalho competitivo e seleção de deck em um único bloco compacto */
+.ranked-top-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:16px;align-items:stretch;margin-bottom:18px}
+.ranked-top-grid>.pvp-hero{min-width:0;margin:0;padding:clamp(18px,2vw,26px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.ranked-top-grid .pvp-hero-top{gap:10px;flex-wrap:wrap}
+.ranked-top-grid .pvp-hero-main{display:flex;align-items:center;gap:16px}
+.ranked-top-grid .pvp-hero-emblem{width:54px;height:54px;flex:0 0 54px}
+.ranked-top-grid .pvp-hero-main h1{font-size:clamp(25px,2.3vw,34px);line-height:1.15;margin:0 0 5px}
+.ranked-top-grid .pvp-hero-main p{font-size:12px;line-height:1.55;color:#aab4c5}
+.ranked-top-grid .pvp-hero-bottom{display:flex;flex-wrap:wrap;gap:8px 14px;padding-top:13px;border-top:1px solid #ffffff12;font-size:9px;letter-spacing:.06em}
+.ranked-top-grid #queue-panel{min-width:0;margin:0;padding:clamp(16px,1.7vw,22px);display:flex;flex-direction:column;justify-content:center;gap:13px}
+.ranked-top-grid #queue-panel.hidden{display:none!important}
+.ranked-top-grid #queue-panel h2{font-size:17px}
+.ranked-top-grid #queue-panel .grid{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+.ranked-top-grid #queue-panel #pvp-deck-info{max-width:none;font-size:11px;line-height:1.4}
+.ranked-top-grid #queue-panel .flex.flex-col.sm\\:flex-row{gap:8px}
+.ranked-top-grid #pvp-find{padding:11px 12px;font-size:12px}
+.ranked-top-grid #pvp-cancel{padding:11px 12px;min-width:0}
+#season-leaderboard{margin-top:0}
+@media(max-width:900px){.ranked-top-grid{grid-template-columns:minmax(0,1fr)}.ranked-top-grid>.pvp-hero{gap:16px}.ranked-top-grid #queue-panel{padding:17px}}
+@media(max-width:520px){.ranked-top-grid .pvp-hero-main{align-items:flex-start}.ranked-top-grid .pvp-hero-bottom{gap:7px 10px}.ranked-top-grid .pvp-hero-bottom span{font-size:8px}}
 </style>
 </head><body class="text-slate-200 antialiased">
 <aside id="rank-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
@@ -1300,11 +1321,32 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
     </aside>
 <button id="rank-mobile-menu" type="button" aria-label="Abrir menu" class="fixed left-3 top-[84px] z-[101] rounded-xl border border-slate-700 bg-slate-950/95 px-3 py-2 text-gold-400 shadow-lg lg:hidden"><i class="fa-solid fa-bars"></i></button>
 <main id="pvp-page"><main class="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5">
-<section id="pvp-intro" class="pvp-hero">
- <div class="pvp-hero-top"><span class="pvp-kicker"><i class="fa-solid fa-crown"></i> RARE HUNTER TCG <span>·</span> COMPETITIVO</span><span class="pvp-environment"><i class="fa-solid fa-flask"></i> HOMOLOGAÇÃO</span></div>
- <div class="pvp-hero-main"><div class="pvp-hero-emblem"><i class="fa-solid fa-chess-knight"></i></div><div><h1 class="font-display">RANQUEADA</h1><p>Prepare seu deck. Encontre um rival. Prove sua estratégia.</p></div></div>
- <div class="pvp-hero-bottom"><span><i class="fa-solid fa-bolt"></i> DUELOS ONLINE</span><span><i class="fa-solid fa-shield-halved"></i> AMBIENTE DE TESTES</span><span><i class="fa-solid fa-arrows-rotate"></i> SINCRONIZAÇÃO EM TEMPO REAL</span></div>
+
+
+
+
+<div class="ranked-top-grid">
+ <section class="pvp-hero" id="pvp-intro">
+  <div class="pvp-hero-top"><span class="pvp-kicker"><i class="fa-solid fa-crown"></i> RARE HUNTER TCG <span>·</span> COMPETITIVO</span><span class="pvp-environment"><i class="fa-solid fa-flask"></i> HOMOLOGAÇÃO</span></div>
+  <div class="pvp-hero-main"><div class="pvp-hero-emblem"><i class="fa-solid fa-chess-knight"></i></div><div><h1 class="font-display">RANQUEADA</h1><p>Prepare seu deck. Encontre um rival. Prove sua estratégia.</p></div></div>
+  <div class="pvp-hero-bottom"><span><i class="fa-solid fa-bolt"></i> DUELOS ONLINE</span><span><i class="fa-solid fa-shield-halved"></i> AMBIENTE DE TESTES</span><span><i class="fa-solid fa-arrows-rotate"></i> SINCRONIZAÇÃO EM TEMPO REAL</span></div>
+ </section>
+ <section id="queue-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 hidden">
+ <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Preparação de duelo</p><h2 class="font-display text-lg font-bold text-gold-400">Seu deck</h2></div>
+  <span id="pvp-user-label" class="text-[11px] text-slate-500 truncate"></span>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end">
+  <label class="block space-y-2"><span class="text-[10px] uppercase tracking-wider text-slate-400">Deck para a partida</span><select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select></label>
+  <div class="text-xs text-slate-400 md:max-w-[220px]" id="pvp-deck-info">Selecione um deck válido com 40 cartas.</div>
+ </div>
+ <div class="flex flex-col sm:flex-row gap-2">
+  <button id="pvp-find" class="gold rounded-xl py-3 px-6 font-extrabold text-sm flex-1" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
+  <button id="pvp-cancel" class="rounded-xl py-3 px-5 border border-slate-600 text-slate-300 text-sm font-bold sm:min-w-[190px]" disabled>Cancelar busca</button>
+ </div>
+ <button id="pvp-logout" class="text-xs text-slate-500 underline hover:text-gold-400">Desconectar PvP</button>
 </section>
+</div>
 <section id="season-leaderboard" class="relic-card rounded-2xl p-4 sm:p-5">
  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
   <div><p class="text-[10px] uppercase tracking-[.18em] text-gold-400 font-bold">Temporada competitiva</p><h2 class="font-display text-xl sm:text-2xl text-slate-100">Ranking da Season</h2><p class="text-xs text-slate-400 mt-1">Classificação oficial dos duelos ranqueados.</p></div>
@@ -1320,21 +1362,6 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
  <h2 class="font-bold text-gold-400 flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i>Conectando sua conta</h2>
  <p class="text-xs text-slate-400">O Rare Hunter reconhece automaticamente seu login principal. Não é necessário criar outra conta nem informar senha novamente.</p>
  <div class="text-sm text-amber-200">Validando sua sessão segura...</div>
-</section>
-<section id="queue-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 hidden">
- <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-  <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Preparação de duelo</p><h2 class="font-display text-lg font-bold text-gold-400">Seu deck</h2></div>
-  <span id="pvp-user-label" class="text-[11px] text-slate-500 truncate"></span>
- </div>
- <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end">
-  <label class="block space-y-2"><span class="text-[10px] uppercase tracking-wider text-slate-400">Deck para a partida</span><select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select></label>
-  <div class="text-xs text-slate-400 md:max-w-[220px]" id="pvp-deck-info">Selecione um deck válido com 40 cartas.</div>
- </div>
- <div class="flex flex-col sm:flex-row gap-2">
-  <button id="pvp-find" class="gold rounded-xl py-3 px-6 font-extrabold text-sm flex-1" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
-  <button id="pvp-cancel" class="rounded-xl py-3 px-5 border border-slate-600 text-slate-300 text-sm font-bold sm:min-w-[190px]" disabled>Cancelar busca</button>
- </div>
- <button id="pvp-logout" class="text-xs text-slate-500 underline hover:text-gold-400">Desconectar PvP</button>
 </section>
 <div id="pvp-status" class="rounded-xl bg-obsidian-900/80 border border-slate-800 p-3 sm:p-4 text-sm text-slate-300" role="status" aria-live="polite">Conectando ao servidor de testes...</div>
 <section id="pvp-match" class="relic-card rounded-2xl p-4 sm:p-5 hidden space-y-3">
