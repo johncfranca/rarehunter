@@ -55,6 +55,8 @@ body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-
 <div class="text-center"><i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i><h2 class="text-lg font-bold text-emerald-300 mt-2">ADVERSÁRIO ENCONTRADO!</h2></div>
 <p class="text-xs text-slate-400 text-center">O servidor encontrou o adversário e criou a sala. A sincronização do motor de duelo é a próxima etapa; esta tela ainda não inicia uma partida jogável.</p>
 <p class="text-[11px] text-slate-500 break-all" id="pvp-match-id"></p>
+<button id="pvp-open-match" class="gold w-full rounded-xl py-3 font-extrabold text-sm">ABRIR SALA ONLINE</button>
+<div id="pvp-room-info" class="hidden rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300"></div>
 </section>
 <p class="text-[11px] leading-relaxed text-slate-500 text-center">Homologação isolada. Sem ranking, recompensas ou alterações na conta principal.</p>
 </main>
@@ -98,7 +100,31 @@ function subscribeMatches(){
 function showMatch(id){
  searching=false;$('pvp-find').disabled=false;$('pvp-cancel').disabled=true;
  $('pvp-match').classList.remove('hidden');$('pvp-match-id').textContent='ID da sala: '+id;
- status('Adversário encontrado. Sala criada no servidor de testes.');
+ $('pvp-open-match').dataset.matchId=id;$('pvp-open-match').disabled=false;
+ $('pvp-room-info').classList.add('hidden');
+ status('Adversário encontrado. Abra a sala para carregar seu estado privado.');
+}
+async function openMatch(){
+ const id=$('pvp-open-match').dataset.matchId;
+ if(!id)return;
+ const btn=$('pvp-open-match');btn.disabled=true;btn.textContent='ABRINDO SALA...';
+ const {data,error}=await client.rpc('pvp_open_match',{p_match_id:id});
+ if(error){btn.disabled=false;btn.textContent='TENTAR ABRIR NOVAMENTE';status('Não foi possível abrir a sala: '+error.message,true);return;}
+ if(!data||data.match_id!==id||!data.private_state){btn.disabled=false;btn.textContent='TENTAR ABRIR NOVAMENTE';status('O servidor não retornou o estado privado esperado.',true);return;}
+ const info=$('pvp-room-info');
+ info.innerHTML='';
+ const lines=[
+  'Sala: '+data.match_id,
+  'Status: '+data.status,
+  'Seu deck: '+(data.my_deck_name||'Deck de teste'),
+  'Deck adversário: '+(data.opponent_deck_name||'Deck adversário'),
+  'Cartas na sua mão: '+(Array.isArray(data.private_state.hand)?data.private_state.hand.length:0),
+  'Cartas restantes no seu deck: '+(Array.isArray(data.private_state.deck)?data.private_state.deck.length:0),
+  'Cartas restantes no deck adversário: '+Number(data.opponent_deck_count||0)
+ ];
+ lines.forEach(line=>{const p=document.createElement('p');p.textContent=line;info.appendChild(p);});
+ const note=document.createElement('p');note.className='mt-2 text-amber-300';note.textContent='Sala aberta com mãos privadas separadas. O motor de jogadas sincronizadas ainda não está conectado.';info.appendChild(note);
+ info.classList.remove('hidden');btn.textContent='SALA ABERTA';status('Sala online aberta. Estado privado carregado com sucesso.');
 }
 async function enterSession(){
  const {data,error}=await client.auth.getUser();
@@ -137,6 +163,7 @@ async function cancelSearch(){
 }
 $('pvp-login').addEventListener('click',login);$('pvp-signup').addEventListener('click',signup);
 $('pvp-find').addEventListener('click',findOpponent);$('pvp-cancel').addEventListener('click',cancelSearch);
+$('pvp-open-match').addEventListener('click',openMatch);
 deckSelect.addEventListener('change',validateDeck);
 $('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.reload();});
 window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
