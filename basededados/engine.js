@@ -245,6 +245,9 @@
     deck: [],
     hand: [],
     enemyHand: 5,
+    enemyHandCards: [],
+    enemyDrawPile: [],
+    configuredEnemyDeck: [],
     enemyDeck: 30,
     enemyGy: [],
     playerGy: [],
@@ -447,6 +450,11 @@
       state.cards = cardList;
       rebuildCardIndexes(cardList);
     }
+  }
+
+  function setEnemyDeck(cardList) {
+    state.configuredEnemyDeck = Array.isArray(cardList) ? cardList.filter(Boolean).map(card => ({ ...card })) : [];
+    return state.configuredEnemyDeck.length;
   }
 
   function drawCard({ silent = false } = {}) {
@@ -1403,19 +1411,20 @@
 
   function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
+    // A IA compra do deck específico do adversário; nunca consulta a base geral.
+    if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < MAX_HAND_SIZE) {
+      state.enemyHandCards.push(state.enemyDrawPile.pop());
+      state.enemyHand = state.enemyHandCards.length;
+    }
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
-    const monsterPool = (state.cards.length ? state.cards : FALLBACK_CARDS).filter(
-      (card) => getCardKind(card) === "MONSTER"
-    );
+    const monsterPool = state.enemyHandCards.filter(card => getCardKind(card) === "MONSTER");
 
     if (freeEnemyZone && monsterPool.length) {
       const playerMonsters = getPlayerMonsters().map((zone) => state.field[zone]);
       const strongestPlayerAtk = playerMonsters.reduce(
         (max, unit) => Math.max(max, getCardAtk(unit.card)), 0
       );
-      const availableChoices = [...monsterPool]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, Math.min(5, monsterPool.length));
+      const availableChoices = [...monsterPool];
       const picked = availableChoices.reduce((best, card) => {
         if (!best) return card;
         const score = getCardAtk(card) * 1.15 + getCardDef(card) * 0.35;
@@ -1424,6 +1433,9 @@
       }, null);
 
       if (picked) {
+        const handIndex = state.enemyHandCards.indexOf(picked);
+        if (handIndex >= 0) state.enemyHandCards.splice(handIndex, 1);
+        state.enemyHand = state.enemyHandCards.length;
         const shouldDefend = playerMonsters.length > 0 &&
           getCardAtk(picked) < strongestPlayerAtk &&
           getCardDef(picked) >= getCardAtk(picked);
@@ -1434,7 +1446,7 @@
           attackedThisTurn: false,
           summonedTurn: enemyTurnNumber
         };
-        if (state.enemyDeck > 0) state.enemyDeck -= 1;
+        state.enemyDeck = state.enemyDrawPile.length;
         notes.push(`${profiles.opponent.name} invocou ${picked.Name} em ${shouldDefend ? "DEF" : "ATK"}`);
         recalculateMonsterStats(state.field[freeEnemyZone]);
         if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
@@ -1595,8 +1607,11 @@
     state.hand = [];
     state.playerGy = [];
     state.enemyGy = [];
-    state.enemyHand = 5;
-    state.enemyDeck = 30;
+    state.enemyHandCards = [];
+    state.enemyDrawPile = [...state.configuredEnemyDeck].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < MAX_HAND_SIZE && state.enemyDrawPile.length > 0; i++) state.enemyHandCards.push(state.enemyDrawPile.pop());
+    state.enemyHand = state.enemyHandCards.length;
+    state.enemyDeck = state.enemyDrawPile.length;
     state.selectedHand = null;
     state.pendingPlacement = null;
     finishFusionMode();
@@ -1614,22 +1629,6 @@
     const pool = state.cards.length ? state.cards : FALLBACK_CARDS;
     state.deck = [...pool].sort(() => Math.random() - 0.5);
     refillHandUpToMax();
-
-    const starterEnemy =
-      pool.find((c) => getCardKind(c) === "MONSTER" && getCardAtk(c) <= 1600) ||
-      pool.find((c) => getCardKind(c) === "MONSTER") ||
-      FALLBACK_CARDS[2];
-
-    if (starterEnemy) {
-      state.field["enemy-m-3"] = {
-        card: { ...starterEnemy },
-        position: "ATK",
-        faceDown: false,
-        attackedThisTurn: false,
-        summonedTurn: 1
-      };
-      recalculateMonsterStats(state.field["enemy-m-3"]);
-    }
 
     setEvent("init", "Turno 1 (Jogador): jogue 1 carta da mão para poder passar o turno.");
   }
@@ -1649,6 +1648,7 @@
     resolveSummonEffects: resolveBossSummon,
     refreshProfiles,
     setCards,
+    setEnemyDeck,
     applyLpChange,
     initDuel,
     drawCard,
