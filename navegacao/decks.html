@@ -184,6 +184,24 @@
             border-color: rgba(248, 113, 113, 0.6);
             color: #fff;
         }
+        #cim-art-box { position: relative; }
+        .cim-art-close {
+            position:absolute; top:8px; right:8px; z-index:8; width:36px; height:36px;
+            border-radius:10px; display:inline-flex; align-items:center; justify-content:center;
+            border:1px solid rgba(212,175,55,.72); background:rgba(5,10,20,.92);
+            color:#f6d76b; font-size:22px; font-weight:800; line-height:1;
+            box-shadow:0 4px 14px rgba(0,0,0,.55); cursor:pointer;
+        }
+        .cim-art-close:active { transform:scale(.96); }
+        .cim-cover-action {
+            width:100%; margin-top:10px; padding:10px 12px; border-radius:10px;
+            border:1px solid rgba(212,175,55,.55);
+            background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(120,85,20,.18));
+            color:#f7d66e; font-size:.82rem; font-weight:800;
+            display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+        }
+        .cim-cover-action:hover { background:rgba(212,175,55,.28); }
+        .cim-cover-action:disabled { opacity:.5; cursor:not-allowed; }
 
         .cim-body {
             display: grid;
@@ -605,11 +623,16 @@
         <div class="cim-dialog" id="cim-dialog">
             <div class="cim-header">
                 <h2 class="cim-title" id="cim-title">Detalhes da Carta</h2>
-                <button type="button" class="cim-close" onclick="closeCardInfoModal()" aria-label="Fechar">✕</button>
             </div>
             <div class="cim-body">
-                <div class="cim-art-box" id="cim-art-box">
-                    <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                <div class="cim-art-column">
+                    <div class="cim-art-box" id="cim-art-box">
+                        <div class="cim-art-fallback" id="cim-art-fallback">Sem imagem</div>
+                        <button type="button" class="cim-art-close" onclick="closeCardInfoModal()" aria-label="Fechar informações da carta">×</button>
+                    </div>
+                    <button type="button" class="cim-cover-action" id="cim-cover-action" onclick="setSelectedCardAsDeckCover()">
+                        <i class="fa-solid fa-image"></i> Usar como capa do deck
+                    </button>
                 </div>
                 <div class="cim-details">
                     <div class="cim-tags" id="cim-tags"></div>
@@ -768,6 +791,29 @@
             next();
         }
 
+        let currentModalCardId = null;
+        let currentModalEditionCode = 'ORIGINAL';
+
+        function setSelectedCardAsDeckCover() {
+            const deck = getSelectedDeck();
+            const cardId = Number(currentModalCardId);
+            if (!deck || !cardId) {
+                showFeedback('error', 'Selecione um deck antes de definir a capa.');
+                return;
+            }
+            if (!deck.cards.some(id => Number(id) === cardId)) {
+                showFeedback('error', 'Adicione esta carta ao deck antes de usá-la como capa.');
+                return;
+            }
+            deck.coverCardId = cardId;
+            deck.coverCardEdition = currentModalEditionCode || 'ORIGINAL';
+            persistAccountData();
+            renderDeckGallery();
+            const button = document.getElementById('cim-cover-action');
+            if (button) button.innerHTML = '<i class="fa-solid fa-check"></i> Capa definida!';
+            showFeedback('success', 'Capa do deck atualizada!');
+        }
+
         function openCardInfoModal(cardOrId, opts = {}) {
             let card = cardOrId;
             if (typeof cardOrId === 'number' || typeof cardOrId === 'string') {
@@ -777,6 +823,8 @@
             if (!card) return;
 
             const idNum = Number(card.Id);
+            currentModalCardId = idNum;
+            currentModalEditionCode = opts.editionCode || 'ORIGINAL';
             const ptName = card.NamePt || card.NomePt || null;
             const enName = card.Name || `Carta ${idNum}`;
             document.getElementById('cim-title').textContent = ptName && ptName !== enName ? `${ptName} (${enName})` : enName;
@@ -859,6 +907,15 @@
                 <span class="cim-qty-badge">Deck: ${inDeckQty}/3</span>
                 <span class="cim-qty-badge">ID ${String(idNum).padStart(3, '0')}</span>
             `;
+
+            const coverButton = document.getElementById('cim-cover-action');
+            const selectedDeck = getSelectedDeck();
+            const cardIsInDeck = !!selectedDeck && selectedDeck.cards.some(cId => Number(cId) === idNum);
+            coverButton.style.display = selectedDeck ? 'flex' : 'none';
+            coverButton.disabled = !cardIsInDeck;
+            coverButton.innerHTML = selectedDeck?.coverCardId === idNum
+                ? '<i class="fa-solid fa-check"></i> Capa atual do deck'
+                : '<i class="fa-solid fa-image"></i> Usar como capa do deck';
 
             document.getElementById('cim-backdrop').classList.add('open');
         }
@@ -1261,7 +1318,10 @@
         }
         function getDeckCoverCard(deck) {
             if (!deck || !Array.isArray(deck.cards) || !deck.cards.length) return null;
-            return masterCardsMap.get(Number(deck.cards[0])) || null;
+            const selectedId = Number(deck.coverCardId);
+            const coverId = selectedId && deck.cards.some(id => Number(id) === selectedId)
+                ? selectedId : Number(deck.cards[0]);
+            return masterCardsMap.get(coverId) || null;
         }
         function renderDeckGallery() {
             const grid = document.getElementById('decks-gallery-grid');
