@@ -981,6 +981,12 @@
         setEvent("equip-success", "Egotista Elegante invocou duas cópias da Dama Harpia.");
       }
 
+      // Equipar um monstro também é um ponto de verificação: se o efeito
+      // de invocação ainda não foi processado (por exemplo, effects.json
+      // terminou de carregar depois da entrada em campo), tenta resolver agora.
+      // A flag interna impede repetir efeitos que já foram ativados.
+      resolveBossSummon(targetUnit);
+
       finishFusionMode();
       state.selectedHand = null;
       state.pendingPlacement = null;
@@ -1179,7 +1185,9 @@
     const summonEffects = Array.isArray(entry?.effects)
       ? entry.effects.filter(effect => effect?.trigger === "on_summon")
       : [];
-    unit._rhSummonEffectsResolved = true;
+    // Só marcar como resolvido depois de confirmar que há uma regra carregada
+    // ou um fallback conhecido. Isso evita perder o efeito se effects.json ainda
+    // estiver carregando no instante da invocação.
     let activated = false;
 
     for (const effect of summonEffects) {
@@ -1220,7 +1228,12 @@
       setEvent("boss-effect", id === 724 ? "Cyber Harpie Lady ativou Mountain!" : "Pumpking the King of Ghosts ativou Wasteland!");
       activated = true;
     }
-    if (activated || [723, 724, 725].includes(id)) recalculateAllMonsterStats();
+    const hasConfiguredSummonEffect = summonEffects.length > 0;
+    const hasBuiltInBossEffect = [723, 724, 725].includes(id);
+    if (hasConfiguredSummonEffect || hasBuiltInBossEffect) {
+      unit._rhSummonEffectsResolved = true;
+    }
+    if (activated || hasBuiltInBossEffect) recalculateAllMonsterStats();
     return activated;
   }
 
