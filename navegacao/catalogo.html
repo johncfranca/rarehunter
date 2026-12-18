@@ -146,7 +146,13 @@ async function setDetailArt(card){
  const artCodes=unlockedAlternateArts.get(id)||[];
  artCodes.forEach(artCode=>{
   const code=String(artCode);
-  if(!new RegExp('^'+id+'-ALT[0-9]+
+  if(!code.startsWith(String(id)+'-ALT'))return;
+  const suffix=code.slice((String(id)+'-ALT').length);
+  if(!suffix.length||![...suffix].every(ch=>ch>='0'&&ch<='9'))return;
+  const url='/imagens/cartas/alternativas/'+code+'.jpg';
+  activeArtList.push({src:url+'?exclusive-art=1',exclusive:true,edition:code});
+ });
+ showDetailArt();
 }
 
 function fitCardNames(){document.querySelectorAll('#cards .card-name').forEach(el=>{el.style.fontSize='';let size=window.innerWidth>=700?11:9;const min=window.innerWidth>=700?8:5;while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){size-=.5;el.style.fontSize=size+'px';}el.title=el.textContent;});}
