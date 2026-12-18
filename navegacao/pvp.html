@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="tema-global.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../basededados/pvp-supabase-client.js?v=1"></script>
+<script src="../basededados/pvp-sync.js?v=1"></script>
 <style>
 body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-gradient(circle at 50% 0,rgba(212,175,55,.12),transparent 55%)}
 .panel{background:rgba(12,16,26,.92);border:1px solid rgba(212,175,55,.24);border-radius:18px}
@@ -66,7 +67,7 @@ body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-
 const client=window.RH_PVP_SUPABASE;
 const $=id=>document.getElementById(id);
 const authPanel=$('auth-panel'),queuePanel=$('queue-panel'),deckSelect=$('pvp-deck');
-let user=null,channel=null,searching=false,localDecks=[];
+let user=null,channel=null,searching=false,localDecks=[],matchSync=null;
 function status(message,error=false){$('pvp-status').textContent=message;$('pvp-status').className='rounded-xl border p-3 text-sm '+(error?'bg-red-950/40 border-red-700 text-red-200':'bg-slate-950 border-slate-800 text-slate-300');}
 function readLocalDecks(){
   let session=null;
@@ -123,8 +124,20 @@ async function openMatch(){
   'Cartas restantes no deck adversário: '+Number(data.opponent_deck_count||0)
  ];
  lines.forEach(line=>{const p=document.createElement('p');p.textContent=line;info.appendChild(p);});
- const note=document.createElement('p');note.className='mt-2 text-amber-300';note.textContent='Sala aberta com mãos privadas separadas. O motor de jogadas sincronizadas ainda não está conectado.';info.appendChild(note);
- info.classList.remove('hidden');btn.textContent='SALA ABERTA';status('Sala online aberta. Estado privado carregado com sucesso.');
+ const note=document.createElement('p');note.className='mt-2 text-amber-300';note.textContent='Transporte de eventos em tempo real conectado. O motor visual ainda não aplica esses eventos ao tabuleiro.';info.appendChild(note);
+ const syncLine=document.createElement('p');syncLine.id='pvp-sync-status';syncLine.className='mt-2 text-cyan-300';syncLine.textContent='Conectando sincronização...';info.appendChild(syncLine);
+ const log=document.createElement('div');log.id='pvp-event-log';log.className='mt-2 space-y-1 text-slate-400';info.appendChild(log);
+ if(matchSync)await matchSync.close();
+ matchSync=window.RHPvPSync.create(client,id,event=>{
+  if(event.type==='connection')syncLine.textContent='Realtime: '+event.status;
+  else if(event.type==='snapshot')syncLine.textContent='Sincronizado · versão '+event.version+' · ações recebidas '+event.actions.length;
+  else if(event.type==='action'){
+   const p=document.createElement('p');p.textContent='Evento '+event.action.action_no+' recebido ('+(event.action.action?.type||'ação')+').';log.prepend(p);
+  } else if(event.type==='error')syncLine.textContent='Falha de sincronização: '+(event.error?.message||'erro');
+ });
+ matchSync.connect();
+ try{await matchSync.refresh();}catch(syncError){syncLine.textContent='Falha ao carregar eventos: '+syncError.message;}
+ info.classList.remove('hidden');btn.textContent='SALA ABERTA';status('Sala online aberta. Estado privado e canal de eventos carregados.');
 }
 async function enterSession(){
  const {data,error}=await client.auth.getUser();
