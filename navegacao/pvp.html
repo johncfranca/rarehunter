@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
 <script src="../basededados/supabase-client.js?v=1"></script>
+<script src="../basededados/perfil-global.js?v=pvp-mobile-nav-20261218"></script>
 <script src="../basededados/pvp-supabase-client.js?v=5"></script>
 <script src="../basededados/pvp-sync.js?v=2"></script>
 <script src="../basededados/card-art.js?v=20261217-art-sync"></script>
@@ -73,6 +74,23 @@ html,body{min-height:100%;} .relic-card{background:rgba(12,16,26,.85);backdrop-f
 }
 
 
+/* Navegação global: mesma barra inferior das demais telas do jogo. */
+@media(max-width:1023px){
+ body{padding-top:74px!important;padding-bottom:150px!important}
+ body:has(#sidebar){padding-top:74px!important;padding-bottom:150px!important}
+ body:has(#sidebar) #sidebar,
+ body:has(#sidebar) #sidebar-overlay,
+ body:has(#sidebar) button[onclick="toggleSidebar()"]{display:none!important}
+ body:has(#sidebar)>.flex-1{min-height:calc(100dvh - 74px)!important}
+ body:has(#sidebar)>.flex-1>header{scroll-margin-top:82px}
+ body:has(#sidebar) main{padding-top:18px!important;scroll-margin-top:82px}
+ #rh-bottom-nav{display:grid!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;z-index:99999!important}
+}
+@media(min-width:1024px){
+ #rh-bottom-nav{display:none!important}
+ body{padding-top:76px!important;padding-bottom:0!important}
+ body:has(#sidebar) #sidebar{display:flex!important}
+}
 /* PvP mobile: evita que o cabeçalho global cubra o início da página. */
 @media(max-width:1023px){
  body:has(#sidebar){padding-top:138px!important;padding-bottom:148px!important}
