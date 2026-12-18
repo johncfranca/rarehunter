@@ -126,7 +126,7 @@
     const isAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || user.app_metadata?.role === 'admin' || user.role === 'admin';
     const username = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : String(user.username || '');
     if (!username) { location.replace('../index.html'); return; }
-    const displayName = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : (user.displayName || profile.displayName || username);
+    const displayName = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : (user.displayName || username || 'Duelista');
     const score = Number(user.score ?? profile.totalScore ?? 0);
     const stars = Number(user.starChips ?? 0);
     const level = Number(user.level ?? profile.level ?? 1);
