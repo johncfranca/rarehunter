@@ -79,6 +79,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="preview-cards-grid" class="preview-grid"><p class="col-span-full text-center text-slate-400 py-8">Carregando cartas...</p></div>
 <footer class="flex flex-col-reverse sm:flex-row justify-end gap-2 p-3 border-t border-slate-700"><button id="preview-back" type="button" class="rounded-xl border border-slate-600 px-5 py-3 text-sm text-slate-300">Voltar</button><button id="preview-choose" type="button" class="rounded-xl bg-gradient-to-r from-amber-300 to-yellow-600 px-6 py-3 text-sm font-bold text-slate-950"><i class="fa-solid fa-check mr-2"></i>Escolher este deck</button></footer>
 </section></div>
+<div id="welcome-gift-modal" class="fixed inset-0 z-[1100] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4" role="dialog" aria-modal="true" aria-labelledby="welcome-gift-title">
+<section class="w-full max-w-md rounded-3xl border border-amber-300/50 bg-gradient-to-b from-slate-900 to-slate-950 p-6 text-center shadow-2xl">
+<div class="text-amber-300 text-xs font-bold uppercase tracking-[.3em]">Presente de boas-vindas</div>
+<h2 id="welcome-gift-title" class="mt-3 font-['Cinzel'] text-2xl font-bold text-amber-200">Parabéns, duelista!</h2>
+<p class="mt-3 text-sm leading-relaxed text-slate-300">Obrigado por se cadastrar no Rare Hunter TCG! Como presente de boas-vindas, você ganhou uma arte alternativa exclusiva para o seu deck e <strong class="text-amber-300">1.000 estrelas</strong>.</p>
+<div class="my-5 flex justify-center"><img id="welcome-gift-art" class="h-64 w-auto rounded-xl object-contain drop-shadow-2xl" alt="Carta exclusiva de presente"></div>
+<p id="welcome-gift-card-name" class="font-['Cinzel'] text-lg font-bold text-amber-100">Arte exclusiva</p>
+<div class="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-sm text-amber-200">+ 1.000 estrelas adicionadas ao seu presente</div>
+<p id="welcome-gift-error" class="hidden mt-3 text-xs text-red-300"></p>
+<button id="claim-welcome-gift" type="button" class="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-yellow-600 px-6 py-3 font-bold text-slate-950">Resgatar meu presente</button>
+<p class="mt-3 text-[10px] text-slate-500">Presente único por conta. A carta será enviada ao seu Baú.</p>
+</section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../basededados/supabase-client.js?v=level-rewards-20261217"></script>
 <script>
@@ -140,31 +152,49 @@ button:disabled{opacity:.5;cursor:not-allowed}
   });});
   document.getElementById('preview-choose').addEventListener('click',()=>{if(!previewing)return;const key=previewing;closePreview();choose(key);document.getElementById('confirm-area').scrollIntoView({behavior:'smooth',block:'center'});});
   document.getElementById('cancel-selection').addEventListener('click',()=>{selected=null;confirmArea.classList.add('hidden');document.querySelectorAll('.deck-option').forEach(card=>card.classList.remove('selected'));});
+  const giftModal=document.getElementById('welcome-gift-modal');
+  const giftButton=document.getElementById('claim-welcome-gift');
+  const giftError=document.getElementById('welcome-gift-error');
+  const giftCards={
+    guerreiro:{id:15,code:'15-ALT1',name:'Flame Swordsman — Arte Exclusiva',path:'../imagens/cartas/alternativas/15-ALT1.jpg'},
+    zumbi:{id:99,code:'99-ALT1',name:'Pumpking — Arte Exclusiva',path:'../imagens/cartas/alternativas/99-ALT1.jpg'},
+    harpia:{id:62,code:'62-ALT1',name:'Harpie Lady — Arte Exclusiva',path:'../imagens/cartas/alternativas/62-ALT1.jpg'}
+  };
+  function showWelcomeGift(deck){
+    const gift=giftCards[deck];if(!gift){message('Não foi possível identificar o presente deste deck.','error');return;}
+    document.getElementById('welcome-gift-art').src=gift.path;
+    document.getElementById('welcome-gift-card-name').textContent=gift.name;
+    giftError.classList.add('hidden');giftModal.classList.remove('hidden');giftModal.classList.add('flex');
+    giftButton.dataset.deck=deck;
+  }
+  giftButton.addEventListener('click',async()=>{
+    giftButton.disabled=true;giftButton.textContent='Resgatando presente...';giftError.classList.add('hidden');
+    const {data,error}=await window.RH_SUPABASE.rpc('claim_starter_welcome_gift');
+    if(error||!data?.length){
+      giftError.textContent=error?.message||'Não foi possível resgatar agora. Tente novamente.';
+      giftError.classList.remove('hidden');giftButton.disabled=false;giftButton.textContent='Tentar novamente';return;
+    }
+    giftButton.textContent='Presente resgatado!';
+    giftError.classList.add('hidden');
+    setTimeout(()=>{const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');},900);
+  });
   async function init(){
     const {data,error}=await window.RH_SUPABASE.auth.getSession();
     const user=data.session?.user;
     if(error||!user){location.replace('../index.html');return;}
     if(user.user_metadata?.starter_deck){
-      const {error:claimError}=await window.RH_SUPABASE.rpc('claim_starter_alternate_art');
-      if(claimError){message('Seu deck já está salvo, mas o resgate da arte exclusiva precisa ser concluído. Clique em tentar novamente.', 'error');selected=user.user_metadata.starter_deck;confirmArea.classList.remove('hidden');confirmButton.textContent='Tentar resgate novamente';}
-      else {const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
+      const {data:status,error:statusError}=await window.RH_SUPABASE.rpc('get_starter_welcome_gift_status');
+      if(statusError){message('Não foi possível verificar seu presente. Atualize a página para tentar novamente.','error');return;}
+      if(status?.[0]?.claimed){const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');return;}
+      showWelcomeGift(user.user_metadata.starter_deck);
     }
     confirmButton.addEventListener('click',async()=>{
       if(!selected)return;
-      confirmButton.disabled=true;
-      confirmButton.textContent='Salvando...';
-      const {data:updateData,error:updateError}=await window.RH_SUPABASE.auth.updateUser({data:{starter_deck:selected,starter_deck_name:decks[selected],starter_deck_selected_at:new Date().toISOString()}});
-      if(updateError){
-        message('Não foi possível salvar sua escolha. Tente novamente.', 'error');
-        confirmButton.disabled=false;confirmButton.textContent='Confirmar escolha';return;
-      }
-      const {data:claimData,error:claimError}=await window.RH_SUPABASE.rpc('claim_starter_alternate_art');
-      if(claimError||!claimData?.length){
-        message('Seu deck foi salvo, mas não foi possível concluir o resgate da arte exclusiva. Toque em tentar novamente.', 'error');
-        confirmButton.disabled=false;confirmButton.textContent='Tentar resgate novamente';return;
-      }
-      message('Deck '+decks[selected]+' vinculado! Sua arte exclusiva foi resgatada.', 'success');
-      setTimeout(()=>{const next=sessionStorage.getItem('rh_after_starter_deck');sessionStorage.removeItem('rh_after_starter_deck');location.replace(next==='freeduel.html'||next==='duelo.html'?next:'home.html');},650);
+      confirmButton.disabled=true;confirmButton.textContent='Salvando...';
+      const {error:updateError}=await window.RH_SUPABASE.auth.updateUser({data:{starter_deck:selected,starter_deck_name:decks[selected],starter_deck_selected_at:new Date().toISOString()}});
+      if(updateError){message('Não foi possível salvar sua escolha. Tente novamente.','error');confirmButton.disabled=false;confirmButton.textContent='Confirmar escolha';return;}
+      confirmArea.classList.add('hidden');
+      showWelcomeGift(selected);
     });
   }
   init().catch(()=>location.replace('../index.html'));
