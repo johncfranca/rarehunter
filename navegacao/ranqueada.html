@@ -1075,6 +1075,9 @@ body.pvp-duel-active #pvp-room-info{display:none!important}
 body.pvp-duel-active{display:grid;grid-template-columns:220px minmax(0,1fr) 210px;gap:10px;padding:12px 14px;min-height:100dvh;overflow:hidden}
 body.pvp-duel-active #pvp-page{display:contents}
 body.pvp-duel-active #pvp-board.pvp-arena{display:contents!important}
+body.pvp-duel-active #pvp-page>main:not(#pvp-board){display:contents!important}
+body.pvp-duel-active #pvp-match{display:contents!important}
+body.pvp-duel-active #pvp-match>*:not(#pvp-board){display:none!important}
 body.pvp-duel-active .pvp-arena-actions{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;z-index:5}
 body.pvp-duel-active .pvp-action-select{background:#0b111d;color:#eef1f7;border:1px solid #b58d3d;border-radius:6px;padding:7px;max-width:145px}
 body.pvp-duel-active .slot.occupied{cursor:pointer}
