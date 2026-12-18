@@ -709,7 +709,12 @@
   function selectHandCard(index) {
     if (state.duelEnded) return false;
     state.selectedAttackerZone = null;
-    if (state.fusionModeActive) return toggleFusionCard(index);
+    const selectedCard = state.hand[index];
+    const selectedKind = selectedCard ? getCardKind(selectedCard) : null;
+    // Mantém a seleção múltipla apenas para monstros. Ao tocar em magia,
+    // armadilha ou equipamento, encerra a fusão e abre a ação normal da carta.
+    if (state.fusionModeActive && selectedKind === "MONSTER") return toggleFusionCard(index);
+    if (state.fusionModeActive && selectedKind !== "MONSTER") finishFusionMode();
 
     if (state.selectedHand === index) {
       state.selectedHand = null;
