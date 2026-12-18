@@ -1518,9 +1518,9 @@
     if (typeof engine.endTurn === "function" && !engine.__turnFixWrapped) {
       engine.__turnFixWrapped = true;
       const origEndTurn = engine.endTurn.bind(engine);
-      engine.endTurn = function (...args) {
+      engine.endTurn = async function (...args) {
         const prevTurn = Number(state.turn) || ui.turnCounter || 1;
-        const ok = origEndTurn(...args);
+        const ok = await origEndTurn(...args);
         if (ok) {
           if (Number(state.turn) <= prevTurn) {
             ui.turnCounter = prevTurn + 1;
@@ -2558,6 +2558,61 @@
       };
     }
 
+    async function animarAcaoOponente(action) {
+      ui.animatingFm = true;
+      try {
+        if (action.type === "summon") {
+          ui.animatingResultZone = action.zone;
+          renderAll();
+          const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
+          const target = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .35 };
+          el.fmFxLayer.classList.add("ativo");
+          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro fusao-resultado");
+          node.style.opacity = "1";
+          node.style.transform = "translate(-50%,-50%) scale(.72)";
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          node.style.transition = "left 680ms cubic-bezier(.2,.72,.25,1),top 680ms cubic-bezier(.2,.72,.25,1),transform 680ms ease";
+          node.style.left = target.x + "px";
+          node.style.top = target.y + "px";
+          node.style.transform = "translate(-50%,-50%) scale(.82)";
+          tocarSfx("summon");
+          await esperar(760);
+          limparCamadaFm();
+          ui.animatingResultZone = null;
+          renderAll();
+          await esperar(420);
+        } else if (action.type === "attack" || action.type === "direct-attack") {
+          const start = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .3 };
+          const target = action.type === "attack"
+            ? (getCenter(getSlotByZone(action.targetZone)) || { x: innerWidth * .5, y: innerHeight * .6 })
+            : (getCenter(el.playerProfileCard) || { x: innerWidth * .5, y: innerHeight * .82 });
+          el.fmFxLayer.classList.add("ativo");
+          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro");
+          node.style.opacity = "1";
+          node.style.transform = "translate(-50%,-50%) scale(.82)";
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          node.style.transition = "left 420ms cubic-bezier(.2,.72,.25,1),top 420ms cubic-bezier(.2,.72,.25,1),transform 420ms ease";
+          node.style.left = target.x + "px";
+          node.style.top = target.y + "px";
+          node.style.transform = "translate(-50%,-50%) scale(.9) rotate(-5deg)";
+          tocarSfx("attack");
+          await esperar(470);
+          node.style.transition = "opacity 180ms ease,transform 180ms ease";
+          node.style.opacity = "0";
+          await esperar(200);
+          limparCamadaFm();
+          renderAll();
+          await esperar(520);
+        }
+      } finally {
+        limparCamadaFm();
+        ui.animatingResultZone = null;
+        ui.animatingFm = false;
+        renderAll();
+      }
+    }
+    state.onEnemyAction = animarAcaoOponente;
+
     function verificarFimDeDuelo() {
       if (!state.duelEnded) return;
       pararMusicaDuelo();
@@ -2565,8 +2620,9 @@
       if (!ui.endSoundPlayed) {
         ui.endSoundPlayed = true;
         tocarSfx(won ? "victory" : "defeat");
-        openResultScreen(won);
       }
+      // A tela de resultado deve abrir mesmo se a flag de áudio já tiver sido marcada.
+      if (!el.victoryScreen.classList.contains("open")) openResultScreen(won);
     }
 
     function showLpPopup(delta, kind) {
@@ -3396,11 +3452,18 @@
     el.playerDeckSlot.addEventListener("click", () => {
       if (!state.duelEnded && !ui.animatingFm && engine.drawCard()) { tocarSfx("draw"); renderAll(); }
     });
-    el.endTurnBtn.addEventListener("click", () => {
-      if (!ui.animatingFm && engine.endTurn()) {
-        syncTurnCounterOnPass();
-        tocarSfx("draw");
-        renderAll();
+    el.endTurnBtn.addEventListener("click", async () => {
+      if (ui.animatingFm || state.duelEnded) return;
+      el.endTurnBtn.disabled = true;
+      try {
+        const ok = await engine.endTurn();
+        if (ok) {
+          syncTurnCounterOnPass();
+          tocarSfx("draw");
+          renderAll();
+        }
+      } finally {
+        el.endTurnBtn.disabled = false;
       }
     });
     el.surrenderBtn.addEventListener("click", () => { if (!state.duelEnded) { tocarSfx("click"); el.surrenderModal.classList.add("open"); } });
