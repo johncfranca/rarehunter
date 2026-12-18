@@ -33,6 +33,7 @@
       });
       if (error) throw new Error(error.message || 'Não foi possível validar sua conta principal.');
       if (!data?.token_hash) throw new Error(data?.error || 'O servidor não retornou a sessão PvP.');
+      window.RH_PRIMARY_USER_ID = data.primary_user_id;
       const { data: verified, error: verifyError } = await window.RH_PVP_SUPABASE.auth.verifyOtp({
         token_hash: data.token_hash,
         type: data.type || 'magiclink'
