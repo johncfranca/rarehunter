@@ -1105,14 +1105,20 @@
                     accountData.chestEditions = accountData.chestEditions && typeof accountData.chestEditions === 'object'
                         ? accountData.chestEditions : {};
                     accountData.decks = Array.isArray(accountData.decks) ? accountData.decks : [];
-                    accountData.decks = accountData.decks.map((deck, index) => ({
-                        ...deck,
-                        id: deck && deck.id ? deck.id : 'deck_recovered_' + index,
-                        name: deck && deck.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
-                        cards: deck && Array.isArray(deck.cards)
-                            ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0)
-                            : []
-                    }));
+                    accountData.decks = accountData.decks.map((deck, index) => {
+                        const cards = deck && Array.isArray(deck.cards) ? deck.cards.map(Number).filter(id => Number.isInteger(id) && id > 0) : [];
+                        const editions = Array.isArray(deck && deck.cardEditions) ? deck.cardEditions : [];
+                        return {
+                            ...deck,
+                            id: deck && deck.id ? deck.id : 'deck_recovered_' + index,
+                            name: deck && deck.name ? String(deck.name).replace(/#/g, '').trim() : 'Deck ' + (index + 1),
+                            cards,
+                            cardEditions: cards.map((id, i) => {
+                                const code = String(editions[i] || 'ORIGINAL');
+                                return code === 'ORIGINAL' || code.indexOf(String(id) + '-ALT') === 0 ? code : 'ORIGINAL';
+                            })
+                        };
+                    });
                     if (accountData.decks.length > 0) {
                         // Vincula o inventário local ao deck temático escolhido na criação da conta.
                         // Corrige dados locais antigos (ex.: Deck Inicial Padrão) uma única vez.
