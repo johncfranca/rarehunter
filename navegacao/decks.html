@@ -57,6 +57,28 @@
             min-height: 100vh;
         }
 
+        /* Cabeçalho da página: respiro abaixo do cabeçalho global no celular. */
+        @media (max-width: 680px) {
+            body > .flex-1.flex.flex-col.min-w-0 > header {
+                position: relative;
+                z-index: 1;
+                min-height: 76px;
+                padding-top: 14px !important;
+                padding-bottom: 14px !important;
+                overflow: visible;
+            }
+            body > .flex-1.flex.flex-col.min-w-0 > header h2 {
+                line-height: 1.3 !important;
+                min-height: 1.5em;
+                overflow: visible;
+                white-space: normal;
+            }
+            body > .flex-1.flex.flex-col.min-w-0 > header p {
+                line-height: 1.4 !important;
+                margin-top: 3px;
+            }
+        }
+
         .relic-card {
             background: rgba(12, 16, 26, 0.85);
             backdrop-filter: blur(12px);
