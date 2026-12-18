@@ -23,7 +23,15 @@
     async connectFromPrimary() {
       const primary = window.RH_SUPABASE;
       if (!primary?.auth) throw new Error('A autenticação principal não foi carregada.');
-      const { data: sessionData, error: sessionError } = await primary.auth.getSession();
+      // Nesta página o cliente principal pode estar aguardando um Navigator Lock
+      // deixado por outra aba. O PvP tem armazenamento/sessão separados; libera
+      // apenas a leitura da sessão principal para não deixar o bootstrap preso.
+      if (typeof primary.auth.lock === 'function') {
+        primary.auth.lock = async (_name, _timeout, callback) => await callback();
+      }
+      const sessionRead = primary.auth.getSession();
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('A leitura da sessão principal demorou demais. Atualize a página e tente novamente.')), 12000));
+      const { data: sessionData, error: sessionError } = await Promise.race([sessionRead, timeout]);
       if (sessionError) throw sessionError;
       const accessToken = sessionData?.session?.access_token;
       if (!accessToken) throw new Error('Entre primeiro na sua conta normal do Rare Hunter.');
