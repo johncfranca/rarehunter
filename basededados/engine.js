@@ -1209,16 +1209,16 @@
       }
     }
 
-    if (!summonEffects.length) {
-      if (id === 723) {
-        applyLpChange("enemy", -1000);
-        setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 pontos de dano ao ser invocado!");
-        activated = true;
-      } else if (id === 724 || id === 725) {
-        state.activeTerrainId = id === 724 ? 332 : 331;
-        setEvent("boss-effect", id === 724 ? "Cyber Harpie Lady ativou Mountain!" : "Pumpking the King of Ghosts ativou Wasteland!");
-        activated = true;
-      }
+    // Fallback por ID para garantir o efeito mesmo se a configuração JSON falhar.
+    if (id === 723 && !activated) {
+      applyLpChange("enemy", -1000);
+      setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 pontos de dano ao ser invocado!");
+      activated = true;
+    }
+    if (!summonEffects.length && (id === 724 || id === 725)) {
+      state.activeTerrainId = id === 724 ? 332 : 331;
+      setEvent("boss-effect", id === 724 ? "Cyber Harpie Lady ativou Mountain!" : "Pumpking the King of Ghosts ativou Wasteland!");
+      activated = true;
     }
     if (activated || [723, 724, 725].includes(id)) recalculateAllMonsterStats();
     return activated;
