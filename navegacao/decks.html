@@ -1582,35 +1582,31 @@
 
             const deckContainer = document.getElementById('deck-list');
             if (deck.cards.length === 0) {
-                deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Toque nas cartas da Biblioteca abaixo para montar seu baralho.</p>';
+                deckContainer.innerHTML = '<p class="col-span-full text-xs text-slate-500 text-center py-12">Deck vazio. Toque nas cartas do Baú para montar seu baralho.</p>';
             } else {
-                const giftCardId = Number(accountData.starterGiftCardId || 0);
-                const giftCopiesInDeck = giftCardId ? deck.cards.filter(id => Number(id) === giftCardId).length : 0;
-                let giftOccurrence = 0;
-                const alternateGiftCopies = Math.min(giftCopiesInDeck, Math.max(0, Number(deck.alternateArtCopies || 0)));
                 deckContainer.innerHTML = deck.cards.map((id, cardIndex) => {
                     const card = masterCardsMap.get(Number(id)) || { Id: Number(id), Name: `Carta ${id}`, Attack: 0, Defense: 0, CardCode: 0, TypeLabel: 'Carta', Type: 0 };
+                    const editionCode = String(deck.cardEditions?.[cardIndex] || 'ORIGINAL');
+                    const editionArt = getEditionArtPath(id, editionCode);
+                    const imgSrc = editionArt || getBaseCardImage(card);
                     const isSpell = [20, 21, 22, 23].includes(Number(card.Type));
-                    const isGiftCard = Number(id) === giftCardId;
-                    if (isGiftCard) giftOccurrence++;
-                    const starterArt = isGiftCard && giftOccurrence > giftCopiesInDeck - alternateGiftCopies
-                        ? getUnlockedAlternateArt(card) : '';
-                    const imgSrc = starterArt || getBaseCardImage(card);
+                    const editionLabel = editionCode === 'ORIGINAL' ? 'ORIGINAL' : editionCode.replace(String(id) + '-', '');
                     return `
-                        <div data-card-id="${card.Id}" data-qty="${accountData.chest[id] || 1}"
-                            title="${card.Name} — Clique no botão vermelho para remover esta cópia"
+                        <div data-card-id="${card.Id}" data-edition="${editionCode}" data-qty="${getEditionQty(id, editionCode)}"
+                            title="${card.Name} — ${editionLabel}"
                             class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
                             <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer"
-                                 onclick="openCardInfoModal(${id})" title="Toque para ver os detalhes de ${card.Name}">
-                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0" ${starterArt ? 'data-starter-exclusive-art="true"' : ''}
+                                 onclick="openCardInfoModal(${id})" title="Detalhes: ${card.Name} — ${editionLabel}">
+                                <img src="${imgSrc}" alt="${card.Name} — ${editionLabel}" loading="lazy" data-fallback-step="0"
+                                    ${editionArt ? 'data-starter-exclusive-art="true"' : ''}
                                     onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
-                                ${starterArt ? '<div class="starter-art-unavailable hidden absolute inset-0 items-center justify-center text-[9px] text-amber-300 bg-obsidian-950">Arte exclusiva indisponível</div>' : ''}
+                                <span class="absolute bottom-1 left-1 rounded bg-black/75 border border-amber-400/30 px-1 text-[8px] text-amber-200">${editionLabel}</span>
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950">
                                     <i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i>
                                     <span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span>
                                 </div>
                             </div>
-                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ')" aria-label="Remover uma cópia de ' + escapeDeckText(card.Name) + '" title="Remover uma cópia"><i class="fa-solid fa-minus"></i></button></div>' : ''}
+                            ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ', &quot;' + editionCode + '&quot;)" aria-label="Remover edição ' + editionLabel + '" title="Remover esta edição"><i class="fa-solid fa-minus"></i></button></div>' : ''}
                         </div>
                     `;
                 }).join('');
