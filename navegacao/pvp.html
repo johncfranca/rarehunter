@@ -79,6 +79,8 @@ function renderPvPBoard(snapshot){
  const match=snapshot.match||{},state=match.state||{},field=state.field||{},priv=snapshot.privateState||{};
  const mySide=match.player1_id===user.id?'p1':'p2',enemySide=mySide==='p1'?'p2':'p1';
  const title=document.createElement('p');title.className='font-bold text-cyan-300';title.textContent='CAMPO ONLINE · Turno '+(state.turn||1)+(match.current_turn_user_id===user.id?' · SUA VEZ':' · VEZ DO ADVERSÁRIO');root.appendChild(title);
+ const lp=document.createElement('p');lp.className='my-2 text-sm font-bold text-amber-300';lp.textContent='SEUS LP: '+(mySide==='p1'?state.lp1:state.lp2)+' · LP ADVERSÁRIO: '+(mySide==='p1'?state.lp2:state.lp1);root.appendChild(lp);
+ if(state.active_field_card_id){const terrain=document.createElement('p');terrain.className='mb-2 text-xs text-emerald-300';terrain.textContent='CAMPO ATIVO: '+(pvpCatalog.get(Number(state.active_field_card_id))?.Name||('Carta '+state.active_field_card_id));root.appendChild(terrain);}
  const grid=document.createElement('div');grid.className='grid grid-cols-5 gap-1';
  ['m-1','m-2','m-3','m-4','m-5'].forEach((slot)=>{const key=enemySide+'-'+slot,card=field[key],el=document.createElement('button');el.type='button';el.className='min-h-20 rounded border border-slate-700 bg-slate-900 p-1 text-center text-[10px]';el.textContent=card?(pvpCatalog.get(Number(card.card_id))?.Name||('Carta '+card.card_id))+'\n'+(card.position||'ATK')+'\n'+card.attack+'/'+card.defense:'Vazio';el.addEventListener('click',()=>{window.pvpSelectedTargetZone=card?'enemy-'+slot:null;});grid.appendChild(el);});
  root.appendChild(grid);
@@ -158,7 +160,7 @@ async function openMatch(){
   'Cartas restantes no deck adversário: '+Number(data.opponent_deck_count||0)
  ];
  lines.forEach(line=>{const p=document.createElement('p');p.textContent=line;info.appendChild(p);});
- const note=document.createElement('p');note.className='mt-2 text-amber-300';note.textContent='Transporte de eventos em tempo real conectado. O motor visual ainda não aplica esses eventos ao tabuleiro.';info.appendChild(note);
+ const note=document.createElement('p');note.className='mt-2 text-amber-300';note.textContent='Transporte de eventos em tempo real conectado. O tabuleiro é atualizado pelo estado sincronizado do servidor, incluindo LP e ATK recalculado.';info.appendChild(note);
  const syncLine=document.createElement('p');syncLine.id='pvp-sync-status';syncLine.className='mt-2 text-cyan-300';syncLine.textContent='Conectando sincronização...';info.appendChild(syncLine);
  const log=document.createElement('div');log.id='pvp-event-log';log.className='mt-2 space-y-1 text-slate-400';info.appendChild(log);
  if(matchSync)await matchSync.close();
