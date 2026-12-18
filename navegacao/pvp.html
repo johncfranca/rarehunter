@@ -35,6 +35,40 @@ body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-
 .pvp-arena button:not(.pvp-zone-card){font-size:11px}.pvp-arena .field{font-size:11px;padding:8px;min-width:0}
 @media(max-width:760px){.pvp-arena-shell{grid-template-columns:1fr;gap:8px}.pvp-side-hud{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pvp-enemy-hud{order:-1}.pvp-phase-banner,.pvp-duelist-box{padding:7px}.pvp-arena-center{order:0}.pvp-side-hud:not(.pvp-enemy-hud){order:1}.pvp-row-5{gap:3px}.pvp-zone-card{padding:2px;font-size:8px}.pvp-hand-row>button{flex-basis:64px;max-width:64px}.pvp-controls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Campo PvP: proporções e acabamento alinhados ao campo original do Free Duel */
+#pvp-board.pvp-arena{padding:12px;background:radial-gradient(ellipse at 50% 48%,rgba(31,48,66,.96),rgba(5,9,16,.99) 76%);border:1px solid rgba(226,185,76,.34);border-radius:12px;box-shadow:inset 0 0 28px #0009}
+.pvp-arena-shell{grid-template-columns:minmax(105px,150px) minmax(0,1fr) minmax(105px,150px);gap:12px}
+.pvp-side-hud{justify-content:space-between;gap:10px}
+.pvp-phase-banner,.pvp-duelist-box{border-radius:9px;border-color:rgba(226,185,76,.52);background:linear-gradient(145deg,rgba(22,29,44,.97),rgba(8,12,20,.98));box-shadow:0 8px 24px #0009}
+.pvp-phase-top{font-size:11px;letter-spacing:.08em;color:#e2b94c}
+.pvp-duelist-name{font-size:12px;color:#f1d78a}
+.pvp-hp-pill{border-radius:7px;background:linear-gradient(90deg,#17243a,#0b111d);border-color:#b58d3d}
+.pvp-arena-center{gap:9px;justify-content:space-between}
+.pvp-lp-summary{display:none}
+.pvp-board-row{gap:5px}
+.pvp-row-caption,.pvp-hand-label{font-size:9px;letter-spacing:.1em;color:#d0b46a}
+.pvp-row-5{gap:5px}
+.pvp-zone-card{aspect-ratio:3/4;max-height:118px;min-height:0!important;padding:3px;border-radius:5px;border:1px solid rgba(226,185,76,.32);background:linear-gradient(155deg,#1a2738,#090f19);box-shadow:inset 0 0 12px #0008;font-size:8px}
+.pvp-zone-card.occupied{border-color:rgba(226,185,76,.82);background:linear-gradient(155deg,#29394c,#101925);box-shadow:inset 0 0 14px #0009,0 0 5px #d4af3722}
+.pvp-zone-card img{border-radius:3px;box-shadow:0 2px 7px #000b}
+.pvp-hand-row{justify-content:center;gap:7px;padding:8px 3px 10px;background:linear-gradient(180deg,transparent,#080d16aa);border-top:1px solid #d4af3722}
+.pvp-hand-row>button{flex:0 0 70px;max-width:70px}
+.pvp-controls-grid{margin-top:10px}
+@media(max-width:760px){
+ #pvp-board.pvp-arena{padding:7px}
+ .pvp-arena-shell{grid-template-columns:1fr;gap:7px}
+ .pvp-side-hud{grid-template-columns:1fr 1fr;gap:6px}
+ .pvp-enemy-hud{order:0}
+ .pvp-arena-center{order:1;gap:6px}
+ .pvp-side-hud:not(.pvp-enemy-hud){order:2}
+ .pvp-phase-banner,.pvp-duelist-box{padding:7px}
+ .pvp-zone-card{aspect-ratio:3/4;max-height:92px;padding:2px;font-size:7px}
+ .pvp-row-5{gap:3px}
+ .pvp-hand-row{justify-content:flex-start}
+ .pvp-hand-row>button{flex-basis:61px;max-width:61px}
+}
+
 </style>
 </head>
 <body class="antialiased">
