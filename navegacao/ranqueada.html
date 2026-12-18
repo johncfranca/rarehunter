@@ -1167,8 +1167,135 @@ body:not(.pvp-duel-active) #pvp-page>main>p:last-child{padding:12px 16px;border:
  body:not(.pvp-duel-active) #queue-panel,body:not(.pvp-duel-active) #pvp-match{border-radius:16px!important;padding:16px!important}
 }
 
+
+/* Sidebar fixa e recolhível da Ranqueada */
+body:not(.pvp-duel-active){padding-top:76px!important;padding-bottom:0!important}
+#rank-sidebar{top:76px!important;height:calc(100dvh - 76px)!important;max-height:calc(100dvh - 76px)!important;transition:transform .22s ease}
+#pvp-page{margin-left:256px!important;width:calc(100% - 256px)!important;max-width:none!important;padding:24px clamp(16px,2.2vw,34px)!important}
+body.rank-sidebar-hidden #rank-sidebar{transform:translateX(-100%)!important}
+body.rank-sidebar-hidden #pvp-page{margin-left:0!important;width:100%!important}
+@media(max-width:1023px){#rank-sidebar{transform:translateX(-100%)}body.rank-sidebar-open #rank-sidebar{transform:translateX(0)!important}#pvp-page{margin-left:0!important;width:100%!important;padding:14px!important}#rank-sidebar-toggle{font-size:0}#rank-sidebar-toggle i{font-size:14px}}
+body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.pvp-duel-active #rh-global-player-bar{display:none!important}
 </style>
 </head><body class="text-slate-200 antialiased">
+<aside id="rank-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
+        
+        <div class="px-3 py-2 border-b border-slate-800/70 flex justify-end"><button id="rank-sidebar-toggle" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:text-gold-400"><i class="fa-solid fa-angles-left"></i> Ocultar menu</button></div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="ranqueada.html" 
+                class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação com Caminhos Prontos -->
+        <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            
+            <!-- Principal -->
+            <a href="home.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-house w-4 text-center"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <button type="button" onclick="openDuelModeModal();toggleSidebar();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition text-left"><i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i><span>Jogar</span></button>
+
+            <a href="torneios.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+<a href="catalogo.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
+                <span>Catálogo</span>
+            </a>
+
+            <a href="banlist.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="perfil.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-id-card w-4 text-center text-slate-400"></i>
+                <span>Perfil</span>
+            </a>
+
+            <a href="clan.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes-jogador.html" 
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar: Sair -->
+        <div class="p-3 shrink-0 border-t border-slate-800/80 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+<button id="rank-mobile-menu" type="button" aria-label="Abrir menu" class="fixed left-3 top-[84px] z-[101] rounded-xl border border-slate-700 bg-slate-950/95 px-3 py-2 text-gold-400 shadow-lg lg:hidden"><i class="fa-solid fa-bars"></i></button>
 <main id="pvp-page"><main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-5">
 <section id="pvp-intro" class="pvp-hero">
  <div class="pvp-hero-top"><span class="pvp-kicker"><i class="fa-solid fa-crown"></i> RARE HUNTER TCG <span>·</span> COMPETITIVO</span><span class="pvp-environment"><i class="fa-solid fa-flask"></i> HOMOLOGAÇÃO</span></div>
@@ -1205,6 +1332,10 @@ body:not(.pvp-duel-active) #pvp-page>main>p:last-child{padding:12px 16px;border:
 </section>
 <p class="text-[10px] leading-relaxed text-slate-500 text-center pb-3">Homologação isolada. Sem ranking, recompensas ou alterações na conta principal.</p>
 </main></main>
+<script>
+function toggleRankSidebar(){const mobile=window.matchMedia('(max-width:1023px)').matches;document.body.classList.toggle(mobile?'rank-sidebar-open':'rank-sidebar-hidden');const b=document.getElementById('rank-sidebar-toggle');if(b){const hidden=document.body.classList.contains('rank-sidebar-hidden');b.innerHTML=hidden?'<i class="fa-solid fa-angles-right"></i> Mostrar menu':'<i class="fa-solid fa-angles-left"></i> Ocultar menu';}}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('rank-sidebar-toggle')?.addEventListener('click',toggleRankSidebar);document.getElementById('rank-mobile-menu')?.addEventListener('click',toggleRankSidebar);document.querySelectorAll('#rank-sidebar a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));});
+</script>
 <script>
 
 (() => {
