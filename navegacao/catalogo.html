@@ -267,7 +267,7 @@ function renderCardDetails(c,index){
  const effect=String(c.Effect||'').trim();
  const description=String(c.Description||'').trim();
  const hasEffect=Boolean(effect);
- const textContent=(hasEffect?effect:description).replace(/[\\r\\n\\t]+/g,' ').replace(/\\s{2,}/g,' ').trim();
+ const textContent=(hasEffect?effect:description).replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim();
  content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">'+(hasEffect?'EFEITO':'DESCRIÇÃO')+'</h3><p class="text-sm leading-relaxed text-slate-300 whitespace-pre-line">'+esc(textContent||'Nenhuma informação cadastrada.')+'</p></section>';
 
  if(hasFusionRecipes){
