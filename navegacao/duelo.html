@@ -1627,7 +1627,8 @@
       const client = window.RH_SUPABASE;
       if (!client) return;
       const { data: authData, error: authError } = await client.auth.getUser();
-      if (authError || !authData?.user) return;
+      if (authError) throw authError;
+      if (!authData?.user?.id) throw new Error('Sessão autenticada não encontrada no Supabase.');
       const queue = readPendingDuelSaves();
       const remaining = [];
       for (const item of queue) {
@@ -1641,9 +1642,11 @@
             p_card_ids: item.card_ids || [],
             p_stars: item.stars || 0
           });
-          if (error || !data?.saved) {
+          if (error || data?.saved !== true) {
             console.warn('[Rare Hunter] Duelo ainda pendente:', error || data);
             remaining.push(item);
+            if (error) item.last_error = error.message || String(error);
+            else item.last_error = 'O banco não confirmou o salvamento do duelo.';
           }
         } catch (error) {
           console.warn('[Rare Hunter] Erro ao sincronizar duelo pendente:', error);
@@ -1654,9 +1657,13 @@
       // Sincronização em segundo plano: não exibir aviso repetitivo de sucesso.
     }
     async function saveFinishedDuelToCloud(won) {
-      const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
       let localSession = {};
-      try { localSession = raw ? JSON.parse(raw) : {}; } catch {}
+      try {
+        const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+        localSession = raw ? JSON.parse(raw) : {};
+      } catch (storageError) {
+        console.warn('[Rare Hunter] Não foi possível ler a sessão local; usando a sessão autenticada do Supabase.', storageError);
+      }
       const match = readSavedMatch();
       const item = {
         duel_id: ui.duelSaveId,
@@ -1671,13 +1678,15 @@
       const queue = readPendingDuelSaves();
       if (!queue.some(entry => entry.duel_id === item.duel_id)) queue.push(item);
       writePendingDuelSaves(queue);
-      if (!window.RH_SUPABASE || !localSession.id) {
-        showCloudSaveNotice('Duelo guardado neste aparelho. Aguardando conexão para sincronizar.', true);
+      if (!window.RH_SUPABASE) {
+        showCloudSaveNotice('Duelo salvo neste aparelho. Conecte-se novamente para sincronizar.', true);
         return;
       }
+      // A autenticação do Supabase é a fonte oficial do usuário; a sessão local
+      // pode ter outro formato e não deve bloquear o envio do resultado.
       await syncPendingDuelSaves();
       if (readPendingDuelSaves().some(entry => entry.duel_id === item.duel_id))
-        showCloudSaveNotice('Não foi possível sincronizar agora. O resultado ficou salvo e tentaremos novamente.', true);
+        showCloudSaveNotice('Sincronização pendente. O duelo ficou salvo neste aparelho e será reenviado.', true);
     }
 
     function openResultScreen(won) {
