@@ -6,9 +6,9 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="tema-global.css?v=1">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../basededados/pvp-supabase-client.js?v=1"></script>
-<script src="../basededados/pvp-sync.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<script src="../basededados/pvp-supabase-client.js?v=2"></script>
+<script src="../basededados/pvp-sync.js?v=2"></script>
 <style>
 body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-gradient(circle at 50% 0,rgba(212,175,55,.12),transparent 55%)}
 .panel{background:rgba(12,16,26,.92);border:1px solid rgba(212,175,55,.24);border-radius:18px}
@@ -216,7 +216,7 @@ $('pvp-open-match').addEventListener('click',openMatch);
 deckSelect.addEventListener('change',validateDeck);
 $('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.reload();});
 window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
-(async()=>{if(!client){status('Cliente Supabase de testes indisponível.',true);return;}if(await enterSession())status('Conta de teste conectada.');else status('Entre ou crie uma conta exclusiva para o PvP de testes.');})();
+(async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;if(await enterSession())status('Conta de teste conectada.');else status('Entre ou crie uma conta exclusiva para o PvP de testes.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
 })();
 </script>
 
