@@ -658,7 +658,7 @@
 
     const effectFallbacks = {
       "723": "Ao ser invocado, causa 1.000 pontos de dano ao oponente. No início de cada turno do oponente, enquanto permanecer em campo, causa 100 pontos de dano por cada monstro Guerreiro de Fogo nos cemitérios de ambos os duelistas.",
-      "724": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+      "724": "Ao ser invocada, ativa Mountain. Ganha 300 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
       "725": "Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta."
     };
     const effectEntry = effectsCache?.[String(id)] || {};
