@@ -248,6 +248,7 @@
     enemyHandCards: [],
     enemyDrawPile: [],
     configuredEnemyDeck: [],
+    onEnemyAction: null,
     enemyDeck: 30,
     enemyGy: [],
     playerGy: [],
@@ -1409,7 +1410,7 @@
     return true;
   }
 
-  function runSimpleEnemyTurn(enemyTurnNumber) {
+  async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
     // A IA compra do deck específico do adversário; nunca consulta a base geral.
     if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < MAX_HAND_SIZE) {
@@ -1449,6 +1450,7 @@
         state.enemyDeck = state.enemyDrawPile.length;
         notes.push(`${profiles.opponent.name} invocou ${picked.Name} em ${shouldDefend ? "DEF" : "ATK"}`);
         recalculateMonsterStats(state.field[freeEnemyZone]);
+        if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "summon", zone: freeEnemyZone, card: { ...picked }, position: state.field[freeEnemyZone].position });
         if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
       }
     }
@@ -1467,6 +1469,7 @@
         const playerZones = getPlayerMonsters();
         if (!playerZones.length) {
           eUnit.attackedThisTurn = true;
+          if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "direct-attack", zone: eZone, card: { ...eUnit.card }, damage: atkVal });
           applyLpChange("player", -atkVal);
           notes.push(`${eUnit.card.Name} atacou diretamente (-${atkVal} LP)`);
           checkVictory();
@@ -1501,6 +1504,7 @@
           const targetValue = targetPosition === "ATK" ? getCardAtk(target.card) : getCardDef(target.card);
           eUnit.attackedThisTurn = true;
           target.faceDown = false;
+          if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "attack", zone: eZone, targetZone: bestTarget, card: { ...eUnit.card }, targetCard: { ...target.card }, damage: targetPosition === "ATK" ? Math.max(0, atkVal - targetValue) : 0 });
 
           if (targetPosition === "ATK") {
             const damage = atkVal - targetValue;
@@ -1553,7 +1557,7 @@
   }
 
   // Avança exatamente 1 turno (seja do jogador para o oponente ou do oponente para o jogador)
-  function stepTurn() {
+  async function stepTurn() {
     if (state.duelEnded) return false;
 
     if (state.activeSide === "player") {
@@ -1567,7 +1571,7 @@
 
       applyFlameSwordsmanBurn();
       if (state.duelEnded) return true;
-      const enemySummary = runSimpleEnemyTurn(state.turn);
+      const enemySummary = await runSimpleEnemyTurn(state.turn);
       if (state.duelEnded) return true;
 
       return endEnemyTurn(enemySummary);
@@ -1576,7 +1580,7 @@
     return endEnemyTurn();
   }
 
-  function endTurn(force = false) {
+  async function endTurn(force = false) {
     if (state.duelEnded) return false;
     if (!force &&
       state.activeSide === "player" &&
@@ -1588,7 +1592,7 @@
       return false;
     }
 
-    return stepTurn();
+    return await stepTurn();
   }
 
   function surrender() {
