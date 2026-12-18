@@ -3469,12 +3469,6 @@
         ui.allCards = normalizedAll;
         if (typeof engine.setCards === "function") engine.setCards(normalizedAll);
       }
-      const match = readSavedMatch();
-      const configuredEnemyIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
-      const configuredEnemyCards = configuredEnemyIds.map(id => ui.byIdMap.get(Number(id))).filter(Boolean);
-      engine.setEnemyDeck?.(configuredEnemyCards);
-      engine.initDuel();
-
       state.field = {};
       ui.turnCounter = 1;
       state.turn = 1;
@@ -3492,6 +3486,10 @@
       rebuildLocalFusionIndex(ui.allCards);
 
       const match = readSavedMatch();
+      const configuredEnemyIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
+      const configuredEnemyCards = configuredEnemyIds.map(id => ui.byIdMap.get(Number(id))).filter(Boolean);
+      engine.setEnemyDeck?.(configuredEnemyCards);
+      engine.initDuel();
       const playerDeckIds = Array.isArray(match?.playerDeck?.cards) && match.playerDeck.cards.length > 0
         ? match.playerDeck.cards
         : null;
