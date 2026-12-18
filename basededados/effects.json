@@ -601,7 +601,7 @@
     ]
   },
   "724": {
-    "displayEffect": "Ao ser invocada, ativa Harpie's Feather Duster. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+    "displayEffect": "Ao ser invocada, ativa Harpie's Feather Duster. Ganha 300 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
     "effects": [
       {
         "trigger": "on_summon",
