@@ -1420,48 +1420,70 @@
             })).filter(item => item.count > item.limit);
         }
 
-        function addCardToEditingDeck(cardId) {
+        function getEditionKey(cardId, editionCode) {
+            return Number(cardId) + '|' + String(editionCode || 'ORIGINAL');
+        }
+
+        function getEditionQty(cardId, editionCode) {
+            if (!editionCode || editionCode === 'ORIGINAL') {
+                return Number(accountData.chest && (accountData.chest[cardId] || accountData.chest[String(cardId)]) || 0);
+            }
+            return Number(accountData.chestEditions && accountData.chestEditions[getEditionKey(cardId, editionCode)] || 0);
+        }
+
+        function getEditionArtPath(cardId, editionCode) {
+            if (!editionCode || editionCode === 'ORIGINAL') return '';
+            const prefix = String(cardId) + '-ALT';
+            const code = String(editionCode);
+            const suffix = code.indexOf(prefix) === 0 ? code.slice(prefix.length) : '';
+            if (!suffix || !Array.from(suffix).every(ch => ch >= '0' && ch <= '9')) return '';
+            return '../imagens/cartas/alternativas/' + code + '.jpg';
+        }
+
+        function addCardToEditingDeck(cardId, editionCode) {
             const deck = getSelectedDeck();
+            cardId = Number(cardId);
+            editionCode = String(editionCode || 'ORIGINAL');
             if (deck.cards.length >= 40) {
                 showFeedback('error', 'Este deck já atingiu o limite máximo de 40 cartas.');
                 return;
             }
-
-            const ownedQty = accountData.chest[cardId] || 0;
-            const inDeckQty = deck.cards.filter(id => id === cardId).length;
-
+            const ownedQty = getEditionQty(cardId, editionCode);
+            const totalInDeck = deck.cards.filter(id => Number(id) === cardId).length;
+            const editionInDeck = deck.cards.reduce((sum, id, i) =>
+                sum + (Number(id) === cardId && String(deck.cardEditions && deck.cardEditions[i] || 'ORIGINAL') === editionCode ? 1 : 0), 0);
             const banLimit = getDeckCardLimit(cardId, 'ALL');
-            if (inDeckQty >= banLimit) {
+            if (totalInDeck >= banLimit) {
                 showFeedback('error', banLimit === 0
                     ? 'Esta carta está proibida para uso no deck.'
-                    : `A Banlist permite no máximo ${banLimit} cópia(s) desta carta no deck.`);
+                    : 'A Banlist permite no máximo ' + banLimit + ' cópia(s) desta carta, somando todas as edições.');
                 return;
             }
-            if (inDeckQty >= ownedQty) {
-                showFeedback('error', 'Você não possui mais cópias disponíveis desta carta no inventário.');
+            if (editionInDeck >= ownedQty) {
+                showFeedback('error', 'Você não possui mais cópias desta edição no Baú.');
                 return;
             }
-
             deck.cards.push(cardId);
-            // A cópia extra do presente mantém sua variante ALT ao entrar no deck.
-            const giftCardId = Number(accountData.starterGiftCardId || 0);
-            if (giftCardId === Number(cardId)) {
-                deck.alternateArtCopies = Number(deck.alternateArtCopies || 0) + 1;
-            }
+            if (!Array.isArray(deck.cardEditions)) deck.cardEditions = [];
+            deck.cardEditions.push(editionCode);
             sortDeckCards(deck);
             persistAccountData();
             renderAll();
         }
 
-        function removeOneCopyFromDeck(cardId) {
+        function removeOneCopyFromDeck(cardId, editionCode) {
             const deck = getSelectedDeck();
-            const idx = deck.cards.lastIndexOf(cardId);
-            if (idx !== -1) {
-                const removedWasGift = Number(cardId) === Number(accountData.starterGiftCardId || 0);
-                deck.cards.splice(idx, 1);
-                if (removedWasGift && Number(deck.alternateArtCopies || 0) > 0) {
-                    deck.alternateArtCopies = Math.max(0, Number(deck.alternateArtCopies) - 1);
+            let idx = -1;
+            for (let i = deck.cards.length - 1; i >= 0; i--) {
+                if (Number(deck.cards[i]) === Number(cardId) &&
+                    (editionCode == null || String(deck.cardEditions && deck.cardEditions[i] || 'ORIGINAL') === String(editionCode))) {
+                    idx = i;
+                    break;
                 }
+            }
+            if (idx >= 0) {
+                deck.cards.splice(idx, 1);
+                if (Array.isArray(deck.cardEditions)) deck.cardEditions.splice(idx, 1);
                 persistAccountData();
                 renderAll();
             }
@@ -1545,15 +1567,19 @@
         }
         function sortDeckCards(deck) {
             if (!deck || !Array.isArray(deck.cards)) return;
-            deck.cards.sort((a, b) => {
-                const cardA = masterCardsMap.get(Number(a)) || {};
-                const cardB = masterCardsMap.get(Number(b)) || {};
-                const groupDiff = getDeckCardSortGroup(cardA) - getDeckCardSortGroup(cardB);
-                if (groupDiff) return groupDiff;
+            const editions = Array.isArray(deck.cardEditions) ? deck.cardEditions : [];
+            const entries = deck.cards.map((id, i) => ({ id, edition: editions[i] || 'ORIGINAL' }));
+            entries.sort((a, b) => {
+                const cardA = masterCardsMap.get(Number(a.id)) || {};
+                const cardB = masterCardsMap.get(Number(b.id)) || {};
+                const group = getDeckCardSortGroup(cardA) - getDeckCardSortGroup(cardB);
+                if (group) return group;
                 const nameA = String(cardA.NamePt || cardA.NomePt || cardA.Name || '').trim();
                 const nameB = String(cardB.NamePt || cardB.NomePt || cardB.Name || '').trim();
-                return nameA.localeCompare(nameB, 'pt-BR', { sensitivity: 'base', numeric: true });
+                return nameA.localeCompare(nameB, 'pt-BR', { sensitivity: 'base', numeric: true }) || a.edition.localeCompare(b.edition);
             });
+            deck.cards = entries.map(item => item.id);
+            deck.cardEditions = entries.map(item => item.edition);
         }
 
         function renderAll() {
