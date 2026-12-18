@@ -1207,6 +1207,26 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
 #season-leaderboard{margin-top:0}
 @media(max-width:900px){.ranked-top-grid{grid-template-columns:minmax(0,1fr)}.ranked-top-grid>.pvp-hero{gap:16px}.ranked-top-grid #queue-panel{padding:17px}}
 @media(max-width:520px){.ranked-top-grid .pvp-hero-main{align-items:flex-start}.ranked-top-grid .pvp-hero-bottom{gap:7px 10px}.ranked-top-grid .pvp-hero-bottom span{font-size:8px}}
+
+/* Seletor de deck com capa ilustrada e interface sem identificadores privados */
+.ranked-top-grid #queue-panel{gap:12px;padding:clamp(16px,1.7vw,21px)}
+.rank-deck-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rank-deck-heading h2{font-size:18px!important}
+.rank-deck-count{font-size:11px;color:#cbd5e1;background:#ffffff08;border:1px solid #ffffff16;border-radius:999px;padding:6px 10px;white-space:nowrap}
+.rank-deck-picker{display:grid;grid-template-columns:82px minmax(0,1fr);gap:13px;align-items:center}
+.rank-deck-cover{width:82px;aspect-ratio:5/7;overflow:hidden;border-radius:8px;border:1px solid rgba(226,185,76,.55);background:linear-gradient(145deg,#202b3d,#080d16);box-shadow:0 8px 20px #0008;display:flex;align-items:center;justify-content:center}
+.rank-deck-cover-art{width:100%;height:100%;overflow:hidden}
+.rank-deck-cover-art>div{width:100%;height:100%;border:0!important;border-radius:0!important}
+.rank-deck-cover-art img{display:block;width:100%;height:100%;object-fit:cover}
+.rank-deck-cover-placeholder{color:#d4af37;font-size:25px}
+.rank-deck-select-wrap{min-width:0}
+.rank-deck-select-wrap #pvp-deck{min-height:46px}
+.rank-deck-caption{font-size:10px;color:#77849a;margin-top:7px}
+.rank-deck-actions{display:flex;gap:8px}
+.rank-deck-actions #pvp-find{min-height:45px}
+.rank-deck-actions #pvp-cancel{min-height:45px;white-space:nowrap}
+#pvp-user-label,#pvp-logout{display:none!important}
+@media(max-width:520px){.rank-deck-picker{grid-template-columns:70px minmax(0,1fr);gap:10px}.rank-deck-cover{width:70px}.rank-deck-actions{flex-direction:column}.rank-deck-actions #pvp-cancel{width:100%}}
 </style>
 </head><body class="text-slate-200 antialiased">
 <aside id="rank-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
@@ -1332,19 +1352,15 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
   <div class="pvp-hero-bottom"><span><i class="fa-solid fa-bolt"></i> DUELOS ONLINE</span><span><i class="fa-solid fa-shield-halved"></i> AMBIENTE DE TESTES</span><span><i class="fa-solid fa-arrows-rotate"></i> SINCRONIZAÇÃO EM TEMPO REAL</span></div>
  </section>
  <section id="queue-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 hidden">
- <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-  <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Preparação de duelo</p><h2 class="font-display text-lg font-bold text-gold-400">Seu deck</h2></div>
-  <span id="pvp-user-label" class="text-[11px] text-slate-500 truncate"></span>
+ <div class="rank-deck-heading"><div><p class="text-[10px] uppercase tracking-wider text-slate-500">Preparação de duelo</p><h2 class="font-display text-lg font-bold text-gold-400">Seu deck</h2></div><span class="rank-deck-count" id="pvp-deck-info">Selecione um deck</span></div>
+ <div class="rank-deck-picker">
+  <div id="pvp-deck-cover" class="rank-deck-cover" aria-label="Capa do deck"><div class="rank-deck-cover-placeholder"><i class="fa-solid fa-clone"></i></div></div>
+  <div class="rank-deck-select-wrap"><label class="block space-y-2"><span class="text-[10px] uppercase tracking-wider text-slate-400">Deck para a partida</span><select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select></label><p class="rank-deck-caption">A carta de capa acompanha o deck selecionado.</p></div>
  </div>
- <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end">
-  <label class="block space-y-2"><span class="text-[10px] uppercase tracking-wider text-slate-400">Deck para a partida</span><select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select></label>
-  <div class="text-xs text-slate-400 md:max-w-[220px]" id="pvp-deck-info">Selecione um deck válido com 40 cartas.</div>
- </div>
- <div class="flex flex-col sm:flex-row gap-2">
+ <div class="rank-deck-actions">
   <button id="pvp-find" class="gold rounded-xl py-3 px-6 font-extrabold text-sm flex-1" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
-  <button id="pvp-cancel" class="rounded-xl py-3 px-5 border border-slate-600 text-slate-300 text-sm font-bold sm:min-w-[190px]" disabled>Cancelar busca</button>
+  <button id="pvp-cancel" class="rounded-xl py-3 px-5 border border-slate-600 text-slate-300 text-sm font-bold" disabled>Cancelar busca</button>
  </div>
- <button id="pvp-logout" class="text-xs text-slate-500 underline hover:text-gold-400">Desconectar PvP</button>
 </section>
 </div>
 <section id="season-leaderboard" class="relic-card rounded-2xl p-4 sm:p-5">
@@ -1452,18 +1468,35 @@ function readLocalDecks(){
   if(!account||!Array.isArray(account.decks))throw new Error('Não encontrei seus decks locais. Abra a tela Decks, confirme que o deck está salvo e volte.');
   return account.decks.map(d=>({...d,cards:Array.isArray(d.cards)?d.cards.map(Number):[]})).filter(d=>d.cards.length===40);
 }
+function deckCoverId(deck){
+ const raw=deck?.coverCardId??deck?.cover_card_id??deck?.coverCard??deck?.cover??deck?.capa??deck?.cards?.[0];
+ return Number(typeof raw==='object'?(raw.Id??raw.id??raw.cardId):raw)||Number(deck?.cards?.[0])||null;
+}
+function renderDeckCover(){
+ const box=$('pvp-deck-cover');if(!box)return;
+ const deck=localDecks[Number(deckSelect.value)];
+ box.innerHTML='';
+ if(!deck){box.innerHTML='<div class="rank-deck-cover-placeholder"><i class="fa-solid fa-clone"></i></div>';return;}
+ const cover=deckCoverId(deck);
+ if(!cover){box.innerHTML='<div class="rank-deck-cover-placeholder"><i class="fa-solid fa-clone"></i></div>';return;}
+ const art=cardArtNode(cover);art.className='rank-deck-cover-art';const img=art.querySelector('img');
+ if(img){img.style.aspectRatio='5 / 7';img.style.width='100%';img.style.height='100%';img.style.objectFit='cover';}
+ box.appendChild(art);
+}
 async function loadDecks(){
   try{localDecks=readLocalDecks();}catch(e){status(e.message,true);$('pvp-deck-info').textContent=e.message;return;}
   deckSelect.innerHTML='<option value="">Selecione seu deck de 40 cartas</option>';
   localDecks.forEach((d,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=d.name||('Deck '+(i+1));deckSelect.appendChild(o);});
-  const preferred=localDecks.findIndex(d=>d.id===JSON.parse(localStorage.getItem('ygo_rh_account_data_'+(JSON.parse(localStorage.getItem('ygo_rh_active_session')||'{}').id||'{}'))||'{}').activeDeckId);
-  if(preferred>=0)deckSelect.value=String(preferred);
-  await validateDeck();
+  let account=null,session=null;try{session=JSON.parse(localStorage.getItem('ygo_rh_active_session')||sessionStorage.getItem('ygo_rh_active_session')||'null');account=JSON.parse(localStorage.getItem('ygo_rh_account_data_'+(window.RH_PRIMARY_USER_ID||session?.id||''))||'null');}catch(_){}
+  const preferred=localDecks.findIndex(d=>d.id===account?.activeDeckId);
+  if(preferred>=0)deckSelect.value=String(preferred);else if(localDecks.length)deckSelect.value='0';
+  renderDeckCover();await validateDeck();
 }
 async function validateDeck(){
  const d=localDecks[Number(deckSelect.value)];
  $('pvp-find').disabled=!d||d.cards.length!==40;
- $('pvp-deck-info').textContent=d?'40 cartas prontas para enviar ao servidor de testes.':'Selecione um deck válido com exatamente 40 cartas.';
+ $('pvp-deck-info').textContent=d?d.cards.length+' / 40 cartas':'Selecione um deck';
+ renderDeckCover();
 }
 function subscribeMatches(){
  if(channel)client.removeChannel(channel);
@@ -1518,7 +1551,7 @@ async function enterSession(){
  const {data,error}=await client.auth.getUser();
  if(error||!data?.user)return false;
  user=data.user;authPanel.classList.add('hidden');queuePanel.classList.remove('hidden');
- $('pvp-user-label').textContent=user.email||user.id;subscribeMatches();await loadDecks();return true;
+ subscribeMatches();await loadDecks();return true;
 }
 async function login(){
  const email=$('pvp-email').value.trim(),password=$('pvp-password').value;
@@ -1552,7 +1585,7 @@ async function cancelSearch(){
 // Login PvP independente removido: autenticação herdada da sessão principal.
 $('pvp-find').addEventListener('click',findOpponent);$('pvp-cancel').addEventListener('click',cancelSearch);
 $('pvp-open-match').addEventListener('click',openMatch);
-deckSelect.addEventListener('change',validateDeck);
+deckSelect.addEventListener('change',()=>{renderDeckCover();validateDeck();});
 $('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.href='freeduel.html';});
 window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
 (async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;await window.RHPVPAuth.connectFromPrimary();if(await enterSession())status('Conta principal reconhecida. PvP conectado automaticamente.');else throw new Error('Não foi possível abrir sua identidade PvP.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
