@@ -7,7 +7,7 @@
     const seen=new Set();
     async function refresh() {
       const {data,error}=await client.from('pvp_matches')
-        .select('id,status,state,state_version,current_turn_user_id,player1_id,player2_id')
+        .select('id,status,state,state_version,current_turn_user_id,player1_id,player2_id,winner_user_id')
         .eq('id',matchId).single();
       if(error) throw error;
       const {data:actions,error:actionsError}=await client.from('pvp_actions')
