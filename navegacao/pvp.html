@@ -73,6 +73,13 @@ html,body{min-height:100%;} .relic-card{background:rgba(12,16,26,.85);backdrop-f
 }
 
 
+/* PvP mobile: evita que o cabeçalho global cubra o início da página. */
+@media(max-width:1023px){
+ body:has(#sidebar){padding-top:138px!important;padding-bottom:148px!important}
+ body:has(#sidebar)>.flex-1{min-height:calc(100dvh - 138px)!important}
+ body:has(#sidebar)>.flex-1>header{scroll-margin-top:140px}
+ body:has(#sidebar) main{padding-top:22px!important;scroll-margin-top:140px}
+}
 /* Ranqueada: seletor visual de deck e placar público da sala. */
 #pvp-status{display:none!important}
 #pvp-deck-preview{min-height:78px}
