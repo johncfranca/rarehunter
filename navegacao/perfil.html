@@ -1253,12 +1253,23 @@
                 const authUser = authResult?.data?.user;
                 if (authUser && window.RH_SUPABASE) {
                     if (authUser.created_at) profileState.joinedDate = authUser.created_at;
-                    const [statsResult, progressResult] = await Promise.all([
+                    const [profileResult, statsResult, progressResult] = await Promise.all([
+                        window.RH_SUPABASE.from('profiles').select('username,display_name,avatar_url,nickname_changed_at').eq('id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_stats').select('wins,losses,draws,total_duels,current_win_streak,best_win_streak').eq('user_id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_progress').select('level,score,star_chips').eq('user_id', authUser.id).maybeSingle()
                     ]);
+                    if (profileResult.error) throw profileResult.error;
                     if (statsResult.error) throw statsResult.error;
                     if (progressResult.error) throw progressResult.error;
+
+                    // O Supabase é a fonte oficial dos campos sincronizados. Não reutiliza
+                    // avatar/nickname antigo do cache local quando o banco retorna vazio.
+                    const profile = profileResult.data || {};
+                    if (profile.display_name) profileState.displayName = profile.display_name;
+                    else if (profile.username) profileState.displayName = profile.username;
+                    profileState.avatarUrl = profile.avatar_url || DEFAULT_AVATAR_SVG;
+                    profileState.nicknameChangedAt = profile.nickname_changed_at || null;
+
                     const stats = statsResult.data || {};
                     const progress = progressResult.data || {};
                     profileState.wins = Number(stats.wins || 0);
@@ -1268,13 +1279,23 @@
                     profileState.totalScore = Number(progress.score || 0);
                     profileState.stars = Number(progress.star_chips || 0);
                     saveProfileState();
-                    // Atualiza a barra e a sessão usada pelas demais páginas.
+
+                    // Atualiza a barra e a sessão usada pelas demais páginas com os dados atuais.
                     const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                     const session = raw ? JSON.parse(raw) : {};
-                    Object.assign(session, { wins: profileState.wins, losses: profileState.losses, currentWinStreak: profileState.arenaStreak, level: profileState.level, score: profileState.totalScore, starChips: profileState.stars });
+                    Object.assign(session, {
+                        username: profile.username || session.username,
+                        displayName: profile.display_name || profile.username || session.username,
+                        avatarUrl: profile.avatar_url || null,
+                        nicknameChangedAt: profile.nickname_changed_at || null,
+                        wins: profileState.wins, losses: profileState.losses,
+                        currentWinStreak: profileState.arenaStreak, level: profileState.level,
+                        score: profileState.totalScore, starChips: profileState.stars
+                    });
                     sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
                     localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
                     if (window.RH_CURRENT_USER) Object.assign(window.RH_CURRENT_USER, session);
+                    if (window.RHAuth?.invalidateSessionCache) await window.RHAuth.invalidateSessionCache();
                 }
             } catch (error) {
                 console.error('[Rare Hunterss] Falha ao ler estatísticas direto do Supabase:', error);
