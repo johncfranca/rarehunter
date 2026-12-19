@@ -729,8 +729,6 @@
   function selectHandCard(index) {
     if (state.duelEnded) return false;
     state.selectedAttackerZone = null;
-    const selectedCard = state.hand[index];
-    const selectedKind = selectedCard ? getCardKind(selectedCard) : null;
     // Durante o modo de fusão, qualquer tipo de carta pode ser material:
     // monstros, magias, armadilhas e equipamentos. Isso é necessário para
     // receitas clássicas do Forbidden Memories, como Harpie's Feather Duster.
