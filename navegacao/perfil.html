@@ -1185,8 +1185,9 @@
                     if (!publicAvatarUrl) throw new Error('Não foi possível gerar o endereço público da foto.');
                     const profileResult = await window.RH_SUPABASE.from('profiles')
                         .update({ avatar_url: publicAvatarUrl, updated_at: new Date().toISOString() })
-                        .eq('id', authUser.id);
+                        .eq('id', authUser.id).select('id').maybeSingle();
                     if (profileResult.error) throw profileResult.error;
+                    if (!profileResult.data?.id) throw new Error('O perfil da conta não foi encontrado para vincular a foto.');
 
                     profileState.avatarUrl = publicAvatarUrl + '?v=' + Date.now();
                     const rawSession = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
