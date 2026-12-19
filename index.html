@@ -548,7 +548,9 @@
       }
       async function resendConfirmation() {
         if (!pendingConfirmationEmail) return showFeedback('error', 'Informe seu e-mail novamente para reenviar a confirmação.');
-        setBusy({ querySelector: () => resendConfirmationButton }, true, 'Enviando...');
+        const originalHtml = resendConfirmationButton.innerHTML;
+        resendConfirmationButton.disabled = true;
+        resendConfirmationButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
         try {
           const { error } = await window.RH_SUPABASE.auth.resend({
             type: 'signup',
@@ -561,7 +563,7 @@
           showFeedback('error', friendlyError(error));
         } finally {
           resendConfirmationButton.disabled = false;
-          resendConfirmationButton.textContent = 'Reenviar confirmação';
+          resendConfirmationButton.innerHTML = originalHtml;
         }
       }
       resendConfirmationButton.addEventListener('click', resendConfirmation);
@@ -659,7 +661,7 @@
           const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
           const callbackError = hashParams.get('error_description') || hashParams.get('error');
           if (callbackError) {
-            showFeedback('error', decodeURIComponent(callbackError.replace(/\+/g, ' ')));
+            showFeedback('error', callbackError);
             history.replaceState(null, document.title, window.location.pathname + window.location.search);
             return;
           }
