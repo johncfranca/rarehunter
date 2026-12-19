@@ -1252,10 +1252,18 @@
                 renderProfile();
                 closeEditProfileModal();
                 const fb = document.getElementById('profile-feedback');
-                fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
-                document.getElementById('profile-feedback-icon').className = 'fa-solid fa-circle-check text-emerald-400';
-                document.getElementById('profile-feedback-text').textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
-                fb.classList.remove('hidden');
+                const fbIcon = document.getElementById('profile-feedback-icon');
+                const fbText = document.getElementById('profile-feedback-text');
+                // O feedback visual é opcional: a ausência desses elementos não pode
+                // transformar um salvamento confirmado no Supabase em falso erro.
+                if (fb && fbIcon && fbText) {
+                    fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
+                    fbIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+                    fbText.textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
+                    fb.classList.remove('hidden');
+                } else {
+                    console.info('[Rare Hunter] Perfil salvo; feedback visual indisponível nesta visualização.');
+                }
             } catch (error) {
                 console.error('[Rare Hunter] Falha ao salvar foto/perfil:', error);
                 alert('Não foi possível salvar a foto do perfil. Tente novamente. ' + (error?.message || ''));
