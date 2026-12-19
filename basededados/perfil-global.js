@@ -150,6 +150,24 @@
     const host = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
     if (host) host.insertBefore(bar, host.firstChild);
     else document.body.insertBefore(bar, document.body.firstChild);
+    // Mantém o conteúdo abaixo da barra global, usando sua altura real em cada tela.
+    // Isso evita sobreposição em páginas com cabeçalhos e estruturas diferentes.
+    const syncGlobalLayout = () => {
+      const duelActive = document.body.classList.contains('pvp-duel-active');
+      if (duelActive) {
+        document.body.style.setProperty('padding-top', '0px', 'important');
+        document.body.style.setProperty('padding-bottom', '0px', 'important');
+        return;
+      }
+      const barHeight = Math.ceil(bar.getBoundingClientRect().height || 0);
+      const barTop = window.matchMedia('(min-width: 1024px)').matches ? 76 : 0;
+      document.body.style.setProperty('padding-top', (barTop + barHeight) + 'px', 'important');
+      document.body.style.setProperty('padding-bottom', window.matchMedia('(max-width: 1023px)').matches ? 'calc(100px + env(safe-area-inset-bottom))' : '0px', 'important');
+    };
+    syncGlobalLayout();
+    if (window.ResizeObserver) new ResizeObserver(syncGlobalLayout).observe(bar);
+    window.addEventListener('resize', syncGlobalLayout, { passive: true });
+    new MutationObserver(syncGlobalLayout).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     const statsBox = bar.querySelector('.rh-gpb-stats');
     const noticeButton = document.createElement('button');
     noticeButton.type = 'button';
