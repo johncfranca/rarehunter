@@ -1238,46 +1238,47 @@ body.rank-sidebar-hidden #rank-sidebar-reopen{display:grid}
 @media(max-width:1023px){.rank-sidebar-top{padding:10px}.rank-sidebar-feature{min-height:40px}#rank-sidebar-reopen{top:72px}}
 </style>
 <style id="pvp-mobile-arena-viewport-fix">
-/* Quando o tabuleiro é montado, ele assume a tela inteira como no Free Duel. */
-@supports selector(body:has(#pvp-board.pvp-arena)) {
-  body:has(#pvp-board.pvp-arena) {
-    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
-    min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;
-    display:block!important;background:#050912!important;
-  }
-  body:has(#pvp-board.pvp-arena) #rh-global-player-bar,
-  body:has(#pvp-board.pvp-arena) #rh-bottom-nav,
-  body:has(#pvp-board.pvp-arena) #rank-sidebar,
-  body:has(#pvp-board.pvp-arena) #rank-mobile-menu,
-  body:has(#pvp-board.pvp-arena) #rank-sidebar-reopen {display:none!important}
-  body:has(#pvp-board.pvp-arena) #pvp-page {
-    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
-    max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
-  }
-  body:has(#pvp-board.pvp-arena) #pvp-page>main {
-    display:block!important;width:100%!important;height:100%!important;max-width:none!important;
-    margin:0!important;padding:0!important;overflow:hidden!important;
-  }
-  body:has(#pvp-board.pvp-arena) #pvp-match {
-    display:block!important;position:fixed!important;inset:0!important;width:100vw!important;
-    height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;
-    border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-    overflow:hidden!important;
-  }
-  body:has(#pvp-board.pvp-arena) #pvp-match>*:not(#pvp-board) {display:none!important}
-  body:has(#pvp-board.pvp-arena) #pvp-board.pvp-arena {
-    display:grid!important;position:absolute!important;inset:0!important;width:100%!important;
-    height:100%!important;min-height:100dvh!important;max-height:100dvh!important;
-    margin:0!important;padding:clamp(5px,1.5vw,14px)!important;
-    border:0!important;border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;
-  }
+/* O modo de duelo é ativado pelo próprio estado da partida, sem depender de :has(). */
+body.pvp-duel-active {
+  display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#050912!important;
+}
+body.pvp-duel-active #rh-global-player-bar,
+body.pvp-duel-active #rh-bottom-nav,
+body.pvp-duel-active #rank-sidebar,
+body.pvp-duel-active #rank-mobile-menu,
+body.pvp-duel-active #rank-sidebar-reopen {display:none!important}
+body.pvp-duel-active #pvp-page {
+  display:block!important;position:fixed!important;inset:0!important;z-index:99990!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;background:#050912!important;
+}
+body.pvp-duel-active #pvp-page>main {
+  display:block!important;position:static!important;width:100%!important;height:100%!important;
+  max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+body.pvp-duel-active #pvp-match {
+  display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+body.pvp-duel-active #pvp-match>*:not(#pvp-board) {display:none!important}
+body.pvp-duel-active #pvp-room-info,
+body.pvp-duel-active #pvp-status,
+body.pvp-duel-active #queue-panel,
+body.pvp-duel-active #auth-panel {display:none!important}
+body.pvp-duel-active #pvp-board.pvp-arena {
+  display:grid!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:100dvh!important;max-height:100dvh!important;margin:0!important;
+  padding:clamp(5px,1.5vw,14px)!important;border:0!important;border-radius:0!important;
+  overflow:auto!important;box-sizing:border-box!important;
 }
 @media(max-width:760px) {
-  body:has(#pvp-board.pvp-arena) #pvp-board.pvp-arena {
+  body.pvp-duel-active #pvp-board.pvp-arena {
     grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr auto!important;
     gap:5px!important;padding:5px!important;
   }
-  body:has(#pvp-board.pvp-arena) .pvp-arena-actions {grid-column:1!important}
+  body.pvp-duel-active .pvp-arena-actions {grid-column:1!important}
 }
 </style>
 </head><body class="text-slate-200 antialiased">
@@ -1463,6 +1464,7 @@ function cardArtNode(id){
  if(window.RHCardArt)window.RHCardArt.load(img,Number(id),card?.Password||'',fallback);else fallback.classList.remove('hidden');return wrap;
 }
 function renderPvPBoard(snapshot){
+ document.body.classList.add('pvp-duel-active');
  const root=$('pvp-board');if(!root)return;
  root.className='pvp-arena';root.innerHTML="<svg class=\"attack-arrow-layer\" id=\"attackArrowSvg\" aria-hidden=\"true\"><defs><marker id=\"arrowHead\" markerWidth=\"10\" markerHeight=\"10\" refX=\"7\" refY=\"3.5\" orient=\"auto\"><polygon points=\"0 0, 8 3.5, 0 7\" fill=\"#ff5454\"/></marker></defs><line id=\"attackArrowLine\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"0\" stroke=\"#ff5454\" stroke-width=\"3\" stroke-dasharray=\"6 4\" marker-end=\"url(#arrowHead)\"/></svg>\n<div class=\"fm-fx-layer\" id=\"fmFxLayer\" aria-hidden=\"true\"><div class=\"fm-efeito-fusao\" id=\"fmBrilho\"></div></div><div class=\"center-lp-popup\" id=\"centerLpPopup\" aria-live=\"polite\"></div>\n<aside class=\"left-hud\"><div class=\"phase-banner\"><div class=\"phase-top\" id=\"phaseFullText\">DUEL PHASE - <span id=\"turnLabel\">TURNO 1</span></div><div class=\"phase-sub\" id=\"turnOwnerLabel\">Turno do Jogador</div><div class=\"duel-log-box\" id=\"duelLog\"></div></div>\n<div class=\"left-controls\"><button class=\"icon-btn\" id=\"fsBtn\" title=\"Tela Cheia\">⛶</button><button class=\"icon-btn action-btn\" id=\"pvpEndTurn\" title=\"Encerrar turno\">END TURN</button><button class=\"icon-btn action-btn surrender-btn\" id=\"pvpSurrender\" title=\"Desistir\">SURRENDER</button></div>\n<div class=\"duelist-box box-player\" id=\"playerProfileCard\"><div class=\"avatar-frame\" id=\"playerAvatar\">VOCÊ<span class=\"lvl-badge\" id=\"playerLevelBadge\">1</span></div><div class=\"duelist-info\"><div class=\"duelist-name\" id=\"playerNameLabel\">VOCÊ</div><div class=\"hp-pill hp-player\"><div class=\"hp-fill\" id=\"playerHpFill\"></div><span>HP</span><strong id=\"playerLp\">8000</strong></div></div></div></aside>\n<main class=\"arena-center\"><div class=\"enemy-hand-peek\" id=\"enemyHandPeek\"></div><section class=\"arena-main-grid\"><div class=\"board-lanes\">\n<div class=\"row-5\"><div class=\"slot\" data-zone=\"enemy-st-1\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"enemy-st-2\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"enemy-st-3\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"enemy-st-4\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"enemy-st-5\"><span class=\"slot-hint\">M/T</span></div></div>\n<div class=\"row-5\"><div class=\"slot\" data-zone=\"enemy-m-1\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"enemy-m-2\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"enemy-m-3\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"enemy-m-4\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"enemy-m-5\"><span class=\"slot-hint\">MON</span></div></div><div class=\"field-divider\"></div>\n<div class=\"row-5\"><div class=\"slot\" data-zone=\"player-m-1\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"player-m-2\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"player-m-3\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"player-m-4\"><span class=\"slot-hint\">MON</span></div><div class=\"slot\" data-zone=\"player-m-5\"><span class=\"slot-hint\">MON</span></div></div>\n<div class=\"row-5\"><div class=\"slot\" data-zone=\"player-st-1\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"player-st-2\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"player-st-3\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"player-st-4\"><span class=\"slot-hint\">M/T</span></div><div class=\"slot\" data-zone=\"player-st-5\"><span class=\"slot-hint\">M/T</span></div></div></div>\n<div class=\"owner-piles-col\"><div class=\"pile-group\"><div class=\"slot pile-slot\" data-zone=\"enemy-deck\"><span class=\"pile-count\" id=\"enemyDeckCount\">0</span><span class=\"pile-sub\">DECK</span></div><div class=\"slot pile-slot grave-slot\" id=\"enemyGySlot\" data-zone=\"enemy-gy\"><span class=\"grave-icon\">🪦</span><span class=\"pile-count\" id=\"enemyGyCount\">0</span><span class=\"pile-sub\">CEMITÉRIO</span></div></div><div class=\"field-divider\"></div><div class=\"pile-group\"><div class=\"slot pile-slot grave-slot\" id=\"playerGySlot\" data-zone=\"player-gy\"><span class=\"grave-icon\">🪦</span><span class=\"pile-count\" id=\"playerGyCount\">0</span><span class=\"pile-sub\">CEMITÉRIO</span></div><div class=\"slot pile-slot\" id=\"playerDeckSlot\" data-zone=\"player-deck\"><span class=\"pile-count\" id=\"playerDeckCount\">0</span><span class=\"pile-sub\">DECK</span></div></div></div></section><section class=\"hand-bar\" id=\"handBar\"></section><div id=\"pvpArenaActions\" class=\"pvp-arena-actions\"></div></main>\n<aside class=\"right-hud\"><div class=\"duelist-box box-enemy\" id=\"enemyProfileCard\"><div class=\"duelist-info\"><div class=\"duelist-name\" id=\"enemyNameLabel\">ADVERSÁRIO</div><div class=\"hp-pill hp-enemy\"><div class=\"hp-fill\" id=\"enemyHpFill\"></div><span>HP</span><strong id=\"enemyLp\">8000</strong></div></div><div class=\"avatar-frame\" id=\"enemyAvatar\">OPONENTE<span class=\"lvl-badge\" id=\"enemyLevelBadge\">1</span></div></div></aside>";
  const match=snapshot.match||{},state=match.state||{},field=state.field||{},priv=snapshot.privateState||{},mine=match.player1_id===user.id?'p1':'p2',enemy=mine==='p1'?'p2':'p1';
