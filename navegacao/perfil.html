@@ -911,7 +911,8 @@
             setProfileText('card-frame-rank', `${profileState.globalRank}`);
 
             setProfileText('profile-display-name', fullName);
-            document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
+            const roleBadge = document.getElementById('profile-role-badge');
+            if (roleBadge) roleBadge.innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
             setProfileText('profile-account-id', `${profileState.accountId}`);
             const signatureVisible = profileState.signatureCardVisible !== false;
             const signatureDisplay = document.getElementById('signature-card-display');
@@ -945,7 +946,8 @@
             setProfileText('xp-level-label', `Level ${profileState.level}`);
             setProfileText('xp-progress-text', Number(profileState.level) >= 50 ? 'Nível máximo alcançado' : `${profileState.wins} / ${nextLevelWins} vitórias para o próximo nível`);
             setProfileText('xp-percent-label', `${xpPct}%`);
-            document.getElementById('xp-progress-bar').style.width = `${xpPct}%`;
+            const xpProgressBar = document.getElementById('xp-progress-bar');
+            if (xpProgressBar) xpProgressBar.style.width = `${xpPct}%`;
 
             setProfileText('card-stat-level', profileState.level);
             setProfileText('card-stat-total-score', profileState.totalScore);
@@ -963,6 +965,7 @@
 
         function renderFeaturedAchievements() {
             const container = document.getElementById('featured-achievements-grid');
+            if (!container) return;
             const stylesMap = {
                 gold: 'from-amber-400/25 to-amber-700/10 border-gold-500/45 text-gold-400',
                 silver: 'from-slate-300/20 to-slate-600/10 border-slate-400/40 text-slate-200',
@@ -1006,9 +1009,11 @@
 
         function renderMedalsGrid() {
             const unlockedCount = profileState.medals.filter(m => m.unlocked).length;
-            document.getElementById('medals-unlocked-count').textContent = `${unlockedCount} / ${profileState.medals.length}`;
+            const countElement = document.getElementById('medals-unlocked-count');
+            if (countElement) countElement.textContent = `${unlockedCount} / ${profileState.medals.length}`;
 
             const grid = document.getElementById('medals-coins-grid');
+            if (!grid) return;
             grid.innerHTML = profileState.medals.map(m => `
                 <button type="button" onclick="selectMedalInfo(${m.id})"
                     title="${m.name}"
