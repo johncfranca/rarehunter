@@ -486,16 +486,36 @@
     return drawnCount;
   }
 
+  // Substitutos de Matéria de Fusão: podem ocupar apenas uma das duas posições.
+  const FUSION_SUBSTITUTE_IDS = new Set([109, 642, 269, 258]);
+
   function findPairFusionResult(cardA, cardB) {
     if (!cardA || !cardB) return null;
     const idA = toFiniteNumber(cardA.Id ?? cardA.id);
     const idB = toFiniteNumber(cardB.Id ?? cardB.id);
     if (idA === null || idB === null) return null;
-    const resultId = fusionLookup.get(makePairKey(idA, idB));
-    if (resultId === undefined) return null;
-    return cardsById.get(resultId) || null;
-  }
 
+    // Prioriza sempre uma fusão direta cadastrada.
+    const directResultId = fusionLookup.get(makePairKey(idA, idB));
+    if (directResultId !== undefined) return cardsById.get(directResultId) || null;
+
+    const aIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idA);
+    const bIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idB);
+    // Dois substitutos não podem formar uma fusão sem a matéria correta.
+    if (aIsSubstitute === bIsSubstitute) return null;
+
+    // O outro monstro precisa corresponder exatamente a uma das matérias
+    // de uma receita de fusão existente; o substituto ocupa a outra posição.
+    const requiredMaterialId = aIsSubstitute ? idB : idA;
+    for (const [pairKey, resultId] of fusionLookup.entries()) {
+      const [materialA, materialB] = pairKey.split(":").map(Number);
+      if (materialA === requiredMaterialId || materialB === requiredMaterialId) {
+        const result = cardsById.get(resultId);
+        if (result) return result;
+      }
+    }
+    return null;
+  }
   function getFusionSelectionEntries() {
     if (!Array.isArray(state.fusionSelection)) state.fusionSelection = [];
     state.fusionSelection = state.fusionSelection.filter(
