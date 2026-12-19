@@ -8,6 +8,15 @@
       }
     ]
   },
+  "109": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
+  "258": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
+  "269": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
   "301": {
     "descriptionOverride": "Aumenta ATK e DEF de Guerreiros em 500. Não funciona em monstros DARK.",
     "effects": [
@@ -480,6 +489,9 @@
         }
       }
     ]
+  },
+  "642": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
   },
   "651": {
     "descriptionOverride": "Aumenta ATK e DEF de Guerreiros em 500.",
