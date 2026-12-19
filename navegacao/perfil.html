@@ -1166,6 +1166,7 @@
             const badge = document.getElementById('edit-title-badge').value || 'Duelista';
             const bio = document.getElementById('edit-bio-input').value.trim();
             const saveButton = document.querySelector('#edit-profile-modal button[onclick="saveProfileEdits()"]');
+            const saveButtonHTML = saveButton?.innerHTML;
             if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Salvando...'; }
 
             try {
@@ -1215,7 +1216,7 @@
                 console.error('[Rare Hunter] Falha ao salvar foto/perfil:', error);
                 alert('Não foi possível salvar a foto do perfil. Tente novamente. ' + (error?.message || ''));
             } finally {
-                if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Salvar alterações'; }
+                if (saveButton) { saveButton.disabled = false; saveButton.innerHTML = saveButtonHTML || '<i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Alterações'; }
             }
         }
 
