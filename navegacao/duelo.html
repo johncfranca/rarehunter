@@ -2442,6 +2442,38 @@
       });
     }
 
+    function showFusionSpellPlacementChoice(card, kind) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:130;background:rgba(2,6,14,.9);display:flex;align-items:center;justify-content:center;padding:18px;";
+        const panel = document.createElement("div");
+        panel.style.cssText = "width:min(420px,100%);background:linear-gradient(145deg,#151d2d,#080d17);border:1px solid #d8ad45;border-radius:14px;padding:20px;box-shadow:0 18px 60px #000;text-align:center;color:#fff;";
+        const title = document.createElement("h2");
+        title.textContent = getCardName(card);
+        title.style.cssText = "color:#f5d778;font-size:20px;margin:0 0 8px;";
+        const description = document.createElement("p");
+        description.textContent = kind === "TRAP" ? "Fusão concluída! A armadilha será colocada virada para baixo." : "Fusão concluída! O que deseja fazer com a magia?";
+        description.style.cssText = "color:#c4ccda;font-size:13px;margin:0 0 18px;";
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:10px;justify-content:center;flex-wrap:wrap;";
+        const finish = (mode) => { overlay.remove(); resolve(mode); };
+        const addButton = (label, mode, primary) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.style.cssText = `padding:12px 18px;border:1px solid ${primary ? "#e2b94c" : "#64748b"};border-radius:8px;background:${primary ? "#8b6824" : "#263247"};color:#fff;font-weight:800;cursor:pointer;`;
+          button.addEventListener("click", () => finish(mode));
+          actions.appendChild(button);
+        };
+        if (kind !== "TRAP") addButton("ATIVAR AGORA", "ACTIVATE", true);
+        addButton("SETAR", "SET", kind === "TRAP");
+        panel.append(title, description, actions);
+        overlay.appendChild(panel);
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) finish(null); });
+        document.body.appendChild(overlay);
+      });
+    }
+
     async function executeHandFusionAction(zone, fallbackHandIdx = null) {
       if (state.duelEnded || ui.animatingFm) return false;
       if (!zone || !zone.startsWith("player-m-")) return false;
@@ -2479,10 +2511,27 @@
         outcome = engine.resolveFusionSelection(orderedEntries, selectedFusionResults);
       }
       if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
-      if (readKind(outcome.resultCard) !== "MONSTER") {
+
+      const resultKind = readKind(outcome.resultCard);
+      let fusionTargetZone = zone;
+      let fusionPlacementMode = "ATK";
+      const isSpellOrTrapResult = resultKind === "MAGIC" || resultKind === "TRAP" || resultKind === "RITUAL";
+      if (resultKind !== "MONSTER" && !isSpellOrTrapResult) {
         if (typeof engine.rejectInvalidFusion === "function") engine.rejectInvalidFusion();
         renderAll();
         return false;
+      }
+      if (isSpellOrTrapResult) {
+        fusionTargetZone = ["player-st-1","player-st-2","player-st-3","player-st-4","player-st-5"]
+          .find((slot) => !state.field[slot]);
+        if (!fusionTargetZone) {
+          state.lastEvent = { message: "Não há espaço livre na zona de Magias/Armadilhas para concluir esta fusão." };
+          renderAll();
+          return false;
+        }
+        const chosenMode = await showFusionSpellPlacementChoice(outcome.resultCard, resultKind);
+        if (!chosenMode) return false;
+        fusionPlacementMode = resultKind === "TRAP" ? "SET" : chosenMode;
       }
 
       const removedByIndex = new Map();
@@ -2508,16 +2557,35 @@
       clearFusionSelection();
       state.selectedHand = null;
       state.pendingPlacement = null;
-      state.playedCardThisTurn = true;
 
       const finalCard = normalizeCard(outcome.resultCard);
-      state.field[zone] = {
-        card: finalCard,
-        position: "ATK",
-        faceDown: false,
-        attackedThisTurn: false,
-        summonedTurn: ui.turnCounter
-      };
+      if (isSpellOrTrapResult) {
+        state.fusionModeActive = false;
+        state.fusionSelection = [];
+        const resultHandIndex = state.hand.push(finalCard) - 1;
+        const prepared = typeof engine.preparePlacement === "function"
+          ? engine.preparePlacement(resultHandIndex, fusionPlacementMode)
+          : true;
+        const placed = prepared && engine.placeCard(resultHandIndex, fusionTargetZone, fusionPlacementMode);
+        if (!placed) {
+          state.hand.splice(resultHandIndex, 1);
+          handIndicesToRemove.sort((a,b) => a-b).forEach((idx) => {
+            const card = removedByIndex.get(idx);
+            if (card) state.hand.splice(Math.min(idx, state.hand.length), 0, card);
+          });
+          renderAll();
+          return false;
+        }
+      } else {
+        state.playedCardThisTurn = true;
+        state.field[fusionTargetZone] = {
+          card: finalCard,
+          position: "ATK",
+          faceDown: false,
+          attackedThisTurn: false,
+          summonedTurn: ui.turnCounter
+        };
+      }
 
       const fusionSteps = outcome.steps.filter((step) => step.kind === "fusion");
       const sequenceNames = orderedEntries.map((entry) => getCardName(entry.card)).join(" → ");
@@ -2526,12 +2594,12 @@
       };
 
       ui.animatingFm = true;
-      ui.animatingResultZone = zone;
+      ui.animatingResultZone = fusionTargetZone;
       // Não redesenha a mão aqui: os materiais permanecem no DOM até os clones
       // da animação aparecerem em seus pontos de origem.
 
       const animateSequence = async () => {
-        const targetCenter = getCenter(getSlotByZone(zone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+        const targetCenter = getCenter(getSlotByZone(fusionTargetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
 
         for (const step of outcome.steps) {
           if (step.kind === "fusion") {
@@ -2540,7 +2608,7 @@
               await animarFusaoFm(
                 step.materials.map(normalizeCard),
                 normalizeCard(step.resultCard),
-                zone,
+                fusionTargetZone,
                 materialPoints
               );
             } catch (error) {
@@ -2561,7 +2629,7 @@
               await animarFalhaCascataFm(
                 normalizeCard(step.discarded),
                 normalizeCard(step.survivor),
-                zone,
+                fusionTargetZone,
                 [discardStart, survivorStart]
               );
             } catch (error) {
@@ -2576,7 +2644,7 @@
               await animarEquipamentoFm(
                 normalizeCard(step.equipCard),
                 normalizeCard(step.monsterCard),
-                zone
+                fusionTargetZone
               );
             } catch (error) {
               console.error("Erro ao animar equipamento durante a sequência:", error);
@@ -2597,7 +2665,7 @@
           y: Math.max(70, targetCenter.y - 105)
         };
         await esperar(420);
-        await animarCartaParaCampoFm(finalCard, zone, revealStart, true);
+        await animarCartaParaCampoFm(finalCard, fusionTargetZone, revealStart, true);
       };
 
       enfileirarAnimacaoFm("sequência de fusão", animateSequence)
@@ -2608,8 +2676,8 @@
           ui.animatingFm = false;
           // A fusão é concluída por esta rotina visual, fora de engine.placeCard.
           // Resolve o efeito de invocação somente após o Boss entrar no campo.
-          const summonedUnit = state.field[zone];
-          if (summonedUnit?.card && !summonedUnit.faceDown) {
+          const summonedUnit = state.field[fusionTargetZone];
+          if (!isSpellOrTrapResult && summonedUnit?.card && !summonedUnit.faceDown) {
             engine.resolveSummonEffects?.(summonedUnit);
           }
           renderAll();
