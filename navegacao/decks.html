@@ -1151,8 +1151,30 @@
             return STORAGE_ACCOUNT_DATA_PREFIX + (authenticatedUserId || (currentUser.username || 'admin').toLowerCase());
         }
 
+        let accountSyncQueue = Promise.resolve();
+        let accountSyncError = null;
+
         function persistAccountData() {
-            localStorage.setItem(getAccountStorageKey(), JSON.stringify(accountData));
+            const snapshot = JSON.parse(JSON.stringify(accountData || {}));
+            localStorage.setItem(getAccountStorageKey(), JSON.stringify(snapshot));
+            if (!authenticatedUserId || !window.RH_SUPABASE) return accountSyncQueue;
+            accountSyncQueue = accountSyncQueue.catch(() => {}).then(async () => {
+                const result = await window.RH_SUPABASE
+                    .from('player_game_data')
+                    .upsert({
+                        user_id: authenticatedUserId,
+                        data: snapshot,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'user_id' });
+                if (result.error) {
+                    accountSyncError = result.error;
+                    console.error('[Rare Hunter] Falha ao salvar decks e coleção na nuvem:', result.error);
+                    throw result.error;
+                }
+                accountSyncError = null;
+                return true;
+            });
+            return accountSyncQueue;
         }
 
         // Atualiza uma conta já existente sem apagar seus decks ou sua seleção ativa.
@@ -1184,10 +1206,30 @@
         }
 
         async function initAccountDecksAndChest() {
-            const saved = localStorage.getItem(getAccountStorageKey());
+            const localSaved = localStorage.getItem(getAccountStorageKey());
+            let saved = localSaved;
+            let loadedFromCloud = false;
+
+            // A nuvem é a fonte oficial. O armazenamento local só serve como cache
+            // e como origem de migração para contas que ainda não têm dados remotos.
+            if (authenticatedUserId) {
+                const cloudResult = await window.RH_SUPABASE
+                    .from('player_game_data')
+                    .select('data')
+                    .eq('user_id', authenticatedUserId)
+                    .maybeSingle();
+                if (cloudResult.error) throw cloudResult.error;
+                if (cloudResult.data?.data && typeof cloudResult.data.data === 'object' && !Array.isArray(cloudResult.data.data)) {
+                    accountData = cloudResult.data.data;
+                    saved = JSON.stringify(accountData);
+                    localStorage.setItem(getAccountStorageKey(), saved);
+                    loadedFromCloud = true;
+                }
+            }
+
             if (saved) {
                 try {
-                    accountData = JSON.parse(saved);
+                    if (!loadedFromCloud) accountData = JSON.parse(saved);
                     if (!accountData || typeof accountData !== 'object' || Array.isArray(accountData)) {
                         accountData = { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
                     }
@@ -1210,6 +1252,7 @@
                             })
                         };
                     });
+                    if (!loadedFromCloud && authenticatedUserId) persistAccountData();
                     if (accountData.decks.length > 0) {
                         // Vincula o inventário local ao deck temático escolhido na criação da conta.
                         // Corrige dados locais antigos (ex.: Deck Inicial Padrão) uma única vez.
@@ -1265,7 +1308,10 @@
                         await syncStarterGiftIntoLocalChest();
                         return;
                     }
-                } catch (e) {}
+                } catch (e) {
+                    console.error('[Rare Hunter] Não foi possível recuperar os dados locais dos decks:', e);
+                    throw e;
+                }
             }
 
             await restoreStarterDeckAndChest(false);
