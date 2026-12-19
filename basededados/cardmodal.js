@@ -433,6 +433,16 @@
         border: 1px solid rgba(148, 163, 184, 0.28);
         color: #f8fafc;
       }
+      .ygo-cim-id-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        background: rgba(212, 175, 55, 0.12);
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        color: #f5d061;
+      }
       @media (max-width: 680px) {
         .ygo-cim-body {
           grid-template-columns: 1fr;
@@ -698,8 +708,12 @@
     const statusLabel = (opts.statusLabel || "ILIMITADA").toUpperCase();
     const qty = opts.qty ?? getChestQuantity(id);
     const qtyHtml = qty ? `<span class="ygo-cim-qty-badge">x${qty}</span>` : "";
+    const idHtml = id !== null
+      ? `<span class="ygo-cim-id-badge">ID: ${id}</span>`
+      : "";
     footerEl.innerHTML = `
       <span class="ygo-cim-status-badge">${statusLabel}</span>
+      ${idHtml}
       ${qtyHtml}
     `;
   }
