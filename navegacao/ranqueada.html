@@ -1237,6 +1237,49 @@ body.pvp-duel-active #rank-sidebar,body.pvp-duel-active #rank-mobile-menu,body.p
 body.rank-sidebar-hidden #rank-sidebar-reopen{display:grid}
 @media(max-width:1023px){.rank-sidebar-top{padding:10px}.rank-sidebar-feature{min-height:40px}#rank-sidebar-reopen{top:72px}}
 </style>
+<style id="pvp-mobile-arena-viewport-fix">
+/* Quando o tabuleiro é montado, ele assume a tela inteira como no Free Duel. */
+@supports selector(body:has(#pvp-board.pvp-arena)) {
+  body:has(#pvp-board.pvp-arena) {
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;
+    display:block!important;background:#050912!important;
+  }
+  body:has(#pvp-board.pvp-arena) #rh-global-player-bar,
+  body:has(#pvp-board.pvp-arena) #rh-bottom-nav,
+  body:has(#pvp-board.pvp-arena) #rank-sidebar,
+  body:has(#pvp-board.pvp-arena) #rank-mobile-menu,
+  body:has(#pvp-board.pvp-arena) #rank-sidebar-reopen {display:none!important}
+  body:has(#pvp-board.pvp-arena) #pvp-page {
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  body:has(#pvp-board.pvp-arena) #pvp-page>main {
+    display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  body:has(#pvp-board.pvp-arena) #pvp-match {
+    display:block!important;position:fixed!important;inset:0!important;width:100vw!important;
+    height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+    overflow:hidden!important;
+  }
+  body:has(#pvp-board.pvp-arena) #pvp-match>*:not(#pvp-board) {display:none!important}
+  body:has(#pvp-board.pvp-arena) #pvp-board.pvp-arena {
+    display:grid!important;position:absolute!important;inset:0!important;width:100%!important;
+    height:100%!important;min-height:100dvh!important;max-height:100dvh!important;
+    margin:0!important;padding:clamp(5px,1.5vw,14px)!important;
+    border:0!important;border-radius:0!important;overflow:auto!important;box-sizing:border-box!important;
+  }
+}
+@media(max-width:760px) {
+  body:has(#pvp-board.pvp-arena) #pvp-board.pvp-arena {
+    grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr auto!important;
+    gap:5px!important;padding:5px!important;
+  }
+  body:has(#pvp-board.pvp-arena) .pvp-arena-actions {grid-column:1!important}
+}
+</style>
 </head><body class="text-slate-200 antialiased">
 <aside id="rank-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
         
