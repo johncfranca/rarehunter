@@ -1169,10 +1169,14 @@
                 if (result.error) {
                     accountSyncError = result.error;
                     console.error('[Rare Hunter] Falha ao salvar decks e coleção na nuvem:', result.error);
-                    throw result.error;
+                    return false;
                 }
                 accountSyncError = null;
                 return true;
+            }).catch(error => {
+                accountSyncError = error;
+                console.error('[Rare Hunter] Erro inesperado ao sincronizar decks e coleção:', error);
+                return false;
             });
             return accountSyncQueue;
         }
