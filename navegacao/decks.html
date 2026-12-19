@@ -1157,7 +1157,11 @@
         function persistAccountData() {
             const snapshot = JSON.parse(JSON.stringify(accountData || {}));
             localStorage.setItem(getAccountStorageKey(), JSON.stringify(snapshot));
-            if (!authenticatedUserId || !window.RH_SUPABASE) return accountSyncQueue;
+            if (!authenticatedUserId || !window.RH_SUPABASE) {
+                accountSyncError = new Error('Sessão autenticada do Supabase não encontrada.');
+                console.error('[Rare Hunter] Dados mantidos apenas no aparelho: usuário Supabase não autenticado.');
+                return Promise.resolve(false);
+            }
             accountSyncQueue = accountSyncQueue.catch(() => {}).then(async () => {
                 const result = await window.RH_SUPABASE
                     .from('player_game_data')
@@ -1165,10 +1169,12 @@
                         user_id: authenticatedUserId,
                         data: snapshot,
                         updated_at: new Date().toISOString()
-                    }, { onConflict: 'user_id' });
-                if (result.error) {
-                    accountSyncError = result.error;
-                    console.error('[Rare Hunter] Falha ao salvar decks e coleção na nuvem:', result.error);
+                    }, { onConflict: 'user_id' })
+                    .select('user_id')
+                    .single();
+                if (result.error || !result.data?.user_id) {
+                    accountSyncError = result.error || new Error('O Supabase não confirmou a gravação.');
+                    console.error('[Rare Hunter] Falha ao salvar decks e coleção na nuvem:', accountSyncError);
                     return false;
                 }
                 accountSyncError = null;
@@ -1361,9 +1367,9 @@
             return accountData.decks.find(d => d.id === accountData.selectedDeckId) || accountData.decks[0] || null;
         }
 
-        function selectDeckToEdit(deckId) {
+        async function selectDeckToEdit(deckId) {
             accountData.selectedDeckId = deckId;
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Não foi possível sincronizar a seleção do deck.'); return; }
             renderAll();
         }
 
@@ -1442,7 +1448,7 @@
             return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        function createNewDeck() {
+        async function createNewDeck() {
             if (!accountData || typeof accountData !== 'object') accountData = { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
             if (!Array.isArray(accountData.decks)) accountData.decks = [];
             if (!accountData.chest || typeof accountData.chest !== 'object') accountData.chest = {};
@@ -1455,13 +1461,13 @@
                 signatureCardId: null
             });
             accountData.selectedDeckId = newId;
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Deck não sincronizado com a nuvem. Verifique sua conexão e tente novamente.'); return; }
             renderAll();
             openDeckEditor(newId);
             showFeedback('info', 'Novo deck criado. Adicione cartas para montar seu baralho.');
         }
 
-        function renameCurrentDeck() {
+        async function renameCurrentDeck() {
             const deck = getSelectedDeck();
             const newName = document.getElementById('deck-name-input').value.trim();
             if (!newName) {
@@ -1469,16 +1475,16 @@
                 return;
             }
             deck.name = newName;
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Não foi possível sincronizar o nome do deck.'); return; }
             renderAll();
             showFeedback('success', `Deck renomeado para "${newName}".`);
         }
 
-        function saveCurrentDeckDraft() {
+        async function saveCurrentDeckDraft() {
             const deck = getSelectedDeck();
             const inputName = document.getElementById('deck-name-input').value.trim();
             if (inputName) deck.name = inputName;
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Rascunho não sincronizado com a nuvem.'); return; }
             renderDeckControls();
 
             if (deck.cards.length < 40) {
@@ -1488,7 +1494,7 @@
             }
         }
 
-        function activateCurrentDeck() {
+        async function activateCurrentDeck() {
             const deck = getSelectedDeck();
             if (deck.cards.length !== 40) {
                 showFeedback('error', `Você precisa de exatamente 40 cartas para ativar este deck (atual: ${deck.cards.length}/40).`);
@@ -1505,7 +1511,7 @@
             if (inputName) deck.name = inputName;
 
             accountData.activeDeckId = deck.id;
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Não foi possível sincronizar o deck ativo.'); return; }
             renderAll();
             showFeedback('success', `"${deck.name}" agora é o seu Deck Ativo para os duelos!`);
         }
@@ -1584,7 +1590,7 @@
             return '../imagens/cartas/alternativas/' + code + '.jpg';
         }
 
-        function addCardToEditingDeck(cardId, editionCode) {
+        async function addCardToEditingDeck(cardId, editionCode) {
             const deck = getSelectedDeck();
             cardId = Number(cardId);
             editionCode = String(editionCode || 'ORIGINAL');
@@ -1611,11 +1617,11 @@
             if (!Array.isArray(deck.cardEditions)) deck.cardEditions = [];
             deck.cardEditions.push(editionCode);
             sortDeckCards(deck);
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Carta adicionada apenas localmente: falha ao sincronizar com a nuvem.'); renderAll(); return; }
             renderAll();
         }
 
-        function removeOneCopyFromDeck(cardId, editionCode) {
+        async function removeOneCopyFromDeck(cardId, editionCode) {
             const deck = getSelectedDeck();
             let idx = -1;
             for (let i = deck.cards.length - 1; i >= 0; i--) {
@@ -1628,16 +1634,16 @@
             if (idx >= 0) {
                 deck.cards.splice(idx, 1);
                 if (Array.isArray(deck.cardEditions)) deck.cardEditions.splice(idx, 1);
-                persistAccountData();
+                if (!await persistAccountData()) { showFeedback('error', 'Alteração não sincronizada com a nuvem.'); renderAll(); return; }
                 renderAll();
             }
         }
 
-        function clearEditingDeck() {
+        async function clearEditingDeck() {
             const deck = getSelectedDeck();
             deck.cards = [];
             deck.cardEditions = [];
-            persistAccountData();
+            if (!await persistAccountData()) { showFeedback('error', 'Não foi possível sincronizar a alteração do deck.'); return; }
             renderAll();
             showFeedback('info', `As cartas de "${deck.name}" foram removidas para edição.`);
         }
