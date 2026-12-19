@@ -498,7 +498,7 @@
             <section class="relic-card rounded-2xl p-3 sm:p-4 overflow-hidden">
                 <div class="flex items-center gap-3 sm:gap-4">
                     <div class="relative shrink-0 w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-2xl p-[3px] shadow-[0_0_18px_rgba(212,175,55,0.22)]" style="background:linear-gradient(145deg,#ffe58a,#a77b19,#e8c65c);">
-                        <div class="w-full h-full rounded-[13px] overflow-hidden bg-slate-900 border border-amber-200/40"><img id="profile-avatar-img" src="" alt="Foto do duelista" class="w-full h-full object-cover object-center"></div>
+                        <div id="profile-avatar-frame" class="relative w-full h-full rounded-[13px] overflow-hidden bg-slate-900 border border-amber-200/40"><div id="profile-avatar-placeholder" class="absolute inset-0 flex items-center justify-center text-amber-300/80 bg-gradient-to-br from-slate-800 via-slate-900 to-black"><i class="fa-solid fa-user-astronaut text-2xl"></i></div><img id="profile-avatar-img" src="" alt="" aria-label="Foto do duelista" class="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-200"></div>
                         <button type="button" onclick="openEditProfileModal()" aria-label="Alterar foto do perfil" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-slate-950 border border-amber-300/70 text-amber-200 text-xs shadow-lg"><i class="fa-solid fa-camera"></i></button>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -862,6 +862,32 @@
         function openLevelRewards(){renderLevelRewards();document.getElementById('level-rewards-modal')?.classList.remove('hidden');document.body.style.overflow='hidden';}
         function closeLevelRewards(){document.getElementById('level-rewards-modal')?.classList.add('hidden');document.body.style.overflow='';}
 
+        function setProfileAvatarImage(img, url, placeholder) {
+            if (!img) return;
+            const showPlaceholder = () => {
+                img.classList.add('opacity-0');
+                if (placeholder) placeholder.classList.remove('hidden');
+            };
+            const showImage = () => {
+                img.classList.remove('opacity-0');
+                if (placeholder) placeholder.classList.add('hidden');
+            };
+            img.onerror = () => { showPlaceholder(); img.removeAttribute('src'); };
+            img.onload = showImage;
+            if (img.dataset.currentAvatarUrl !== url) {
+                img.dataset.currentAvatarUrl = url;
+                showPlaceholder();
+                img.src = url;
+            } else if (img.complete && img.naturalWidth > 0) {
+                showImage();
+            } else if (!img.complete) {
+                showPlaceholder();
+            }
+            img.loading = 'eager';
+            img.decoding = 'async';
+            img.fetchPriority = 'high';
+        }
+
         function renderProfile() {
             const fullName = `${profileState.displayName.toUpperCase()}`;
 
@@ -870,13 +896,10 @@
             document.getElementById('sidebar-clan-label').textContent = 'Duelista';
             document.getElementById('header-account-id').textContent = `ID: ${profileState.accountId}`;
 
-            const profileAvatar = document.getElementById('profile-avatar-img');
             const avatarUrl = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
-            if (profileAvatar && profileAvatar.src !== avatarUrl) profileAvatar.src = avatarUrl;
-            if (profileAvatar) { profileAvatar.loading = 'eager'; profileAvatar.decoding = 'async'; profileAvatar.fetchPriority = 'high'; }
-            const miniAvatar = document.getElementById('sidebar-mini-avatar');
-            if (miniAvatar && miniAvatar.src !== avatarUrl) miniAvatar.src = avatarUrl;
-            if (miniAvatar) { miniAvatar.loading = 'eager'; miniAvatar.decoding = 'async'; }
+            setProfileAvatarImage(document.getElementById('profile-avatar-img'), avatarUrl, document.getElementById('profile-avatar-placeholder'));
+            setProfileAvatarImage(document.getElementById('sidebar-mini-avatar'), avatarUrl);
+
             document.getElementById('card-frame-clan').textContent = 'DUELISTA';
             document.getElementById('card-frame-level').textContent = `${profileState.level}`;
             document.getElementById('card-frame-level-diamond').textContent = profileState.level;
