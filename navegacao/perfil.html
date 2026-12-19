@@ -894,71 +894,71 @@
         }
 
         function renderProfile() {
-            const fullName = `${profileState.displayName.toUpperCase()}`);
+            const fullName = `${profileState.displayName.toUpperCase()}`;
 
-            setProfileText('breadcrumb-player',  `Perfil de ${fullName}`);
-            setProfileText('sidebar-connected-name',  fullName);
-            setProfileText('sidebar-clan-label',  'Duelista');
-            setProfileText('header-account-id',  `ID: ${profileState.accountId}`);
+            setProfileText('breadcrumb-player', `Perfil de ${fullName}`);
+            setProfileText('sidebar-connected-name', fullName);
+            setProfileText('sidebar-clan-label', 'Duelista');
+            setProfileText('header-account-id', `ID: ${profileState.accountId}`);
 
-            const avatarUrl = profileState.avatarUrl || DEFAULT_AVATAR_SVG);
-            setProfileAvatarImage(document.getElementById('profile-avatar-img'), avatarUrl, document.getElementById('profile-avatar-placeholder')));
-            setProfileAvatarImage(document.getElementById('sidebar-mini-avatar'), avatarUrl));
+            const avatarUrl = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
+            setProfileAvatarImage(document.getElementById('profile-avatar-img'), avatarUrl, document.getElementById('profile-avatar-placeholder'));
+            setProfileAvatarImage(document.getElementById('sidebar-mini-avatar'), avatarUrl);
 
-            setProfileText('card-frame-clan',  'DUELISTA');
-            setProfileText('card-frame-level',  `${profileState.level}`);
-            setProfileText('card-frame-level-diamond',  profileState.level);
-            setProfileText('card-frame-rank',  `${profileState.globalRank}`);
+            setProfileText('card-frame-clan', 'DUELISTA');
+            setProfileText('card-frame-level', `${profileState.level}`);
+            setProfileText('card-frame-level-diamond', profileState.level);
+            setProfileText('card-frame-rank', `${profileState.globalRank}`);
 
-            setProfileText('profile-display-name',  fullName);
-            document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`);
-            setProfileText('profile-account-id',  `${profileState.accountId}`);
-            const signatureVisible = profileState.signatureCardVisible !== false);
-            const signatureDisplay = document.getElementById('signature-card-display'));
-            const signatureToggle = document.getElementById('signature-card-visibility-toggle'));
-            if (signatureDisplay) signatureDisplay.classList.toggle('hidden', !signatureVisible));
+            setProfileText('profile-display-name', fullName);
+            document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
+            setProfileText('profile-account-id', `${profileState.accountId}`);
+            const signatureVisible = profileState.signatureCardVisible !== false;
+            const signatureDisplay = document.getElementById('signature-card-display');
+            const signatureToggle = document.getElementById('signature-card-visibility-toggle');
+            if (signatureDisplay) signatureDisplay.classList.toggle('hidden', !signatureVisible);
             if (signatureToggle) { signatureToggle.innerHTML = signatureVisible ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>'; signatureToggle.title = signatureVisible ? 'Ocultar Carta Assinatura' : 'Mostrar Carta Assinatura'; }
 
-            const joinedDate = profileState.joinedDate && profileState.joinedDate !== '—' ? new Date(profileState.joinedDate) : null);
-            setProfileText('profile-joined-date',  joinedDate && !Number.isNaN(joinedDate.getTime())
+            const joinedDate = profileState.joinedDate && profileState.joinedDate !== '—' ? new Date(profileState.joinedDate) : null;
+            setProfileText('profile-joined-date', joinedDate && !Number.isNaN(joinedDate.getTime())
                 ? new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit' }).format(joinedDate).replace('.', '')
                 : '—');
-            setProfileText('profile-tier-name',  profileState.tierName);
+            setProfileText('profile-tier-name', profileState.tierName);
 
-            const totalMatches = Number(profileState.wins) + Number(profileState.losses));
-            const winRate = totalMatches > 0 ? ((Number(profileState.wins) / totalMatches) * 100).toFixed(1) : '0.0');
-            const currentLevelWins = winsRequiredForLevel(profileState.level));
-            const nextLevelWins = winsRequiredForLevel(Math.min(50, Number(profileState.level) + 1)));
-            const xpPct = Number(profileState.level) >= 50 ? 100 : Math.max(0, Math.min(100, Math.floor(((Number(profileState.wins) - currentLevelWins) / Math.max(1, nextLevelWins - currentLevelWins)) * 100))));
-            const collectionCount = getOwnedUniqueCardCount());
-            profileState.collectionUnlocked = collectionCount);
-            profileState.collectionTotal = 722);
-            const colPct = Math.round((collectionCount / 722) * 100));
+            const totalMatches = Number(profileState.wins) + Number(profileState.losses);
+            const winRate = totalMatches > 0 ? ((Number(profileState.wins) / totalMatches) * 100).toFixed(1) : '0.0';
+            const currentLevelWins = winsRequiredForLevel(profileState.level);
+            const nextLevelWins = winsRequiredForLevel(Math.min(50, Number(profileState.level) + 1));
+            const xpPct = Number(profileState.level) >= 50 ? 100 : Math.max(0, Math.min(100, Math.floor(((Number(profileState.wins) - currentLevelWins) / Math.max(1, nextLevelWins - currentLevelWins)) * 100)));
+            const collectionCount = getOwnedUniqueCardCount();
+            profileState.collectionUnlocked = collectionCount;
+            profileState.collectionTotal = 722;
+            const colPct = Math.round((collectionCount / 722) * 100);
 
-            setProfileText('stat-wins',  profileState.wins);
-            setProfileText('stat-losses',  profileState.losses);
-            setProfileText('stat-winrate',  `${winRate}%`);
-            setProfileText('stat-global-rank',  profileState.globalRank);
-            setProfileText('stat-arena-streak',  profileState.arenaStreak);
-            setProfileText('stat-collection-pct',  `${colPct}%`);
+            setProfileText('stat-wins', profileState.wins);
+            setProfileText('stat-losses', profileState.losses);
+            setProfileText('stat-winrate', `${winRate}%`);
+            setProfileText('stat-global-rank', profileState.globalRank);
+            setProfileText('stat-arena-streak', profileState.arenaStreak);
+            setProfileText('stat-collection-pct', `${colPct}%`);
 
-            setProfileText('xp-level-label',  `Level ${profileState.level}`);
-            setProfileText('xp-progress-text',  Number(profileState.level) >= 50 ? 'Nível máximo alcançado' : `${profileState.wins} / ${nextLevelWins} vitórias para o próximo nível`);
-            setProfileText('xp-percent-label',  `${xpPct}%`);
-            document.getElementById('xp-progress-bar').style.width = `${xpPct}%`);
+            setProfileText('xp-level-label', `Level ${profileState.level}`);
+            setProfileText('xp-progress-text', Number(profileState.level) >= 50 ? 'Nível máximo alcançado' : `${profileState.wins} / ${nextLevelWins} vitórias para o próximo nível`);
+            setProfileText('xp-percent-label', `${xpPct}%`);
+            document.getElementById('xp-progress-bar').style.width = `${xpPct}%`;
 
-            setProfileText('card-stat-level',  profileState.level);
-            setProfileText('card-stat-total-score',  profileState.totalScore);
-            setProfileText('card-stat-season-score',  profileState.seasonScore);
-            const seasonSummary = document.getElementById('profile-season-score-summary'));
-            if (seasonSummary) seasonSummary.textContent = Number(profileState.seasonScore || 0).toLocaleString('pt-BR'));
-            setProfileText('card-stat-stars',  Number(profileState.stars).toLocaleString('pt-BR'));
+            setProfileText('card-stat-level', profileState.level);
+            setProfileText('card-stat-total-score', profileState.totalScore);
+            setProfileText('card-stat-season-score', profileState.seasonScore);
+            const seasonSummary = document.getElementById('profile-season-score-summary');
+            if (seasonSummary) seasonSummary.textContent = Number(profileState.seasonScore || 0).toLocaleString('pt-BR');
+            setProfileText('card-stat-stars', Number(profileState.stars).toLocaleString('pt-BR'));
 
-            setProfileText('profile-bio-text',  profileState.bio);
+            setProfileText('profile-bio-text', profileState.bio);
 
 
-            renderFeaturedAchievements());
-            renderMedalsGrid());
+            renderFeaturedAchievements();
+            renderMedalsGrid();
         }
 
         function renderFeaturedAchievements() {
