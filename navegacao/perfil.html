@@ -1162,23 +1162,61 @@
             } catch (error) { console.error('[Rare Hunterss] Erro ao alterar Nickname:', error); alert('Falha ao alterar Nickname. Nenhuma alteração foi confirmada. Tente novamente.'); }
             finally { button.disabled = false; button.textContent = 'Confirmar alteração por 1.000 ★'; }
         }
-        function saveProfileEdits() {
+        async function saveProfileEdits() {
             const badge = document.getElementById('edit-title-badge').value || 'Duelista';
             const bio = document.getElementById('edit-bio-input').value.trim();
+            const saveButton = document.querySelector('#edit-profile-modal button[onclick="saveProfileEdits()"]');
+            if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Salvando...'; }
 
-            profileState.titleBadge = badge;
-            if (selectedAvatarData) profileState.avatarUrl = selectedAvatarData;
-            profileState.bio = bio;
-            delete profileState.clanTag;
+            try {
+                if (selectedAvatarData) {
+                    const authResult = await window.RH_SUPABASE?.auth.getUser();
+                    const authUser = authResult?.data?.user;
+                    if (authResult?.error || !authUser?.id) throw new Error('Não foi possível identificar sua conta para salvar a foto.');
+                    const imageBlob = await fetch(selectedAvatarData).then(response => response.blob());
+                    const avatarPath = authUser.id + '/avatar.webp';
+                    const uploadResult = await window.RH_SUPABASE.storage.from('player-avatars').upload(avatarPath, imageBlob, {
+                        contentType: 'image/webp', upsert: true, cacheControl: '3600'
+                    });
+                    if (uploadResult.error) throw uploadResult.error;
+                    const publicResult = window.RH_SUPABASE.storage.from('player-avatars').getPublicUrl(avatarPath);
+                    const publicAvatarUrl = publicResult?.data?.publicUrl;
+                    if (!publicAvatarUrl) throw new Error('Não foi possível gerar o endereço público da foto.');
+                    const profileResult = await window.RH_SUPABASE.from('profiles')
+                        .update({ avatar_url: publicAvatarUrl, updated_at: new Date().toISOString() })
+                        .eq('id', authUser.id);
+                    if (profileResult.error) throw profileResult.error;
 
-            saveProfileState();
-            renderProfile();
-            closeEditProfileModal();
-            const fb = document.getElementById('profile-feedback');
-            fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
-            document.getElementById('profile-feedback-icon').className = 'fa-solid fa-circle-check text-emerald-400';
-            document.getElementById('profile-feedback-text').textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
-            fb.classList.remove('hidden');
+                    profileState.avatarUrl = publicAvatarUrl + '?v=' + Date.now();
+                    const rawSession = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                    const session = rawSession ? JSON.parse(rawSession) : {};
+                    session.avatarUrl = profileState.avatarUrl;
+                    sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                    if (window.RH_CURRENT_USER) window.RH_CURRENT_USER.avatarUrl = profileState.avatarUrl;
+                    if (window.RHAuth?.invalidateSessionCache) await window.RHAuth.invalidateSessionCache();
+                    const globalAvatar = document.querySelector('#rh-global-player-bar .rh-gpb-avatar');
+                    if (globalAvatar) globalAvatar.src = profileState.avatarUrl;
+                    selectedAvatarData = null;
+                }
+
+                profileState.titleBadge = badge;
+                profileState.bio = bio;
+                delete profileState.clanTag;
+                saveProfileState();
+                renderProfile();
+                closeEditProfileModal();
+                const fb = document.getElementById('profile-feedback');
+                fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
+                document.getElementById('profile-feedback-icon').className = 'fa-solid fa-circle-check text-emerald-400';
+                document.getElementById('profile-feedback-text').textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
+                fb.classList.remove('hidden');
+            } catch (error) {
+                console.error('[Rare Hunter] Falha ao salvar foto/perfil:', error);
+                alert('Não foi possível salvar a foto do perfil. Tente novamente. ' + (error?.message || ''));
+            } finally {
+                if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Salvar alterações'; }
+            }
         }
 
         function toggleProfileSection(id) {
