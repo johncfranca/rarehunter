@@ -85,7 +85,10 @@
         const c2 = toFiniteNumber(f._card2 ?? f.card2 ?? f.Card2 ?? f.b);
         const res = toFiniteNumber(f._result ?? f.result ?? f.Result ?? card.Id);
         if (c1 !== null && c2 !== null && res !== null) {
-          fusionLookup.set(makePairKey(c1, c2), res);
+          const pairKey = makePairKey(c1, c2);
+          const results = fusionLookup.get(pairKey) || [];
+          if (!results.includes(res)) results.push(res);
+          fusionLookup.set(pairKey, results);
         }
       }
     }
@@ -489,32 +492,32 @@
   // Substitutos de Matéria de Fusão: podem ocupar apenas uma das duas posições.
   const FUSION_SUBSTITUTE_IDS = new Set([109, 642, 269, 258]);
 
-  function findPairFusionResult(cardA, cardB) {
-    if (!cardA || !cardB) return null;
+  function getPairFusionCandidates(cardA, cardB) {
+    if (!cardA || !cardB) return [];
     const idA = toFiniteNumber(cardA.Id ?? cardA.id);
     const idB = toFiniteNumber(cardB.Id ?? cardB.id);
-    if (idA === null || idB === null) return null;
+    if (idA === null || idB === null) return [];
 
-    // Prioriza sempre uma fusão direta cadastrada.
-    const directResultId = fusionLookup.get(makePairKey(idA, idB));
-    if (directResultId !== undefined) return cardsById.get(directResultId) || null;
+    const direct = fusionLookup.get(makePairKey(idA, idB)) || [];
+    if (direct.length) return [...new Set(direct)].map((id) => cardsById.get(id)).filter(Boolean);
 
     const aIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idA);
     const bIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idB);
-    // Dois substitutos não podem formar uma fusão sem a matéria correta.
-    if (aIsSubstitute === bIsSubstitute) return null;
+    if (aIsSubstitute === bIsSubstitute) return [];
 
-    // O outro monstro precisa corresponder exatamente a uma das matérias
-    // de uma receita de fusão existente; o substituto ocupa a outra posição.
     const requiredMaterialId = aIsSubstitute ? idB : idA;
-    for (const [pairKey, resultId] of fusionLookup.entries()) {
+    const candidateIds = new Set();
+    for (const [pairKey, resultIds] of fusionLookup.entries()) {
       const [materialA, materialB] = pairKey.split(":").map(Number);
       if (materialA === requiredMaterialId || materialB === requiredMaterialId) {
-        const result = cardsById.get(resultId);
-        if (result) return result;
+        resultIds.forEach((id) => candidateIds.add(id));
       }
     }
-    return null;
+    return [...candidateIds].map((id) => cardsById.get(id)).filter(Boolean);
+  }
+
+  function findPairFusionResult(cardA, cardB) {
+    return getPairFusionCandidates(cardA, cardB)[0] || null;
   }
   function getFusionSelectionEntries() {
     if (!Array.isArray(state.fusionSelection)) state.fusionSelection = [];
@@ -528,7 +531,7 @@
     }));
   }
 
-  function resolveFusionSelection(entries) {
+  function resolveFusionSelection(entries, choiceSelections = []) {
     if (!Array.isArray(entries) || entries.length < 2) {
       return {
         matched: false,
@@ -590,7 +593,26 @@
         continue;
       }
 
-      const fusionResult = findPairFusionResult(current.card, next.card);
+      const fusionCandidates = getPairFusionCandidates(current.card, next.card);
+      const choiceIndex = i - 1;
+      if (fusionCandidates.length > 1 && !choiceSelections[choiceIndex]) {
+        return {
+          matched: matchedAny,
+          needsChoice: true,
+          choiceIndex,
+          candidates: fusionCandidates,
+          resultCard: null,
+          usedIndices: [],
+          consumedEntries: [],
+          survivorEntry: null,
+          survivorGenerated: false,
+          steps: []
+        };
+      }
+      const selectedChoiceId = toFiniteNumber(choiceSelections[choiceIndex]?.Id ?? choiceSelections[choiceIndex]?.id);
+      const fusionResult = fusionCandidates.find((candidate) =>
+        selectedChoiceId !== null && toFiniteNumber(candidate.Id ?? candidate.id) === selectedChoiceId
+      ) || fusionCandidates[0] || null;
 
       if (fusionResult) {
         steps.push({
