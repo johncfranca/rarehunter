@@ -778,10 +778,30 @@
             delete profileState.clanTag;
         }
 
+        function getPersistentProfileData() {
+            return {
+                titleBadge: profileState.titleBadge || 'Duelista',
+                bio: profileState.bio || '',
+                featuredAchievements: Array.isArray(profileState.featuredAchievements) ? profileState.featuredAchievements : [],
+                medals: Array.isArray(profileState.medals) ? profileState.medals : [],
+                unlockedTitles: Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [],
+                signatureCardVisible: profileState.signatureCardVisible !== false
+            };
+        }
+
         function saveProfileState() {
-            try {
-                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileState));
-            } catch (e) {}
+            try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileState)); } catch (e) {}
+            // O banco é a fonte permanente; localStorage fica apenas como cache visual.
+            if (window.RH_SUPABASE && window.RH_CURRENT_USER?.id) {
+                const userId = window.RH_CURRENT_USER.id;
+                const profileData = getPersistentProfileData();
+                window.RH_SUPABASE.from('profiles')
+                    .update({ profile_data: profileData, updated_at: new Date().toISOString() })
+                    .eq('id', userId)
+                    .then(({ error }) => {
+                        if (error) console.error('[Rare Hunter] Falha ao sincronizar dados do perfil:', error);
+                    });
+            }
         }
 
         function resolveCardImage(cardId) {
@@ -1254,7 +1274,7 @@
                 if (authUser && window.RH_SUPABASE) {
                     if (authUser.created_at) profileState.joinedDate = authUser.created_at;
                     const [profileResult, statsResult, progressResult] = await Promise.all([
-                        window.RH_SUPABASE.from('profiles').select('username,display_name,avatar_url,nickname_changed_at').eq('id', authUser.id).maybeSingle(),
+                        window.RH_SUPABASE.from('profiles').select('username,display_name,avatar_url,nickname_changed_at,profile_data').eq('id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_stats').select('wins,losses,draws,total_duels,current_win_streak,best_win_streak').eq('user_id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_progress').select('level,score,star_chips').eq('user_id', authUser.id).maybeSingle()
                     ]);
@@ -1269,6 +1289,13 @@
                     else if (profile.username) profileState.displayName = profile.username;
                     profileState.avatarUrl = profile.avatar_url || DEFAULT_AVATAR_SVG;
                     profileState.nicknameChangedAt = profile.nickname_changed_at || null;
+                    const persistent = profile.profile_data && typeof profile.profile_data === 'object' ? profile.profile_data : {};
+                    profileState.titleBadge = persistent.titleBadge || 'Duelista';
+                    profileState.bio = persistent.bio || '';
+                    profileState.featuredAchievements = Array.isArray(persistent.featuredAchievements) ? persistent.featuredAchievements : [];
+                    profileState.medals = Array.isArray(persistent.medals) ? persistent.medals : [];
+                    profileState.unlockedTitles = Array.isArray(persistent.unlockedTitles) ? persistent.unlockedTitles : [];
+                    profileState.signatureCardVisible = persistent.signatureCardVisible !== false;
 
                     const stats = statsResult.data || {};
                     const progress = progressResult.data || {};
