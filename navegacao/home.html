@@ -109,12 +109,9 @@
     <!-- ===================================================================== -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
         
-        <!-- Logo Compacto -->
-        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
-            <a href="home.html" class="flex items-center gap-2.5 min-w-0" aria-label="Rare Hunters - Início">
-                <img src="../imagens/logo/rare-hunters.webp" alt="RARE HUNTERS" class="w-[142px] h-auto max-h-[64px] object-contain object-left drop-shadow-[0_0_10px_rgba(212,175,55,.20)]">
-            </a>        </a>
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+        <!-- Cabeçalho da navegação: logo mantida apenas na tela de login -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-end">
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Fechar menu">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
