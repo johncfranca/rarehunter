@@ -83,6 +83,7 @@
  <span><i class="fa-solid fa-bolt mr-2"></i>Monstros com efeito</span>
  <span id="effect-monsters-count" class="text-xs rounded-full px-2.5 py-1" style="background:#d4af3722;color:#f5d061">0</span>
 </button>
+<button id="favorites-toggle" type="button" aria-pressed="false" class="w-full mt-3 flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left font-bold transition" style="background:linear-gradient(120deg,rgba(244,190,55,.10),rgba(17,24,39,.95));border:1px solid rgba(212,175,55,.30);color:#f5d061"><span><i class="fa-solid fa-star mr-2"></i>Favoritos</span><span id="favorites-count" class="text-xs rounded-full px-2.5 py-1" style="background:#d4af3722;color:#f5d061">0</span></button>
 <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="advanced-filters" class="w-full mt-3 flex items-center justify-between gap-3 rounded-xl px-4 py-4 text-left font-semibold" style="background:#111827;border:1px solid rgba(212,175,55,.2);color:#cbd5e1"><span><i class="fa-solid fa-sliders mr-3 text-cyan-300"></i>Filtros avançados</span><i id="filter-chevron" class="fa-solid fa-chevron-down transition-transform"></i></button>
 <div id="advanced-filters" class="hidden mt-4 rounded-xl p-4 space-y-4" style="background:#070d16;border:1px solid rgba(148,163,184,.14)">
 <div class="grid grid-cols-2 gap-3">
@@ -235,6 +236,7 @@ function render(){
   const effectEntry=cardEffects[String(c.Id)]||{};
   const hasCardEffect=Boolean(String(effectEntry.displayEffect||effectEntry.descriptionOverride||'').trim()||(Array.isArray(effectEntry.effects)&&effectEntry.effects.length));
   if(showOnlyEffectMonsters&&(!isMonster||!hasCardEffect))return false;
+  if(showOnlyFavorites&&!favoriteCardIds.has(Number(c.Id)))return false;
   if(category&&!(category==='monster'?isMonster:category==='spell'?isSpell:isTrap))return false;
   if(type&&t!==Number(type))return false;
   if(attribute&&Number(c.Attribute)!==Number(attribute))return false;
@@ -244,6 +246,7 @@ function render(){
   return true;
  });
  visibleCards.sort((a,b)=>String(a.Name||'').localeCompare(String(b.Name||''),'pt-BR',{sensitivity:'base'}));
+ document.getElementById('favorites-count').textContent=String(favoriteCardIds.size);
  const pages=Math.max(1,Math.ceil(visibleCards.length/PAGE_SIZE));page=Math.min(page,pages);
  const start=(page-1)*PAGE_SIZE,items=visibleCards.slice(start,start+PAGE_SIZE);
  document.getElementById('count').textContent=visibleCards.length+' cartas disponíveis';
@@ -302,7 +305,7 @@ function renderCardDetails(c,index){
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name;setImage(img,c.Id,fallback);setDetailArt(c);
  document.getElementById('detail-name').textContent=c.Name||'Carta';
  const type=Number(c.Type),isSpellTrap=[20,21,22,23].includes(type),isRitual=type===22;
- const fusionRecipes=!isSpellTrap?findFusionRecipes(c.Id):[];
+ const fusionRecipes=findFusionRecipes(c.Id);
  const isFusion=Array.isArray(c.FusionMaterials)&&c.FusionMaterials.length>=2;
  const hasFusionRecipes=fusionRecipes.length>0;
  const tags=[isSpellTrap?(type===21?'ARMADILHA':'MAGIA'):'MONSTRO'];
