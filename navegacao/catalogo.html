@@ -249,7 +249,7 @@ function render(){
   if(!numberMatch(c.Defense,val('filter-def-min'),val('filter-def-max')))return false;
   return true;
  });
- visibleCards.sort((a,b)=>String(a.Name||'').localeCompare(String(b.Name||''),'pt-BR',{sensitivity:'base'}));
+ visibleCards.sort((a,b)=>showOnlyFavorites?(Number(a.Id)-Number(b.Id)):String(a.Name||'').localeCompare(String(b.Name||''),'pt-BR',{sensitivity:'base'}));
  document.getElementById('favorites-count').textContent=String(favoriteCardIds.size);
  const pages=Math.max(1,Math.ceil(visibleCards.length/PAGE_SIZE));page=Math.min(page,pages);
  const start=(page-1)*PAGE_SIZE,items=visibleCards.slice(start,start+PAGE_SIZE);
