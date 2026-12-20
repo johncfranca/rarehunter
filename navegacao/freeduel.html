@@ -435,14 +435,15 @@
                 try {
                     const result = await window.RH_SUPABASE
                         .from('player_game_data')
-                        .select('data')
+                        .select('data, updated_at')
                         .eq('user_id', accountId)
                         .maybeSingle();
                     if (result.error) throw result.error;
                     cloudAccountData = result.data?.data && typeof result.data.data === 'object'
                         && !Array.isArray(result.data.data) ? result.data.data : null;
-                    // Não sobrescreve o cache local: a página Decks pode ter acabado
-                    // de salvar um activeDeckId mais recente enquanto a nuvem sincroniza.
+                    if (cloudAccountData && !cloudAccountData.updatedAt) {
+                        cloudAccountData.updatedAt = result.data?.updated_at || null;
+                    }
                 } catch (e) {
                     console.error('[Rare Hunters] Falha ao ler player_game_data no Free Duel:', e);
                 }
@@ -452,15 +453,19 @@
             // Priorize esse estado recém-salvo para não iniciar o Free Duel com um
             // activeDeckId antigo que ainda esteja retornando do servidor.
             const candidates = [];
+            let localAccountData = null;
             if (accountId) {
                 try {
                     const cached = localStorage.getItem(STORAGE_ACCOUNT_DATA_PREFIX + accountId);
-                    if (cached) candidates.push(JSON.parse(cached));
+                    if (cached) localAccountData = JSON.parse(cached);
                 } catch (e) {
                     console.warn('[Rare Hunters] Cache da conta inválido:', e);
                 }
             }
-            if (cloudAccountData) candidates.push(cloudAccountData);
+            const localUpdatedAt = Date.parse(localAccountData?.updatedAt || 0) || 0;
+            const cloudUpdatedAt = Date.parse(cloudAccountData?.updatedAt || 0) || 0;
+            if (localAccountData && localUpdatedAt >= cloudUpdatedAt) candidates.push(localAccountData);
+            if (cloudAccountData && (!localAccountData || cloudUpdatedAt > localUpdatedAt)) candidates.push(cloudAccountData);
             playerActiveDeck = null;
             let rejectionReason = 'Nenhum deck ativo encontrado nos dados da conta.';
             for (const data of candidates) {
