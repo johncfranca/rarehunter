@@ -437,8 +437,10 @@
                 }
             }
 
+            // A página Decks grava primeiro no cache local e sincroniza a nuvem.
+            // Priorize esse estado recém-salvo para não iniciar o Free Duel com um
+            // activeDeckId antigo que ainda esteja retornando do servidor.
             const candidates = [];
-            if (cloudAccountData) candidates.push(cloudAccountData);
             if (accountId) {
                 try {
                     const cached = localStorage.getItem(STORAGE_ACCOUNT_DATA_PREFIX + accountId);
@@ -447,7 +449,7 @@
                     console.warn('[Rare Hunters] Cache da conta inválido:', e);
                 }
             }
-
+            if (cloudAccountData) candidates.push(cloudAccountData);
             playerActiveDeck = null;
             let rejectionReason = 'Nenhum deck ativo encontrado nos dados da conta.';
             for (const data of candidates) {
