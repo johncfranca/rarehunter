@@ -113,7 +113,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="my-5 flex justify-center"><img id="welcome-gift-art" class="h-64 w-auto rounded-xl object-contain drop-shadow-2xl" alt="Carta exclusiva de presente"></div>
 <p id="welcome-gift-card-name" class="font-['Cinzel'] text-lg font-bold text-amber-100">Arte exclusiva</p>
 
-<div class="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-sm text-amber-200">Você também receberá +1.000 estrelas</div>
+
 <p id="welcome-gift-error" class="hidden mt-3 text-xs text-red-300"></p>
 <button id="claim-welcome-gift" type="button" class="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-yellow-600 px-6 py-3 font-bold text-slate-950">Resgatar meu presente</button>
 <p class="mt-3 text-[10px] text-slate-500">Presente único por conta. A carta será enviada ao seu Baú.</p>
@@ -133,7 +133,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     starterConfig=await responses[0].json();
     const cards=await responses[1].json();masterCards=new Map(cards.map(card=>[Number(card.Id),card]));
   }
-  function closePreview(){previewModal.classList.remove('open');previewing=null;}
+  function closePreview(){previewModal.classList.remove('open');previewing=null;document.body.classList.remove('rh-modal-open');}
   function renderPreview(key){
     const deck=starterConfig?.decks?.[key];if(!deck)throw new Error('A lista deste deck não foi encontrada.');
     const ids=[...(deck.monstros||[]),...(deck.equipamentos_aleatorios||[]).slice(0,1),...(deck.campos_aleatorios||[]).slice(0,1),Number(starterConfig.common_cards?.dark_hole||336)];
@@ -151,7 +151,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       const cardCode=Number(masterCards.get(id)?.CardCode||0);
       window.RHCardArt?.load(img,id,cardCode);
     });
-    previewModal.classList.add('open');
+    previewModal.classList.add('open');document.body.classList.add('rh-modal-open');
   }
   document.getElementById('close-deck-preview').addEventListener('click',closePreview);
   document.getElementById('preview-back').addEventListener('click',closePreview);
