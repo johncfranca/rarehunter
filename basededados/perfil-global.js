@@ -176,6 +176,7 @@
     const host = document.querySelector('body > div.flex-1.flex.flex-col.min-w-0, body > div.flex-1.flex.flex-col.lg\\:flex-row.min-w-0, body > div.flex-1.flex.flex-col');
     if (host) host.insertBefore(bar, host.firstChild);
     else document.body.insertBefore(bar, document.body.firstChild);
+    document.getElementById('rh-global-player-fallback')?.remove();
     // Mantém o conteúdo abaixo da barra global, usando sua altura real em cada tela.
     // Isso evita sobreposição em páginas com cabeçalhos e estruturas diferentes.
     const syncGlobalLayout = () => {
@@ -307,5 +308,46 @@
     avatar.addEventListener('error', () => { avatar.src = DEFAULT_AVATAR; }, { once: true });
     // Atualizações locais de preferências não devem provocar recarga integral da página.
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { initBottomNavigation(); init(); }); else { initBottomNavigation(); init(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { ensureResponsiveBarsFallback(); initBottomNavigation(); init(); }); else { ensureResponsiveBarsFallback(); initBottomNavigation(); init(); }
+
+  // Fallback visual independente da autenticação: garante que a navegação apareça
+  // mesmo se a sincronização do perfil/Supabase demorar ou falhar.
+  function ensureResponsiveBarsFallback() {
+    if (!document.getElementById('rh-responsive-fallback-style')) {
+      const css = document.createElement('style');
+      css.id = 'rh-responsive-fallback-style';
+      css.textContent = '#rh-global-player-fallback{position:fixed!important;inset:0 0 auto 0!important;z-index:100300!important;min-height:62px!important;display:flex!important;align-items:center!important;padding:10px 16px!important;background:linear-gradient(90deg,#05080f,#101827)!important;border-bottom:1px solid rgba(212,175,55,.4)!important;color:#f5d061!important;font:800 15px Georgia,serif!important;box-sizing:border-box!important}#rh-bottom-nav{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;z-index:100200!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;width:calc(100% - 16px)!important;max-width:760px!important;height:68px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;border:1px solid rgba(71,85,105,.55)!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;background:rgba(5,12,23,.98)!important;box-shadow:0 -12px 35px rgba(0,0,0,.42)!important;box-sizing:border-box!important}#rh-bottom-nav a{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:0!important;height:52px!important;color:#cbd5e1!important;text-decoration:none!important;font:600 10px Arial,sans-serif!important}#rh-bottom-nav .rh-nav-icon{font-size:19px!important}@media(min-width:1024px){#rh-bottom-nav{display:none!important}#sidebar{display:flex!important;position:fixed!important;top:76px!important;left:0!important;bottom:0!important;width:256px!important;height:calc(100dvh - 76px)!important;z-index:100!important}body:has(#sidebar)>.flex-1{margin-left:256px!important;width:calc(100% - 256px)!important}#rh-global-player-fallback{min-height:76px!important}body{padding-top:76px!important;padding-bottom:0!important}}@media(max-width:1023px){#sidebar,#rank-sidebar,#sidebar-overlay{display:none!important}body{padding-top:62px!important;padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}}';
+      document.head.appendChild(css);
+    }
+    if (!document.getElementById('rh-global-player-bar') && !document.getElementById('rh-global-player-fallback')) {
+      let name = 'RARE HUNTER';
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        const data = raw ? JSON.parse(raw) : null;
+        name = data?.displayName || data?.username || name;
+      } catch (_) {}
+      const header = document.createElement('header');
+      header.id = 'rh-global-player-fallback';
+      header.textContent = name;
+      document.body.insertBefore(header, document.body.firstChild);
+    }
+    if (!document.getElementById('rh-bottom-nav')) {
+      const nav = document.createElement('nav');
+      nav.id = 'rh-bottom-nav';
+      nav.setAttribute('aria-label','Navegação principal');
+      nav.innerHTML = '<a href="home.html"><span class="rh-nav-icon">⌂</span><span>Home</span></a><a href="decks.html"><span class="rh-nav-icon">▤</span><span>Deck</span></a><a href="freeduel.html"><span class="rh-nav-icon">⚔</span><span>Jogar</span></a><a href="catalogo.html"><span class="rh-nav-icon">▣</span><span>Catálogo</span></a><a href="#menu" id="rh-fallback-menu"><span class="rh-nav-icon">☰</span><span>Menu</span></a>';
+      nav.querySelector('#rh-fallback-menu').addEventListener('click', e => {
+        e.preventDefault();
+        const panel = document.getElementById('rh-quick-menu');
+        if (panel) { panel.remove(); return; }
+        const box = document.createElement('div');
+        box.id = 'rh-quick-menu';
+        box.style.cssText = 'position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:100250;width:min(300px,calc(100vw - 24px));padding:14px;border:1px solid #8b7432;border-radius:14px;background:#080d19;color:#fff;display:grid;gap:12px';
+        box.innerHTML = '<a href="ranqueada.html">Ranqueada</a><a href="freeduel.html">Free Duel</a><a href="historia.html">Modo História</a><a href="torneios.html">Torneios</a><a href="decks.html">Meus Decks</a><a href="catalogo.html">Catálogo</a><a href="banlist.html">Banlist</a><a href="loja.html">Loja</a><a href="clan.html">Clãs</a><a href="rankings.html">Rankings</a><a href="perfil.html">Meu Perfil</a><a href="configuracoes.html">Configurações</a>';
+        document.body.appendChild(box);
+      });
+      document.body.appendChild(nav);
+    }
+  }
+
 })();
