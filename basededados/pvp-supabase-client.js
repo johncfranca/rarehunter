@@ -1,4 +1,4 @@
-/* Rare Hunter TCG — Supabase exclusivo do PvP de homologação. */
+/* Rare Hunter — Supabase exclusivo do PvP de homologação. */
 (function () {
   'use strict';
   const URL = 'https://drcwaxtqathshabdlalt.supabase.co';
