@@ -273,7 +273,7 @@
                     <span class="text-[9px] uppercase tracking-wider text-slate-400 block">Deck ativo</span>
                     <div class="flex items-center gap-2 min-w-0">
                         <strong id="active-deck-name" class="text-xs sm:text-sm text-slate-100 truncate">Carregando deck...</strong>
-                        <span id="active-deck-count" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0">40/40</span>
+                        <span id="active-deck-count" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-600/30 shrink-0">—/40</span>
                     </div>
                     <a href="decks.html" class="text-[10px] text-gold-400 hover:underline">Trocar deck</a>
                 </div>
@@ -396,121 +396,72 @@
         }
 
         async function checkPlayerActiveDeck() {
-            // Usa a sessão local do Supabase diretamente. Não depende da ordem
-            // de inicialização do perfil-global.js nem de RH_CURRENT_USER.
-            let accountId = '';
+            let accountId = String(currentUser?.id || currentUser?.userId || '');
             let cloudAccountData = null;
             let sessionReady = false;
-
-            for (let attempt = 0; attempt < 80; attempt++) {
-                try {
-                    if (window.RH_SUPABASE?.auth?.getSession) {
-                        const sessionResult = await window.RH_SUPABASE.auth.getSession();
-                        accountId = sessionResult?.data?.session?.user?.id || '';
-                        if (accountId) {
-                            sessionReady = true;
-                            break;
-                        }
-                    }
-                } catch (e) {
-                    console.warn('[Rare Hunters] Aguardando sessão do jogador:', e);
+            try {
+                if (window.RH_SUPABASE?.auth?.getSession) {
+                    const sessionResult = await window.RH_SUPABASE.auth.getSession();
+                    const authenticatedId = sessionResult?.data?.session?.user?.id || '';
+                    if (authenticatedId) { accountId = authenticatedId; sessionReady = true; }
                 }
-                await new Promise(resolve => setTimeout(resolve, 150));
-            }
-
-            if (!accountId) {
-                console.error('[Rare Hunters] Sessão autenticada não disponível para vincular o deck.');
-            } else {
-                try {
-                    const { data: arts, error: artsError } = await window.RH_SUPABASE
-                        .from('player_card_alternate_arts')
-                        .select('card_id, art_code')
-                        .eq('user_id', accountId);
-                    if (artsError) throw artsError;
-                    unlockedAlternateArts = new Map((arts || []).map(art => [Number(art.card_id), String(art.art_code)]));
-                } catch (e) {
-                    console.warn('[Rare Hunter] Não foi possível carregar as artes alternativas da capa:', e);
-                    unlockedAlternateArts = new Map();
-                }
-                try {
-                    const result = await window.RH_SUPABASE
-                        .from('player_game_data')
-                        .select('data, updated_at')
-                        .eq('user_id', accountId)
-                        .maybeSingle();
-                    if (result.error) throw result.error;
-                    cloudAccountData = result.data?.data && typeof result.data.data === 'object'
-                        && !Array.isArray(result.data.data) ? result.data.data : null;
-                    if (cloudAccountData && !cloudAccountData.updatedAt) {
-                        cloudAccountData.updatedAt = result.data?.updated_at || null;
-                    }
-                } catch (e) {
-                    console.error('[Rare Hunters] Falha ao ler player_game_data no Free Duel:', e);
-                }
-            }
-
-            // A página Decks grava primeiro no cache local e sincroniza a nuvem.
-            // Priorize esse estado recém-salvo para não iniciar o Free Duel com um
-            // activeDeckId antigo que ainda esteja retornando do servidor.
-            const candidates = [];
+            } catch (e) { console.warn('[Rare Hunters] Falha ao confirmar sessão; usando cache local.', e); }
             let localAccountData = null;
             if (accountId) {
                 try {
                     const cached = localStorage.getItem(STORAGE_ACCOUNT_DATA_PREFIX + accountId);
                     if (cached) localAccountData = JSON.parse(cached);
-                } catch (e) {
-                    console.warn('[Rare Hunters] Cache da conta inválido:', e);
+                } catch (e) { console.warn('[Rare Hunters] Cache da conta inválido:', e); }
+            }
+            if (accountId && window.RH_SUPABASE) {
+                const results = await Promise.allSettled([
+                    window.RH_SUPABASE.from('player_card_alternate_arts').select('card_id, art_code').eq('user_id', accountId),
+                    window.RH_SUPABASE.from('player_game_data').select('data, updated_at').eq('user_id', accountId).maybeSingle()
+                ]);
+                const artsResult = results[0];
+                const cloudResult = results[1];
+                if (artsResult.status === 'fulfilled' && !artsResult.value.error) {
+                    unlockedAlternateArts = new Map((artsResult.value.data || []).map(art => [Number(art.card_id), String(art.art_code)]));
+                } else {
+                    console.warn('[Rare Hunter] Falha ao carregar artes alternativas:', artsResult.reason || artsResult.value?.error);
+                    unlockedAlternateArts = new Map();
                 }
+                if (cloudResult.status === 'fulfilled' && !cloudResult.value.error) {
+                    const row = cloudResult.value.data;
+                    cloudAccountData = row?.data && typeof row.data === 'object' && !Array.isArray(row.data)
+                        ? { ...row.data, updatedAt: row.data.updatedAt || row.updated_at || null } : null;
+                } else console.warn('[Rare Hunter] Falha ao ler player_game_data:', cloudResult.reason || cloudResult.value?.error);
             }
             const localUpdatedAt = Date.parse(localAccountData?.updatedAt || 0) || 0;
             const cloudUpdatedAt = Date.parse(cloudAccountData?.updatedAt || 0) || 0;
-            if (localAccountData && localUpdatedAt >= cloudUpdatedAt) candidates.push(localAccountData);
+            const candidates = [];
+            if (localAccountData && (!cloudAccountData || localUpdatedAt >= cloudUpdatedAt)) candidates.push(localAccountData);
             if (cloudAccountData && (!localAccountData || cloudUpdatedAt > localUpdatedAt)) candidates.push(cloudAccountData);
             playerActiveDeck = null;
             let rejectionReason = 'Nenhum deck ativo encontrado nos dados da conta.';
             for (const data of candidates) {
                 const decks = Array.isArray(data?.decks) ? data.decks : [];
                 const activeId = data?.activeDeckId;
-                const active = activeId == null ? null
-                    : decks.find(deck => deck && String(deck.id) === String(activeId));
-                if (!active) {
-                    rejectionReason = 'O ID do deck ativo não corresponde a nenhum deck salvo.';
-                    continue;
-                }
-                const cards = Array.isArray(active.cards)
-                    ? active.cards.map(Number).filter(id => Number.isInteger(id) && id > 0)
-                    : [];
-                if (cards.length !== 40) {
-                    rejectionReason = 'O deck ativo foi encontrado, mas contém ' + cards.length + '/40 cartas.';
-                    continue;
-                }
-                playerActiveDeck = { ...active, cards };
-                break;
+                const active = activeId == null ? null : decks.find(deck => deck && String(deck.id) === String(activeId));
+                if (!active) { rejectionReason = 'O ID do deck ativo não corresponde a nenhum deck salvo.'; continue; }
+                const cards = Array.isArray(active.cards) ? active.cards.map(Number).filter(id => Number.isInteger(id) && id > 0) : [];
+                if (cards.length !== 40) { rejectionReason = 'O deck ativo foi encontrado, mas contém ' + cards.length + '/40 cartas.'; continue; }
+                playerActiveDeck = { ...active, cards }; break;
             }
-
             const nameEl = document.getElementById('active-deck-name');
             const countEl = document.getElementById('active-deck-count');
             const iconEl = document.getElementById('deck-status-icon');
             if (!playerActiveDeck) {
-                console.error('[Rare Hunters] Deck ativo não vinculado:', {
-                    sessionReady, accountId: accountId || '(sem sessão)', reason: rejectionReason
-                });
+                console.error('[Rare Hunters] Deck ativo não vinculado:', { sessionReady, accountId: accountId || '(sem sessão)', reason: rejectionReason, localDecks: localAccountData?.decks?.length || 0, cloudDecks: cloudAccountData?.decks?.length || 0 });
                 if (nameEl) nameEl.textContent = 'Nenhum deck ativo válido';
-                if (countEl) {
-                    countEl.textContent = '0/40';
-                    countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30 shrink-0';
-                }
+                if (countEl) { countEl.textContent = '0/40'; countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30 shrink-0'; }
                 if (iconEl) iconEl.className = '';
                 const cover = document.getElementById('active-deck-cover');
                 if (cover) cover.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>';
                 return false;
             }
-
             if (nameEl) nameEl.textContent = playerActiveDeck.name || 'Deck ativo';
-            if (countEl) {
-                countEl.textContent = '40/40';
-                countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0';
-            }
+            if (countEl) { countEl.textContent = '40/40'; countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0'; }
             if (iconEl) iconEl.className = 'hidden';
             renderActiveDeckCover();
             return true;
@@ -1100,9 +1051,7 @@
 
         (async function bootstrap() {
             loadSession();
-            await loadMasterCards();
-            await checkPlayerActiveDeck();
-            await loadOpponentsDatabase();
+            await Promise.all([loadMasterCards(), checkPlayerActiveDeck(), loadOpponentsDatabase()]);
             renderOpponents();
             // perfil-global.js disponibiliza o cliente Supabase após a execução do HTML.
             setTimeout(() => loadCloudDuelStats(), 900);
