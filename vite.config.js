@@ -7,7 +7,7 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: "rare-hunter-tcg-duel-preview",
+      name: "rare-hunter-duel-preview",
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
           const requestUrl = req.url || "/";
