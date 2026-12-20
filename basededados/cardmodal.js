@@ -433,6 +433,16 @@
         border: 1px solid rgba(148, 163, 184, 0.28);
         color: #f8fafc;
       }
+      .ygo-cim-id-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        background: rgba(212, 175, 55, 0.12);
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        color: #f5d061;
+      }
       @media (max-width: 680px) {
         .ygo-cim-body {
           grid-template-columns: 1fr;
@@ -658,8 +668,8 @@
 
     const effectFallbacks = {
       "723": "Ao ser invocado, causa 1.000 pontos de dano ao oponente. No início de cada turno do oponente, enquanto permanecer em campo, causa 100 pontos de dano por cada monstro Guerreiro de Fogo nos cemitérios de ambos os duelistas.",
-      "724": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
-      "725": "Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta."
+      "724": "Ao ser invocada, ativa Mountain. Ganha 300 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+      "725": "Ao ser invocado, ativa Wasteland. Ganha 100 pontos de ATK para cada monstro Zumbi nos cemitérios de ambos os duelistas."
     };
     const effectEntry = effectsCache?.[String(id)] || {};
     const effectText = effectEntry.displayEffect || effectFallbacks[String(id)] || "";
@@ -698,8 +708,12 @@
     const statusLabel = (opts.statusLabel || "ILIMITADA").toUpperCase();
     const qty = opts.qty ?? getChestQuantity(id);
     const qtyHtml = qty ? `<span class="ygo-cim-qty-badge">x${qty}</span>` : "";
+    const idHtml = id !== null
+      ? `<span class="ygo-cim-id-badge">ID: ${id}</span>`
+      : "";
     footerEl.innerHTML = `
       <span class="ygo-cim-status-badge">${statusLabel}</span>
+      ${idHtml}
       ${qtyHtml}
     `;
   }

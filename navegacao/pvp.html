@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RARE HUNTER — PvP Online</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="tema-global.css?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<script src="../basededados/supabase-client.js?v=1"></script>
+<script src="../basededados/perfil-global.js?v=pvp-mobile-nav-20261218"></script>
+<script src="../basededados/pvp-supabase-client.js?v=5"></script>
+<script src="../basededados/pvp-sync.js?v=2"></script>
+<script src="../basededados/card-art.js?v=20261217-art-sync"></script>
+<style>
+body{background:#07090e;color:#e2e8f0;min-height:100dvh;background-image:radial-gradient(circle at 50% 0,rgba(212,175,55,.12),transparent 55%)}
+html,body{min-height:100%;} .relic-card{background:rgba(12,16,26,.85);backdrop-filter:blur(12px);border:1px solid rgba(212,175,55,.20);box-shadow:0 16px 40px -12px rgba(0,0,0,.75)}
+.panel{background:rgba(12,16,26,.92);border:1px solid rgba(212,175,55,.24);border-radius:18px}
+.gold{background:linear-gradient(135deg,#d4af37,#aa8822);color:#090d16}
+.gold:disabled{opacity:.45;cursor:not-allowed}
+.field{background:#07090e;border:1px solid #334155;border-radius:10px;padding:12px;width:100%;color:white}.pvp-zone-card{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.pvp-zone-card:active{transform:scale(.96)}.pvp-battle-flash{animation:pvpBattleFlash .65s ease-out}.pvp-event-in{animation:pvpEventIn .35s ease-out}@keyframes pvpBattleFlash{0%{filter:brightness(2.2);transform:scale(1.04)}100%{filter:brightness(1);transform:scale(1)}}@keyframes pvpEventIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+/* Arena PvP inspirada diretamente no campo do Free Duel */
+#pvp-board.pvp-arena{width:100%;padding:10px;background:radial-gradient(ellipse at 50% 45%,rgba(34,54,73,.9),rgba(5,9,16,.98) 72%);border:1px solid rgba(212,175,55,.35);border-radius:14px;overflow:hidden}
+.pvp-arena-shell{display:grid;grid-template-columns:minmax(92px,130px) minmax(0,1fr) minmax(92px,130px);gap:10px;align-items:stretch}
+.pvp-side-hud{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
+.pvp-phase-banner,.pvp-duelist-box{background:linear-gradient(135deg,rgba(22,29,44,.96),rgba(10,14,22,.96));border:1px solid rgba(212,175,55,.5);border-radius:8px;padding:10px;box-shadow:0 8px 24px #0009}
+.pvp-phase-top{font-size:11px;font-weight:800;letter-spacing:.07em;color:#e2b94c;text-transform:uppercase}
+.pvp-duel-log{margin-top:7px;padding-top:7px;border-top:1px solid #e2b94c33;font-size:10px;line-height:1.35;color:#d8e1f2}
+.pvp-duelist-name{font-size:11px;font-weight:800;color:#f1d78a;margin-bottom:8px;overflow-wrap:anywhere}
+.pvp-hp-pill{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#111827;border:1px solid #b58d3d;border-radius:6px;padding:7px;color:#e2b94c;font-size:10px}.pvp-hp-pill strong{font-size:16px;color:#fff}
+.pvp-arena-center{min-width:0;display:flex;flex-direction:column;gap:8px}.pvp-lp-summary{display:none}
+.pvp-board-row{display:flex;flex-direction:column;gap:4px}.pvp-row-caption,.pvp-hand-label{font-size:9px;letter-spacing:.08em;font-weight:800;color:#c6a85a;text-transform:uppercase}
+.pvp-row-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pvp-zone-card{min-width:0;overflow:hidden;border:1px solid rgba(190,160,90,.42);border-radius:5px;background:linear-gradient(145deg,#172333,#0b111c);color:#9ca3af;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.pvp-zone-card.occupied{border-color:#a98742;background:linear-gradient(145deg,#273346,#101722);box-shadow:inset 0 0 12px #0008}.pvp-zone-card:active{transform:scale(.96)}
+.pvp-hand-row{display:flex;gap:6px;overflow-x:auto;padding:5px 2px 9px;scrollbar-width:thin}.pvp-hand-row>button{flex:0 0 72px;max-width:72px}
+.pvp-controls-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.pvp-arena button:not(.pvp-zone-card){font-size:11px}.pvp-arena .field{font-size:11px;padding:8px;min-width:0}
+@media(max-width:760px){.pvp-arena-shell{grid-template-columns:1fr;gap:8px}.pvp-side-hud{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pvp-enemy-hud{order:-1}.pvp-phase-banner,.pvp-duelist-box{padding:7px}.pvp-arena-center{order:0}.pvp-side-hud:not(.pvp-enemy-hud){order:1}.pvp-row-5{gap:3px}.pvp-zone-card{padding:2px;font-size:8px}.pvp-hand-row>button{flex-basis:64px;max-width:64px}.pvp-controls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Campo PvP: proporções e acabamento alinhados ao campo original do Free Duel */
+#pvp-board.pvp-arena{padding:12px;background:radial-gradient(ellipse at 50% 48%,rgba(31,48,66,.96),rgba(5,9,16,.99) 76%);border:1px solid rgba(226,185,76,.34);border-radius:12px;box-shadow:inset 0 0 28px #0009}
+.pvp-arena-shell{grid-template-columns:minmax(105px,150px) minmax(0,1fr) minmax(105px,150px);gap:12px}
+.pvp-side-hud{justify-content:space-between;gap:10px}
+.pvp-phase-banner,.pvp-duelist-box{border-radius:9px;border-color:rgba(226,185,76,.52);background:linear-gradient(145deg,rgba(22,29,44,.97),rgba(8,12,20,.98));box-shadow:0 8px 24px #0009}
+.pvp-phase-top{font-size:11px;letter-spacing:.08em;color:#e2b94c}
+.pvp-duelist-name{font-size:12px;color:#f1d78a}
+.pvp-hp-pill{border-radius:7px;background:linear-gradient(90deg,#17243a,#0b111d);border-color:#b58d3d}
+.pvp-arena-center{gap:9px;justify-content:space-between}
+.pvp-lp-summary{display:none}
+.pvp-board-row{gap:5px}
+.pvp-row-caption,.pvp-hand-label{font-size:9px;letter-spacing:.1em;color:#d0b46a}
+.pvp-row-5{gap:5px}
+.pvp-zone-card{aspect-ratio:3/4;max-height:118px;min-height:0!important;padding:3px;border-radius:5px;border:1px solid rgba(226,185,76,.32);background:linear-gradient(155deg,#1a2738,#090f19);box-shadow:inset 0 0 12px #0008;font-size:8px}
+.pvp-zone-card.occupied{border-color:rgba(226,185,76,.82);background:linear-gradient(155deg,#29394c,#101925);box-shadow:inset 0 0 14px #0009,0 0 5px #d4af3722}
+.pvp-zone-card img{border-radius:3px;box-shadow:0 2px 7px #000b}
+.pvp-hand-row{justify-content:center;gap:7px;padding:8px 3px 10px;background:linear-gradient(180deg,transparent,#080d16aa);border-top:1px solid #d4af3722}
+.pvp-hand-row>button{flex:0 0 70px;max-width:70px}
+.pvp-controls-grid{margin-top:10px}
+@media(max-width:760px){
+ #pvp-board.pvp-arena{padding:7px}
+ .pvp-arena-shell{grid-template-columns:1fr;gap:7px}
+ .pvp-side-hud{grid-template-columns:1fr 1fr;gap:6px}
+ .pvp-enemy-hud{order:0}
+ .pvp-arena-center{order:1;gap:6px}
+ .pvp-side-hud:not(.pvp-enemy-hud){order:2}
+ .pvp-phase-banner,.pvp-duelist-box{padding:7px}
+ .pvp-zone-card{aspect-ratio:3/4;max-height:92px;padding:2px;font-size:7px}
+ .pvp-row-5{gap:3px}
+ .pvp-hand-row{justify-content:flex-start}
+ .pvp-hand-row>button{flex-basis:61px;max-width:61px}
+}
+
+
+/* Navegação global: mesma barra inferior das demais telas do jogo. */
+@media(max-width:1023px){
+ body{padding-top:74px!important;padding-bottom:150px!important}
+ body:has(#sidebar){padding-top:74px!important;padding-bottom:150px!important}
+ body:has(#sidebar) #sidebar,
+ body:has(#sidebar) #sidebar-overlay,
+ body:has(#sidebar) button[onclick="toggleSidebar()"]{display:none!important}
+ body:has(#sidebar)>.flex-1{min-height:calc(100dvh - 74px)!important}
+ body:has(#sidebar)>.flex-1>header{scroll-margin-top:82px}
+ body:has(#sidebar) main{padding-top:18px!important;scroll-margin-top:82px}
+ #rh-bottom-nav{display:grid!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;z-index:99999!important}
+}
+@media(min-width:1024px){
+ #rh-bottom-nav{display:none!important}
+ body{padding-top:76px!important;padding-bottom:0!important}
+ body:has(#sidebar) #sidebar{display:flex!important}
+}
+/* PvP mobile: evita que o cabeçalho global cubra o início da página. */
+@media(max-width:1023px){
+ body:has(#sidebar){padding-top:138px!important;padding-bottom:148px!important}
+ body:has(#sidebar)>.flex-1{min-height:calc(100dvh - 138px)!important}
+ body:has(#sidebar)>.flex-1>header{scroll-margin-top:140px}
+ body:has(#sidebar) main{padding-top:22px!important;scroll-margin-top:140px}
+}
+/* Ranqueada: seletor visual de deck e placar público da sala. */
+#pvp-status{display:none!important}
+#pvp-deck-preview{min-height:78px}
+#pvp-deck-cover img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:5px}
+#pvp-live-matches .pvp-live-match{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(212,175,55,.18);border-radius:10px;background:rgba(7,9,14,.55)}
+#pvp-live-matches .pvp-live-match strong{font-size:12px;color:#e2e8f0}
+#pvp-live-matches .pvp-live-match span{font-size:10px;color:#94a3b8}
+
+</style>
+<style id="pvp-true-fullscreen-fix">
+/* Tela de duelo PvP: ativada apenas depois de abrir a sala. */
+body.pvp-duel-active {
+  display:block!important;position:fixed!important;inset:0!important;
+  width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;background:#050912!important;
+}
+body.pvp-duel-active #rh-global-player-bar,
+body.pvp-duel-active #rh-bottom-nav,
+body.pvp-duel-active #sidebar,
+body.pvp-duel-active #sidebar-overlay,
+body.pvp-duel-active #pvp-status,
+body.pvp-duel-active #queue-panel {display:none!important}
+body.pvp-duel-active #pvp-page {
+  display:block!important;position:fixed!important;inset:0!important;z-index:99990!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;background:#050912!important;
+}
+body.pvp-duel-active #pvp-page>.flex-1,
+body.pvp-duel-active #pvp-page main,
+body.pvp-duel-active #pvp-page>.flex-1>main {
+  display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+  max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+body.pvp-duel-active #pvp-match {
+  display:block!important;position:fixed!important;inset:0!important;z-index:99991!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#050912!important;box-shadow:none!important;overflow:hidden!important;
+}
+body.pvp-duel-active #pvp-match>*:not(#pvp-board) {display:none!important}
+body.pvp-duel-active #pvp-room-info,
+body.pvp-duel-active #pvp-match-id,
+body.pvp-duel-active #pvp-open-match {display:none!important}
+body.pvp-duel-active #pvp-board.pvp-arena {
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:6px!important;border:0!important;border-radius:0!important;
+  overflow:auto!important;box-sizing:border-box!important;background:#050912!important;
+}
+body.pvp-duel-active #pvp-board .pvp-arena-shell {min-height:100%;width:100%;box-sizing:border-box}
+@media(max-width:760px){
+  body.pvp-duel-active #pvp-board.pvp-arena {padding:5px!important}
+}
+</style></head>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
+        
+        <!-- Logo Compacto -->
+        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2.5 min-w-0" aria-label="Rare Hunters - Início">
+                <img src="../imagens/logo/rare-hunters.webp" alt="RARE HUNTERS" class="w-[142px] h-auto max-h-[64px] object-contain object-left drop-shadow-[0_0_10px_rgba(212,175,55,.20)]">
+            </a>        </a>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Botão Destaque: RANQUEADA (PVP) -->
+        <div class="p-3 border-b border-slate-800/70">
+            <a href="pvp.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-swords text-sm"></i>
+                <span>Ranqueada (PVP)</span>
+            </a>
+        </div>
+
+        <!-- Lista de Navegação -->
+        <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
+                <span>Modo História</span>
+            </a>
+
+            <!-- Item Ativo: Free Duel -->
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="pvp.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-swords w-4 text-center"></i>
+                <span>PvP Online</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+<a href="catalogo.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Catálogo</span></a>
+<a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="p-3 shrink-0 border-t border-slate-800/80 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <a href="home.html" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-obsidian-800/70 border border-transparent transition"><i class="fa-solid fa-arrow-left"></i><span>Voltar ao jogo</span></a>
+        </div>
+    </aside>
+
+
+<div class="flex-1 flex flex-col min-w-0 min-h-0">
+<header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+ <div class="flex items-center gap-3">
+  <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400"><i class="fa-solid fa-bars"></i></button>
+  <div><h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2"><i class="fa-solid fa-swords text-sm"></i><span>RANQUEADA ONLINE</span></h2><p class="text-[11px] text-slate-400">Encontre um duelista e dispute partidas online.</p></div>
+ </div>
+ <span class="hidden sm:inline-flex items-center gap-2 text-[10px] uppercase tracking-wider text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 rounded-full px-3 py-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Servidor de testes</span>
+</header>
+<main class="flex-1 w-full max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4 sm:space-y-5">
+<section class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+ <div><p class="text-[10px] uppercase tracking-[.22em] text-gold-400/80 font-bold mb-1">Rare Hunter TCG · PvP</p><h1 class="font-display text-2xl sm:text-3xl font-extrabold text-gold-400">RANQUEADA</h1><p class="text-xs sm:text-sm text-slate-400 mt-1">Prepare seu deck e encontre seu próximo adversário.</p></div>
+ <span class="text-[10px] text-slate-500">Ambiente isolado de homologação</span>
+</section>
+<section id="auth-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-3">
+ <h2 class="font-bold text-gold-400 flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i>Conectando sua conta</h2>
+ <p class="text-xs text-slate-400">O Rare Hunter reconhece automaticamente seu login principal. Não é necessário criar outra conta nem informar senha novamente.</p>
+ <div class="text-sm text-amber-200">Validando sua sessão segura...</div>
+</section>
+<section id="queue-panel" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 hidden">
+ <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Preparação de duelo</p><h2 class="font-display text-lg font-bold text-gold-400">Seu deck</h2></div>
+  <span id="pvp-user-label" class="text-[11px] text-slate-500 truncate"></span>
+ </div>
+ <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end">
+  <label class="block space-y-2"><span class="text-[10px] uppercase tracking-wider text-slate-400">Deck para a partida</span><select id="pvp-deck" class="field"><option value="">Carregando decks...</option></select></label>
+  <div class="text-xs text-slate-400 md:max-w-[220px]" id="pvp-deck-info">Selecione um deck válido com 40 cartas.</div>
+ </div>
+ <div class="flex flex-col sm:flex-row gap-2">
+  <button id="pvp-find" class="gold rounded-xl py-3 px-6 font-extrabold text-sm flex-1" disabled><i class="fa-solid fa-magnifying-glass mr-2"></i>BUSCAR DUELO</button>
+  <button id="pvp-cancel" class="rounded-xl py-3 px-5 border border-slate-600 text-slate-300 text-sm font-bold sm:min-w-[190px]" disabled>Cancelar busca</button>
+ </div>
+ <button id="pvp-logout" class="text-xs text-slate-500 underline hover:text-gold-400">Desconectar PvP</button>
+</section>
+<div id="pvp-status" class="rounded-xl bg-obsidian-900/80 border border-slate-800 p-3 sm:p-4 text-sm text-slate-300" role="status" aria-live="polite">Conectando ao servidor de testes...</div>
+<section id="pvp-match" class="relic-card rounded-2xl p-4 sm:p-5 hidden space-y-3">
+ <div class="text-center"><i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i><h2 class="font-display text-lg font-bold text-emerald-300 mt-2">ADVERSÁRIO ENCONTRADO!</h2></div>
+ <p class="text-xs text-slate-400 text-center">O servidor encontrou o adversário. Abra a sala para iniciar o duelo online sincronizado.</p>
+ <p class="text-[11px] text-slate-500 break-all" id="pvp-match-id"></p>
+ <button id="pvp-open-match" class="gold w-full rounded-xl py-3 font-extrabold text-sm">ABRIR SALA ONLINE</button>
+ <div id="pvp-room-info" class="hidden rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs text-slate-300"></div>
+ <div id="pvp-board" class="hidden rounded-xl border border-slate-700 bg-slate-950 p-3 space-y-2"></div>
+</section>
+<p class="text-[10px] leading-relaxed text-slate-500 text-center pb-3">Homologação isolada. Sem ranking, recompensas ou alterações na conta principal.</p>
+</main>
+</div>
+<script>
+function toggleSidebar(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebar-overlay');if(!s||!o)return;const open=s.classList.contains('-translate-x-full');s.classList.toggle('-translate-x-full',!open);o.classList.toggle('hidden',!open);}
+</script>
+<script>
+(() => {
+'use strict';
+const client=window.RH_PVP_SUPABASE;
+const $=id=>document.getElementById(id);
+const authPanel=$('auth-panel'),queuePanel=$('queue-panel'),deckSelect=$('pvp-deck');
+let user=null,channel=null,searching=false,localDecks=[],matchSync=null;
+
+let pvpCatalog=new Map(),pvpSelected=[];
+async function loadPvPCatalog(){
+ try{const res=await fetch('../basededados/cartamestre.json');if(!res.ok)throw new Error('catálogo indisponível');const cards=await res.json();pvpCatalog=new Map(cards.map(c=>[Number(c.Id),c]));}
+ catch(e){status('Não foi possível carregar o catálogo para exibir as cartas: '+e.message,true);}
+}
+function cardArtNode(id){
+ const card=pvpCatalog.get(Number(id)),wrap=document.createElement('div');wrap.className='relative overflow-hidden rounded border border-slate-600 bg-slate-900';
+ const img=document.createElement('img');img.alt=card?.Name||('Carta '+id);img.className='w-full object-cover';img.style.aspectRatio='3 / 4';
+ const fallback=document.createElement('div');fallback.className='hidden absolute inset-0 flex flex-col items-center justify-center p-1 text-center text-[8px] text-white';fallback.textContent=card?.Name||('Carta '+id);wrap.append(img,fallback);
+ if(window.RHCardArt)window.RHCardArt.load(img,Number(id),card?.Password||'',fallback);else fallback.classList.remove('hidden');return wrap;
+}
+function renderPvPBoard(snapshot){
+ document.body.classList.add('pvp-duel-active');
+ const root=$('pvp-board');if(!root)return;root.innerHTML='';root.className='pvp-arena';
+ const match=snapshot.match||{},state=match.state||{},field=state.field||{},priv=snapshot.privateState||{},mine=match.player1_id===user.id?'p1':'p2',enemy=mine==='p1'?'p2':'p1';
+ const shell=document.createElement('div');shell.className='pvp-arena-shell';
+ const leftHud=document.createElement('aside');leftHud.className='pvp-side-hud';
+ const rightHud=document.createElement('aside');rightHud.className='pvp-side-hud pvp-enemy-hud';
+ const arena=document.createElement('main');arena.className='pvp-arena-center';
+ const phase=document.createElement('div');phase.className='pvp-phase-banner';
+ const head=document.createElement('div');head.className='pvp-phase-top'+((snapshot.actions||[]).some(x=>['attack','play_card','activate_spell','equip_card','activate_trap'].includes(x.action?.type))?' pvp-battle-flash':'');head.textContent=match.status==='finished'?'DUELO ENCERRADO · '+(match.winner_user_id===user.id?'VOCÊ VENCEU!':match.winner_user_id?'VOCÊ PERDEU':'EMPATE'):'TURNO '+(state.turn||1)+(match.current_turn_user_id===user.id?' · SUA VEZ':' · VEZ DO ADVERSÁRIO');phase.append(head);
+ const logLine=document.createElement('div');logLine.className='pvp-duel-log';logLine.textContent=state.last_event?.message||'Duelo online sincronizado';phase.append(logLine);leftHud.append(phase);
+ const playerCard=document.createElement('div');playerCard.className='pvp-duelist-box';playerCard.innerHTML='<div class="pvp-duelist-name">VOCÊ</div><div class="pvp-hp-pill"><span>HP</span><strong>'+Number((mine==='p1'?state.lp1:state.lp2)??8000).toLocaleString('pt-BR')+'</strong></div>';leftHud.append(playerCard);
+ const enemyCard=document.createElement('div');enemyCard.className='pvp-duelist-box';enemyCard.innerHTML='<div class="pvp-duelist-name">ADVERSÁRIO</div><div class="pvp-hp-pill"><span>HP</span><strong>'+Number((mine==='p1'?state.lp2:state.lp1)??8000).toLocaleString('pt-BR')+'</strong></div>';rightHud.append(enemyCard);
+ shell.append(leftHud,arena,rightHud);root.append(shell);
+ const headPlaceholder=null;
+ if(state.last_event?.message){const event=document.createElement('div');event.className='pvp-event-in rounded border border-amber-800 bg-amber-950/40 p-2 text-center text-[11px] text-amber-200';event.textContent=state.last_event.message;root.append(event);}
+ const lp=document.createElement('div');lp.className='grid grid-cols-2 gap-2 my-2';[[mine==='p1'?state.lp1:state.lp2,'SEUS LP'],[mine==='p1'?state.lp2:state.lp1,'LP ADVERSÁRIO']].forEach(([v,t])=>{const b=document.createElement('div');b.className='rounded border border-amber-700 bg-slate-900 p-2 text-center';b.innerHTML='<small class="text-slate-400">'+t+'</small><div class="text-lg font-bold text-amber-300">'+Number(v??8000).toLocaleString('pt-BR')+'</div>';lp.append(b);});arena.append(lp);
+ const row=(side,prefix,label)=>{const sec=document.createElement('section'),cap=document.createElement('p');sec.className='pvp-board-row';cap.className='pvp-row-caption';cap.textContent=label;sec.append(cap);const grid=document.createElement('div');grid.className='pvp-row-5';
+ for(let n=1;n<=5;n++){const zone=prefix+'-'+n,card=field[side+'-'+zone],btn=document.createElement('button');btn.type='button';btn.className='pvp-zone-card '+(card?'occupied':'');btn.style.minHeight=prefix==='m'?'112px':'58px';
+ if(card){const art=cardArtNode(card.card_id);art.style.width='100%';art.style.maxWidth=prefix==='m'?'66px':'38px';art.style.margin='auto';btn.append(art);const meta=document.createElement('div');meta.className='text-[8px] text-slate-200';meta.textContent=prefix==='m'?(card.position||'ATK')+' '+card.attack+'/'+card.defense+' · '+({1:'Sun',2:'Moon',3:'Venus',4:'Mercury',5:'Mars',6:'Jupiter',7:'Saturn',8:'Uranus',9:'Pluto',10:'Neptune'}[Number(card.guardian_star)]||'GS'):(pvpCatalog.get(Number(card.card_id))?.Name||'Carta');btn.append(meta);}
+ else{btn.textContent='VAZIO';btn.classList.add('text-[9px]','text-slate-600');}
+ btn.addEventListener('click',()=>{if(side===mine&&card&&prefix==='m') {window.pvpSelectedAttackerZone='player-'+zone;$('pvp-board-zone').value='player-'+zone;$('pvp-position').value=card.position||'ATK';if(window.pvpSelectingRitualMaterials){window.pvpSelectedRitualZones=window.pvpSelectedRitualZones||[];const rz='player-'+zone;window.pvpSelectedRitualZones=window.pvpSelectedRitualZones.includes(rz)?window.pvpSelectedRitualZones.filter(x=>x!==rz):window.pvpSelectedRitualZones.concat(rz).slice(-3);const rm=$('pvp-ritual-mode');if(rm)rm.textContent='SELECIONE 3 MONSTROS · '+window.pvpSelectedRitualZones.length+'/3';btn.classList.toggle('ring-2',window.pvpSelectedRitualZones.includes(rz));btn.classList.toggle('ring-blue-400',window.pvpSelectedRitualZones.includes(rz));}} if(side===mine&&card&&prefix==='st'){window.pvpSelectedTrapZone='player-'+zone;$('pvp-board-zone').value='player-'+zone;} if(side===enemy&&card&&prefix==='m')window.pvpSelectedTargetZone='enemy-'+zone;});grid.append(btn);}sec.append(grid);return sec;};
+ arena.append(row(enemy,'st','MAGIAS / ARMADILHAS DO ADVERSÁRIO'),row(enemy,'m','MONSTROS DO ADVERSÁRIO'));
+ if(state.active_field_card_id){const f=document.createElement('div');f.className='text-center text-[10px] text-emerald-300 border border-emerald-800 rounded p-2';f.textContent='CAMPO ATIVO · '+(pvpCatalog.get(Number(state.active_field_card_id))?.Name||state.active_field_card_id);arena.append(f);}
+ arena.append(row(mine,'m','SEUS MONSTROS'),row(mine,'st','SUAS MAGIAS / ARMADILHAS'));
+ const label=document.createElement('p');label.className='pvp-hand-label';label.textContent='SUA MÃO ('+(priv.hand||[]).length+')';root.append(label);
+ const hand=document.createElement('div');hand.className='pvp-hand-row';(priv.hand||[]).forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.className='min-w-0 p-1 rounded '+(pvpSelected.includes(i)?'ring-2 ring-amber-400 bg-amber-950':'bg-slate-900 ring-1 ring-slate-700');b.append(cardArtNode(id));const n=document.createElement('span');n.className='block text-[8px] leading-tight mt-1';n.textContent=pvpCatalog.get(Number(id))?.Name||('Carta '+id);b.append(n);b.addEventListener('click',()=>{pvpSelected=pvpSelected.includes(i)?pvpSelected.filter(x=>x!==i):pvpSelected.concat(i).slice(-5);const selectedCard=pvpCatalog.get(Number(id));const starSelect=$('pvp-guardian-star');if(starSelect&&selectedCard){starSelect.innerHTML='<option value="">Guardian Star automática</option>';[[selectedCard.GuardianStarA,'Opção A'],[selectedCard.GuardianStarB,'Opção B']].forEach(([v,l])=>{if(v!==undefined&&v!==null){const o=document.createElement('option');o.value=String(v);o.textContent=l+' · '+({1:'Sun',2:'Moon',3:'Venus',4:'Mercury',5:'Mars',6:'Jupiter',7:'Saturn',8:'Uranus',9:'Pluto',10:'Neptune'}[Number(v)]||v);starSelect.append(o);}});}renderPvPBoard(snapshot);});hand.append(b);});arena.append(hand);
+ const controls=document.createElement('div');controls.className='pvp-controls-grid';const zone=document.createElement('select');zone.id='pvp-board-zone';zone.className='field text-xs';['player-m-1','player-m-2','player-m-3','player-m-4','player-m-5','player-st-1','player-st-2','player-st-3','player-st-4','player-st-5'].forEach(z=>{const o=document.createElement('option');o.value=z;o.textContent='Zona '+z.replace('player-','');zone.append(o);});const pos=document.createElement('select');pos.id='pvp-position';pos.className='field text-xs';['ATK','DEF','SET','ACTIVATE','EQUIP'].forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;pos.append(o);});const star=document.createElement('select');star.id='pvp-guardian-star';star.className='field text-xs';star.innerHTML='<option value="">Guardian Star automática</option>';controls.append(zone,pos,star);arena.append(controls);
+ const duelFinished=match.status==='finished';
+ const play=document.createElement('button');play.className='w-full mt-2 rounded bg-cyan-700 p-2 text-xs font-bold';play.textContent=pvpSelected.length>=2?'REALIZAR FUSÃO ('+pvpSelected.length+' MATERIAIS)':'JOGAR CARTA SELECIONADA';play.disabled=duelFinished||match.current_turn_user_id!==user.id||!pvpSelected.length;play.addEventListener('click',async()=>{try{const ids=pvpSelected.map(i=>Number(priv.hand[i]));await matchSync.submit({type:'play_card',card_id:ids[0],material_ids:ids.length>=2?ids:undefined,zone:zone.value,position:pos.value,guardian_star:pvpSelected.length===1&&star.value?Number(star.value):undefined});pvpSelected=[];}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(play);
+ const ritualMode=document.createElement('button');ritualMode.id='pvp-ritual-mode';ritualMode.className='w-full mt-2 rounded border border-blue-700 p-2 text-xs font-bold text-blue-300';ritualMode.textContent=window.pvpSelectingRitualMaterials?'SELECIONE 3 MONSTROS · '+(window.pvpSelectedRitualZones||[]).length+'/3':'MARCAR MATERIAIS DO RITUAL';ritualMode.disabled=duelFinished||match.current_turn_user_id!==user.id;ritualMode.addEventListener('click',()=>{window.pvpSelectingRitualMaterials=!window.pvpSelectingRitualMaterials;if(!window.pvpSelectingRitualMaterials)window.pvpSelectedRitualZones=[];renderPvPBoard(snapshot);});root.append(ritualMode);const ritual=document.createElement('button');ritual.className='w-full mt-2 rounded border border-blue-700 p-2 text-xs font-bold text-blue-300';ritual.textContent='REALIZAR INVocAÇÃO RITUAL';ritual.disabled=duelFinished||match.current_turn_user_id!==user.id||pvpSelected.length<1;ritual.addEventListener('click',async()=>{try{const ids=pvpSelected.map(i=>Number(priv.hand[i]));const ritualId=ids.find(id=>Number(pvpCatalog.get(id)?.Type)===22);if(!ritualId)throw Error('Selecione a carta Ritual na sua mão.');const zones=window.pvpSelectedRitualZones||[];if(zones.length!==3)throw Error('Marque exatamente 3 monstros seus no campo como materiais.');await matchSync.submit({type:'ritual_summon',ritual_card_id:ritualId,material_zones:zones,zone:zone.value,position:pos.value});pvpSelected=[];window.pvpSelectedRitualZones=[];window.pvpSelectingRitualMaterials=false;}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(ritual);
+ const equip=document.createElement('button');equip.className='w-full mt-2 rounded border border-emerald-700 p-2 text-xs font-bold text-emerald-300';equip.textContent='EQUIPAR CARTA SELECIONADA';equip.disabled=duelFinished||match.current_turn_user_id!==user.id||pvpSelected.length!==1;equip.addEventListener('click',async()=>{try{const id=Number(priv.hand[pvpSelected[0]]);const card=pvpCatalog.get(id);if(Number(card?.Type)!==23)throw Error('Selecione uma carta de equipamento.');if(id!==318&&!window.pvpSelectedAttackerZone)throw Error('Selecione primeiro um monstro seu no campo.');await matchSync.submit({type:'equip_card',card_id:id,target_zone:window.pvpSelectedAttackerZone||'player-m-1'});pvpSelected=[];}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(equip);
+ const spell=document.createElement('button');spell.className='w-full mt-2 rounded border border-sky-700 p-2 text-xs font-bold text-sky-300';spell.textContent='ATIVAR MAGIA SELECIONADA';spell.disabled=duelFinished||match.current_turn_user_id!==user.id||pvpSelected.length!==1;spell.addEventListener('click',async()=>{try{const id=Number(priv.hand[pvpSelected[0]]);const card=pvpCatalog.get(id);if(Number(card?.Type)!==20)throw Error('Selecione uma carta de magia.');await matchSync.submit({type:'activate_spell',card_id:id});pvpSelected=[];}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(spell);
+ const trap=document.createElement('button');trap.className='w-full mt-2 rounded border border-purple-700 p-2 text-xs font-bold text-purple-300';trap.textContent='ATIVAR ARMADILHA SELECIONADA';trap.disabled=duelFinished||match.current_turn_user_id!==user.id||!window.pvpSelectedTrapZone;trap.addEventListener('click',async()=>{try{const z=window.pvpSelectedTrapZone;if(!z)throw Error('Selecione uma armadilha sua no campo.');const card=field[mine+'-'+z.replace('player-','')];const id=Number(card?.card_id);if(Number(pvpCatalog.get(id)?.Type)!==21)throw Error('A zona selecionada não contém uma armadilha.');await matchSync.submit({type:'activate_trap',card_id:id,zone:z});window.pvpSelectedTrapZone=null;}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(trap);
+ const end=document.createElement('button');end.className='w-full mt-2 rounded border border-amber-700 p-2 text-xs';end.textContent='ENCERRAR TURNO';end.disabled=duelFinished||match.current_turn_user_id!==user.id;end.addEventListener('click',async()=>{try{await matchSync.submit({type:'end_turn'});pvpSelected=[];}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(end);
+ const change=document.createElement('button');change.className='w-full mt-2 rounded border border-slate-600 p-2 text-xs';change.textContent='ALTERAR POSIÇÃO';change.disabled=duelFinished||match.current_turn_user_id!==user.id;change.addEventListener('click',async()=>{try{if(!window.pvpSelectedAttackerZone)throw Error('Selecione seu monstro.');await matchSync.submit({type:'change_position',zone:window.pvpSelectedAttackerZone,position:pos.value});}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(change);
+ const attack=document.createElement('button');attack.className='w-full mt-2 rounded bg-red-800 p-2 text-xs font-bold';attack.textContent='ATACAR';attack.disabled=duelFinished||match.current_turn_user_id!==user.id||Number(state.turn||1)===1;attack.addEventListener('click',async()=>{try{if(!window.pvpSelectedAttackerZone)throw Error('Selecione seu monstro.');const a={type:'attack',attacker_zone:window.pvpSelectedAttackerZone};if(window.pvpSelectedTargetZone)a.target_zone=window.pvpSelectedTargetZone;await matchSync.submit(a);window.pvpSelectedTargetZone=null;}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(attack);
+ const surrender=document.createElement('button');surrender.className='w-full mt-2 rounded border border-red-900 p-2 text-xs text-red-300';surrender.textContent='DESISTIR DA PARTIDA';surrender.disabled=duelFinished; surrender.addEventListener('click',async()=>{if(!confirm('Tem certeza que deseja desistir? O adversário vencerá.'))return;try{await matchSync.submit({type:'surrender'});}catch(e){const f=$('pvp-board-feedback');if(f)f.textContent=e.message;}});arena.append(surrender);
+ const feedback=document.createElement('p');feedback.id='pvp-board-feedback';feedback.className='mt-2 text-[10px] text-amber-300';feedback.textContent='Armadilhas: selecione uma carta do tipo armadilha, escolha uma zona de suporte e use SET. Widespread Ruin (686) pode destruir o atacante quando ele tiver o maior ATK. Ataques liberados a partir do Turno 2.';arena.append(feedback);
+}
+function status(message,error=false){const el=$('pvp-status');if(!el)return;if(!error&&/Conta principal reconhecida|Verificando conexão com o servidor|Conectando ao servidor de testes/i.test(message)){el.classList.add('hidden');return;}el.textContent=message;el.className='rounded-xl border p-3 text-sm '+(error?'bg-red-950/40 border-red-700 text-red-200':'bg-slate-950 border-slate-800 text-slate-300');el.classList.toggle('hidden',!error&&!searching);}
+function readLocalDecks(){
+  let session=null;
+  try{session=JSON.parse(localStorage.getItem('ygo_rh_active_session')||sessionStorage.getItem('ygo_rh_active_session')||'null');}catch(_){}
+  const primaryId=window.RH_PRIMARY_USER_ID||session?.id;
+  if(!primaryId){throw new Error('Entre primeiro na sua conta normal do Rare Hunter neste navegador e volte aqui.');}
+  const key='ygo_rh_account_data_'+primaryId;
+  let account=null;
+  try{account=JSON.parse(localStorage.getItem(key)||'null');}catch(_){}
+  if(!account||!Array.isArray(account.decks))throw new Error('Não encontrei seus decks locais. Abra a tela Decks, confirme que o deck está salvo e volte.');
+  return account.decks.map(d=>({...d,cards:Array.isArray(d.cards)?d.cards.map(Number):[]})).filter(d=>d.cards.length===40);
+}
+async function loadDecks(){
+  try{localDecks=readLocalDecks();}catch(e){status(e.message,true);$('pvp-deck-info').textContent=e.message;return;}
+  deckSelect.innerHTML='<option value="">Selecione seu deck de 40 cartas</option>';
+  localDecks.forEach((d,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=d.name||('Deck '+(i+1));deckSelect.appendChild(o);});
+  let preferred=-1;try{const sid=JSON.parse(localStorage.getItem('ygo_rh_active_session')||'{}').id;const account=JSON.parse(localStorage.getItem('ygo_rh_account_data_'+sid)||'{}');preferred=localDecks.findIndex(d=>d.id===account.activeDeckId);}catch(_){}
+  if(preferred>=0)deckSelect.value=String(preferred);
+  await validateDeck();
+}
+async function validateDeck(){
+ const d=localDecks[Number(deckSelect.value)];
+ $('pvp-find').disabled=!d||d.cards.length!==40;
+ $('pvp-deck-info').textContent=d?'40 cartas':'Deck de 40 cartas';
+ const preview=$('pvp-deck-cover'),name=$('pvp-deck-cover-name');
+ preview.innerHTML='';
+ if(d&&Array.isArray(d.cards)&&d.cards.length){const coverId=Number(d.coverCardId)&&d.cards.some(id=>Number(id)===Number(d.coverCardId))?Number(d.coverCardId):Number(d.cards[0]);preview.append(cardArtNode(coverId));name.textContent=d.name||'Meu deck';}
+ else{name.textContent='Capa do deck';}
+}
+async function refreshPublicLobby(){
+ if(!client||!user)return;
+ const {data,error}=await client.rpc('pvp_public_lobby');
+ if(error){console.warn('[PvP lobby]',error.message);return;}
+ const info=data||{},matches=Array.isArray(info.matches)?info.matches:[];
+ const q=$('pvp-queue-count'),n=$('pvp-live-count'),list=$('pvp-live-matches');
+ if(q)q.textContent=Number(info.queue_count||0).toLocaleString('pt-BR');
+ if(n)n.textContent=matches.length.toLocaleString('pt-BR');
+ if(!list)return;
+ list.innerHTML='';
+ if(!matches.length){const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Nenhum duelo em andamento neste momento.';list.append(empty);return;}
+ matches.forEach(match=>{const row=document.createElement('div');row.className='pvp-live-match';const players=document.createElement('strong');players.textContent=(match.player1||'Duelista')+'  ×  '+(match.player2||'Duelista');const live=document.createElement('span');live.textContent='● AO VIVO';row.append(players,live);list.append(row);});
+}
+function subscribeMatches(){
+ if(channel)client.removeChannel(channel);
+ channel=client.channel('rh-pvp-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pvp_matches'},payload=>{
+  const m=payload.new;if(m&&(m.player1_id===user.id||m.player2_id===user.id))showMatch(m.id);
+ }).subscribe();
+}
+function showMatch(id){
+ searching=false;$('pvp-find').disabled=false;$('pvp-cancel').disabled=true;
+ $('pvp-match').classList.remove('hidden');$('pvp-match-id').textContent='ID da sala: '+id;
+ $('pvp-open-match').dataset.matchId=id;$('pvp-open-match').disabled=false;
+ $('pvp-room-info').classList.add('hidden');
+ status('Adversário encontrado. Abra a sala para carregar seu estado privado.');
+}
+async function openMatch(){
+ const id=$('pvp-open-match').dataset.matchId;
+ if(!id)return;
+ const btn=$('pvp-open-match');btn.disabled=true;btn.textContent='ABRINDO SALA...';
+ const {data,error}=await client.rpc('pvp_open_match',{p_match_id:id});
+ if(error){btn.disabled=false;btn.textContent='TENTAR ABRIR NOVAMENTE';status('Não foi possível abrir a sala: '+error.message,true);return;}
+ if(!data||data.match_id!==id||!data.private_state){btn.disabled=false;btn.textContent='TENTAR ABRIR NOVAMENTE';status('O servidor não retornou o estado privado esperado.',true);return;}
+ await loadPvPCatalog();
+ document.body.classList.add('pvp-duel-active');
+ const board=$('pvp-board');board.classList.remove('hidden');board.innerHTML='<p class="text-slate-400">Carregando tabuleiro...</p>';
+ const info=$('pvp-room-info');
+ info.innerHTML='';
+ const lines=[
+  'Sala: '+data.match_id,
+  'Status: '+data.status,
+  'Seu deck: '+(data.my_deck_name||'Deck de teste'),
+  'Deck adversário: '+(data.opponent_deck_name||'Deck adversário'),
+  'Cartas na sua mão: '+(Array.isArray(data.private_state.hand)?data.private_state.hand.length:0),
+  'Cartas restantes no seu deck: '+(Array.isArray(data.private_state.deck)?data.private_state.deck.length:0),
+  'Cartas restantes no deck adversário: '+Number(data.opponent_deck_count||0)
+ ];
+ lines.forEach(line=>{const p=document.createElement('p');p.textContent=line;info.appendChild(p);});
+ const note=document.createElement('p');note.className='mt-2 text-amber-300';note.textContent='Transporte de eventos em tempo real conectado. O tabuleiro é atualizado pelo estado sincronizado do servidor, incluindo LP e ATK recalculado.';info.appendChild(note);
+ const syncLine=document.createElement('p');syncLine.id='pvp-sync-status';syncLine.className='mt-2 text-cyan-300';syncLine.textContent='Conectando sincronização...';info.appendChild(syncLine);
+ const log=document.createElement('div');log.id='pvp-event-log';log.className='mt-2 space-y-1 text-slate-400';info.appendChild(log);
+ if(matchSync)await matchSync.close();
+ matchSync=window.RHPvPSync.create(client,id,event=>{
+  if(event.type==='connection')syncLine.textContent='Realtime: '+event.status;
+  else if(event.type==='snapshot'){syncLine.textContent='Sincronizado · versão '+event.version+' · ações recebidas '+event.actions.length;renderPvPBoard(event);}
+  else if(event.type==='action'){
+   const p=document.createElement('p');p.textContent='Evento '+event.action.action_no+' recebido ('+(event.action.action?.type||'ação')+').';p.className='pvp-event-in';log.prepend(p);
+  } else if(event.type==='error')syncLine.textContent='Falha de sincronização: '+(event.error?.message||'erro');
+ });
+ matchSync.connect();
+ try{await matchSync.refresh();}catch(syncError){syncLine.textContent='Falha ao carregar eventos: '+syncError.message;}
+ info.classList.add('hidden');btn.textContent='SALA ABERTA';status('Sala online aberta. Estado privado e canal de eventos carregados.');
+}
+async function enterSession(){
+ const {data,error}=await client.auth.getUser();
+ if(error||!data?.user)return false;
+ user=data.user;authPanel.classList.add('hidden');queuePanel.classList.remove('hidden');
+ $('pvp-user-label').textContent='';subscribeMatches();await loadPvPCatalog();await loadDecks();await refreshPublicLobby();return true;
+}
+async function login(){
+ const email=$('pvp-email').value.trim(),password=$('pvp-password').value;
+ if(!email||!password){status('Informe e-mail e senha.',true);return;}
+ const {error}=await client.auth.signInWithPassword({email,password});
+ if(error){status('Não foi possível entrar: '+error.message,true);return;}
+ await enterSession();status('Conta de teste conectada.');
+}
+async function signup(){
+ const email=$('pvp-email').value.trim(),password=$('pvp-password').value;
+ if(!email||password.length<6){status('Informe um e-mail e uma senha com pelo menos 6 caracteres.',true);return;}
+ const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://homolog.rarehunter.pages.dev/navegacao/pvp.html'}});
+ if(error){status('Não foi possível criar a conta: '+error.message,true);return;}
+ if(data.session){await enterSession();status('Conta de teste criada e conectada.');}
+ else status('Cadastro recebido. Confirme o e-mail enviado e depois entre nesta tela.',false);
+}
+async function findOpponent(){
+ const d=localDecks[Number(deckSelect.value)];if(!d||!user)return;
+ searching=true;$('pvp-find').disabled=true;$('pvp-cancel').disabled=false;$('pvp-match').classList.add('hidden');
+ status('Procurando adversário... mantenha esta tela aberta.');
+ const {data,error}=await client.rpc('pvp_join_queue',{p_deck_name:d.name||'Deck de teste',p_cards:d.cards});
+ if(error){searching=false;$('pvp-find').disabled=false;$('pvp-cancel').disabled=true;status('Erro ao entrar na fila: '+error.message,true);return;}
+ if(data?.queue_status==='matched'&&data.match_id)showMatch(data.match_id);
+ else status('Você entrou na fila. Aguardando outro duelista.');
+}
+async function cancelSearch(){
+ const {error}=await client.rpc('pvp_leave_queue');
+ if(error){status('Não foi possível cancelar: '+error.message,true);return;}
+ searching=false;$('pvp-find').disabled=false;$('pvp-cancel').disabled=true;status('Busca cancelada.');
+}
+// Login PvP independente removido: autenticação herdada da sessão principal.
+$('pvp-find').addEventListener('click',findOpponent);$('pvp-cancel').addEventListener('click',cancelSearch);
+$('pvp-open-match').addEventListener('click',openMatch);
+deckSelect.addEventListener('change',validateDeck);
+setInterval(refreshPublicLobby,15000);
+$('pvp-logout').addEventListener('click',async()=>{if(searching)await cancelSearch();if(channel)client.removeChannel(channel);await client.auth.signOut();location.href='freeduel.html';});
+window.addEventListener('pagehide',()=>{if(searching)client.rpc('pvp_leave_queue');if(channel)client.removeChannel(channel);});
+(async()=>{try{status('Verificando conexão com o servidor de testes...');if(!window.supabase?.createClient){status('A biblioteca de conexão não carregou. Atualize a página ou verifique bloqueadores de script.',true);return;}if(!client){status('Cliente do PvP não foi inicializado. Recarregue a página.',true);return;}const {error}=await client.auth.getSession();if(error)throw error;await window.RHPVPAuth.connectFromPrimary();if(await enterSession())status('Conta principal reconhecida. PvP conectado automaticamente.');else throw new Error('Não foi possível abrir sua identidade PvP.');}catch(e){console.error('[Rare Hunter PvP] Falha ao iniciar:',e);status('Falha ao conectar ao servidor: '+(e?.message||'erro desconhecido'),true);}})();
+})();
+</script>
+
+
+</body></html>

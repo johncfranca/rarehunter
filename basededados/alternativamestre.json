@@ -45,6 +45,39 @@
         "descricao": "Definir forma de obtenção."
       },
       "padrao": false
+    },
+    {
+      "cardId": 374,
+      "varianteId": "374-alt1",
+      "nome": "Arte Alternativa 1",
+      "imagem": "imagens/cartas/alternativas/374-ALT1.jpg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
+    },
+    {
+      "cardId": 1,
+      "varianteId": "blue-eyes-white-dragon-alternativa-02",
+      "nome": "Blue-eyes White Dragon — Arte Alternativa 02",
+      "imagem": "imagens/cartas/alternativo.jpeg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
+    },
+    {
+      "cardId": 35,
+      "varianteId": "dark-magician-alternativa-02",
+      "nome": "Dark Magician — Arte Alternativa 02",
+      "imagem": "imagens/cartas/Mago Negro (2).jpeg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
     }
   ]
 }

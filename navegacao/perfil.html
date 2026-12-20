@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTER TCG — Perfil do Duelista</title>
+    <title>RARE HUNTERS — Perfil do Duelista</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -161,7 +161,7 @@
             .profile-metric span { font-size:8px; }
         }
 
-        /* Redesign clean do perfil — identidade Rare Hunter preservada */
+        /* Redesign clean do perfil — identidade Rare Hunterss preservada */
         body {
             background-color: #090d15;
             background-image:
@@ -245,6 +245,67 @@
         #profile-achievements-details > summary { display:flex !important; }
         #profile-achievements-details > summary > span:last-child { margin-left:auto; }
         #profile-achievements-details > summary .fa-chevron-down { display:none; }
+
+        /* Perfil mobile: painel compacto, limpo e com hierarquia visual */
+        @media (max-width: 640px) {
+          main { gap: .65rem !important; padding-top: .65rem !important; padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+          main > section:first-of-type {
+            padding: .72rem !important;
+            border-radius: 15px !important;
+            background: linear-gradient(155deg,rgba(17,25,39,.98),rgba(8,13,23,.98)) !important;
+          }
+          main > section:first-of-type > .flex.items-center {
+            gap: .65rem !important;
+            align-items: center !important;
+          }
+          main > section:first-of-type > .flex.items-center > .relative {
+            width: 64px !important; height: 64px !important;
+            border-radius: 12px !important; padding: 2px !important;
+            box-shadow: 0 0 12px rgba(212,175,55,.16) !important;
+          }
+          #profile-display-name { font-size: 1.08rem !important; line-height: 1.15 !important; }
+          #profile-role-badge { font-size: 8px !important; padding: 2px 6px !important; }
+          #profile-account-id { font-size: 10px !important; }
+          main > section:first-of-type .grid.grid-cols-4 {
+            gap: 5px !important;
+          }
+          main > section:first-of-type .grid.grid-cols-4.mt-4 {
+            margin-top: .65rem !important; padding-top: .6rem !important;
+          }
+          .profile-metric {
+            min-height: 55px !important; padding: .42rem .12rem !important;
+            gap: .15rem !important; border-radius: 9px !important;
+            background: rgba(3,7,18,.42) !important;
+          }
+          .profile-metric i { font-size: 11px !important; }
+          .profile-metric span { font-size: 7px !important; letter-spacing: .025em !important; }
+          .profile-metric strong { font-size: 12px !important; }
+          #stat-global-rank { font-size: 12px !important; }
+          main > section:first-of-type > .mt-3 { margin-top: .6rem !important; }
+          #xp-progress-text { font-size: 9px !important; }
+          #xp-level-label,#xp-percent-label { font-size: 10px !important; }
+          main > section:first-of-type .grid.grid-cols-4.mt-3 {
+            margin-top: .65rem !important; padding-top: .6rem !important;
+          }
+          .profile-mini-stat { padding: .4rem .12rem !important; gap: .12rem !important; border-radius: 8px !important; }
+          .profile-mini-stat strong { font-size: 12px !important; }
+          .profile-mini-stat span { font-size: 8px !important; }
+          main > section:nth-of-type(2), main > section:nth-of-type(3) {
+            padding: .65rem .75rem !important; border-radius: 12px !important;
+          }
+          main > .space-y-2 { gap: .55rem !important; }
+          main details.relic-card { border-radius: 12px !important; }
+          main details > summary { min-height: 44px !important; padding: .6rem .75rem !important; }
+          #featured-achievements-grid { gap: .45rem !important; }
+          #featured-achievements-grid > * { min-width: 0; }
+        }
+        @media (max-width: 380px) {
+          main > section:first-of-type > .flex.items-center > .relative { width: 58px !important; height: 58px !important; }
+          #profile-display-name { font-size: 1rem !important; }
+          .profile-metric { min-height: 51px !important; }
+          .profile-metric strong { font-size: 11px !important; }
+          .profile-mini-stat strong { font-size: 11px !important; }
+        }
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -255,36 +316,13 @@
     <!-- OVERLAY MOBILE DA SIDEBAR -->
     <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
-    <!-- 1. COLUNA LATERAL (MESMO PADRÃO DO RARE HUNTER TCG) -->
+    <!-- 1. COLUNA LATERAL (MESMO PADRÃO DO RARE HUNTERS) -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/80 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
 
-        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
-            <a href="home.html" class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/45 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
-                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
-                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
-                        RARE HUNTER TCG
-                    </h1>
-                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
-                </div>
-            </a>
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
-        </div>
+        <div class="rh-sidebar-top">
+  <a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a>
+  <button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button>
+</div>
 
         <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
             <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -388,7 +426,7 @@
                 <img id="sidebar-mini-avatar" src="" alt="Avatar" class="w-7 h-7 rounded-full object-cover border border-gold-500/50 bg-obsidian-800">
                 <div class="min-w-0">
                     <span class="block text-[9px] uppercase tracking-wider text-slate-400">Conectado como</span>
-                    <strong id="sidebar-connected-name" class="block text-xs text-gold-300 truncate">[CBK] JOHN</strong>
+                    <strong id="sidebar-connected-name" class="block text-xs text-gold-300 truncate">Carregando...</strong>
                 </div>
             </div>
             <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
@@ -413,7 +451,7 @@
                         <span>/</span>
                         <span>Duelistas</span>
                         <span>/</span>
-                        <span id="breadcrumb-player" class="text-gold-300 font-semibold">Perfil de [CBK] JOHN</span>
+                        <span id="breadcrumb-player" class="text-gold-300 font-semibold">Perfil do Duelista</span>
                     </div>
                     <div class="flex items-center gap-2 mt-0.5 text-[11px]">
                         <span class="text-slate-400">Status:</span>
@@ -422,7 +460,7 @@
                             Online
                         </span>
                         <span class="text-slate-600">•</span>
-                        <span id="header-account-id" class="font-mono text-slate-400">ID: 5744</span>
+                        <span id="header-account-id" class="font-mono text-slate-400">ID: —</span>
                     </div>
                 </div>
             </div>
@@ -460,7 +498,7 @@
             <section class="relic-card rounded-2xl p-3 sm:p-4 overflow-hidden">
                 <div class="flex items-center gap-3 sm:gap-4">
                     <div class="relative shrink-0 w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-2xl p-[3px] shadow-[0_0_18px_rgba(212,175,55,0.22)]" style="background:linear-gradient(145deg,#ffe58a,#a77b19,#e8c65c);">
-                        <div class="w-full h-full rounded-[13px] overflow-hidden bg-slate-900 border border-amber-200/40"><img id="profile-avatar-img" src="" alt="Foto do duelista" class="w-full h-full object-cover object-center"></div>
+                        <div id="profile-avatar-frame" class="relative w-full h-full rounded-[13px] overflow-hidden bg-slate-900 border border-amber-200/40"><div id="profile-avatar-placeholder" class="absolute inset-0 flex items-center justify-center text-amber-300/80 bg-gradient-to-br from-slate-800 via-slate-900 to-black"><i class="fa-solid fa-user-astronaut text-2xl"></i></div><img id="profile-avatar-img" src="" alt="" aria-label="Foto do duelista" class="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-200"></div>
                         <button type="button" onclick="openEditProfileModal()" aria-label="Alterar foto do perfil" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-slate-950 border border-amber-300/70 text-amber-200 text-xs shadow-lg"><i class="fa-solid fa-camera"></i></button>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -725,6 +763,7 @@
                 }
             } catch (e) {}
             if (user.displayName) profileState.displayName = user.displayName;
+            if (user.avatarUrl) profileState.avatarUrl = user.avatarUrl;
             if (user.nicknameChangedAt !== undefined) profileState.nicknameChangedAt = user.nicknameChangedAt;
             // Estatísticas e saldo vêm do Supabase; o cache local não pode sobrescrevê-los.
             profileState.level = Number(user.level || profileState.level || 1);
@@ -739,10 +778,30 @@
             delete profileState.clanTag;
         }
 
+        function getPersistentProfileData() {
+            return {
+                titleBadge: profileState.titleBadge || 'Duelista',
+                bio: profileState.bio || '',
+                featuredAchievements: Array.isArray(profileState.featuredAchievements) ? profileState.featuredAchievements : [],
+                medals: Array.isArray(profileState.medals) ? profileState.medals : [],
+                unlockedTitles: Array.isArray(profileState.unlockedTitles) ? profileState.unlockedTitles : [],
+                signatureCardVisible: profileState.signatureCardVisible !== false
+            };
+        }
+
         function saveProfileState() {
-            try {
-                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileState));
-            } catch (e) {}
+            try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileState)); } catch (e) {}
+            // O banco é a fonte permanente; localStorage fica apenas como cache visual.
+            if (window.RH_SUPABASE && window.RH_CURRENT_USER?.id) {
+                const userId = window.RH_CURRENT_USER.id;
+                const profileData = getPersistentProfileData();
+                window.RH_SUPABASE.from('profiles')
+                    .update({ profile_data: profileData, updated_at: new Date().toISOString() })
+                    .eq('id', userId)
+                    .then(({ error }) => {
+                        if (error) console.error('[Rare Hunter] Falha ao sincronizar dados do perfil:', error);
+                    });
+            }
         }
 
         function resolveCardImage(cardId) {
@@ -803,24 +862,58 @@
         function openLevelRewards(){renderLevelRewards();document.getElementById('level-rewards-modal')?.classList.remove('hidden');document.body.style.overflow='hidden';}
         function closeLevelRewards(){document.getElementById('level-rewards-modal')?.classList.add('hidden');document.body.style.overflow='';}
 
+        function setProfileAvatarImage(img, url, placeholder) {
+            if (!img) return;
+            const showPlaceholder = () => {
+                img.classList.add('opacity-0');
+                if (placeholder) placeholder.classList.remove('hidden');
+            };
+            const showImage = () => {
+                img.classList.remove('opacity-0');
+                if (placeholder) placeholder.classList.add('hidden');
+            };
+            img.onerror = () => { showPlaceholder(); img.removeAttribute('src'); };
+            img.onload = showImage;
+            if (img.dataset.currentAvatarUrl !== url) {
+                img.dataset.currentAvatarUrl = url;
+                showPlaceholder();
+                img.src = url;
+            } else if (img.complete && img.naturalWidth > 0) {
+                showImage();
+            } else if (!img.complete) {
+                showPlaceholder();
+            }
+            img.loading = 'eager';
+            img.decoding = 'async';
+            img.fetchPriority = 'high';
+        }
+
+        function setProfileText(id, value) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        }
+
         function renderProfile() {
             const fullName = `${profileState.displayName.toUpperCase()}`;
 
-            document.getElementById('breadcrumb-player').textContent = `Perfil de ${fullName}`;
-            document.getElementById('sidebar-connected-name').textContent = fullName;
-            document.getElementById('sidebar-clan-label').textContent = 'Duelista';
-            document.getElementById('header-account-id').textContent = `ID: ${profileState.accountId}`;
+            setProfileText('breadcrumb-player', `Perfil de ${fullName}`);
+            setProfileText('sidebar-connected-name', fullName);
+            setProfileText('sidebar-clan-label', 'Duelista');
+            setProfileText('header-account-id', `ID: ${profileState.accountId}`);
 
-            document.getElementById('profile-avatar-img').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
-            document.getElementById('sidebar-mini-avatar').src = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
-            document.getElementById('card-frame-clan').textContent = 'DUELISTA';
-            document.getElementById('card-frame-level').textContent = `${profileState.level}`;
-            document.getElementById('card-frame-level-diamond').textContent = profileState.level;
-            document.getElementById('card-frame-rank').textContent = `${profileState.globalRank}`;
+            const avatarUrl = profileState.avatarUrl || DEFAULT_AVATAR_SVG;
+            setProfileAvatarImage(document.getElementById('profile-avatar-img'), avatarUrl, document.getElementById('profile-avatar-placeholder'));
+            setProfileAvatarImage(document.getElementById('sidebar-mini-avatar'), avatarUrl);
 
-            document.getElementById('profile-display-name').textContent = fullName;
-            document.getElementById('profile-role-badge').innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
-            document.getElementById('profile-account-id').textContent = `${profileState.accountId}`;
+            setProfileText('card-frame-clan', 'DUELISTA');
+            setProfileText('card-frame-level', `${profileState.level}`);
+            setProfileText('card-frame-level-diamond', profileState.level);
+            setProfileText('card-frame-rank', `${profileState.globalRank}`);
+
+            setProfileText('profile-display-name', fullName);
+            const roleBadge = document.getElementById('profile-role-badge');
+            if (roleBadge) roleBadge.innerHTML = `<i class="fa-solid fa-crown mr-1"></i>${profileState.titleBadge}`;
+            setProfileText('profile-account-id', `${profileState.accountId}`);
             const signatureVisible = profileState.signatureCardVisible !== false;
             const signatureDisplay = document.getElementById('signature-card-display');
             const signatureToggle = document.getElementById('signature-card-visibility-toggle');
@@ -828,10 +921,10 @@
             if (signatureToggle) { signatureToggle.innerHTML = signatureVisible ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>'; signatureToggle.title = signatureVisible ? 'Ocultar Carta Assinatura' : 'Mostrar Carta Assinatura'; }
 
             const joinedDate = profileState.joinedDate && profileState.joinedDate !== '—' ? new Date(profileState.joinedDate) : null;
-            document.getElementById('profile-joined-date').textContent = joinedDate && !Number.isNaN(joinedDate.getTime())
+            setProfileText('profile-joined-date', joinedDate && !Number.isNaN(joinedDate.getTime())
                 ? new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit' }).format(joinedDate).replace('.', '')
-                : '—';
-            document.getElementById('profile-tier-name').textContent = profileState.tierName;
+                : '—');
+            setProfileText('profile-tier-name', profileState.tierName);
 
             const totalMatches = Number(profileState.wins) + Number(profileState.losses);
             const winRate = totalMatches > 0 ? ((Number(profileState.wins) / totalMatches) * 100).toFixed(1) : '0.0';
@@ -843,26 +936,27 @@
             profileState.collectionTotal = 722;
             const colPct = Math.round((collectionCount / 722) * 100);
 
-            document.getElementById('stat-wins').textContent = profileState.wins;
-            document.getElementById('stat-losses').textContent = profileState.losses;
-            document.getElementById('stat-winrate').textContent = `${winRate}%`;
-            document.getElementById('stat-global-rank').textContent = profileState.globalRank;
-            document.getElementById('stat-arena-streak').textContent = profileState.arenaStreak;
-            document.getElementById('stat-collection-pct').textContent = `${colPct}%`;
+            setProfileText('stat-wins', profileState.wins);
+            setProfileText('stat-losses', profileState.losses);
+            setProfileText('stat-winrate', `${winRate}%`);
+            setProfileText('stat-global-rank', profileState.globalRank);
+            setProfileText('stat-arena-streak', profileState.arenaStreak);
+            setProfileText('stat-collection-pct', `${colPct}%`);
 
-            document.getElementById('xp-level-label').textContent = `Level ${profileState.level}`;
-            document.getElementById('xp-progress-text').textContent = Number(profileState.level) >= 50 ? 'Nível máximo alcançado' : `${profileState.wins} / ${nextLevelWins} vitórias para o próximo nível`;
-            document.getElementById('xp-percent-label').textContent = `${xpPct}%`;
-            document.getElementById('xp-progress-bar').style.width = `${xpPct}%`;
+            setProfileText('xp-level-label', `Level ${profileState.level}`);
+            setProfileText('xp-progress-text', Number(profileState.level) >= 50 ? 'Nível máximo alcançado' : `${profileState.wins} / ${nextLevelWins} vitórias para o próximo nível`);
+            setProfileText('xp-percent-label', `${xpPct}%`);
+            const xpProgressBar = document.getElementById('xp-progress-bar');
+            if (xpProgressBar) xpProgressBar.style.width = `${xpPct}%`;
 
-            document.getElementById('card-stat-level').textContent = profileState.level;
-            document.getElementById('card-stat-total-score').textContent = profileState.totalScore;
-            document.getElementById('card-stat-season-score').textContent = profileState.seasonScore;
+            setProfileText('card-stat-level', profileState.level);
+            setProfileText('card-stat-total-score', profileState.totalScore);
+            setProfileText('card-stat-season-score', profileState.seasonScore);
             const seasonSummary = document.getElementById('profile-season-score-summary');
             if (seasonSummary) seasonSummary.textContent = Number(profileState.seasonScore || 0).toLocaleString('pt-BR');
-            document.getElementById('card-stat-stars').textContent = Number(profileState.stars).toLocaleString('pt-BR');
+            setProfileText('card-stat-stars', Number(profileState.stars).toLocaleString('pt-BR'));
 
-            document.getElementById('profile-bio-text').textContent = profileState.bio;
+            setProfileText('profile-bio-text', profileState.bio);
 
 
             renderFeaturedAchievements();
@@ -871,6 +965,7 @@
 
         function renderFeaturedAchievements() {
             const container = document.getElementById('featured-achievements-grid');
+            if (!container) return;
             const stylesMap = {
                 gold: 'from-amber-400/25 to-amber-700/10 border-gold-500/45 text-gold-400',
                 silver: 'from-slate-300/20 to-slate-600/10 border-slate-400/40 text-slate-200',
@@ -914,9 +1009,11 @@
 
         function renderMedalsGrid() {
             const unlockedCount = profileState.medals.filter(m => m.unlocked).length;
-            document.getElementById('medals-unlocked-count').textContent = `${unlockedCount} / ${profileState.medals.length}`;
+            const countElement = document.getElementById('medals-unlocked-count');
+            if (countElement) countElement.textContent = `${unlockedCount} / ${profileState.medals.length}`;
 
             const grid = document.getElementById('medals-coins-grid');
+            if (!grid) return;
             grid.innerHTML = profileState.medals.map(m => `
                 <button type="button" onclick="selectMedalInfo(${m.id})"
                     title="${m.name}"
@@ -955,7 +1052,7 @@
             } else if (typeof window.abrirInfoCarta === 'function') {
                 window.abrirInfoCarta(cardId);
             } else {
-                console.warn('[Rare Hunter] Visualizador de cartas ainda não foi carregado.');
+                console.warn('[Rare Hunterss] Visualizador de cartas ainda não foi carregado.');
             }
         }
 
@@ -1115,26 +1212,74 @@
                 renderProfile(); document.getElementById('edit-display-name').value = result.display_name; document.getElementById('nickname-change-panel').classList.add('hidden'); input.value = ''; updateNicknameEditorState();
                 const barName = document.querySelector('#rh-global-player-bar .rh-gpb-identity strong'); if (barName) barName.textContent = result.display_name;
                 alert('Nickname alterado! Foram descontadas 1.000 Star Chips. A próxima alteração estará disponível em 30 dias.');
-            } catch (error) { console.error('[Rare Hunter] Erro ao alterar Nickname:', error); alert('Falha ao alterar Nickname. Nenhuma alteração foi confirmada. Tente novamente.'); }
+            } catch (error) { console.error('[Rare Hunterss] Erro ao alterar Nickname:', error); alert('Falha ao alterar Nickname. Nenhuma alteração foi confirmada. Tente novamente.'); }
             finally { button.disabled = false; button.textContent = 'Confirmar alteração por 1.000 ★'; }
         }
-        function saveProfileEdits() {
+        async function saveProfileEdits() {
             const badge = document.getElementById('edit-title-badge').value || 'Duelista';
             const bio = document.getElementById('edit-bio-input').value.trim();
+            const saveButton = document.querySelector('#edit-profile-modal button[onclick="saveProfileEdits()"]');
+            const saveButtonHTML = saveButton?.innerHTML;
+            if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Salvando...'; }
 
-            profileState.titleBadge = badge;
-            if (selectedAvatarData) profileState.avatarUrl = selectedAvatarData;
-            profileState.bio = bio;
-            delete profileState.clanTag;
+            try {
+                if (selectedAvatarData) {
+                    const authResult = await window.RH_SUPABASE?.auth.getUser();
+                    const authUser = authResult?.data?.user;
+                    if (authResult?.error || !authUser?.id) throw new Error('Não foi possível identificar sua conta para salvar a foto.');
+                    const imageBlob = await fetch(selectedAvatarData).then(response => response.blob());
+                    const avatarPath = authUser.id + '/avatar.webp';
+                    const uploadResult = await window.RH_SUPABASE.storage.from('player-avatars').upload(avatarPath, imageBlob, {
+                        contentType: 'image/webp', upsert: true, cacheControl: '3600'
+                    });
+                    if (uploadResult.error) throw uploadResult.error;
+                    const publicResult = window.RH_SUPABASE.storage.from('player-avatars').getPublicUrl(avatarPath);
+                    const publicAvatarUrl = publicResult?.data?.publicUrl;
+                    if (!publicAvatarUrl) throw new Error('Não foi possível gerar o endereço público da foto.');
+                    const profileResult = await window.RH_SUPABASE.from('profiles')
+                        .update({ avatar_url: publicAvatarUrl, updated_at: new Date().toISOString() })
+                        .eq('id', authUser.id).select('id').maybeSingle();
+                    if (profileResult.error) throw profileResult.error;
+                    if (!profileResult.data?.id) throw new Error('O perfil da conta não foi encontrado para vincular a foto.');
 
-            saveProfileState();
-            renderProfile();
-            closeEditProfileModal();
-            const fb = document.getElementById('profile-feedback');
-            fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
-            document.getElementById('profile-feedback-icon').className = 'fa-solid fa-circle-check text-emerald-400';
-            document.getElementById('profile-feedback-text').textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
-            fb.classList.remove('hidden');
+                    profileState.avatarUrl = publicAvatarUrl + '?v=' + Date.now();
+                    const rawSession = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                    const session = rawSession ? JSON.parse(rawSession) : {};
+                    session.avatarUrl = profileState.avatarUrl;
+                    sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+                    if (window.RH_CURRENT_USER) window.RH_CURRENT_USER.avatarUrl = profileState.avatarUrl;
+                    if (window.RHAuth?.invalidateSessionCache) await window.RHAuth.invalidateSessionCache();
+                    const globalAvatar = document.querySelector('#rh-global-player-bar .rh-gpb-avatar');
+                    if (globalAvatar) globalAvatar.src = profileState.avatarUrl;
+                    selectedAvatarData = null;
+                }
+
+                profileState.titleBadge = badge;
+                profileState.bio = bio;
+                delete profileState.clanTag;
+                saveProfileState();
+                renderProfile();
+                closeEditProfileModal();
+                const fb = document.getElementById('profile-feedback');
+                const fbIcon = document.getElementById('profile-feedback-icon');
+                const fbText = document.getElementById('profile-feedback-text');
+                // O feedback visual é opcional: a ausência desses elementos não pode
+                // transformar um salvamento confirmado no Supabase em falso erro.
+                if (fb && fbIcon && fbText) {
+                    fb.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade bg-emerald-950/80 border-emerald-500/40 text-emerald-200';
+                    fbIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+                    fbText.textContent = 'Perfil do Duelista atualizado e salvo com sucesso!';
+                    fb.classList.remove('hidden');
+                } else {
+                    console.info('[Rare Hunter] Perfil salvo; feedback visual indisponível nesta visualização.');
+                }
+            } catch (error) {
+                console.error('[Rare Hunter] Falha ao salvar foto/perfil:', error);
+                alert('Não foi possível salvar a foto do perfil. Tente novamente. ' + (error?.message || ''));
+            } finally {
+                if (saveButton) { saveButton.disabled = false; saveButton.innerHTML = saveButtonHTML || '<i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Alterações'; }
+            }
         }
 
         function toggleProfileSection(id) {
@@ -1169,12 +1314,30 @@
                 const authUser = authResult?.data?.user;
                 if (authUser && window.RH_SUPABASE) {
                     if (authUser.created_at) profileState.joinedDate = authUser.created_at;
-                    const [statsResult, progressResult] = await Promise.all([
+                    const [profileResult, statsResult, progressResult] = await Promise.all([
+                        window.RH_SUPABASE.from('profiles').select('username,display_name,avatar_url,nickname_changed_at,profile_data').eq('id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_stats').select('wins,losses,draws,total_duels,current_win_streak,best_win_streak').eq('user_id', authUser.id).maybeSingle(),
                         window.RH_SUPABASE.from('player_progress').select('level,score,star_chips').eq('user_id', authUser.id).maybeSingle()
                     ]);
+                    if (profileResult.error) throw profileResult.error;
                     if (statsResult.error) throw statsResult.error;
                     if (progressResult.error) throw progressResult.error;
+
+                    // O Supabase é a fonte oficial dos campos sincronizados. Não reutiliza
+                    // avatar/nickname antigo do cache local quando o banco retorna vazio.
+                    const profile = profileResult.data || {};
+                    if (profile.display_name) profileState.displayName = profile.display_name;
+                    else if (profile.username) profileState.displayName = profile.username;
+                    profileState.avatarUrl = profile.avatar_url || DEFAULT_AVATAR_SVG;
+                    profileState.nicknameChangedAt = profile.nickname_changed_at || null;
+                    const persistent = profile.profile_data && typeof profile.profile_data === 'object' ? profile.profile_data : {};
+                    profileState.titleBadge = persistent.titleBadge || 'Duelista';
+                    profileState.bio = persistent.bio || '';
+                    profileState.featuredAchievements = Array.isArray(persistent.featuredAchievements) ? persistent.featuredAchievements : [];
+                    profileState.medals = Array.isArray(persistent.medals) ? persistent.medals : [];
+                    profileState.unlockedTitles = Array.isArray(persistent.unlockedTitles) ? persistent.unlockedTitles : [];
+                    profileState.signatureCardVisible = persistent.signatureCardVisible !== false;
+
                     const stats = statsResult.data || {};
                     const progress = progressResult.data || {};
                     profileState.wins = Number(stats.wins || 0);
@@ -1184,16 +1347,26 @@
                     profileState.totalScore = Number(progress.score || 0);
                     profileState.stars = Number(progress.star_chips || 0);
                     saveProfileState();
-                    // Atualiza a barra e a sessão usada pelas demais páginas.
+
+                    // Atualiza a barra e a sessão usada pelas demais páginas com os dados atuais.
                     const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
                     const session = raw ? JSON.parse(raw) : {};
-                    Object.assign(session, { wins: profileState.wins, losses: profileState.losses, currentWinStreak: profileState.arenaStreak, level: profileState.level, score: profileState.totalScore, starChips: profileState.stars });
+                    Object.assign(session, {
+                        username: profile.username || session.username,
+                        displayName: profile.display_name || profile.username || session.username,
+                        avatarUrl: profile.avatar_url || null,
+                        nicknameChangedAt: profile.nickname_changed_at || null,
+                        wins: profileState.wins, losses: profileState.losses,
+                        currentWinStreak: profileState.arenaStreak, level: profileState.level,
+                        score: profileState.totalScore, starChips: profileState.stars
+                    });
                     sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
                     localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
                     if (window.RH_CURRENT_USER) Object.assign(window.RH_CURRENT_USER, session);
+                    if (window.RHAuth?.invalidateSessionCache) await window.RHAuth.invalidateSessionCache();
                 }
             } catch (error) {
-                console.error('[Rare Hunter] Falha ao ler estatísticas direto do Supabase:', error);
+                console.error('[Rare Hunterss] Falha ao ler estatísticas direto do Supabase:', error);
             }
             renderProfile();
             requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
@@ -1201,6 +1374,9 @@
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js?v=profile-remove-signature-20261217d"></script>
+<script src="../basededados/perfil-global.js?v=nav-neutral-20261217"></script>
+<script>
+(()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+</script>
 </body>
 </html>

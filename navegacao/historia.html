@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTER TCG — Modo História Completo (Forbidden Memories)</title>
+    <title>RARE HUNTERS — Modo História Completo (Forbidden Memories)</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -137,6 +137,8 @@
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../basededados/supabase-client.js?v=level-rewards-20261217"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -148,33 +150,7 @@
     <!-- ===================================================================== -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
 
-        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
-            <a href="home.html" class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
-                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
-                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
-                        RARE HUNTER TCG
-                    </h1>
-                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
-                </div>
-            </a>
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
-        </div>
+        <div class="rh-sidebar-top"><a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a><button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button></div>
 
         <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
             <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -790,7 +766,7 @@
                 ],
                 postDuel: [
                     { speaker: 'Nitemare (Chefe Final)', role: 'rival', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'As sombras se dissipando após a derrota do chefe final', text: 'Impossível... a luz do seu Deck rompeu até a última sombra...' },
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-13-amanhecer-lenda.png', artHint: 'Amanhecer dourado sobre o templo egípcio encerrando a saga', text: 'Fim da jornada! Você derrotou o chefe final e concluiu toda a história do Forbidden Memories no RARE HUNTER TCG.' }
+                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-13-amanhecer-lenda.png', artHint: 'Amanhecer dourado sobre o templo egípcio encerrando a saga', text: 'Fim da jornada! Você derrotou o chefe final e concluiu toda a história do Forbidden Memories no RARE HUNTERS.' }
                 ]
             }
         ];
@@ -799,6 +775,7 @@
         // BLOCO 2: SESSÃO, PROGRESSO DA HISTÓRIA, BAÚ E BANCO DE CARTAS
         // ===================================================================
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let authenticatedUserId = null;
         let masterCardsMap = new Map();
         let activeActFilter = 'ALL';
         let storyState = {
@@ -810,7 +787,7 @@
         };
 
         function getAccountStorageKey() {
-            return STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase();
+            return STORAGE_ACCOUNT_DATA_PREFIX + (authenticatedUserId || (currentUser.username || 'admin').toLowerCase());
         }
 
         function readAccountData() {
@@ -827,34 +804,18 @@
             const decks = Array.isArray(acc.decks) ? acc.decks : [];
             const chosen = decks.find(d => d.id === acc.activeDeckId)
                 || decks.find(d => d.id === acc.selectedDeckId)
-                || decks[0]
                 || null;
 
             if (chosen && Array.isArray(chosen.cards) && chosen.cards.length > 0) {
                 return {
                     id: chosen.id || 'story-deck',
                     name: chosen.name || 'Deck Ativo',
-                    cards: chosen.cards.slice()
+                    cards: chosen.cards.slice(),
+                    cardEditions: Array.isArray(chosen.cardEditions) ? chosen.cardEditions.slice() : []
                 };
             }
 
-            const chestEntries = Object.entries(acc.chest || {});
-            const fromChest = [];
-            for (const [cid, qty] of chestEntries) {
-                const count = Math.min(Number(qty) || 0, 3);
-                for (let i = 0; i < count && fromChest.length < 40; i++) {
-                    fromChest.push(Number(cid));
-                }
-            }
-            if (fromChest.length >= 10) {
-                return { id: 'chest-deck', name: 'Deck do Baú', cards: fromChest };
-            }
-
-            return {
-                id: 'starter-deck',
-                name: 'Deck Inicial da História',
-                cards: [17, 21, 14, 58, 29, 227, 22, 42, 74, 134, 197, 11, 3, 1, 380]
-            };
+            return null;
         }
 
         function loadSessionAndStoryState() {
@@ -1106,6 +1067,10 @@
             const chapter = getChapterById(storyState.currentChapterId);
             const drops = getChapterDropsConfig(chapter.id);
             const playerDeck = getActivePlayerDeckCards();
+            if (!playerDeck || !Array.isArray(playerDeck.cards) || playerDeck.cards.length !== 40) {
+                showFeedback('error', 'Seu Deck ativo não está disponível ou não possui 40 cartas. Vá até Decks, ative o deck desejado e tente novamente.');
+                return;
+            }
             const enemyDeck = buildOpponentDeckForChapter(chapter, drops);
 
             const storyContext = {
@@ -1447,6 +1412,12 @@
         }
 
         (async function bootstrapStory() {
+            try {
+                const authResult = await window.RH_SUPABASE?.auth?.getUser?.();
+                authenticatedUserId = authResult?.data?.user?.id || null;
+            } catch (error) {
+                console.warn('[Rare Hunter História] Não foi possível identificar a conta autenticada; usando sessão local.', error);
+            }
             loadSessionAndStoryState();
             await loadMasterCards();
             renderAllStoryUI();
@@ -1455,5 +1426,6 @@
     </script>
 
 <script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
-</body>
+<!-- Modo História liberado para visualização e testes de interface. -->
+<script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script></body>
 </html>

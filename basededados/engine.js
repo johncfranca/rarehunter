@@ -85,7 +85,10 @@
         const c2 = toFiniteNumber(f._card2 ?? f.card2 ?? f.Card2 ?? f.b);
         const res = toFiniteNumber(f._result ?? f.result ?? f.Result ?? card.Id);
         if (c1 !== null && c2 !== null && res !== null) {
-          fusionLookup.set(makePairKey(c1, c2), res);
+          const pairKey = makePairKey(c1, c2);
+          const results = fusionLookup.get(pairKey) || [];
+          if (!results.includes(res)) results.push(res);
+          fusionLookup.set(pairKey, results);
         }
       }
     }
@@ -245,6 +248,10 @@
     deck: [],
     hand: [],
     enemyHand: 5,
+    enemyHandCards: [],
+    enemyDrawPile: [],
+    configuredEnemyDeck: [],
+    onEnemyAction: null,
     enemyDeck: 30,
     enemyGy: [],
     playerGy: [],
@@ -289,6 +296,10 @@
     if (!card) return;
     if (side === "enemy") state.enemyGy.push(card);
     else state.playerGy.push(card);
+
+    // Efeitos contínuos que dependem do cemitério devem atualizar no mesmo evento
+    // em que a carta chega ao cemitério, sem esperar outra interação do jogador.
+    recalculateAllMonsterStats();
   }
 
   function pushLpFeedback(target, delta) {
@@ -311,6 +322,9 @@
       state.enemyLp = next;
       if (actual !== 0) pushLpFeedback("enemy", actual);
     }
+    // Toda alteração de LP deve verificar o fim do duelo imediatamente,
+    // inclusive queimaduras e efeitos contínuos que não passam pelo combate.
+    checkVictory();
   }
 
   function getEnemyMonsters() {
@@ -442,6 +456,11 @@
     }
   }
 
+  function setEnemyDeck(cardList) {
+    state.configuredEnemyDeck = Array.isArray(cardList) ? cardList.filter(Boolean).map(card => ({ ...card })) : [];
+    return state.configuredEnemyDeck.length;
+  }
+
   function drawCard({ silent = false } = {}) {
     if (state.duelEnded) return null;
     if (state.hand.length >= MAX_HAND_SIZE) {
@@ -470,16 +489,36 @@
     return drawnCount;
   }
 
-  function findPairFusionResult(cardA, cardB) {
-    if (!cardA || !cardB) return null;
+  // Substitutos de Matéria de Fusão: podem ocupar apenas uma das duas posições.
+  const FUSION_SUBSTITUTE_IDS = new Set([109, 642, 269, 258]);
+
+  function getPairFusionCandidates(cardA, cardB) {
+    if (!cardA || !cardB) return [];
     const idA = toFiniteNumber(cardA.Id ?? cardA.id);
     const idB = toFiniteNumber(cardB.Id ?? cardB.id);
-    if (idA === null || idB === null) return null;
-    const resultId = fusionLookup.get(makePairKey(idA, idB));
-    if (resultId === undefined) return null;
-    return cardsById.get(resultId) || null;
+    if (idA === null || idB === null) return [];
+
+    const direct = fusionLookup.get(makePairKey(idA, idB)) || [];
+    if (direct.length) return [...new Set(direct)].map((id) => cardsById.get(id)).filter(Boolean);
+
+    const aIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idA);
+    const bIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idB);
+    if (aIsSubstitute === bIsSubstitute) return [];
+
+    const requiredMaterialId = aIsSubstitute ? idB : idA;
+    const candidateIds = new Set();
+    for (const [pairKey, resultIds] of fusionLookup.entries()) {
+      const [materialA, materialB] = pairKey.split(":").map(Number);
+      if (materialA === requiredMaterialId || materialB === requiredMaterialId) {
+        resultIds.forEach((id) => candidateIds.add(id));
+      }
+    }
+    return [...candidateIds].map((id) => cardsById.get(id)).filter(Boolean);
   }
 
+  function findPairFusionResult(cardA, cardB) {
+    return getPairFusionCandidates(cardA, cardB)[0] || null;
+  }
   function getFusionSelectionEntries() {
     if (!Array.isArray(state.fusionSelection)) state.fusionSelection = [];
     state.fusionSelection = state.fusionSelection.filter(
@@ -492,7 +531,7 @@
     }));
   }
 
-  function resolveFusionSelection(entries) {
+  function resolveFusionSelection(entries, choiceSelections = []) {
     if (!Array.isArray(entries) || entries.length < 2) {
       return {
         matched: false,
@@ -554,7 +593,26 @@
         continue;
       }
 
-      const fusionResult = findPairFusionResult(current.card, next.card);
+      const fusionCandidates = getPairFusionCandidates(current.card, next.card);
+      const choiceIndex = i - 1;
+      if (fusionCandidates.length > 1 && !choiceSelections[choiceIndex]) {
+        return {
+          matched: matchedAny,
+          needsChoice: true,
+          choiceIndex,
+          candidates: fusionCandidates,
+          resultCard: null,
+          usedIndices: [],
+          consumedEntries: [],
+          survivorEntry: null,
+          survivorGenerated: false,
+          steps: []
+        };
+      }
+      const selectedChoiceId = toFiniteNumber(choiceSelections[choiceIndex]?.Id ?? choiceSelections[choiceIndex]?.id);
+      const fusionResult = fusionCandidates.find((candidate) =>
+        selectedChoiceId !== null && toFiniteNumber(candidate.Id ?? candidate.id) === selectedChoiceId
+      ) || fusionCandidates[0] || null;
 
       if (fusionResult) {
         steps.push({
@@ -693,6 +751,9 @@
   function selectHandCard(index) {
     if (state.duelEnded) return false;
     state.selectedAttackerZone = null;
+    // Durante o modo de fusão, qualquer tipo de carta pode ser material:
+    // monstros, magias, armadilhas e equipamentos. Isso é necessário para
+    // receitas clássicas do Forbidden Memories, como Harpie's Feather Duster.
     if (state.fusionModeActive) return toggleFusionCard(index);
 
     if (state.selectedHand === index) {
@@ -827,10 +888,10 @@
         position: mode,
         faceDown: false,
         attackedThisTurn: false,
-        summonedTurn: state.turn
+        summonedTurn: state.turn,
+        summonMethod: "fusion"
       };
       recalculateMonsterStats(state.field[targetZone]);
-      resolveBossSummon(state.field[targetZone]);
 
       pushAnimFeedback({
         kind: fusionOutcome.matched ? "fusion-combine" : "fusion-sequence",
@@ -850,6 +911,7 @@
         fusionOutcome.matched ? "fusion-success" : "fusion-sequence",
         `Sequência: ${sequenceLabel}. ${survivorCard.Name} permaneceu no campo em ${mode}.`
       );
+      resolveBossSummon(state.field[targetZone]);
       return true;
     }
 
@@ -874,15 +936,16 @@
         sendToGraveyard("player", card);
         state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
-        resolveBossSummon(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
+        resolveBossSummon(state.field[targetZone]);
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "tribute-replace" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
+        resolveBossSummon(state.field[targetZone]);
       }
       finishFusionMode();
       state.selectedHand = null;
@@ -972,6 +1035,12 @@
         setEvent("equip-success", "Egotista Elegante invocou duas cópias da Dama Harpia.");
       }
 
+      // Equipar um monstro também é um ponto de verificação: se o efeito
+      // de invocação ainda não foi processado (por exemplo, effects.json
+      // terminou de carregar depois da entrada em campo), tenta resolver agora.
+      // A flag interna impede repetir efeitos que já foram ativados.
+      resolveBossSummon(targetUnit);
+
       finishFusionMode();
       state.selectedHand = null;
       state.pendingPlacement = null;
@@ -1025,7 +1094,7 @@
     let mode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null);
     if (!mode) mode = isST ? "SET" : "ATK";
     if (kind === "TRAP") mode = "SET";
-    if (kind === "MAGIC" && mode !== "ACTIVATE") mode = "SET";
+    if ((kind === "MAGIC" || kind === "RITUAL") && mode !== "ACTIVATE") mode = "SET";
 
     if (kind === "MONSTER" && !["ATK", "DEF", "SET"].includes(mode)) mode = "ATK";
     const isFaceDown = (isST && mode === "SET") || (kind === "MONSTER" && mode === "SET");
@@ -1036,10 +1105,10 @@
       position: mode,
       faceDown: isFaceDown,
       attackedThisTurn: false,
-      summonedTurn: state.turn
+      summonedTurn: state.turn,
+      ...(kind === "MONSTER" ? { summonMethod: isFaceDown ? "set" : "normal" } : {})
     };
     recalculateMonsterStats(state.field[targetZone]);
-    if (kind === "MONSTER") resolveBossSummon(state.field[targetZone]);
 
     // Magias de terreno permanecem ativas no campo e recalculam todos os monstros.
     if (kind === "MAGIC" && FIELD_TERRAIN_RULES[toFiniteNumber(card.Id ?? card.id)]) {
@@ -1068,6 +1137,7 @@
       `${card.Name} invocada em ${mode}.`;
 
     setEvent("summon", `${msg} Você já pode encerrar o turno.`);
+    if (kind === "MONSTER" && !isFaceDown) resolveBossSummon(state.field[targetZone]);
     return true;
   }
 
@@ -1144,10 +1214,19 @@
     const terrain = getTerrainBonus(card);
     const id = Number(card.Id ?? card.id);
     let bossAtk = 0;
-    if (id === 724) bossAtk = [...state.playerGy, ...state.enemyGy].filter(c => Number(c?.Type ?? c?.type) === 6).length * 500;
+    if (id === 724) {
+      const harpiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard => {
+        if (!graveCard || getCardKind(graveCard) !== "MONSTER") return false;
+        const name = String(graveCard.Name ?? graveCard.name ?? "").toLowerCase();
+        return name.includes("harpie") || name.includes("harpia");
+      }).length;
+      bossAtk = harpiesInGraveyards * 300;
+    }
     if (id === 725) {
-      const ownPrefix = Object.keys(state.field).find(z => state.field[z] === unit)?.startsWith("enemy-") ? "enemy-" : "player-";
-      bossAtk = Object.entries(state.field).filter(([z,u]) => z.startsWith(ownPrefix) && u?.card && Number(u.card.Type ?? u.card.type) === 2).length * 500;
+      const zombiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard =>
+        graveCard && getCardKind(graveCard) === "MONSTER" && Number(graveCard.Type ?? graveCard.type) === 2
+      ).length;
+      bossAtk = zombiesInGraveyards * 100;
     }
     card.Attack = card.Atk = card.atk = card._rhBaseAttack + equipAtk + terrain.atk + bossAtk;
     card.Defense = card.Def = card.def = card._rhBaseDefense + equipDef + terrain.def;
@@ -1156,18 +1235,62 @@
   }
 
   function resolveBossSummon(unit) {
-    const id = Number(unit?.card?.Id ?? unit?.card?.id);
-    if (id === 723) {
-      applyLpChange("enemy", -1000);
-      setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 de dano ao ser invocado!");
-    } else if (id === 724) {
-      state.activeTerrainId = 332;
-      setEvent("boss-effect", "Cyber Harpie Lady ativou Mountain!");
-    } else if (id === 725) {
-      state.activeTerrainId = 331;
-      setEvent("boss-effect", "Pumpking the King of Ghosts ativou Wasteland!");
+    if (!unit?.card || unit.faceDown || unit._rhSummonEffectsResolved) return false;
+    const id = Number(unit.card.Id ?? unit.card.id);
+    const entry = cardEffects[String(id)];
+    const summonEffects = Array.isArray(entry?.effects)
+      ? entry.effects.filter(effect => effect?.trigger === "on_summon")
+      : [];
+    // Só marcar como resolvido depois de confirmar que há uma regra carregada
+    // ou um fallback conhecido. Isso evita perder o efeito se effects.json ainda
+    // estiver carregando no instante da invocação.
+    let activated = false;
+
+    for (const effect of summonEffects) {
+      if (effect.action === "boss_flame_blast") {
+        const damage = Math.max(0, toFiniteNumber(effect.damage) ?? 1000);
+        if (damage > 0) applyLpChange("enemy", -damage);
+        setEvent("boss-effect", `${unit.card.Name || "O monstro"} causou ${damage.toLocaleString("pt-BR")} pontos de dano ao ser invocado!`);
+        activated = true;
+      } else if (effect.action === "activate_field") {
+        const fieldId = toFiniteNumber(effect.fieldId);
+        if (fieldId !== null) {
+          state.activeTerrainId = fieldId;
+          const fieldName = fieldId === 332 ? "Mountain" : fieldId === 331 ? "Wasteland" : "Campo";
+          setEvent("boss-effect", `${unit.card.Name || "O monstro"} ativou ${fieldName} ao ser invocado!`);
+          activated = true;
+        }
+      } else if (effect.action === "harpie_feather_duster") {
+        let destroyed = 0;
+        for (const [zone, fieldUnit] of Object.entries(state.field || {})) {
+          if (!zone.startsWith("enemy-") || !fieldUnit?.card || getCardKind(fieldUnit.card) === "MONSTER") continue;
+          sendToGraveyard("enemy", fieldUnit.card);
+          delete state.field[zone];
+          destroyed++;
+        }
+        setEvent("boss-effect", `${unit.card.Name || "Cyber Harpie Lady"} ativou Harpie's Feather Duster e destruiu ${destroyed} carta(s) de Magia/Armadilha do oponente!`);
+        activated = true;
+      }
     }
-    if ([723,724,725].includes(id)) recalculateAllMonsterStats();
+
+    // Fallback por ID para garantir o efeito mesmo se a configuração JSON falhar.
+    if (id === 723 && !activated) {
+      applyLpChange("enemy", -1000);
+      setEvent("boss-effect", "Ultimate Flame Swordsman causou 1.000 pontos de dano ao ser invocado!");
+      activated = true;
+    }
+    if (!summonEffects.length && (id === 724 || id === 725)) {
+      state.activeTerrainId = id === 724 ? 332 : 331;
+      setEvent("boss-effect", id === 724 ? "Cyber Harpie Lady ativou Mountain!" : "Pumpking the King of Ghosts ativou Wasteland!");
+      activated = true;
+    }
+    const hasConfiguredSummonEffect = summonEffects.length > 0;
+    const hasBuiltInBossEffect = [723, 724, 725].includes(id);
+    if (hasConfiguredSummonEffect || hasBuiltInBossEffect) {
+      unit._rhSummonEffectsResolved = true;
+    }
+    if (activated || hasBuiltInBossEffect) recalculateAllMonsterStats();
+    return activated;
   }
 
   function applyFlameSwordsmanBurn() {
@@ -1334,21 +1457,22 @@
     return true;
   }
 
-  function runSimpleEnemyTurn(enemyTurnNumber) {
+  async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
+    // A IA compra do deck específico do adversário; nunca consulta a base geral.
+    if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < MAX_HAND_SIZE) {
+      state.enemyHandCards.push(state.enemyDrawPile.pop());
+      state.enemyHand = state.enemyHandCards.length;
+    }
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
-    const monsterPool = (state.cards.length ? state.cards : FALLBACK_CARDS).filter(
-      (card) => getCardKind(card) === "MONSTER"
-    );
+    const monsterPool = state.enemyHandCards.filter(card => getCardKind(card) === "MONSTER");
 
     if (freeEnemyZone && monsterPool.length) {
       const playerMonsters = getPlayerMonsters().map((zone) => state.field[zone]);
       const strongestPlayerAtk = playerMonsters.reduce(
         (max, unit) => Math.max(max, getCardAtk(unit.card)), 0
       );
-      const availableChoices = [...monsterPool]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, Math.min(5, monsterPool.length));
+      const availableChoices = [...monsterPool];
       const picked = availableChoices.reduce((best, card) => {
         if (!best) return card;
         const score = getCardAtk(card) * 1.15 + getCardDef(card) * 0.35;
@@ -1357,6 +1481,9 @@
       }, null);
 
       if (picked) {
+        const handIndex = state.enemyHandCards.indexOf(picked);
+        if (handIndex >= 0) state.enemyHandCards.splice(handIndex, 1);
+        state.enemyHand = state.enemyHandCards.length;
         const shouldDefend = playerMonsters.length > 0 &&
           getCardAtk(picked) < strongestPlayerAtk &&
           getCardDef(picked) >= getCardAtk(picked);
@@ -1367,9 +1494,10 @@
           attackedThisTurn: false,
           summonedTurn: enemyTurnNumber
         };
-        if (state.enemyDeck > 0) state.enemyDeck -= 1;
+        state.enemyDeck = state.enemyDrawPile.length;
         notes.push(`${profiles.opponent.name} invocou ${picked.Name} em ${shouldDefend ? "DEF" : "ATK"}`);
         recalculateMonsterStats(state.field[freeEnemyZone]);
+        if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "summon", zone: freeEnemyZone, card: { ...picked }, position: state.field[freeEnemyZone].position });
         if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
       }
     }
@@ -1388,6 +1516,7 @@
         const playerZones = getPlayerMonsters();
         if (!playerZones.length) {
           eUnit.attackedThisTurn = true;
+          if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "direct-attack", zone: eZone, card: { ...eUnit.card }, damage: atkVal });
           applyLpChange("player", -atkVal);
           notes.push(`${eUnit.card.Name} atacou diretamente (-${atkVal} LP)`);
           checkVictory();
@@ -1422,6 +1551,7 @@
           const targetValue = targetPosition === "ATK" ? getCardAtk(target.card) : getCardDef(target.card);
           eUnit.attackedThisTurn = true;
           target.faceDown = false;
+          if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "attack", zone: eZone, targetZone: bestTarget, card: { ...eUnit.card }, targetCard: { ...target.card }, damage: targetPosition === "ATK" ? Math.max(0, atkVal - targetValue) : 0 });
 
           if (targetPosition === "ATK") {
             const damage = atkVal - targetValue;
@@ -1474,7 +1604,7 @@
   }
 
   // Avança exatamente 1 turno (seja do jogador para o oponente ou do oponente para o jogador)
-  function stepTurn() {
+  async function stepTurn() {
     if (state.duelEnded) return false;
 
     if (state.activeSide === "player") {
@@ -1488,7 +1618,7 @@
 
       applyFlameSwordsmanBurn();
       if (state.duelEnded) return true;
-      const enemySummary = runSimpleEnemyTurn(state.turn);
+      const enemySummary = await runSimpleEnemyTurn(state.turn);
       if (state.duelEnded) return true;
 
       return endEnemyTurn(enemySummary);
@@ -1497,9 +1627,9 @@
     return endEnemyTurn();
   }
 
-  function endTurn() {
+  async function endTurn(force = false) {
     if (state.duelEnded) return false;
-    if (
+    if (!force &&
       state.activeSide === "player" &&
       state.hand.length > 0 &&
       !state.playedCardThisTurn &&
@@ -1509,7 +1639,7 @@
       return false;
     }
 
-    return stepTurn();
+    return await stepTurn();
   }
 
   function surrender() {
@@ -1528,8 +1658,11 @@
     state.hand = [];
     state.playerGy = [];
     state.enemyGy = [];
-    state.enemyHand = 5;
-    state.enemyDeck = 30;
+    state.enemyHandCards = [];
+    state.enemyDrawPile = [...state.configuredEnemyDeck].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < MAX_HAND_SIZE && state.enemyDrawPile.length > 0; i++) state.enemyHandCards.push(state.enemyDrawPile.pop());
+    state.enemyHand = state.enemyHandCards.length;
+    state.enemyDeck = state.enemyDrawPile.length;
     state.selectedHand = null;
     state.pendingPlacement = null;
     finishFusionMode();
@@ -1548,22 +1681,6 @@
     state.deck = [...pool].sort(() => Math.random() - 0.5);
     refillHandUpToMax();
 
-    const starterEnemy =
-      pool.find((c) => getCardKind(c) === "MONSTER" && getCardAtk(c) <= 1600) ||
-      pool.find((c) => getCardKind(c) === "MONSTER") ||
-      FALLBACK_CARDS[2];
-
-    if (starterEnemy) {
-      state.field["enemy-m-3"] = {
-        card: { ...starterEnemy },
-        position: "ATK",
-        faceDown: false,
-        attackedThisTurn: false,
-        summonedTurn: 1
-      };
-      recalculateMonsterStats(state.field["enemy-m-3"]);
-    }
-
     setEvent("init", "Turno 1 (Jogador): jogue 1 carta da mão para poder passar o turno.");
   }
 
@@ -1579,8 +1696,10 @@
     setCardEffects,
     isSupportedEquipment,
     resolveFusionSelection,
+    resolveSummonEffects: resolveBossSummon,
     refreshProfiles,
     setCards,
+    setEnemyDeck,
     applyLpChange,
     initDuel,
     drawCard,

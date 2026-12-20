@@ -1155,7 +1155,7 @@
     </div>
   </div>
 
-  <script src="../basededados/engine.js"></script>
+  <script src="../basededados/engine.js?v=20261218-setfix"></script>
   <script src="../basededados/audio.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../basededados/supabase-client.js?v=level-rewards-20261217"></script>
@@ -1447,6 +1447,77 @@
       }
     }
 
+    // Persistência local da partida: permite retomar após atualizar ou reabrir a página.
+    const DUEL_SNAPSHOT_VERSION = 1;
+    let duelSnapshotReady = false;
+    function getDuelSnapshotKey() {
+      const matchData = readSavedMatch() || {};
+      let session = {};
+      try {
+        session = JSON.parse(sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY) || "{}");
+      } catch {}
+      const userId = String(window.RH_CURRENT_USER?.id || session.id || session.userId || session.username || "guest");
+      const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
+      const mode = getMatchModeInfo().mode;
+      return "rh_duel_snapshot_v1:" + [userId, mode, opponentId].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
+    }
+    function saveDuelSnapshot() {
+      if (!duelSnapshotReady || !state || !Array.isArray(state.hand) || state.duelSaveBusy) return;
+      try {
+        const savedState = { ...state };
+        delete savedState.onEnemyAction;
+        const payload = {
+          version: DUEL_SNAPSHOT_VERSION,
+          savedAt: Date.now(),
+          state: savedState,
+          ui: {
+            turnCounter: ui.turnCounter,
+            duelSaveId: ui.duelSaveId,
+            victoryAwarded: ui.victoryAwarded,
+            lastVictoryDrops: ui.lastVictoryDrops || [],
+            endSoundPlayed: ui.endSoundPlayed
+          }
+        };
+        localStorage.setItem(getDuelSnapshotKey(), JSON.stringify(payload));
+      } catch (error) {
+        console.warn("[Rare Hunter] Não foi possível salvar o estado local do duelo:", error);
+      }
+    }
+    function restoreDuelSnapshot() {
+      try {
+        const key = getDuelSnapshotKey();
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const snapshot = JSON.parse(raw);
+        const saved = snapshot?.state;
+        if (snapshot?.version !== DUEL_SNAPSHOT_VERSION || !saved ||
+            !Array.isArray(saved.hand) || !Array.isArray(saved.deck) ||
+            !saved.field || typeof saved.field !== "object" ||
+            !Array.isArray(saved.playerGy) || !Array.isArray(saved.enemyGy)) {
+          localStorage.removeItem(key);
+          return false;
+        }
+        const callback = state.onEnemyAction;
+        Object.assign(state, saved);
+        state.onEnemyAction = callback;
+        ui.turnCounter = Number(snapshot.ui?.turnCounter || state.turn || 1);
+        ui.duelSaveId = snapshot.ui?.duelSaveId || ui.duelSaveId;
+        ui.victoryAwarded = snapshot.ui?.victoryAwarded === true;
+        ui.lastVictoryDrops = Array.isArray(snapshot.ui?.lastVictoryDrops) ? snapshot.ui.lastVictoryDrops : [];
+        ui.endSoundPlayed = snapshot.ui?.endSoundPlayed === true;
+        ui.displayedPlayerLp = state.playerLp;
+        ui.displayedEnemyLp = state.enemyLp;
+        return true;
+      } catch (error) {
+        console.warn("[Rare Hunter] Não foi possível restaurar a partida salva:", error);
+        return false;
+      }
+    }
+    function clearDuelSnapshot() {
+      try { localStorage.removeItem(getDuelSnapshotKey()); } catch {}
+      duelSnapshotReady = false;
+    }
+
     function readStoryContext() {
       try {
         const raw = sessionStorage.getItem("ygo_rh_story_duel_context");
@@ -1458,8 +1529,8 @@
 
     function getMatchModeInfo() {
       const params = new URLSearchParams(window.location.search);
-      const match = readSavedMatch();
       const ctx = readStoryContext();
+      const match = readSavedMatch();
 
       const storyChapter = params.get("storyChapter")
         || ctx?.chapterId
@@ -1519,9 +1590,9 @@
     if (typeof engine.endTurn === "function" && !engine.__turnFixWrapped) {
       engine.__turnFixWrapped = true;
       const origEndTurn = engine.endTurn.bind(engine);
-      engine.endTurn = function (...args) {
+      engine.endTurn = async function (...args) {
         const prevTurn = Number(state.turn) || ui.turnCounter || 1;
-        const ok = origEndTurn(...args);
+        const ok = await origEndTurn(...args);
         if (ok) {
           if (Number(state.turn) <= prevTurn) {
             ui.turnCounter = prevTurn + 1;
@@ -1628,7 +1699,8 @@
       const client = window.RH_SUPABASE;
       if (!client) return;
       const { data: authData, error: authError } = await client.auth.getUser();
-      if (authError || !authData?.user) return;
+      if (authError) throw authError;
+      if (!authData?.user?.id) throw new Error('Sessão autenticada não encontrada no Supabase.');
       const queue = readPendingDuelSaves();
       const remaining = [];
       for (const item of queue) {
@@ -1642,22 +1714,33 @@
             p_card_ids: item.card_ids || [],
             p_stars: item.stars || 0
           });
-          if (error || !data?.saved) {
-            console.warn('[Rare Hunter] Duelo ainda pendente:', error || data);
+          if (error || data?.saved !== true) {
+            const reason = error?.message || error?.details || (data ? JSON.stringify(data) : 'O banco não confirmou o salvamento.');
+            item.last_error = String(reason).slice(0, 500);
+            console.warn('[Rare Hunter] Duelo ainda pendente:', item.last_error, error || data);
             remaining.push(item);
           }
         } catch (error) {
-          console.warn('[Rare Hunter] Erro ao sincronizar duelo pendente:', error);
+          item.last_error = String(error?.message || error || 'Erro desconhecido').slice(0, 500);
+          console.warn('[Rare Hunter] Erro ao sincronizar duelo pendente:', item.last_error, error);
           remaining.push(item);
         }
       }
       writePendingDuelSaves(remaining);
-      // Sincronização em segundo plano: não exibir aviso repetitivo de sucesso.
+      if (remaining.length) {
+        const reason = remaining[0]?.last_error || 'Falha ao confirmar o salvamento no banco.';
+        showCloudSaveNotice('Sincronização pendente: ' + reason, true);
+      }
+      return { pending: remaining.length, saved: queue.length - remaining.length };
     }
     async function saveFinishedDuelToCloud(won) {
-      const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
       let localSession = {};
-      try { localSession = raw ? JSON.parse(raw) : {}; } catch {}
+      try {
+        const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+        localSession = raw ? JSON.parse(raw) : {};
+      } catch (storageError) {
+        console.warn('[Rare Hunter] Não foi possível ler a sessão local; usando a sessão autenticada do Supabase.', storageError);
+      }
       const match = readSavedMatch();
       const item = {
         duel_id: ui.duelSaveId,
@@ -1672,13 +1755,15 @@
       const queue = readPendingDuelSaves();
       if (!queue.some(entry => entry.duel_id === item.duel_id)) queue.push(item);
       writePendingDuelSaves(queue);
-      if (!window.RH_SUPABASE || !localSession.id) {
-        showCloudSaveNotice('Duelo guardado neste aparelho. Aguardando conexão para sincronizar.', true);
+      if (!window.RH_SUPABASE) {
+        showCloudSaveNotice('Duelo salvo neste aparelho. Conecte-se novamente para sincronizar.', true);
         return;
       }
+      // A autenticação do Supabase é a fonte oficial do usuário; a sessão local
+      // pode ter outro formato e não deve bloquear o envio do resultado.
       await syncPendingDuelSaves();
       if (readPendingDuelSaves().some(entry => entry.duel_id === item.duel_id))
-        showCloudSaveNotice('Não foi possível sincronizar agora. O resultado ficou salvo e tentaremos novamente.', true);
+        showCloudSaveNotice('Sincronização pendente. O duelo ficou salvo neste aparelho e será reenviado.', true);
     }
 
     function openResultScreen(won) {
@@ -1808,8 +1893,9 @@
       img.className = "card-img-layer";
       img.alt = `Carta ${id}`;
 
-      const artCode=isPlayerOwned&&! [723,724,725].includes(Number(id))?unlockedDuelAlternateArts.get(Number(id)):null;
-      const exclusivePath=artCode&&/^ALT\d+$/i.test(artCode)?`../imagens/cartas/alternativas/${id}-${artCode}.jpg`:null;
+      const editionCode = cardOrId && typeof cardOrId === "object" ? String(cardOrId.editionCode || "ORIGINAL") : "ORIGINAL";
+      const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
+      const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
       const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)));
@@ -2297,7 +2383,98 @@
     // - Se NÃO houver fusão válida: envia as cartas da seleção de fusão (ou a
     //   carta ativa/clicada) uma a uma para o GY e mantém o duelo ativo.
     // =====================================================================
-    function executeHandFusionAction(zone, fallbackHandIdx = null) {
+
+    function showFusionResultChoice(candidates, stepNumber) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "rh-fusion-choice-overlay";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:120;background:rgba(2,6,14,.88);display:flex;align-items:center;justify-content:center;padding:18px;";
+        const panel = document.createElement("div");
+        panel.style.cssText = "width:min(760px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#151d2d,#080d17);border:1px solid #d8ad45;border-radius:14px;padding:18px;box-shadow:0 18px 60px #000;";
+        const heading = document.createElement("h2");
+        heading.textContent = "Escolha o resultado da fusão";
+        heading.style.cssText = "color:#f5d778;text-align:center;font-size:clamp(18px,3vw,24px);margin-bottom:6px;";
+        const sub = document.createElement("p");
+        sub.textContent = `Etapa ${stepNumber} · ${candidates.length} resultados possíveis`;
+        sub.style.cssText = "color:#b8c3d5;text-align:center;font-size:13px;margin-bottom:16px;";
+        const grid = document.createElement("div");
+        grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;";
+        let selected = null;
+        const confirm = document.createElement("button");
+        confirm.type = "button";
+        confirm.textContent = "CONFIRMAR FUSÃO";
+        confirm.disabled = true;
+        confirm.style.cssText = "display:block;margin:18px auto 0;padding:12px 22px;border:1px solid #e2b94c;border-radius:8px;background:#8b6824;color:#fff;font-weight:800;cursor:pointer;opacity:.55;";
+        const finish = (value) => { overlay.remove(); resolve(value); };
+        candidates.forEach((card) => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.style.cssText = "min-width:0;padding:8px;background:rgba(255,255,255,.06);border:2px solid rgba(226,185,76,.25);border-radius:9px;color:#fff;cursor:pointer;text-align:center;";
+          const art = document.createElement("div");
+          art.style.cssText = "position:relative;width:min(100%,118px);aspect-ratio:5/7.2;margin:0 auto 8px;overflow:hidden;border-radius:5px;background:#20283a;";
+          const fallback = document.createElement("div");
+          fallback.textContent = getCardName(card);
+          fallback.style.cssText = "font-size:11px;padding:8px;text-align:center;color:#fff;";
+          art.appendChild(fallback);
+          attachCardArtwork(art, normalizeCard(card), fallback, true);
+          const name = document.createElement("strong");
+          name.textContent = getCardName(card);
+          name.style.cssText = "display:block;font-size:12px;line-height:1.25;min-height:30px;";
+          const stats = document.createElement("span");
+          stats.textContent = `ATK ${readAtk(card)} · DEF ${readDef(card)}`;
+          stats.style.cssText = "display:block;margin-top:6px;color:#e7c86d;font-size:10px;";
+          option.append(art,name,stats);
+          option.addEventListener("click", () => {
+            selected = card;
+            [...grid.children].forEach((node) => { node.style.borderColor = "rgba(226,185,76,.25)"; node.style.background = "rgba(255,255,255,.06)"; });
+            option.style.borderColor = "#ffe58a";
+            option.style.background = "rgba(226,185,76,.2)";
+            confirm.disabled = false;
+            confirm.style.opacity = "1";
+          });
+          grid.appendChild(option);
+        });
+        confirm.addEventListener("click", () => { if (selected) finish(selected); });
+        panel.append(heading,sub,grid,confirm);
+        overlay.appendChild(panel);
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) finish(null); });
+        document.body.appendChild(overlay);
+      });
+    }
+
+    function showFusionSpellPlacementChoice(card, kind) {
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:130;background:rgba(2,6,14,.9);display:flex;align-items:center;justify-content:center;padding:18px;";
+        const panel = document.createElement("div");
+        panel.style.cssText = "width:min(420px,100%);background:linear-gradient(145deg,#151d2d,#080d17);border:1px solid #d8ad45;border-radius:14px;padding:20px;box-shadow:0 18px 60px #000;text-align:center;color:#fff;";
+        const title = document.createElement("h2");
+        title.textContent = getCardName(card);
+        title.style.cssText = "color:#f5d778;font-size:20px;margin:0 0 8px;";
+        const description = document.createElement("p");
+        description.textContent = kind === "TRAP" ? "Fusão concluída! A armadilha será colocada virada para baixo." : "Fusão concluída! O que deseja fazer com a magia?";
+        description.style.cssText = "color:#c4ccda;font-size:13px;margin:0 0 18px;";
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:10px;justify-content:center;flex-wrap:wrap;";
+        const finish = (mode) => { overlay.remove(); resolve(mode); };
+        const addButton = (label, mode, primary) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.style.cssText = `padding:12px 18px;border:1px solid ${primary ? "#e2b94c" : "#64748b"};border-radius:8px;background:${primary ? "#8b6824" : "#263247"};color:#fff;font-weight:800;cursor:pointer;`;
+          button.addEventListener("click", () => finish(mode));
+          actions.appendChild(button);
+        };
+        if (kind !== "TRAP") addButton("ATIVAR AGORA", "ACTIVATE", true);
+        addButton("SETAR", "SET", kind === "TRAP");
+        panel.append(title, description, actions);
+        overlay.appendChild(panel);
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) finish(null); });
+        document.body.appendChild(overlay);
+      });
+    }
+
+    async function executeHandFusionAction(zone, fallbackHandIdx = null) {
       if (state.duelEnded || ui.animatingFm) return false;
       if (!zone || !zone.startsWith("player-m-")) return false;
 
@@ -2325,12 +2502,36 @@
         return ok;
       }
 
-      const outcome = engine.resolveFusionSelection(orderedEntries);
+      const selectedFusionResults = [];
+      let outcome = engine.resolveFusionSelection(orderedEntries, selectedFusionResults);
+      while (outcome?.needsChoice) {
+        const chosen = await showFusionResultChoice(outcome.candidates, outcome.choiceIndex + 1);
+        if (!chosen) return false;
+        selectedFusionResults[outcome.choiceIndex] = chosen;
+        outcome = engine.resolveFusionSelection(orderedEntries, selectedFusionResults);
+      }
       if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
-      if (readKind(outcome.resultCard) !== "MONSTER") {
+
+      const resultKind = readKind(outcome.resultCard);
+      let fusionTargetZone = zone;
+      let fusionPlacementMode = "ATK";
+      const isSpellOrTrapResult = resultKind === "MAGIC" || resultKind === "TRAP" || resultKind === "RITUAL";
+      if (resultKind !== "MONSTER" && !isSpellOrTrapResult) {
         if (typeof engine.rejectInvalidFusion === "function") engine.rejectInvalidFusion();
         renderAll();
         return false;
+      }
+      if (isSpellOrTrapResult) {
+        fusionTargetZone = ["player-st-1","player-st-2","player-st-3","player-st-4","player-st-5"]
+          .find((slot) => !state.field[slot]);
+        if (!fusionTargetZone) {
+          state.lastEvent = { message: "Não há espaço livre na zona de Magias/Armadilhas para concluir esta fusão." };
+          renderAll();
+          return false;
+        }
+        const chosenMode = await showFusionSpellPlacementChoice(outcome.resultCard, resultKind);
+        if (!chosenMode) return false;
+        fusionPlacementMode = resultKind === "TRAP" ? "SET" : chosenMode;
       }
 
       const removedByIndex = new Map();
@@ -2356,16 +2557,35 @@
       clearFusionSelection();
       state.selectedHand = null;
       state.pendingPlacement = null;
-      state.playedCardThisTurn = true;
 
       const finalCard = normalizeCard(outcome.resultCard);
-      state.field[zone] = {
-        card: finalCard,
-        position: "ATK",
-        faceDown: false,
-        attackedThisTurn: false,
-        summonedTurn: ui.turnCounter
-      };
+      if (isSpellOrTrapResult) {
+        state.fusionModeActive = false;
+        state.fusionSelection = [];
+        const resultHandIndex = state.hand.push(finalCard) - 1;
+        const prepared = typeof engine.preparePlacement === "function"
+          ? engine.preparePlacement(resultHandIndex, fusionPlacementMode)
+          : true;
+        const placed = prepared && engine.placeCard(resultHandIndex, fusionTargetZone, fusionPlacementMode);
+        if (!placed) {
+          state.hand.splice(resultHandIndex, 1);
+          handIndicesToRemove.sort((a,b) => a-b).forEach((idx) => {
+            const card = removedByIndex.get(idx);
+            if (card) state.hand.splice(Math.min(idx, state.hand.length), 0, card);
+          });
+          renderAll();
+          return false;
+        }
+      } else {
+        state.playedCardThisTurn = true;
+        state.field[fusionTargetZone] = {
+          card: finalCard,
+          position: "ATK",
+          faceDown: false,
+          attackedThisTurn: false,
+          summonedTurn: ui.turnCounter
+        };
+      }
 
       const fusionSteps = outcome.steps.filter((step) => step.kind === "fusion");
       const sequenceNames = orderedEntries.map((entry) => getCardName(entry.card)).join(" → ");
@@ -2374,12 +2594,12 @@
       };
 
       ui.animatingFm = true;
-      ui.animatingResultZone = zone;
+      ui.animatingResultZone = fusionTargetZone;
       // Não redesenha a mão aqui: os materiais permanecem no DOM até os clones
       // da animação aparecerem em seus pontos de origem.
 
       const animateSequence = async () => {
-        const targetCenter = getCenter(getSlotByZone(zone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
+        const targetCenter = getCenter(getSlotByZone(fusionTargetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
 
         for (const step of outcome.steps) {
           if (step.kind === "fusion") {
@@ -2388,7 +2608,7 @@
               await animarFusaoFm(
                 step.materials.map(normalizeCard),
                 normalizeCard(step.resultCard),
-                zone,
+                fusionTargetZone,
                 materialPoints
               );
             } catch (error) {
@@ -2409,7 +2629,7 @@
               await animarFalhaCascataFm(
                 normalizeCard(step.discarded),
                 normalizeCard(step.survivor),
-                zone,
+                fusionTargetZone,
                 [discardStart, survivorStart]
               );
             } catch (error) {
@@ -2424,7 +2644,7 @@
               await animarEquipamentoFm(
                 normalizeCard(step.equipCard),
                 normalizeCard(step.monsterCard),
-                zone
+                fusionTargetZone
               );
             } catch (error) {
               console.error("Erro ao animar equipamento durante a sequência:", error);
@@ -2445,7 +2665,7 @@
           y: Math.max(70, targetCenter.y - 105)
         };
         await esperar(420);
-        await animarCartaParaCampoFm(finalCard, zone, revealStart, true);
+        await animarCartaParaCampoFm(finalCard, fusionTargetZone, revealStart, true);
       };
 
       enfileirarAnimacaoFm("sequência de fusão", animateSequence)
@@ -2454,6 +2674,12 @@
           limparCamadaFm();
           ui.animatingResultZone = null;
           ui.animatingFm = false;
+          // A fusão é concluída por esta rotina visual, fora de engine.placeCard.
+          // Resolve o efeito de invocação somente após o Boss entrar no campo.
+          const summonedUnit = state.field[fusionTargetZone];
+          if (!isSpellOrTrapResult && summonedUnit?.card && !summonedUnit.faceDown) {
+            engine.resolveSummonEffects?.(summonedUnit);
+          }
           renderAll();
         });
       return true;
@@ -2552,6 +2778,61 @@
       };
     }
 
+    async function animarAcaoOponente(action) {
+      ui.animatingFm = true;
+      try {
+        if (action.type === "summon") {
+          ui.animatingResultZone = action.zone;
+          renderAll();
+          const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
+          const target = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .35 };
+          el.fmFxLayer.classList.add("ativo");
+          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro fusao-resultado");
+          node.style.opacity = "1";
+          node.style.transform = "translate(-50%,-50%) scale(.72)";
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          node.style.transition = "left 680ms cubic-bezier(.2,.72,.25,1),top 680ms cubic-bezier(.2,.72,.25,1),transform 680ms ease";
+          node.style.left = target.x + "px";
+          node.style.top = target.y + "px";
+          node.style.transform = "translate(-50%,-50%) scale(.82)";
+          tocarSfx("summon");
+          await esperar(760);
+          limparCamadaFm();
+          ui.animatingResultZone = null;
+          renderAll();
+          await esperar(420);
+        } else if (action.type === "attack" || action.type === "direct-attack") {
+          const start = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .3 };
+          const target = action.type === "attack"
+            ? (getCenter(getSlotByZone(action.targetZone)) || { x: innerWidth * .5, y: innerHeight * .6 })
+            : (getCenter(el.playerProfileCard) || { x: innerWidth * .5, y: innerHeight * .82 });
+          el.fmFxLayer.classList.add("ativo");
+          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro");
+          node.style.opacity = "1";
+          node.style.transform = "translate(-50%,-50%) scale(.82)";
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          node.style.transition = "left 420ms cubic-bezier(.2,.72,.25,1),top 420ms cubic-bezier(.2,.72,.25,1),transform 420ms ease";
+          node.style.left = target.x + "px";
+          node.style.top = target.y + "px";
+          node.style.transform = "translate(-50%,-50%) scale(.9) rotate(-5deg)";
+          tocarSfx("attack");
+          await esperar(470);
+          node.style.transition = "opacity 180ms ease,transform 180ms ease";
+          node.style.opacity = "0";
+          await esperar(200);
+          limparCamadaFm();
+          renderAll();
+          await esperar(520);
+        }
+      } finally {
+        limparCamadaFm();
+        ui.animatingResultZone = null;
+        ui.animatingFm = false;
+        renderAll();
+      }
+    }
+    state.onEnemyAction = animarAcaoOponente;
+
     function verificarFimDeDuelo() {
       if (!state.duelEnded) return;
       pararMusicaDuelo();
@@ -2559,8 +2840,9 @@
       if (!ui.endSoundPlayed) {
         ui.endSoundPlayed = true;
         tocarSfx(won ? "victory" : "defeat");
-        openResultScreen(won);
       }
+      // A tela de resultado deve abrir mesmo se a flag de áudio já tiver sido marcada.
+      if (!el.victoryScreen.classList.contains("open")) openResultScreen(won);
     }
 
     function showLpPopup(delta, kind) {
@@ -2620,8 +2902,9 @@
       const cardCode = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
       if (!id && !cardCode) return;
 
-      const artCode=isPlayerOwned && ![723,724,725].includes(Number(id)) ? unlockedDuelAlternateArts.get(Number(id)) : null;
-      const exclusivePath=artCode && /^ALT\d+$/i.test(artCode) ? `../imagens/cartas/alternativas/${id}-${artCode}.jpg` : null;
+      const editionCode = card && typeof card === "object" ? String(card.editionCode || "ORIGINAL") : "ORIGINAL";
+      const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
+      const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
       const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
         ? window.RHCardArt.candidates(id, cardCode)
         : (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []));
@@ -3070,11 +3353,26 @@
 
     function renderField() {
       const activeTerrainId = Number(state.activeTerrainId) || 0;
-      const terrainArtAvailable = [330, 331, 332, 334].includes(activeTerrainId);
+      // Artes oficiais dos campos: nunca usar a miniatura da carta como cenário.
+      // IDs conforme cartamestre.json: Forest 330, Wasteland 331, Mountain 332,
+      // Sogen 333, Umi 334 e Yami 335.
+      const terrainAssets = {
+        330: "forest",
+        331: "wasteland",
+        332: "mountain",
+        333: "sogen",
+        334: "umi",
+        335: "yami"
+      };
+      const terrainKey = terrainAssets[activeTerrainId];
       const terrainBackgroundProps = ["background-image", "background-size", "background-position", "background-repeat", "background-attachment"];
-      if (terrainArtAvailable) {
+      if (terrainKey) {
+        const isMobileField = window.matchMedia("(max-width: 700px)").matches;
+        const terrainImage = isMobileField
+          ? "../imagens/campos/" + terrainKey + "/vertical.jpg"
+          : "../imagens/campos/" + terrainKey + "/horizontal." + (terrainKey === "yami" ? "jpg" : "webp");
         document.body.style.backgroundImage =
-          "linear-gradient(rgba(4, 8, 16, .34), rgba(4, 8, 16, .48)), url('../imagens/cartas/" + activeTerrainId + ".jpeg')";
+          "linear-gradient(rgba(4, 8, 16, .22), rgba(4, 8, 16, .30)), url('" + terrainImage + "')";
         document.body.style.backgroundSize = "cover";
         document.body.style.backgroundPosition = "center";
         document.body.style.backgroundRepeat = "no-repeat";
@@ -3264,6 +3562,7 @@
       renderField();
       updateAttackArrow();
       verificarFimDeDuelo();
+      saveDuelSnapshot();
     }
 
     document.addEventListener("click", (e) => {
@@ -3389,11 +3688,18 @@
     el.playerDeckSlot.addEventListener("click", () => {
       if (!state.duelEnded && !ui.animatingFm && engine.drawCard()) { tocarSfx("draw"); renderAll(); }
     });
-    el.endTurnBtn.addEventListener("click", () => {
-      if (!ui.animatingFm && engine.endTurn()) {
-        syncTurnCounterOnPass();
-        tocarSfx("draw");
-        renderAll();
+    el.endTurnBtn.addEventListener("click", async () => {
+      if (ui.animatingFm || state.duelEnded) return;
+      el.endTurnBtn.disabled = true;
+      try {
+        const ok = await engine.endTurn();
+        if (ok) {
+          ui.turnCounter = Number(state.turn) || ui.turnCounter || 1;
+          tocarSfx("draw");
+          renderAll();
+        }
+      } finally {
+        el.endTurnBtn.disabled = false;
       }
     });
     el.surrenderBtn.addEventListener("click", () => { if (!state.duelEnded) { tocarSfx("click"); el.surrenderModal.classList.add("open"); } });
@@ -3407,6 +3713,7 @@
 
     el.backToModeBtn.addEventListener("click", () => {
       tocarSfx("click");
+      clearDuelSnapshot();
       window.location.href = getBackUrlForResult(true);
     });
 
@@ -3462,8 +3769,6 @@
         ui.allCards = normalizedAll;
         if (typeof engine.setCards === "function") engine.setCards(normalizedAll);
       }
-      engine.initDuel();
-
       state.field = {};
       ui.turnCounter = 1;
       state.turn = 1;
@@ -3481,23 +3786,27 @@
       rebuildLocalFusionIndex(ui.allCards);
 
       const match = readSavedMatch();
+      const configuredEnemyIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
+      const configuredEnemyCards = configuredEnemyIds.map(id => ui.byIdMap.get(Number(id))).filter(Boolean);
+      engine.setEnemyDeck?.(configuredEnemyCards);
+      engine.initDuel();
       const playerDeckIds = Array.isArray(match?.playerDeck?.cards) && match.playerDeck.cards.length > 0
         ? match.playerDeck.cards
         : null;
 
       if (playerDeckIds) {
+        const playerEditions = Array.isArray(match?.playerDeck?.cardEditions) ? match.playerDeck.cardEditions : [];
         state.deck = playerDeckIds
-          .map((id) => resolveCardByIdOrObj(id, ui.byIdMap))
+          .map((id, index) => {
+            const card = resolveCardByIdOrObj(id, ui.byIdMap);
+            if (card) card.editionCode = String(playerEditions[index] || "ORIGINAL");
+            return card;
+          })
           .filter(Boolean)
           .sort(() => Math.random() - 0.5);
       } else {
         const pool = buildDragonThunderPool(ui.allCards);
         state.deck = Array.from({ length: 30 }, (_, i) => normalizeCard({ ...pool[i % pool.length] }));
-      }
-
-      const enemyDeckIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
-      if (enemyDeckIds.length > 0) {
-        state.enemyDeck = enemyDeckIds.length;
       }
 
       state.hand = [];
@@ -3517,9 +3826,20 @@
             ? `cartamestre.json carregado (${normalizedAll.length} cartas · ${ui.loadedDbPath || "JSON"}).`
             : `Sem acesso ao JSON (abra via servidor local, não por file://).`)
       };
+      if (fromJson) {
+        const restored = restoreDuelSnapshot();
+        duelSnapshotReady = true;
+        if (restored) {
+          state.lastEvent = { type: "resume", message: state.duelEnded ? "Duelo encerrado. Resultado restaurado." : "Partida restaurada do salvamento automático." };
+          console.info("[Rare Hunter] Partida restaurada do salvamento local.");
+        } else {
+          saveDuelSnapshot();
+        }
+      }
     }
 
     function restartDuelMatch() {
+      clearDuelSnapshot();
       applyProfiles();
       applyDeck(ui.allCards, ui.allCards.length > 0);
       ui.displayedPlayerLp = state.playerLp;
@@ -3597,6 +3917,9 @@
       }
     }
 
+    window.addEventListener("pagehide", saveDuelSnapshot);
+    window.addEventListener("beforeunload", saveDuelSnapshot);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveDuelSnapshot(); });
     const retryPendingDuelSaves = () => syncPendingDuelSaves().catch(error => console.warn('[Rare Hunter] Fila de duelos pendentes:', error));
     window.addEventListener('online', retryPendingDuelSaves);
     window.addEventListener('pageshow', retryPendingDuelSaves);

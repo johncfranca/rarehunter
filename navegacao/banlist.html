@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTER TCG — Banlist & Restrições de Cartas</title>
+    <title>RARE HUNTERS — Banlist & Restrições de Cartas</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -48,6 +48,13 @@
     </script>
 
     <style>
+        .banlist-summary-grid{align-items:stretch}
+        .banlist-stat-card{min-width:0;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+        .banlist-stat-card>div:first-child{gap:8px}
+        .banlist-stat-card>div:first-child span{font-size:10px;line-height:1.35;letter-spacing:.09em}
+        .banlist-stat-card>strong{font-size:clamp(25px,4vw,32px);line-height:1;margin:0}
+        .banlist-stat-card>span:last-child{font-size:11px;line-height:1.4;color:#aab4c5}
+        @media(max-width:420px){.banlist-summary-grid{gap:9px}.banlist-stat-card{min-height:118px;padding:12px!important;border-radius:15px!important}.banlist-stat-card>div:first-child span{font-size:9px;letter-spacing:.055em}.banlist-stat-card>span:last-child{font-size:10px}}
         body {
             background-color: #07090e;
             background-image:
@@ -111,33 +118,10 @@
     <!-- ===================================================================== -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
 
-        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
-            <a href="home.html" class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
-                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
-                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
-                        RARE HUNTER TCG
-                    </h1>
-                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
-                </div>
-            </a>
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
-        </div>
+        <div class="rh-sidebar-top">
+  <a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a>
+  <button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button>
+</div>
 
         <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
             <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -253,8 +237,8 @@
         <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
 
             <!-- RESUMO RÁPIDO POR STATUS (BANIDA / LIMITADA A 1 / LIMITADA A 2 / OBSERVAÇÃO) -->
-            <section class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <button onclick="setStatusFilter('BANNED')" class="relic-card rounded-xl p-2.5 text-left hover:border-red-500/50 transition group">
+            <section aria-label="Resumo da banlist" class="banlist-summary-grid grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="setStatusFilter('BANNED')" class="banlist-stat-card relic-card rounded-2xl p-3.5 sm:p-4 text-left hover:border-red-500/50 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Banidas (0)</span>
                         <i class="fa-solid fa-circle-xmark text-red-400/80 text-xs"></i>
@@ -263,7 +247,7 @@
                     <span class="text-[10px] text-slate-400">Proibidas no Deck</span>
                 </button>
 
-                <button onclick="setStatusFilter('LIMITED_1')" class="relic-card rounded-2xl p-3.5 text-left hover:border-amber-500/50 transition group">
+                <button onclick="setStatusFilter('LIMITED_1')" class="banlist-stat-card relic-card rounded-2xl p-3.5 sm:p-4 text-left hover:border-amber-500/50 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Limitada a 1</span>
                         <i class="fa-solid fa-1 text-amber-400/80 text-xs"></i>
@@ -272,7 +256,7 @@
                     <span class="text-[10px] text-slate-400">Máx. 1 cópia por Deck</span>
                 </button>
 
-                <button onclick="setStatusFilter('LIMITED_2')" class="relic-card rounded-2xl p-3.5 text-left hover:border-orange-400/50 transition group">
+                <button onclick="setStatusFilter('LIMITED_2')" class="banlist-stat-card relic-card rounded-2xl p-3.5 sm:p-4 text-left hover:border-orange-400/50 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">Limitada a 2</span>
                         <i class="fa-solid fa-2 text-orange-400/80 text-xs"></i>
@@ -281,7 +265,7 @@
                     <span class="text-[10px] text-slate-400">Máx. 2 cópias por Deck</span>
                 </button>
 
-                <button onclick="setStatusFilter('WATCHLIST')" class="relic-card rounded-2xl p-3.5 text-left hover:border-purple-400/50 transition group col-span-2 sm:col-span-1">
+                <button onclick="setStatusFilter('WATCHLIST')" class="banlist-stat-card relic-card rounded-2xl p-3.5 sm:p-4 text-left hover:border-purple-400/50 transition group">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Em Observação</span>
                         <i class="fa-solid fa-eye text-purple-400/80 text-xs"></i>
@@ -762,5 +746,8 @@
     </script>
 
 <script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
+<script>
+(()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+</script>
 </body>
 </html>
