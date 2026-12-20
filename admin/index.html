@@ -13,7 +13,7 @@ header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:
 aside{border-right:1px solid var(--line);padding:25px 16px}.navtitle{font-size:10px;letter-spacing:.16em;color:#8d99aa;font-weight:700;margin:20px 10px 9px}.navitem{display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid transparent;border-radius:11px;color:#cbd5e1;font-size:13px;margin:4px 0}.navitem.active{background:#282313;border-color:#806a30;color:#f5d879}.navitem span{width:18px;text-align:center;color:var(--gold)}
 main{padding:clamp(20px,4vw,46px);max-width:1120px;width:100%}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--cyan);font-weight:700}.heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}h1{font:700 clamp(25px,4vw,36px) Cinzel,serif;color:#f3d36c;margin:8px 0}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.pill{border:1px solid #246b5a;background:#092b24;color:#8ce2c4;padding:8px 12px;border-radius:99px;font-size:11px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}.card{background:linear-gradient(145deg,#121a28,#0d121c);border:1px solid var(--line);border-radius:17px;padding:20px;min-height:145px}.card h2{font-size:15px;margin:0 0 8px}.card p{font-size:12px;color:var(--muted);line-height:1.55;margin:0}.card .symbol{color:var(--gold);font-size:20px;margin-bottom:13px}.state{display:inline-block;margin-top:15px;color:#e7c96d;font-size:10px;font-weight:700;letter-spacing:.08em}
-.notice{margin-top:24px;padding:17px 19px;border:1px solid #705c2b;background:#201b0d;border-radius:14px;color:#e8d69d;font-size:12px;line-height:1.6}
+.module-panel{display:none;margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:17px;background:#0d1420}.module-panel.open{display:block}.control-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #263144}.control-row:last-child{border-bottom:0}.control-row strong{display:block;font-size:13px}.control-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.switch{width:52px;height:29px;border:1px solid #475569;border-radius:99px;background:#293244;position:relative;cursor:pointer;flex:0 0 auto}.switch:after{content:'';position:absolute;width:21px;height:21px;top:3px;left:3px;border-radius:50%;background:#cbd5e1;transition:.18s}.switch.on{background:#116149;border-color:#2ca77d}.switch.on:after{left:26px;background:#a7f3d0}.switch:disabled{opacity:.45;cursor:wait}.module-status{font-size:12px;color:var(--muted);margin:10px 0}.notice{margin-top:24px;padding:17px 19px;border:1px solid #705c2b;background:#201b0d;border-radius:14px;color:#e8d69d;font-size:12px;line-height:1.6}
 #gate{max-width:480px;margin:12vh auto;padding:30px;border:1px solid var(--line);border-radius:20px;background:var(--panel);text-align:center}button{border:0;border-radius:11px;padding:12px 18px;background:linear-gradient(135deg,#e4c45b,#a98424);color:#17130a;font-weight:800;cursor:pointer;margin-top:18px}#gate p{color:var(--muted);font-size:13px;line-height:1.6}
 @media(max-width:760px){.layout{display:block}aside{display:none}main{padding:25px 17px}.grid{grid-template-columns:1fr}header{height:66px}.brand strong{font-size:14px}}
 </style>
@@ -27,14 +27,14 @@ main{padding:clamp(20px,4vw,46px);max-width:1120px;width:100%}.eyebrow{font-size
 <aside><div class="navtitle">ADMINISTRAÇÃO</div><div class="navitem active"><span>⌂</span>Visão geral</div><div class="navtitle">JOGO</div><div class="navitem"><span>◈</span>Controle de áreas</div><div class="navitem"><span>♙</span>Jogadores e contas</div><div class="navitem"><span>✦</span>Economia e inventário</div><div class="navitem"><span>▣</span>Loja e boosters</div><div class="navitem"><span>▤</span>Cartas e banlist</div><div class="navitem"><span>⚑</span>Eventos e avisos</div><div class="navtitle">SEGURANÇA</div><div class="navitem"><span>≡</span>Auditoria</div></aside>
 <main><div class="heading"><div><div class="eyebrow">CENTRAL DE OPERAÇÕES</div><h1>Painel Mestre</h1><p class="sub">Administração do Rare Hunter TCG em um ambiente separado do jogo.</p></div><div class="pill">● SESSÃO AUTORIZADA</div></div>
 <div class="grid">
-<section class="card"><div class="symbol">◈</div><h2>Controle de áreas</h2><p>Bloqueio global de loja, rankings, PvP, decks, catálogo e demais páginas.</p><span class="state">MÓDULO EM INTEGRAÇÃO</span></section>
+<section class="card" id="open-controls" role="button" tabindex="0" style="cursor:pointer"><div class="symbol">◈</div><h2>Controle de áreas</h2><p>Ative ou bloqueie páginas do jogo em tempo real, com aviso personalizado ao duelista.</p><span class="state">ABRIR CONTROLES →</span></section>
 <section class="card"><div class="symbol">♙</div><h2>Jogadores e contas</h2><p>Pesquisa de contas, permissões, bloqueios, inventário e histórico individual.</p><span class="state">MÓDULO EM INTEGRAÇÃO</span></section>
 <section class="card"><div class="symbol">✦</div><h2>Economia</h2><p>Gestão de estrelas, cartas, recompensas e entregas administrativas.</p><span class="state">MÓDULO EM INTEGRAÇÃO</span></section>
 <section class="card"><div class="symbol">▣</div><h2>Loja e boosters</h2><p>Preços, disponibilidade, produtos, conteúdos e probabilidades.</p><span class="state">MÓDULO EM INTEGRAÇÃO</span></section>
 <section class="card"><div class="symbol">▤</div><h2>Cartas e banlist</h2><p>Edição de dados, efeitos, raridades e regras competitivas.</p><span class="state">MÓDULO EM INTEGRAÇÃO</span></section>
 <section class="card"><div class="symbol">⚑</div><h2>Eventos e comunicação</h2><p>Torneios, promoções, recompensas e avisos globais.</p><span class="state">MÓDULO EM INTEGRAÇÃO</span></section>
 </div>
-<div class="notice"><strong>Proteção ativa:</strong> esta página exige sessão autenticada e permissão administrativa em <code>app_metadata.role</code>. As operações administrativas só serão habilitadas quando os endpoints seguros do backend estiverem migrados e validados. Nenhuma chave privilegiada fica no navegador.</div>
+<section id="controls-panel" class="module-panel"><div class="heading"><div><div class="eyebrow">GERENCIAMENTO DO SITE</div><h2 style="font:700 21px Cinzel,serif;color:#f3d36c;margin:8px 0">Controle de áreas</h2><p class="sub">Quando uma área está bloqueada, duelistas não conseguem acessá-la. Administradores continuam com acesso normal.</p></div><button id="refresh-controls" type="button">Atualizar</button></div><div id="controls-status" class="module-status">Carregando configurações…</div><div id="controls-list"></div></section><div class="notice"><strong>Proteção ativa:</strong> esta página exige sessão autenticada e permissão administrativa em <code>app_metadata.role</code>. As operações administrativas só serão habilitadas quando os endpoints seguros do backend estiverem migrados e validados. Nenhuma chave privilegiada fica no navegador.</div>
 </main></div>
 <script>
 (async()=>{
@@ -43,13 +43,36 @@ main{padding:clamp(20px,4vw,46px);max-width:1120px;width:100%}.eyebrow{font-size
  if(!client){gate.hidden=false;msg.textContent='Não foi possível conectar ao serviço de autenticação.';account.textContent='Sem conexão';return;}
  try{
   const {data,error}=await client.auth.getUser();if(error)throw error;
-  const user=data?.user;
-  // A conta proprietária é reconhecida pelo mesmo ID usado no Painel Mestre interno.
-  // Contas administrativas adicionais continuam dependendo de app_metadata.role.
-  const OWNER_USER_ID='9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
-  const allowed=!!user && (user.id===OWNER_USER_ID || user.app_metadata?.role==='admin');
+  const user=data?.user;const OWNER_USER_ID='9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
+  const allowed=!!user&&(user.id===OWNER_USER_ID||user.app_metadata?.role==='admin');
   if(!allowed){gate.hidden=false;account.textContent='Acesso restrito';document.getElementById('login').onclick=()=>location.href='/index.html';return;}
   app.hidden=false;account.textContent='Administrador • '+(user.user_metadata?.display_name||user.email||'Conta autorizada');
+  const panel=document.getElementById('controls-panel'),list=document.getElementById('controls-list'),status=document.getElementById('controls-status');
+  const open=()=>{panel.classList.add('open');loadControls();panel.scrollIntoView({behavior:'smooth',block:'start'});};
+  const trigger=document.getElementById('open-controls');trigger.addEventListener('click',open);trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  document.getElementById('refresh-controls').addEventListener('click',loadControls);
+  async function invoke(body){const result=await client.functions.invoke('admin-test-tools',{body});if(result.error)throw result.error;const data=result.data;if(data?.error)throw new Error(data.error);return data;}
+  async function loadControls(){
+   status.textContent='Carregando configurações…';list.innerHTML='';
+   try{
+    const data=await invoke({action:'list_site_controls'});const controls=data.controls||[];
+    if(!controls.length){status.textContent='Nenhuma área cadastrada.';return;}
+    status.textContent=controls.length+' áreas encontradas. Alterações são aplicadas imediatamente.';
+    controls.forEach(item=>{
+     const row=document.createElement('div');row.className='control-row';
+     const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.label;
+     const detail=document.createElement('small');detail.textContent=item.enabled?'Área liberada para duelistas':'Área bloqueada para duelistas';
+     info.append(title,detail);
+     const button=document.createElement('button');button.type='button';button.className='switch'+(item.enabled?' on':'');button.setAttribute('role','switch');button.setAttribute('aria-checked',String(!!item.enabled));button.setAttribute('aria-label',(item.enabled?'Bloquear ':'Liberar ')+item.label);
+     button.addEventListener('click',async()=>{
+      button.disabled=true;status.textContent='Salvando '+item.label+'…';
+      try{await invoke({action:'set_site_control',page_key:item.page_key,enabled:!item.enabled,notice:item.notice||'Esta área está temporariamente indisponível. Tente novamente mais tarde.'});await loadControls();}
+      catch(err){status.textContent='Não foi possível salvar: '+(err.message||'erro desconhecido');button.disabled=false;}
+     });
+     row.append(info,button);list.append(row);
+    });
+   }catch(err){status.textContent='Erro ao carregar controles: '+(err.message||'verifique a conexão e tente novamente.');}
+  }
  }catch(e){gate.hidden=false;account.textContent='Acesso restrito';msg.textContent='Entre no Rare Hunter com uma conta autorizada e abra novamente /admin.';document.getElementById('login').onclick=()=>location.href='/index.html';}
 })();
 </script>
