@@ -36,6 +36,16 @@
     }
     return await window.RHAuth.syncLegacySession(authUser, { forceRefresh: true });
   }
+  function ensureGameFavicon() {
+    const href = '/imagens/logo/rhtfmlogo.png?v=rare-hunter-favicon-20261220';
+    let icon = document.querySelector('link[rel~="icon"]');
+    if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+    icon.type = 'image/png';
+    icon.href = href;
+    let touch = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!touch) { touch = document.createElement('link'); touch.rel = 'apple-touch-icon'; document.head.appendChild(touch); }
+    touch.href = href;
+  }
   function initNavigationPrefetch() {
     if (window.__rhNavigationPrefetchReady) return;
     window.__rhNavigationPrefetchReady = true;
@@ -61,6 +71,7 @@
     document.addEventListener('focusin', warmPage);
   }
   function initBottomNavigation() {
+    ensureGameFavicon();
     initNavigationPrefetch();
     const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
     const skipBottomNavigation = currentFile === 'duelo.html';
