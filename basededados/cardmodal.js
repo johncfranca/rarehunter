@@ -424,6 +424,7 @@
         border: 1px solid rgba(45, 212, 191, 0.45);
         color: #5eead4;
       }
+      .rh-rarity-ribbon{position:absolute;top:7px;right:0;z-index:8;min-width:48px;height:27px;padding:0 8px 0 10px;display:flex;align-items:center;justify-content:center;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);border:1px solid rgba(255,255,255,.5);border-right:0;border-radius:4px 0 0 4px;background:linear-gradient(135deg,#0e7490,#06b6d4);color:white;font:900 13px/1 Inter,Arial,sans-serif;letter-spacing:.04em;text-shadow:0 1px 2px #000;box-shadow:0 2px 8px #0009}.rh-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1);color:#111827}.rh-rarity-ribbon.r{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.rh-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)}.rh-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15);color:#271500}.rh-rarity-ribbon.ex{background:linear-gradient(135deg,#7f1d1d,#facc15);color:#fff7d6;min-width:38px;font-size:17px;border:1px solid #fde68a}
       .ygo-cim-tag.rarity-ex{color:#fde68a;border-color:#facc15;background:linear-gradient(135deg,rgba(120,53,15,.6),rgba(30,41,59,.9))}.ygo-cim-tag.rarity-ur{color:#fbbf24;border-color:#f59e0b}.ygo-cim-tag.rarity-sr{color:#d8b4fe;border-color:#a855f7}.ygo-cim-tag.rarity-r{color:#93c5fd;border-color:#3b82f6}.ygo-cim-tag.rarity-n{color:#cbd5e1;border-color:#94a3b8}
       .ygo-cim-qty-badge {
         padding: 4px 8px;
@@ -588,9 +589,9 @@
     const value = Number(card?.Stars ?? card?.starChips ?? card?.Price ?? 0);
     const atk = Number(card?.Attack ?? card?.ATK ?? 0);
     if (value >= 99999 || atk >= 5000) return { code: "EX", label: "LENDÁRIA — EXODIA", icon: "🧩", cls: "rarity-ex" };
-    if (atk >= 2500) return { code: "UR", label: "ULTRA RARA", icon: "UR", cls: "rarity-ur" };
+    if (atk > 2500) return { code: "UR", label: "ULTRA RARA", icon: "UR", cls: "rarity-ur" };
     if (atk >= 2000) return { code: "SR", label: "SUPER RARA", icon: "SR", cls: "rarity-sr" };
-    if (atk >= 1400) return { code: "R", label: "RARA", icon: "R", cls: "rarity-r" };
+    if (atk > 1300) return { code: "R", label: "RARA", icon: "R", cls: "rarity-r" };
     return { code: "N", label: "NORMAL", icon: "N", cls: "rarity-n" };
   }
   function renderCardDetails(rawCard, opts = {}) {
@@ -603,6 +604,13 @@
     document.getElementById("ygoCimTitle").textContent = displayTitle;
     setArtImage(card, enName);
     const artBox = document.getElementById("ygoCimArtBox");
+    artBox.querySelector(".rh-rarity-ribbon")?.remove();
+    const rarityBadge = document.createElement("span");
+    const rarityForArt = getRareHunterRarity(card);
+    rarityBadge.className = "rh-rarity-ribbon " + rarityForArt.cls.replace("rarity-","");
+    rarityBadge.textContent = rarityForArt.code === "EX" ? "✧" : rarityForArt.code;
+    rarityBadge.title = rarityForArt.label;
+    artBox.appendChild(rarityBadge);
     artBox.classList.toggle("fm-id1", Number(id) === 1);
     artBox.querySelectorAll(".fm-panel,.fm-stars,.fm-attribute,.fm-values").forEach((el) => el.remove());
     if (Number(id) === 1) {
