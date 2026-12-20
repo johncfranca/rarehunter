@@ -389,6 +389,14 @@
                     </div>
                 </section>
 
+                
+                <section id="panel-SITE_ACCESS" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
+                  <div class="flex items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+                    <div><span class="text-[10px] uppercase tracking-widest text-gold-300 font-bold">Controle global</span><h3 class="font-display text-lg text-slate-100 mt-1">Bloquear / liberar áreas do site</h3><p class="text-xs text-slate-400 mt-1">A alteração vale para todos os jogadores e dispositivos. Sua conta proprietária continua com acesso.</p></div>
+                    <button type="button" onclick="loadSiteFeatureControls()" class="px-3 py-2 rounded-lg border border-slate-700 text-xs">Atualizar</button>
+                  </div>
+                  <div id="site-feature-controls" class="grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-xs text-slate-400">Carregando controles...</p></div>
+                </section>
                 <!-- =============================================================== -->
                 <!-- ABA 2: GERENCIADOR DA BANLIST (BUSCA INTELIGENTE DA LIVRARIA)   -->
                 <!-- =============================================================== -->
@@ -1018,14 +1026,14 @@
 
                 const authUser = data.data?.user || data.user;
                 // Conta proprietária: administrador permanente, independente de app_metadata ou reset do perfil.
-                const isAdmin = authUser?.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
+                const isAdmin = authUser?.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
                 if (!isAdmin) throw new Error('Acesso restrito');
 
                 const saved = findSavedSession() || {};
                 currentUser = {
                     ...saved,
                     id: authUser.id,
-                    username: authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : String(authUser.user_metadata?.display_name || authUser.user_metadata?.username || saved.username || authUser.email?.split('@')[0] || 'Duelista'),
+                    username: authUser.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' ? 'John' : String(authUser.user_metadata?.display_name || authUser.user_metadata?.username || saved.username || authUser.email?.split('@')[0] || 'Duelista'),
                     email: authUser.email || '',
                     role: 'admin',
                     isAdmin: true,
@@ -1552,16 +1560,7 @@
             }
         });
 
-        const ADMIN_PASS_KEY = 'ygo_rh_admin_pass_v1';
-        const DEFAULT_ADMIN_PASS = 'admin123';
-
-        function getConfiguredAdminPassword() {
-            try {
-                return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
-            } catch (e) {
-                return DEFAULT_ADMIN_PASS;
-            }
-        }
+        const ADMIN_OWNER_ID = '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
 
         function persistBanlistToSite(showNotice = false) {
             const normalized = banlistState.map(item => {
@@ -1664,69 +1663,21 @@
         }
 
         function activateAdminWithPassword() {
-            const passInput = document.getElementById('admin-password-input');
-            const typedPass = (passInput?.value || '').trim();
-            const expectedPass = getConfiguredAdminPassword();
-
-            if (!typedPass) {
-                showFeedback('error', 'Digite a senha de Admin para ativar o Modo Admin nesta conta.');
-                passInput?.focus();
+            if (!currentUser.isAdmin || currentUser.id !== ADMIN_OWNER_ID) {
+                showFeedback('error', 'Acesso administrativo não autorizado pela conta.');
                 return;
             }
-            if (typedPass !== expectedPass) {
-                showFeedback('error', 'Senha de Admin incorreta!');
-                passInput?.focus();
-                return;
-            }
-
-            currentUser.role = 'admin';
-            const acctName = currentUser.username || 'admin';
-            const idx = accountsState.findIndex(a => a.username.toLowerCase() === acctName.toLowerCase());
-            if (idx >= 0) accountsState[idx].role = 'admin';
-            else accountsState.unshift({ username: acctName, role: 'admin' });
-
-            try {
-                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
-                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
-            } catch (e) {}
-            saveAccountsState();
-            if (passInput) passInput.value = '';
             closeAdminAuthPopover();
             refreshTopAdminIndicator();
-            renderAccountsList();
-            showFeedback('success', `Modo Admin ativado na conta "${acctName}"!`);
+            showFeedback('success', 'Acesso Admin validado pela sessão segura da conta proprietária.');
         }
-
-        function deactivateAdminMode() {
-            const acctName = currentUser.username || 'admin';
-            currentUser.role = 'user';
-            const idx = accountsState.findIndex(a => a.username.toLowerCase() === acctName.toLowerCase());
-            if (idx >= 0) accountsState[idx].role = 'user';
-
-            try {
-                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
-                sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
-            } catch (e) {}
-            saveAccountsState();
-            closeAdminAuthPopover();
-            refreshTopAdminIndicator();
-            renderAccountsList();
-            showFeedback('info', `Você saiu do Modo Admin na conta "${acctName}". Clique no botão "Ativar Modo Admin" e digite a senha quando quiser voltar.`);
-        }
-
         function changeAdminPassword() {
-            const newPassInput = document.getElementById('new-admin-pass-input');
-            const newPass = (newPassInput?.value || '').trim();
-            if (!newPass || newPass.length < 4) {
-                showFeedback('error', 'Digite uma nova senha com pelo menos 4 caracteres.');
-                newPassInput?.focus();
-                return;
-            }
-            try {
-                localStorage.setItem(ADMIN_PASS_KEY, newPass);
-            } catch (e) {}
-            if (newPassInput) newPassInput.value = '';
-            showFeedback('success', 'Senha do Modo Admin atualizada com sucesso!');
+            showFeedback('info', 'A senha local foi desativada. O acesso Admin é validado pela autenticação da conta proprietária.');
+        }
+        function deactivateAdminMode() {
+            if (!currentUser.isAdmin) return;
+            currentUser.adminModeActive = true;
+            refreshTopAdminIndicator();
         }
 
         // Sobrescreve adição e remoção da banlist para salvar automaticamente na banlist geral do site
@@ -1742,6 +1693,36 @@
             persistBanlistToSite(false);
         };
 
+        
+        async function loadSiteFeatureControls() {
+            const box = document.getElementById('site-feature-controls');
+            if (!box) return;
+            box.innerHTML = '<p class="text-xs text-slate-400">Carregando...</p>';
+            try {
+                const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', { body: { action: 'list_site_controls' } });
+                if (error) throw error;
+                const controls = data.controls || [];
+                box.innerHTML = controls.map(c => `
+                  <article class="rounded-xl border ${c.enabled ? 'border-emerald-500/25' : 'border-red-500/35'} bg-obsidian-950/80 p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0"><strong class="text-sm text-slate-100">${escapeHtml(c.label)}</strong><p class="text-[10px] mt-1 ${c.enabled ? 'text-emerald-300' : 'text-red-300'}">${c.enabled ? 'LIBERADA' : 'BLOQUEADA PARA JOGADORES'}</p></div>
+                    <button type="button" onclick="toggleSiteFeatureControl('${c.page_key}', ${!c.enabled})" class="shrink-0 px-3 py-2 rounded-lg text-[11px] font-bold ${c.enabled ? 'bg-red-950/70 border border-red-500/40 text-red-200' : 'bg-emerald-950/70 border border-emerald-500/40 text-emerald-200'}">${c.enabled ? 'Bloquear' : 'Liberar'}</button>
+                  </article>`).join('') || '<p class="text-xs text-slate-400">Nenhuma área configurada.</p>';
+            } catch (error) {
+                box.innerHTML = '<p class="text-xs text-red-300">Falha ao carregar controles: ' + escapeHtml(error.message || error) + '</p>';
+            }
+        }
+        async function toggleSiteFeatureControl(pageKey, enabled) {
+            const labels = { 'rankings.html':'Rankings','loja.html':'Loja','torneios.html':'Torneios','freeduel.html':'Free Duel','historia.html':'Modo História','catalogo.html':'Catálogo','livraria.html':'Livraria','decks.html':'Decks','doacoes.html':'Doações & Passes','clan.html':'Clãs & Guerras','recrutamento.html':'Recrutamento','banlist.html':'Banlist' };
+            const label = labels[pageKey] || pageKey;
+            if (!confirm((enabled ? 'Liberar ' : 'Bloquear ') + label + ' para todos os jogadores?')) return;
+            try {
+                const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', { body: { action: 'set_site_control', page_key: pageKey, enabled } });
+                if (error) throw error;
+                if (!data?.success) throw new Error(data?.error || 'Não foi possível salvar.');
+                showFeedback('success', label + (enabled ? ' liberada.' : ' bloqueada para jogadores.'));
+                await loadSiteFeatureControls();
+            } catch (error) { showFeedback('error', error.message || 'Falha ao alterar a área.'); }
+        }
         (async function bootstrapAdminConfig() {
             if (!await checkAdminAccess()) return;
             try { await loadAdminTestPlayers(); } catch (error) { showTestToolsFeedback('error', error.message); }
@@ -1754,6 +1735,7 @@
             renderBanlist();
             renderAccountsList();
             applySidebarVisibilityPreview();
+            await loadSiteFeatureControls();
         })();
     </script>
 <script src="aviso-desenvolvimento.js?v=20261217-1"></script>
