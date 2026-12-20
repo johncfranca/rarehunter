@@ -254,7 +254,7 @@
         const pageKey = (location.pathname.split('/').pop() || '').toLowerCase();
         const adminId = '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
         const isAdmin = user.id === adminId || user.app_metadata?.role === 'admin';
-        const canBypassLocks = () => pageKey === 'loja.html'; // A loja está liberada para todos, independentemente de cache do controle.
+        const canBypassLocks = () => false; // Todas as páginas respeitam os bloqueios definidos no controle administrativo.
         const { data: controls, error: controlsError } = await window.RH_SUPABASE
           .from('site_feature_controls').select('page_key,label,enabled,notice');
         if (controlsError || !controls) return;
