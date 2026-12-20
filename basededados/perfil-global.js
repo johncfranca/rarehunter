@@ -26,7 +26,7 @@
     }
     const currentFile = (location.pathname.split('/').pop() || '').toLowerCase();
     const authUser = data.session.user;
-    const isPrimaryAdmin = authUser.id !== '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' && authUser.app_metadata?.role === 'admin';
+    const isPrimaryAdmin = authUser.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' || authUser.app_metadata?.role === 'admin';
     if (currentFile !== 'escolher-deck.html' && !isPrimaryAdmin && !authUser.user_metadata?.starter_deck) {
       if (currentFile === 'freeduel.html' || currentFile === 'duelo.html') {
         sessionStorage.setItem('rh_after_starter_deck', currentFile);
@@ -217,7 +217,7 @@
       try {
         const pageKey = (location.pathname.split('/').pop() || '').toLowerCase();
         const adminId = '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
-        const isAdmin = user.id !== adminId && user.app_metadata?.role === 'admin';
+        const isAdmin = user.id === adminId || user.app_metadata?.role === 'admin';
         const canBypassLocks = () => isAdmin && !document.body.classList.contains('rh-player-preview');
         const { data: controls, error: controlsError } = await window.RH_SUPABASE
           .from('site_feature_controls').select('page_key,label,enabled,notice');
