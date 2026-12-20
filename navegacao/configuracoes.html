@@ -1566,9 +1566,8 @@
             const loginBox = document.getElementById('admin-login-box');
             const activeBox = document.getElementById('admin-active-box');
 
-            const displayUser = currentUser.username || 'admin';
             if (nameEl) {
-                nameEl.textContent = isAdmActive ? `${displayUser} • Administrador` : `${displayUser} • Jogador`;
+                nameEl.textContent = isAdmActive ? 'John Admin' : 'John';
             }
             if (pillEl) {
                 if (isAdmActive) {
