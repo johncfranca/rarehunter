@@ -806,7 +806,7 @@
 
         function resolveCardImage(cardId) {
             const id = Number(cardId);
-            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
+            const imageId = id;
             return window.RHCardArt?.candidates(imageId, 0)[0] || `../imagens/cartas/${imageId}.jpeg`;
         }
 
