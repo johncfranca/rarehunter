@@ -439,7 +439,8 @@
             .cim-art-box { max-width: 190px; margin: 0 auto; }
         }
     
-        .library-card-art { width:100%; aspect-ratio: 0.70 / 1; overflow:hidden; border-radius:8px; background:#080c15; border:1px solid rgba(212,175,55,.22); display:flex; align-items:center; justify-content:center; }
+        .rh-card-rarity{position:absolute;top:5px;left:5px;z-index:4;min-width:21px;height:21px;padding:0 4px;display:grid;place-items:center;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:rgba(5,10,20,.9);box-shadow:0 2px 7px #0009;font:900 9px/1 Inter,Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #000}.rarity-n{color:#cbd5e1;border-color:#94a3b8}.rarity-r{color:#60a5fa;border-color:#3b82f6}.rarity-sr{color:#c084fc;border-color:#a855f7}.rarity-ur{color:#fbbf24;border-color:#f59e0b}.rarity-ex{font-size:13px;color:#fde68a;border-color:#facc15;background:linear-gradient(135deg,#78350f,#111827)}
+        .library-card-art {position:relative; width:100%; aspect-ratio: 0.70 / 1; overflow:hidden; border-radius:8px; background:#080c15; border:1px solid rgba(212,175,55,.22); display:flex; align-items:center; justify-content:center; }
         .library-card-art img { width:100%; height:100%; object-fit:contain; display:block; }
         .library-card.not-owned .library-card-art img { filter: brightness(.38) grayscale(.28); }
         .library-card.is-owned .library-card-art img { filter: none; }
@@ -1028,6 +1029,15 @@
             renderCardsGrid();
         }
 
+        function getCardRarityInfo(card) {
+            const value = Number(card?.Stars ?? card?.starChips ?? card?.Price ?? 0);
+            const atk = Number(card?.Attack ?? card?.ATK ?? 0);
+            if (value >= 99999 || atk >= 5000) return { code: 'EX', label: 'LENDÁRIA', icon: '👑', cls: 'rarity-ex' };
+            if (atk >= 2500) return { code: 'UR', label: 'ULTRA RARA', icon: 'UR', cls: 'rarity-ur' };
+            if (atk >= 2000) return { code: 'SR', label: 'SUPER RARA', icon: 'SR', cls: 'rarity-sr' };
+            if (atk >= 1400) return { code: 'R', label: 'RARA', icon: 'R', cls: 'rarity-r' };
+            return { code: 'N', label: 'NORMAL', icon: 'N', cls: 'rarity-n' };
+        }
         function renderCardsGrid() {
             const grid = document.getElementById('cards-grid');
             const total = filteredCards.length;
@@ -1064,6 +1074,7 @@
                         ${chestQty ? `data-qty="${chestQty}"` : ''}
                         class="library-card relic-card rounded-xl p-2 cursor-pointer hover:border-gold-500/60 transition group animate-fade ${chestQty ? 'is-owned' : 'not-owned'}">
                         <div class="library-card-art">
+                            ${(() => { const r = getCardRarityInfo(card); return `<span class="rh-card-rarity ${r.cls}" title="${r.label}">${r.icon}</span>`; })()}
                             <img src="${imageCandidates[0]}" alt="${card.Name}" loading="lazy"
                                 data-image-index="0" data-image-candidates='${JSON.stringify(imageCandidates)}'
                                 onerror="handleLibraryCardImageError(this)">
