@@ -3,15 +3,15 @@
   const main = document.querySelector('main');
   if (!main) return;
 
-  const pageTitle = (document.title || 'Esta área').replace(/^RARE HUNTERS?\s*[—-]\s*/i, '').replace(/^RARE HUNTER TCG\s*[—-]\s*/i, '').trim();
+  const pageTitle = (document.title || 'Esta área').replace(/^RARE HUNTERS?\s*[—-]\s*/i, '').replace(/^RARE HUNTER\s*[—-]\s*/i, '').trim();
   const title = pageTitle || 'Esta área';
   main.innerHTML = `
     <section class="rh-development-wrap" aria-labelledby="rh-development-title">
       <div class="rh-development-card">
         <div class="rh-development-emblem" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
-        <p class="rh-development-kicker">RARE HUNTER TCG</p>
+        <p class="rh-development-kicker">RARE HUNTER</p>
         <h1 id="rh-development-title">${title}</h1>
-        <p class="rh-development-copy">Este espaço faz parte do Rare Hunter TCG e está sendo preparado para receber novas funcionalidades.</p>
+        <p class="rh-development-copy">Este espaço faz parte do Rare Hunter e está sendo preparado para receber novas funcionalidades.</p>
         <div class="rh-development-status">
           <div class="rh-development-status-title"><i class="fa-solid fa-hammer"></i><span>Área em desenvolvimento</span></div>
           <p>Estamos trabalhando para liberar esta experiência em breve. Enquanto isso, você pode continuar explorando as áreas que já estão disponíveis.</p>
