@@ -1459,7 +1459,10 @@
       const userId = String(window.RH_CURRENT_USER?.id || session.id || session.userId || session.username || "guest");
       const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
       const mode = getMatchModeInfo().mode;
-      return "rh_duel_snapshot_v1:" + [userId, mode, opponentId].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
+      // Cada partida recebe seu próprio snapshot. Nunca reutilizar o estado de
+      // uma partida anterior contra o mesmo oponente.
+      const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "legacy");
+      return "rh_duel_snapshot_v2:" + [userId, mode, opponentId, matchIdentity].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
     }
     function saveDuelSnapshot() {
       if (!duelSnapshotReady || !state || !Array.isArray(state.hand) || state.duelSaveBusy) return;
@@ -3790,16 +3793,39 @@
       const configuredEnemyCards = configuredEnemyIds.map(id => ui.byIdMap.get(Number(id))).filter(Boolean);
       engine.setEnemyDeck?.(configuredEnemyCards);
       engine.initDuel();
-      const playerDeckIds = Array.isArray(match?.playerDeck?.cards) && match.playerDeck.cards.length > 0
-        ? match.playerDeck.cards
+      const playerDeckIds = Array.isArray(match?.playerDeck?.cards)
+        ? match.playerDeck.cards.map(Number)
         : null;
 
-      if (playerDeckIds) {
+      if (getMatchModeInfo().mode === "freeduel") {
+        const validIds = Array.isArray(playerDeckIds)
+          ? playerDeckIds.filter(id => Number.isInteger(id) && ui.byIdMap.has(id))
+          : [];
+        if (!Array.isArray(playerDeckIds) || playerDeckIds.length !== 40 || validIds.length !== 40) {
+          console.error("[Rare Hunter] Free Duel bloqueado: deck recebido inválido.", {
+            matchId: match?.matchId || null,
+            deckId: match?.playerDeck?.id || null,
+            received: playerDeckIds?.length || 0,
+            validCards: validIds.length
+          });
+          state.deck = [];
+          state.hand = [];
+          state.lastEvent = { type: "error", message: "Deck ativo inválido: o duelo exige as 40 cartas atuais. Volte à tela Decks, salve e ative o deck novamente." };
+          if (fromJson) {
+            duelSnapshotReady = false;
+            alert(state.lastEvent.message);
+          }
+          return;
+        }
+      }
+
+      if (Array.isArray(playerDeckIds) && playerDeckIds.length > 0) {
         const playerEditions = Array.isArray(match?.playerDeck?.cardEditions) ? match.playerDeck.cardEditions : [];
         state.deck = playerDeckIds
           .map((id, index) => {
-            const card = resolveCardByIdOrObj(id, ui.byIdMap);
-            if (card) card.editionCode = String(playerEditions[index] || "ORIGINAL");
+            const card = ui.byIdMap.get(id);
+            if (!card) return null;
+            card.editionCode = String(playerEditions[index] || "ORIGINAL");
             return card;
           })
           .filter(Boolean)
@@ -3827,6 +3853,8 @@
             : `Sem acesso ao JSON (abra via servidor local, não por file://).`)
       };
       if (fromJson) {
+        // O snapshot só pode pertencer ao matchId/startedAt desta partida.
+        // Chave v2 impede que salvamentos antigos por usuário/oponente contaminem novo duelo.
         const restored = restoreDuelSnapshot();
         duelSnapshotReady = true;
         if (restored) {
