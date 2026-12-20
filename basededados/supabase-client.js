@@ -1,8 +1,8 @@
 /* Rare Hunter TCG — Supabase client (publishable key only). */
 (function () {
   'use strict';
-  const SUPABASE_URL = 'https://ynjeiwkjdadjbnazwvys.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_P09BYCkMPw90ApSH0zFPlQ_7ev5T8M_';
+  const SUPABASE_URL = 'https://ieqzryghzpacncndyhct.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_R_v2yI_cqa_tB4Q-vEVKog_0xBt8X9g';
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     console.error('[Rare Hunter] Supabase JS não foi carregado.');
     return;
@@ -40,7 +40,6 @@
       if (profileError) throw profileError;
       if (progressError) throw progressError;
       if (statsError) throw statsError;
-      // Concede uma única vez todas as recompensas de nível já alcançadas.
       let levelRewardAwards = [];
       const { data: rewardResult, error: rewardError } = await client.rpc('award_level_rewards');
       if (rewardError) console.warn('[Rare Hunter] Não foi possível verificar recompensas de nível:', rewardError);
@@ -51,28 +50,20 @@
         if (!refreshed.error && refreshed.data) currentProgress = refreshed.data;
       }
       const metadata = authUser.user_metadata || {};
-      const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || authUser.app_metadata?.role === 'admin';
+      const isPrimaryAdmin = authUser.email?.toLowerCase() === 'johndfranca@gmail.com' || authUser.app_metadata?.role === 'admin';
       const username = isPrimaryAdmin ? 'John' : (profileData?.username || metadata.username || (authUser.email || '').split('@')[0]);
       const session = {
-        id: authUser.id,
-        username,
-        email: authUser.email || '',
+        id: authUser.id, username, email: authUser.email || '',
         displayName: isPrimaryAdmin ? 'John' : (profileData?.display_name || metadata.display_name || username),
-        nicknameChangedAt: profileData?.nickname_changed_at || null,
-        avatarUrl: profileData?.avatar_url || null,
+        nicknameChangedAt: profileData?.nickname_changed_at || null, avatarUrl: profileData?.avatar_url || null,
         role: authUser.app_metadata?.role === 'admin' ? 'admin' : 'Duelista',
         isAdmin: authUser.app_metadata?.role === 'admin',
-        level: Number(currentProgress?.level || 1),
-        score: Number(currentProgress?.score || 0),
+        level: Number(currentProgress?.level || 1), score: Number(currentProgress?.score || 0),
         starChips: Number(currentProgress?.star_chips || 0),
-        wins: Number(statsData?.wins || 0),
-        losses: Number(statsData?.losses || 0),
-        draws: Number(statsData?.draws || 0),
-        totalDuels: Number(statsData?.total_duels || 0),
-        currentWinStreak: Number(statsData?.current_win_streak || 0),
-        bestWinStreak: Number(statsData?.best_win_streak || 0),
-        levelRewardAwards,
-        loggedAt: new Date().toISOString()
+        wins: Number(statsData?.wins || 0), losses: Number(statsData?.losses || 0),
+        draws: Number(statsData?.draws || 0), totalDuels: Number(statsData?.total_duels || 0),
+        currentWinStreak: Number(statsData?.current_win_streak || 0), bestWinStreak: Number(statsData?.best_win_streak || 0),
+        levelRewardAwards, loggedAt: new Date().toISOString()
       };
       sessionStorage.setItem('ygo_rh_active_session', JSON.stringify(session));
       localStorage.setItem('ygo_rh_active_session', JSON.stringify(session));
@@ -83,9 +74,7 @@
       try { return await syncTask; }
       finally { if (syncInFlight === syncTask) syncInFlight = null; }
     },
-    async invalidateSessionCache() {
-      try { sessionStorage.removeItem(SYNC_CACHE_KEY); } catch (_) {}
-    },
+    async invalidateSessionCache() { try { sessionStorage.removeItem(SYNC_CACHE_KEY); } catch (_) {} },
     async signOut() {
       const { error } = await client.auth.signOut();
       if (error) throw error;
