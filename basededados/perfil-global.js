@@ -243,9 +243,17 @@
         const pageKey = (location.pathname.split('/').pop() || '').toLowerCase();
         const adminId = '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
         if (user.id === adminId || user.app_metadata?.role === 'admin') return;
-        const { data, error } = await window.RH_SUPABASE
-          .from('site_feature_controls').select('enabled,notice').eq('page_key', pageKey).maybeSingle();
-        if (error || !data || data.enabled !== false) return;
+        const { data: controls, error: controlsError } = await window.RH_SUPABASE
+          .from('site_feature_controls').select('page_key,enabled,notice');
+        if (controlsError || !controls) return;
+        controls.filter(item => item.enabled === false).forEach(item => {
+          document.querySelectorAll('a[href]').forEach(link => {
+            const href = (link.getAttribute('href') || '').split('?')[0].toLowerCase();
+            if (href === item.page_key || href.endsWith('/' + item.page_key)) link.style.setProperty('display','none','important');
+          });
+        });
+        const data = controls.find(item => item.page_key === pageKey);
+        if (!data || data.enabled !== false) return;
         document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#070b14;color:#e5e7eb;font-family:Inter,Arial,sans-serif"><section style="width:min(440px,100%);padding:30px;border:1px solid #78350f;border-radius:22px;background:#0d1422;text-align:center;box-shadow:0 20px 60px #0008"><div style="font-size:48px;color:#f5d061">⛔</div><div style="font:900 12px Inter,Arial;color:#f5d061;letter-spacing:.2em;margin:12px 0">RARE HUNTER TCG</div><h1 style="font:700 25px Georgia,serif;margin:0 0 12px">Área temporariamente indisponível</h1><p style="color:#aab4c5;line-height:1.6;font-size:14px">' + String(data.notice || 'Esta área está temporariamente indisponível.').replace(/[<>]/g,'') + '</p><a href="home.html" style="display:inline-block;margin-top:22px;padding:12px 22px;border-radius:12px;background:#d4af37;color:#111827;font-weight:800;text-decoration:none">Voltar para a Home</a></section></main>';
       } catch (error) { console.warn('[RH feature controls]', error); }
     })();
