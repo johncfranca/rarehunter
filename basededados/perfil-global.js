@@ -34,25 +34,9 @@
       location.replace('../navegacao/escolher-deck.html');
       return null;
     }
-    const cachedSession = read(SESSION_KEY);
-    if (cachedSession?.id === authUser.id && cachedSession.username) {
-      // Desenha o cabeçalho com os dados já persistidos e atualiza os números em segundo plano.
-      window.RHAuth.syncLegacySession(authUser, { forceRefresh: true }).then(fresh => {
-        const bar = document.getElementById('rh-global-player-bar');
-        if (!bar || !fresh) return;
-        const identity = bar.querySelector('.rh-gpb-identity strong');
-        const role = bar.querySelector('.rh-gpb-role');
-        const avatar = bar.querySelector('.rh-gpb-avatar');
-        const stats = bar.querySelectorAll('.rh-gpb-stats span');
-        if (identity) identity.textContent = fresh.displayName || fresh.username;
-        if (role) role.textContent = fresh.role || 'Duelista';
-        if (avatar && fresh.avatarUrl) avatar.src = fresh.avatarUrl;
-        if (stats[0]) stats[0].innerHTML = '<i class="fa-solid fa-shield-halved"></i> ' + Number(fresh.level || 1);
-        if (stats[1]) stats[1].innerHTML = '<i class="fa-solid fa-trophy"></i> ' + Number(fresh.score || 0).toLocaleString('pt-BR');
-        if (stats[2]) stats[2].innerHTML = '<i class="fa-solid fa-star"></i> ' + Number(fresh.starChips || 0).toLocaleString('pt-BR');
-      }).catch(error => console.warn('[Rare Hunter] Atualização do perfil em segundo plano falhou:', error));
-      return cachedSession;
-    }
+    // Nunca renderize identidade ou estatísticas de cache antes de sincronizar
+    // com a conta autenticada no Supabase. Isso evita expor dados de outra conta
+    // durante a troca de usuário ou enquanto a sessão ainda está sendo validada.
     return await window.RHAuth.syncLegacySession(authUser, { forceRefresh: true });
   }
   function ensureGameFavicon() {
@@ -346,15 +330,10 @@
   // mesmo se a sincronização do perfil/Supabase demorar ou falhar.
   function ensureResponsiveBarsFallback() {
     if (!document.getElementById('rh-global-player-bar') && !document.getElementById('rh-global-player-fallback')) {
-      let name = 'RARE HUNTER';
-      try {
-        const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
-        const data = raw ? JSON.parse(raw) : null;
-        name = data?.displayName || data?.username || name;
-      } catch (_) {}
+      // Placeholder neutro: nunca leia nome, avatar ou números de uma sessão antiga.
       const header = document.createElement('header');
       header.id = 'rh-global-player-fallback';
-      header.textContent = name;
+      header.textContent = 'RARE HUNTER';
       document.body.insertBefore(header, document.body.firstChild);
     }
   }
