@@ -26,7 +26,7 @@
     }
     const currentFile = (location.pathname.split('/').pop() || '').toLowerCase();
     const authUser = data.session.user;
-    const isPrimaryAdmin = authUser.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' || authUser.app_metadata?.role === 'admin';
+    const isPrimaryAdmin = false; // A conta usa o fluxo comum de jogador dentro do jogo.
     if (currentFile !== 'escolher-deck.html' && !isPrimaryAdmin && !authUser.user_metadata?.starter_deck) {
       if (currentFile === 'freeduel.html' || currentFile === 'duelo.html') {
         sessionStorage.setItem('rh_after_starter_deck', currentFile);
