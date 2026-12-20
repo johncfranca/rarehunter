@@ -434,9 +434,9 @@
             }
             const localUpdatedAt = Date.parse(localAccountData?.updatedAt || 0) || 0;
             const cloudUpdatedAt = Date.parse(cloudAccountData?.updatedAt || 0) || 0;
-            const candidates = [];
-            if (localAccountData && (!cloudAccountData || localUpdatedAt >= cloudUpdatedAt)) candidates.push(localAccountData);
-            if (cloudAccountData && (!localAccountData || cloudUpdatedAt > localUpdatedAt)) candidates.push(cloudAccountData);
+            const candidates = [localAccountData, cloudAccountData]
+                .filter(Boolean)
+                .sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0));
             playerActiveDeck = null;
             let rejectionReason = 'Nenhum deck ativo encontrado nos dados da conta.';
             for (const data of candidates) {
