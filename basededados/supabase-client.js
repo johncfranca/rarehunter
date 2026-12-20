@@ -51,7 +51,7 @@
         if (!refreshed.error && refreshed.data) currentProgress = refreshed.data;
       }
       const metadata = authUser.user_metadata || {};
-      const isPrimaryAdmin = authUser.id !== '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' && authUser.app_metadata?.role === 'admin';
+      const isPrimaryAdmin = authUser.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' || authUser.app_metadata?.role === 'admin';
       const username = isPrimaryAdmin ? 'John' : (profileData?.username || metadata.username || (authUser.email || '').split('@')[0]);
       const session = {
         id: authUser.id,
@@ -60,8 +60,8 @@
         displayName: isPrimaryAdmin ? 'John' : (profileData?.display_name || metadata.display_name || username),
         nicknameChangedAt: profileData?.nickname_changed_at || null,
         avatarUrl: profileData?.avatar_url || null,
-        role: authUser.id !== '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' && authUser.app_metadata?.role === 'admin' ? 'admin' : 'Duelista',
-        isAdmin: authUser.id !== '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' && authUser.app_metadata?.role === 'admin',
+        role: isPrimaryAdmin ? 'admin' : 'Duelista',
+        isAdmin: isPrimaryAdmin,
         level: Number(currentProgress?.level || 1),
         score: Number(currentProgress?.score || 0),
         starChips: Number(currentProgress?.star_chips || 0),
