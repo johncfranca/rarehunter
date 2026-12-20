@@ -16,7 +16,7 @@
   }
   async function requireSupabaseSession() {
     if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-    if (!window.RH_SUPABASE) await loadScript('../basededados/supabase-client.js');
+    if (!window.RH_SUPABASE) await loadScript('../basededados/supabase-client.js?v=owner-admin-role-fix-20261220');
     const { data, error } = await window.RH_SUPABASE.auth.getSession();
     if (error || !data.session?.user) {
       sessionStorage.removeItem(SESSION_KEY);
