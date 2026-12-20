@@ -283,29 +283,9 @@
                         </div>
 
                         <div id="admin-login-box" class="space-y-2.5">
-                            <p class="text-[11px] text-slate-300 leading-relaxed">
-                                Conta atual no topo: <strong id="popover-current-account" class="text-gold-300">admin</strong>. Digite a senha para entrar no Modo Admin.
-                            </p>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Senha de Admin</label>
-                                <input id="admin-password-input" type="password" placeholder="Digite a senha admin..."
-                                    onkeydown="if(event.key==='Enter'){event.preventDefault();activateAdminWithPassword();}"
-                                    class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold-500/60">
-                            </div>
-                            <button type="button" onclick="activateAdminWithPassword()"
-                                class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-unlock"></i>
-                                <span>Ativar Modo Admin</span>
-                            </button>
-                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                                <input id="new-admin-pass-input" type="password" placeholder="Nova senha (opcional)"
-                                    class="flex-1 bg-obsidian-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none">
-                                <button type="button" onclick="changeAdminPassword()"
-                                    class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0">
-                                    Salvar Senha
-                                </button>
-                            </div>
-                        </div>
+  <p class="text-[11px] text-slate-300 leading-relaxed">O acesso administrativo é validado pela sessão autenticada da conta proprietária no servidor. Não existe senha local ou senha salva no navegador.</p>
+  <div class="rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-[10px] text-emerald-200"><i class="fa-solid fa-shield-halved mr-1"></i> Autenticação segura ativa</div>
+</div>
 
                         <div id="admin-active-box" class="hidden space-y-2.5">
                             <p class="text-[11px] text-emerald-200 leading-relaxed">
