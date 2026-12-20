@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YGO FM — Temple Duel Arena</title>
   <style>
+    /* A tela de duelo usa HUD própria: oculta somente as barras globais do site. */
+    body.pvp-duel-active #rh-global-player-bar,
+    body.pvp-duel-active #rh-global-player-fallback,
+    body.pvp-duel-active #rh-bottom-nav { display: none !important; }
     :root {
       --bg-panel: rgba(11, 15, 24, 0.92);
       --bg-slot: rgba(12, 17, 29, 0.56);
@@ -995,7 +999,7 @@
   </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
-<body>
+<body class="pvp-duel-active">
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
     <defs>
       <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
