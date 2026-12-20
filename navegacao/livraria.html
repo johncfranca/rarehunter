@@ -439,7 +439,7 @@
             .cim-art-box { max-width: 190px; margin: 0 auto; }
         }
     
-        .rh-card-rarity{position:absolute;top:5px;left:5px;z-index:4;min-width:21px;height:21px;padding:0 4px;display:grid;place-items:center;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:rgba(5,10,20,.9);box-shadow:0 2px 7px #0009;font:900 9px/1 Inter,Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #000}.rarity-n{color:#cbd5e1;border-color:#94a3b8}.rarity-r{color:#60a5fa;border-color:#3b82f6}.rarity-sr{color:#c084fc;border-color:#a855f7}.rarity-ur{color:#fbbf24;border-color:#f59e0b}.rarity-ex{font-size:13px;color:#fde68a;border-color:#facc15;background:linear-gradient(135deg,#78350f,#111827)}
+        .rh-rarity-ribbon{position:absolute;top:7px;right:0;z-index:8;min-width:48px;height:27px;padding:0 8px 0 10px;display:flex;align-items:center;justify-content:center;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);border:1px solid rgba(255,255,255,.5);border-right:0;border-radius:4px 0 0 4px;background:linear-gradient(135deg,#0e7490,#06b6d4);color:white;font:900 13px/1 Inter,Arial,sans-serif;letter-spacing:.04em;text-shadow:0 1px 2px #000;box-shadow:0 2px 8px #0009}.rh-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1);color:#111827}.rh-rarity-ribbon.r{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.rh-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)}.rh-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15);color:#271500}.rh-rarity-ribbon.ex{background:linear-gradient(135deg,#7f1d1d,#facc15);color:#fff7d6;min-width:38px;font-size:17px;border:1px solid #fde68a}.rarity-n{color:#cbd5e1;border-color:#94a3b8}.rarity-r{color:#60a5fa;border-color:#3b82f6}.rarity-sr{color:#c084fc;border-color:#a855f7}.rarity-ur{color:#fbbf24;border-color:#f59e0b}.rarity-ex{font-size:13px;color:#fde68a;border-color:#facc15;background:linear-gradient(135deg,#78350f,#111827)}
         .library-card-art {position:relative; width:100%; aspect-ratio: 0.70 / 1; overflow:hidden; border-radius:8px; background:#080c15; border:1px solid rgba(212,175,55,.22); display:flex; align-items:center; justify-content:center; }
         .library-card-art img { width:100%; height:100%; object-fit:contain; display:block; }
         .library-card.not-owned .library-card-art img { filter: brightness(.38) grayscale(.28); }
@@ -1032,10 +1032,10 @@
         function getCardRarityInfo(card) {
             const value = Number(card?.Stars ?? card?.starChips ?? card?.Price ?? 0);
             const atk = Number(card?.Attack ?? card?.ATK ?? 0);
-            if (value >= 99999 || atk >= 5000) return { code: 'EX', label: 'LENDÁRIA', icon: '👑', cls: 'rarity-ex' };
-            if (atk >= 2500) return { code: 'UR', label: 'ULTRA RARA', icon: 'UR', cls: 'rarity-ur' };
+            if (value >= 99999 || atk >= 5000) return { code: 'EX', label: 'LENDÁRIA', icon: '✧', cls: 'rarity-ex' };
+            if (atk > 2500) return { code: 'UR', label: 'ULTRA RARA', icon: 'UR', cls: 'rarity-ur' };
             if (atk >= 2000) return { code: 'SR', label: 'SUPER RARA', icon: 'SR', cls: 'rarity-sr' };
-            if (atk >= 1400) return { code: 'R', label: 'RARA', icon: 'R', cls: 'rarity-r' };
+            if (atk > 1300) return { code: 'R', label: 'RARA', icon: 'R', cls: 'rarity-r' };
             return { code: 'N', label: 'NORMAL', icon: 'N', cls: 'rarity-n' };
         }
         function renderCardsGrid() {
@@ -1074,7 +1074,7 @@
                         ${chestQty ? `data-qty="${chestQty}"` : ''}
                         class="library-card relic-card rounded-xl p-2 cursor-pointer hover:border-gold-500/60 transition group animate-fade ${chestQty ? 'is-owned' : 'not-owned'}">
                         <div class="library-card-art">
-                            ${(() => { const r = getCardRarityInfo(card); return `<span class="rh-card-rarity ${r.cls}" title="${r.label}">${r.icon}</span>`; })()}
+                            ${(() => { const r = getCardRarityInfo(card); return `<span class="rh-rarity-ribbon ${r.cls.replace('rarity-','')}" title="${r.label}">${r.code === 'EX' ? '✧' : r.code}</span>`; })()}
                             <img src="${imageCandidates[0]}" alt="${card.Name}" loading="lazy"
                                 data-image-index="0" data-image-candidates='${JSON.stringify(imageCandidates)}'
                                 onerror="handleLibraryCardImageError(this)">
