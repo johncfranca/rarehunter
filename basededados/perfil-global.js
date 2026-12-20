@@ -267,7 +267,7 @@
         };
         decorateLinks();
         const observer = new MutationObserver(decorateLinks);
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        observer.observe(document.body, { childList: true, subtree: true });
         document.addEventListener('click', event => {
           const link = event.target.closest && event.target.closest('a[href]');
           if (!link || canBypassLocks()) return;
