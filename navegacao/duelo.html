@@ -1643,12 +1643,12 @@
       } catch {}
     }
 
-    function pickRandomDropCandidate(maxAtk = 2200) {
+    function pickRandomDropCandidate(maxAtk = 2000) {
       const match = readSavedMatch();
       const drops = match?.opponent?.drops || {};
       const weighted = drops.weights && typeof drops.weights === "object"
         ? Object.entries(drops.weights).map(([id, weight]) => ({ id: parseNum(id), weight: Number(weight) || 0, card: ui.byIdMap.get(parseNum(id)) }))
-            .filter(x => x.id > 0 && x.weight > 0 && x.card && readAtk(x.card) <= maxAtk && readKind(x.card) !== "RITUAL")
+            .filter(x => x.id > 0 && x.weight > 0 && x.card && readAtk(x.card) <= Math.min(2000, maxAtk) && ![20,21,22,23].includes(Number(x.card.Type)) && readKind(x.card) !== "RITUAL")
         : [];
       if (weighted.length) {
         const total = weighted.reduce((sum, x) => sum + x.weight, 0);
@@ -1656,12 +1656,12 @@
         for (const x of weighted) { roll -= x.weight; if (roll < 0) return normalizeCard(x.card); }
         return normalizeCard(weighted[weighted.length - 1].card);
       }
-      const pool = ui.allCards.map(normalizeCard).filter(card => readAtk(card) <= maxAtk && readKind(card) !== "RITUAL");
+      const pool = ui.allCards.map(normalizeCard).filter(card => readAtk(card) <= Math.min(2000, maxAtk) && ![20,21,22,23].includes(Number(card.Type)) && readKind(card) !== "RITUAL");
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
       return null;
     }
 
-    function awardDrops(dropCount = DROP_COUNT_PER_WIN, maxAtk = 2200) {
+    function awardDrops(dropCount = DROP_COUNT_PER_WIN, maxAtk = 2000) {
       const grouped = new Map();
       for (let i = 0; i < Math.max(1, Number(dropCount) || 1); i++) {
         const card = pickRandomDropCandidate(maxAtk);
