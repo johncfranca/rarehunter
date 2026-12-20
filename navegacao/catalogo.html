@@ -61,7 +61,7 @@
 @media(max-width:699px){.alt-step-controls .modal-arrow{width:32px;height:44px}.exclusive-art-seal{font-size:7px;padding:4px 7px}}
 .modal-close-near-card{position:absolute;top:8px;right:8px;z-index:5;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(34,211,238,.8);background:#082333f2;color:#a5f3fc;font-size:12px;font-weight:800;box-shadow:0 4px 16px #000c}.modal-close-near-card i{font-size:14px}.modal-arrow{width:38px;height:38px;border-radius:50%;border:1px solid rgba(34,211,238,.45);background:#102535;color:#67e8f9;display:grid;place-items:center}.modal-arrow:disabled{opacity:.25}.modal-close{flex:0 0 42px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(212,175,55,.58);background:linear-gradient(145deg,#2a2415,#171b27);color:#f5d061;display:grid;place-items:center;box-shadow:0 5px 18px #0009;font-size:17px}.modal-close:hover{background:#7f1d1d;color:#fff;border-color:#f87171}
 #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(min-width:700px){#cards{gap:14px}.card{padding:7px}.card-name{font-size:clamp(8px,1vw,11px);padding:6px 2px 3px}}
-</style>
+.card .art{position:relative}.catalog-rarity-ribbon{position:absolute;top:3px;right:3px;z-index:6;width:16px;height:12px;display:flex;align-items:center;justify-content:center;clip-path:polygon(15% 0,100% 0,100% 100%,15% 100%,0 50%);border:1px solid #ffffff88;border-radius:2px;background:linear-gradient(135deg,#1d4ed8,#60a5fa);color:#fff;font:900 6px/1 Arial,sans-serif;box-shadow:0 1px 3px #0009;pointer-events:none}.catalog-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1);color:#111}.catalog-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)}.catalog-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15);color:#251500}.catalog-rarity-ribbon.ex{background:linear-gradient(135deg,#7f1d1d,#facc15);color:#fff;font-size:8px}#detail-art{position:relative}#detail-art .catalog-rarity-ribbon{width:22px;height:16px;top:5px;right:5px;font-size:8px}</style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js"></script>
@@ -181,6 +181,7 @@ async function loadCatalogAlternateArts(){
  }
 }
 function showDetailArt(){
+ const artBox=document.getElementById('detail-art');let badge=artBox.querySelector('.catalog-rarity-ribbon');if(!badge){badge=document.createElement('span');artBox.appendChild(badge);}const currentCard=allCards.find(x=>Number(x.Id)===Number(document.getElementById('detail-image').dataset.cardId))||{};const rarity=getCatalogRarity(currentCard);badge.className='catalog-rarity-ribbon '+rarity.cls;badge.textContent=rarity.code==='EX'?'✧':rarity.code;badge.title=rarity.label;
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback'),item=activeArtList[activeArtIndex];
  if(item){
   let fallbackIndex=0;
@@ -223,6 +224,7 @@ async function setDetailArt(card){
 }
 
 function fitCardNames(){document.querySelectorAll('#cards .card-name').forEach(el=>{el.style.fontSize='';let size=window.innerWidth>=700?11:9;const min=window.innerWidth>=700?8:5;while(size>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){size-=.5;el.style.fontSize=size+'px';}el.title=el.textContent;});}
+function getCatalogRarity(c){const stars=Number(c&&c.Stars||0),atk=Number(c&&c.Attack||0);if(stars>=99999||atk>=5000)return{code:'EX',label:'LENDÁRIA',cls:'ex'};if(atk>2500)return{code:'UR',label:'ULTRA RARA',cls:'ur'};if(atk>=2000)return{code:'SR',label:'SUPER RARA',cls:'sr'};if(atk>1300)return{code:'R',label:'RARA',cls:'r'};return{code:'N',label:'NORMAL',cls:'n'};}
 function render(){
  const q=document.getElementById('search').value.trim().toLocaleLowerCase('pt-BR');
  const val=id=>document.getElementById(id).value;
@@ -253,7 +255,7 @@ function render(){
  document.getElementById('page').textContent='Página '+page+' de '+pages;
  document.getElementById('prev').disabled=page<=1;document.getElementById('next').disabled=page>=pages;
  document.getElementById('empty').classList.toggle('hidden',visibleCards.length>0);
- document.getElementById('cards').innerHTML=items.map((c,i)=>'<div class="card" data-index="'+(start+i)+'"><button class="favorite-toggle '+(favoriteCardIds.has(Number(c.Id))?'active':'')+'" type="button" aria-label="Alternar favorito" aria-pressed="'+favoriteCardIds.has(Number(c.Id))+'"><i class="fa-solid fa-star"></i></button><button class="card-open" type="button" aria-label="Ver detalhes de '+esc(c.Name)+'"><div class="art"><img loading="lazy" alt="'+esc(c.Name)+'"><span class="fallback hidden"><i class="fa-regular fa-image"></i></span></div><div class="card-name">'+esc(c.Name)+'</div></button></div>').join('');
+ document.getElementById('cards').innerHTML=items.map((c,i)=>'<div class="card" data-index="'+(start+i)+'"><button class="favorite-toggle '+(favoriteCardIds.has(Number(c.Id))?'active':'')+'" type="button" aria-label="Alternar favorito" aria-pressed="'+favoriteCardIds.has(Number(c.Id))+'"><i class="fa-solid fa-star"></i></button><button class="card-open" type="button" aria-label="Ver detalhes de '+esc(c.Name)+'"><div class="art"><span class="catalog-rarity-ribbon '+getCatalogRarity(c).cls+'" title="'+getCatalogRarity(c).label+'">'+(getCatalogRarity(c).code==='EX'?'✧':getCatalogRarity(c).code)+'</span><img loading="lazy" alt="'+esc(c.Name)+'"><span class="fallback hidden"><i class="fa-regular fa-image"></i></span></div><div class="card-name">'+esc(c.Name)+'</div></button></div>').join('');
  document.querySelectorAll('#cards .card').forEach((el,i)=>{const c=items[i],img=el.querySelector('img');setImage(img,c.Id,el.querySelector('.fallback'));el.querySelector('.card-open').addEventListener('click',()=>openDetails(Number(el.dataset.index)));el.querySelector('.favorite-toggle').addEventListener('click',event=>{event.stopPropagation();toggleFavorite(c.Id);});});
  fitCardNames();
 }
@@ -302,7 +304,7 @@ function openDetailsById(cardId){
 }
 function renderCardDetails(c,index){
  selectedIndex=index;
- const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name;setImage(img,c.Id,fallback);setDetailArt(c);
+ const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name;img.dataset.cardId=String(c.Id);setImage(img,c.Id,fallback);setDetailArt(c);
  document.getElementById('detail-name').textContent=c.Name||'Carta';
  const rarity=Number(c.Stars)>=99999||Number(c.Attack)>=5000?'LENDÁRIA':Number(c.Attack)<=1300?'NORMAL':Number(c.Attack)<=1999?'RARA':Number(c.Attack)<=2500?'SUPER RARA':'ULTRA RARA';
  document.getElementById('detail-tags').insertAdjacentHTML('beforeend','<span class="tag">ID #'+Number(c.Id)+'</span><span class="tag">'+rarity+'</span>');
@@ -310,7 +312,7 @@ function renderCardDetails(c,index){
  const fusionRecipes=findFusionRecipes(c.Id);
  const isFusion=Array.isArray(c.FusionMaterials)&&c.FusionMaterials.length>=2;
  const hasFusionRecipes=fusionRecipes.length>0;
- const tags=[isSpellTrap?(type===21?'ARMADILHA':'MAGIA'):'MONSTRO'];
+ const rarityInfo=getCatalogRarity(c);const tags=[isSpellTrap?(type===21?'ARMADILHA':'MAGIA'):'MONSTRO','ID #'+Number(c.Id),rarityInfo.label];
  if(isFusion)tags.push('FUSÃO');
  if(isRitual)tags.push('RITUAL');
  if(!isSpellTrap&&TYPES[c.Type])tags.push(TYPES[c.Type]);
