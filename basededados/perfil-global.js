@@ -186,7 +186,7 @@
       const barHeight = Math.ceil(bar.getBoundingClientRect().height || 0);
       const barTop = 0;
       document.body.style.setProperty('padding-top', (barTop + barHeight) + 'px', 'important');
-      document.body.style.setProperty('padding-bottom', window.matchMedia('(max-width: 1023px)').matches ? 'calc(100px + env(safe-area-inset-bottom))' : '0px', 'important');
+      document.body.style.setProperty('padding-bottom', window.matchMedia('(max-width: 640px)').matches ? 'calc(82px + env(safe-area-inset-bottom))' : '110px', 'important');
     };
     syncGlobalLayout();
     if (window.ResizeObserver) new ResizeObserver(syncGlobalLayout).observe(bar);
