@@ -481,11 +481,11 @@
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                                 Promoção Semanal
                             </span>
-                            <span class="text-[11px] text-slate-400">Rotação toda Segunda-feira às 22:00</span>
+                            <span class="text-[11px] text-slate-400">Cartas selecionadas por apenas 1.000 Star Chips cada</span>
                         </div>
                         <h3 class="font-display font-bold text-sm sm:text-lg leading-snug text-slate-100 mt-1 flex items-center gap-2">
                             <i class="fa-solid fa-tags text-gold-400 text-sm"></i>
-                            <span>OFERTAS ESPECIAIS DA SEMANA</span>
+                            <span>OFERTAS ESPECIAIS DE INAUGURAÇÃO</span>
                         </h3>
                     </div>
 
@@ -518,9 +518,9 @@
                         </div>
                     </details>
                 </div>
-                <!-- Grid de 9 Cartas Promocionais -->
+                <!-- Catálogo promocional de cartas selecionadas -->
                 <div id="weekly-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    <!-- Renderizado via JS a partir de WEEKLY_PROMO_CARDS_CONFIG -->
+                    <!-- Magias, armadilhas, rituais, equipamentos e monstros com ATK 2500+ -->
                 </div>
             </section>
 
@@ -713,7 +713,7 @@
         // BLOCO 2: CONFIGURAÇÃO DAS CARTAS PROMOCIONAIS DA LOJA
         // Edite aqui os 9 IDs de cartas e seus preços promocionais em Stars
         // ===================================================================
-        const WEEKLY_PROMO_CARDS_CONFIG = [
+        let WEEKLY_PROMO_CARDS_CONFIG = [
             { cardId: 657, promoStars: 1000 }, // Megamorph
             { cardId: 668, promoStars: 300 },  // Bright Castle
             { cardId: 651, promoStars: 300 },  // Kunai with Chain
@@ -1345,7 +1345,7 @@
                         <div class="text-xs font-bold mt-2 ${ownedQty > 0 ? 'text-emerald-300' : 'text-slate-500'}">Você tem: ${ownedQty}x</div>
                         <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-end justify-between gap-2">
                             <div class="leading-tight">
-                                <span class="text-[10px] text-slate-500 line-through block font-mono">${normalPrice} ★</span>
+                                <span class="text-[10px] text-slate-500 block font-mono">PROMOÇÃO DE INAUGURAÇÃO</span>
                                 <strong class="text-sm font-mono font-bold text-emerald-400">${deal.promoStars.toLocaleString('pt-BR')} ★</strong>
                             </div>
                             <button onclick="buyWeeklyPromoCard(${card.Id}, ${deal.promoStars})"
@@ -1483,6 +1483,14 @@
             loadSession();
             await ensureStoreAuth();
             await loadMasterCards();
+            WEEKLY_PROMO_CARDS_CONFIG = Array.from(masterCardsMap.values())
+                .filter(card => {
+                    const type = Number(card.Type);
+                    const isSpellTrapEquip = [20, 21, 22, 23].includes(type);
+                    const isMonster = (type >= 0 && type <= 19) || type === 24;
+                    return isSpellTrapEquip || (isMonster && Number(card.Attack || 0) >= 2500);
+                })
+                .map(card => ({ cardId: Number(card.Id), promoStars: 1000 }));
             renderBoostersSection();
             const storeType = document.getElementById('store-card-type');
             if (storeType && storeType.options.length === 1) Object.entries(CARD_TYPES).forEach(([id,name]) => storeType.add(new Option(name,id)));
