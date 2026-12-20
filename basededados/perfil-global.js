@@ -26,7 +26,7 @@
     }
     const currentFile = (location.pathname.split('/').pop() || '').toLowerCase();
     const authUser = data.session.user;
-    const isPrimaryAdmin = authUser.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || authUser.app_metadata?.role === 'admin';
+    const isPrimaryAdmin = authUser.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' || authUser.app_metadata?.role === 'admin';
     if (currentFile !== 'escolher-deck.html' && !isPrimaryAdmin && !authUser.user_metadata?.starter_deck) {
       if (currentFile === 'freeduel.html' || currentFile === 'duelo.html') {
         sessionStorage.setItem('rh_after_starter_deck', currentFile);
@@ -126,10 +126,10 @@
     window.RH_CURRENT_USER = user;
     if (typeof window.RHProfileReady === 'function') window.RHProfileReady(user);
     const profile = read(PROFILE_KEY_PREFIX + user.id) || {};
-    const isAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || user.app_metadata?.role === 'admin' || user.role === 'admin';
-    const username = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : String(user.username || '');
+    const isAdmin = user.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' || user.app_metadata?.role === 'admin' || user.role === 'admin';
+    const username = user.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' ? 'John' : String(user.username || '');
     if (!username) { location.replace('../index.html'); return; }
-    const displayName = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' ? 'John' : (user.displayName || username || 'Duelista');
+    const displayName = user.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' ? 'John' : (user.displayName || username || 'Duelista');
     const score = Number(user.score ?? profile.totalScore ?? 0);
     const stars = Number(user.starChips ?? 0);
     const level = Number(user.level ?? profile.level ?? 1);
@@ -206,7 +206,7 @@
       toast.style.cssText='position:fixed;z-index:10002;left:50%;bottom:105px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:13px 18px;border:1px solid rgba(245,208,97,.5);border-radius:14px;background:#101827;color:#f5d061;font-size:13px;font-weight:800;text-align:center;box-shadow:0 12px 35px #0009';
       document.body.appendChild(toast);setTimeout(()=>toast.remove(),6500);
     }
-    const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4' || user.app_metadata?.role === 'admin' || user.role === 'admin';
+    const isPrimaryAdmin = user.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' || user.app_metadata?.role === 'admin' || user.role === 'admin';
     if (isPrimaryAdmin) {
       const previewKey = 'rh_admin_player_preview_v1';
       const playerButton = bar.querySelector('#rh-mode-player');
@@ -236,6 +236,20 @@
         }
       });
     }
+
+    // Bloqueio global de áreas configurado pelo painel administrativo (persistido no Supabase).
+    (async () => {
+      try {
+        const pageKey = (location.pathname.split('/').pop() || '').toLowerCase();
+        const adminId = '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
+        if (user.id === adminId || user.app_metadata?.role === 'admin') return;
+        const { data, error } = await window.RH_SUPABASE
+          .from('site_feature_controls').select('enabled,notice').eq('page_key', pageKey).maybeSingle();
+        if (error || !data || data.enabled !== false) return;
+        document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#070b14;color:#e5e7eb;font-family:Inter,Arial,sans-serif"><section style="width:min(440px,100%);padding:30px;border:1px solid #78350f;border-radius:22px;background:#0d1422;text-align:center;box-shadow:0 20px 60px #0008"><div style="font-size:48px;color:#f5d061">⛔</div><div style="font:900 12px Inter,Arial;color:#f5d061;letter-spacing:.2em;margin:12px 0">RARE HUNTER TCG</div><h1 style="font:700 25px Georgia,serif;margin:0 0 12px">Área temporariamente indisponível</h1><p style="color:#aab4c5;line-height:1.6;font-size:14px">' + String(data.notice || 'Esta área está temporariamente indisponível.').replace(/[<>]/g,'') + '</p><a href="home.html" style="display:inline-block;margin-top:22px;padding:12px 22px;border-radius:12px;background:#d4af37;color:#111827;font-weight:800;text-decoration:none">Voltar para a Home</a></section></main>';
+      } catch (error) { console.warn('[RH feature controls]', error); }
+    })();
+
         applyPlayerAccessPolicy(false);
     const avatar = bar.querySelector('img');
     avatar.loading = 'eager';
