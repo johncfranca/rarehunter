@@ -1,4 +1,4 @@
-/* Rare Hunter TCG — Supabase client (publishable key only). */
+/* Rare Hunter — Supabase client (publishable key only). */
 (function () {
   'use strict';
   const SUPABASE_URL = 'https://ynjeiwkjdadjbnazwvys.supabase.co';
