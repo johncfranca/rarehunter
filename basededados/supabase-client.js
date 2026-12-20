@@ -51,7 +51,7 @@
         if (!refreshed.error && refreshed.data) currentProgress = refreshed.data;
       }
       const metadata = authUser.user_metadata || {};
-      const isPrimaryAdmin = authUser.id !== '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' && authUser.app_metadata?.role === 'admin';
+      const isPrimaryAdmin = false; // O jogo sempre apresenta esta sessão como jogador; administração é externa em /admin.
       const username = isPrimaryAdmin ? 'John' : (profileData?.username || metadata.username || (authUser.email || '').split('@')[0]);
       const session = {
         id: authUser.id,
