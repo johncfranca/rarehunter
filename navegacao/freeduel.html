@@ -543,7 +543,7 @@
         }
 
         function loadBaseCoverArt(cover, card, cardId) {
-            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
+            const imageId = Number(cardId);
             const code = Number(card.CardCode || 0);
             const paths = window.RHCardArt
                 ? window.RHCardArt.candidates(imageId, code)
