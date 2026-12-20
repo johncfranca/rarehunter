@@ -2,7 +2,7 @@
   "_meta": {
     "arquivo": "equipsmestre",
     "versao": 1,
-    "finalidade": "Fonte central das regras e correcoes de equipamentos do Rare Hunter TCG.",
+    "finalidade": "Fonte central das regras e correcoes de equipamentos do Rare Hunter.",
     "compatibilidade": {
       "formato": "monsterIds por equipamento",
       "status": "em_conferencia",
