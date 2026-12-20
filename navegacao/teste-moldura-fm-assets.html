@@ -35,7 +35,7 @@ main{width:min(92vw,430px);text-align:center}.eyebrow{font-size:11px;letter-spac
 (async()=>{
  const status=document.getElementById('status');
  const art=document.getElementById('art');
- const candidates=['../imagens/cartas/1.webp','../imagens/cartas/1.png','../imagens/cartas/1.jpg','../imagens/cartas/1.jpeg','../imagens/cartas/001.webp','../imagens/cartas/001.png'];
+ const candidates=['../imagens/cartas/0001.webp','../imagens/cartas/0001.png','../imagens/cartas/0001.jpg','../imagens/cartas/0001.jpeg','../imagens/cartas/1.webp','../imagens/cartas/1.png','../imagens/cartas/1.jpg','../imagens/cartas/1.jpeg'];
  let n=0; art.onerror=()=>{n++;if(n<candidates.length)art.src=candidates[n];else status.textContent='Não localizei a arte local ID 1. A moldura e os sprites estão carregados.'};art.src=candidates[0];
  try{
   const res=await fetch('../basededados/cartamestre.json',{cache:'no-store'});if(!res.ok)throw new Error('Cadastro indisponível');
