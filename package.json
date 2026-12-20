@@ -1,8 +1,8 @@
 {
-  "name": "rare-hunter-tcg",
+  "name": "rare-hunter",
   "version": "1.0.0",
   "private": true,
-  "description": "Ambiente de testes do RARE HUNTER TCG",
+  "description": "Ambiente de testes do RARE HUNTER",
   "scripts": {
     "dev": "vite --host 0.0.0.0"
   },
