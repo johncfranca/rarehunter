@@ -426,6 +426,7 @@
                 margin-inline: auto;
             }
         }
+.rh-rarity-ribbon{position:absolute;top:7px;right:0;z-index:8;min-width:48px;height:27px;padding:0 8px 0 10px;display:flex;align-items:center;justify-content:center;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);border:1px solid rgba(255,255,255,.5);border-right:0;border-radius:4px 0 0 4px;background:linear-gradient(135deg,#0e7490,#06b6d4);color:white;font:900 13px/1 Inter,Arial,sans-serif;letter-spacing:.04em;text-shadow:0 1px 2px #000;box-shadow:0 2px 8px #0009}.rh-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1);color:#111827}.rh-rarity-ribbon.r{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.rh-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)}.rh-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15);color:#271500}.rh-rarity-ribbon.ex{background:linear-gradient(135deg,#7f1d1d,#facc15);color:#fff7d6;min-width:38px;font-size:17px;border:1px solid #fde68a}
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -1758,8 +1759,8 @@
                     const imgSrc = editionArt || getBaseCardImage(card);
                     return `
                         <div data-card-id="${card.Id}" data-edition="${editionCode}" data-qty="${getEditionQty(card.Id, editionCode)}" title="${card.Name}" class="ygo-deck-slot rounded-lg p-1.5 relative group select-none">
-                            <div class="deck-card-art relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer" onclick="openCardInfoModal(${id}, { editionCode: &quot;${editionCode}&quot; })" title="${card.Name}">
-                                <img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
+                            <div class="deck-card-art rh-rarity-host relative w-full rounded bg-obsidian-950 border border-slate-800 overflow-hidden flex items-center justify-center cursor-pointer" onclick="openCardInfoModal(${id}, { editionCode: &quot;${editionCode}&quot; })" title="${card.Name}">
+                                ${(() => { const st=Number(card.Stars??card.starChips??card.Price??0),a=Number(card.Attack??card.ATK??0); const ex=st>=99999||a>=5000,code=ex?'EX':a>2500?'UR':a>=2000?'SR':a>1300?'R':'N',cls=ex?'ex':code.toLowerCase(); return '<span class="rh-rarity-ribbon '+cls+'" title="'+(ex?'LENDÁRIA':code)+'">'+(ex?'✧':code)+'</span>'; })()}<img src="${imgSrc}" alt="${card.Name}" loading="lazy" data-fallback-step="0" onerror="handleCardImageError(this, ${card.Id}, ${card.CardCode || 0})" class="w-full h-full object-contain">
                                 <div class="hidden w-full h-full flex flex-col items-center justify-center p-1 text-center bg-gradient-to-br from-obsidian-900 to-obsidian-950"><i class="fa-solid ${isSpell ? 'fa-wand-sparkles text-purple-400' : 'fa-dragon text-gold-400/70'} text-base mb-1"></i><span class="text-[8px] text-slate-400 leading-tight line-clamp-2">${card.TypeLabel}</span></div>
                             </div>
                             ${isDeckEditing ? '<div class="deck-card-controls" aria-label="Remover carta"><button type="button" class="deck-card-control deck-card-control-remove" onclick="event.stopPropagation(); removeOneCopyFromDeck(' + id + ', &quot;' + editionCode + '&quot;)" aria-label="Remover edição" title="Remover esta edição"><i class="fa-solid fa-minus"></i></button></div>' : ''}
