@@ -395,34 +395,59 @@
         }
 
         async function checkPlayerActiveDeck() {
-            // Aguarda o cliente Supabase: este script inline executa antes do perfil-global.js.
-            for (let attempt = 0; attempt < 40 && !window.RH_SUPABASE?.auth?.getUser; attempt++) {
+            // A tela Decks usa player_game_data como fonte oficial; o Free Duel
+            // precisa consultar a mesma fonte para não depender de um cache local antigo.
+            for (let attempt = 0; attempt < 80 && !window.RH_SUPABASE?.auth?.getUser; attempt++) {
                 await new Promise(resolve => setTimeout(resolve, 100));
             }
+
             let accountId = '';
+            let cloudAccountData = null;
             try {
                 const auth = await window.RH_SUPABASE?.auth?.getUser?.();
                 accountId = auth?.data?.user?.id || '';
-            } catch (e) {}
+                if (accountId) {
+                    const result = await window.RH_SUPABASE
+                        .from('player_game_data')
+                        .select('data')
+                        .eq('user_id', accountId)
+                        .maybeSingle();
+                    if (result.error) throw result.error;
+                    if (result.data?.data && typeof result.data.data === 'object' && !Array.isArray(result.data.data)) {
+                        cloudAccountData = result.data.data;
+                        // Atualiza o cache local com a mesma versão usada na nuvem.
+                        localStorage.setItem(STORAGE_ACCOUNT_DATA_PREFIX + accountId, JSON.stringify(cloudAccountData));
+                    }
+                }
+            } catch (e) {
+                console.warn('[Rare Hunter] Não foi possível consultar o deck na nuvem; tentando o cache local:', e);
+            }
 
             const keys = [
                 accountId ? STORAGE_ACCOUNT_DATA_PREFIX + accountId : '',
                 STORAGE_ACCOUNT_DATA_PREFIX + (currentUser.username || 'admin').toLowerCase()
             ].filter(Boolean);
-            playerActiveDeck = null;
+
+            const accountCandidates = [];
+            if (cloudAccountData) accountCandidates.push(cloudAccountData);
             for (const key of keys) {
                 try {
                     const raw = localStorage.getItem(key);
-                    if (!raw) continue;
-                    const data = JSON.parse(raw);
-                    const decks = Array.isArray(data?.decks) ? data.decks : [];
-                    const active = decks.find(deck => deck && deck.id === data.activeDeckId);
-                    if (active && Array.isArray(active.cards) && active.cards.length === 40) {
-                        playerActiveDeck = { ...active, cards: active.cards.map(Number) };
-                        break;
-                    }
+                    if (raw) accountCandidates.push(JSON.parse(raw));
                 } catch (e) {
-                    console.warn('[Rare Hunters] Não foi possível ler o deck da conta:', key, e);
+                    console.warn('[Rare Hunter] Não foi possível ler o cache da conta:', key, e);
+                }
+            }
+
+            playerActiveDeck = null;
+            for (const data of accountCandidates) {
+                const decks = Array.isArray(data?.decks) ? data.decks : [];
+                const activeId = data?.activeDeckId == null ? null : String(data.activeDeckId);
+                const active = decks.find(deck => deck && String(deck.id) === activeId);
+                const cards = Array.isArray(active?.cards) ? active.cards.map(Number) : [];
+                if (active && cards.length === 40 && cards.every(id => Number.isFinite(id) && id > 0)) {
+                    playerActiveDeck = { ...active, cards };
+                    break;
                 }
             }
 
@@ -441,7 +466,7 @@
                 return false;
             }
 
-            if (nameEl) nameEl.textContent = playerActiveDeck.name;
+            if (nameEl) nameEl.textContent = playerActiveDeck.name || 'Deck ativo';
             if (countEl) {
                 countEl.textContent = '40/40';
                 countEl.className = 'text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30 shrink-0';
