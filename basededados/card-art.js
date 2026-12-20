@@ -15,9 +15,14 @@
   function candidates(cardId, cardCode) {
     const id = GOD_IDS[Number(cardId)] || Number(cardId);
     const paths = [];
+    // Novo padrão das artes normais: sempre quatro dígitos no mínimo.
+    // Mantém fallback para nomes antigos durante a migração gradual dos arquivos.
+    const paddedId = String(id).padStart(4, '0');
+    for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP']) {
+      paths.push('../imagens/cartas/' + paddedId + '.' + ext);
+    }
     if (LOCAL[id]) paths.push(LOCAL[id]);
-    // Procura a arte local em todos os formatos usados pelo projeto.
-    // Isso evita depender de uma extensão fixa registrada no mapa LOCAL.
+    // Compatibilidade temporária com arquivos ainda não renomeados.
     for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP']) {
       paths.push('../imagens/cartas/' + id + '.' + ext);
     }
@@ -27,7 +32,7 @@
     if (fm) paths.push(fm);
     const ygopro = YGO_PRO(cardCode);
     if (ygopro) paths.push(ygopro);
-    const versioned = [...new Set(paths)].map(path => path + (path.includes('?') ? '&' : '?') + 'v=20261217-art-sync');
+    const versioned = [...new Set(paths)].map(path => path + (path.includes('?') ? '&' : '?') + 'v=20261220-four-digit-art');
     return versioned;
   }
   function load(img, cardId, cardCode, fallback) {
