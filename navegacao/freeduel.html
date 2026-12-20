@@ -1056,11 +1056,13 @@
                 }
             };
 
+            const startedAt = new Date().toISOString();
             const matchPayload = JSON.stringify({
                 mode: 'freeduel',
+                matchId: (window.crypto?.randomUUID ? window.crypto.randomUUID() : 'rh-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
                 opponent: finalOpponent,
                 playerDeck: deckObj,
-                startedAt: new Date().toISOString()
+                startedAt
             });
 
             sessionStorage.setItem(STORAGE_ACTIVE_MATCH_KEY, matchPayload);
