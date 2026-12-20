@@ -554,7 +554,7 @@
       : (() => {
           const paths = [];
           if (id) {
-            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(id)] || Number(id);
+            const imageId = Number(id);
             for (const dir of IMG_DIRS) {
               paths.push(`${dir}/${imageId}.png`, `${dir}/${imageId}.jpg`, `${dir}/${imageId}.jpeg`, `${dir}/${imageId}.webp`);
             }
