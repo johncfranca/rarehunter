@@ -92,7 +92,7 @@ main{width:min(92vw,430px);text-align:center}
   document.getElementById('attribute-label').textContent=attr[0];
   document.getElementById('attribute-symbol').textContent=attr[1];
   const img=document.getElementById('art'),exts=['webp','png','jpg','jpeg','WEBP','PNG','JPG','JPEG'];let i=0;
-  img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/1.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Cadastro carregado, mas não encontrei a arte 1 em ../imagens/cartas/.'}};
+  img.onerror=()=>{if(i<exts.length)img.src='../imagens/cartas/0001.'+exts[i++];else{img.remove();status.classList.add('error');status.textContent='Cadastro carregado, mas não encontrei a arte 1 em ../imagens/cartas/.'}};
   img.src='../imagens/cartas/1.'+exts[i++];
   status.textContent='Prévia ID 1: a imagem da carta está sendo recortada para mostrar somente a área da arte; estrelas, atributo e ATK/DEF são renderizados uma única vez pela interface.';
  }catch(e){status.classList.add('error');status.textContent=e.message}
