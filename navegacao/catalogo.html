@@ -185,7 +185,7 @@ function showDetailArt(){
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback'),item=activeArtList[activeArtIndex];
  if(item){
   let fallbackIndex=0;
-  img.onerror=()=>{if(!item.exclusive&&item.fallbacks&&fallbackIndex<item.fallbacks.length){img.src=item.fallbacks[fallbackIndex++];return;}img.onerror=null;img.style.display='none';fallback.classList.remove('hidden');};
+  img.onerror=()=>{if(item.fallbacks&&fallbackIndex<item.fallbacks.length){img.src=item.fallbacks[fallbackIndex++];return;}img.onerror=null;img.style.display='none';fallback.classList.remove('hidden');};
   img.onload=()=>{img.style.display='block';fallback.classList.add('hidden');};
   img.style.display='block';img.src=item.src;
  }
@@ -206,7 +206,9 @@ async function setDetailArt(card){
   if(!path)return;
   const src=(path.startsWith('/')?path:'../'+path.replace(/^\.\//,''));
   if(activeArtList.some(item=>item.src.split('?')[0]===src))return;
-  activeArtList.push({src:src+(src.includes('?')?'&':'?')+'catalog-art=1',exclusive:false,edition:art.varianteId||art.nome||'ARTE ALTERNATIVA'});
+  const cleanSrc=src.split('?')[0],match=cleanSrc.match(/\.(webp|jpe?g|png)$/i),base=match?cleanSrc.slice(0,-match[0].length):cleanSrc;
+  const fallbacks=match?['webp','jpg','jpeg','png'].filter(ext=>ext!==match[1].toLowerCase()).map(ext=>base+'.'+ext):[];
+  activeArtList.push({src:src+(src.includes('?')?'&':'?')+'catalog-art=1',fallbacks,exclusive:false,edition:art.varianteId||art.nome||'ARTE ALTERNATIVA'});
  });
  // Mantém compatibilidade com artes individuais já liberadas na conta.
  const artCodes=unlockedAlternateArts.get(id)||[];
@@ -217,7 +219,7 @@ async function setDetailArt(card){
   if(!suffix.length||![...suffix].every(ch=>ch>='0'&&ch<='9'))return;
   const url='../imagens/cartas/alternativas/'+code+'.jpg';
   if(activeArtList.some(item=>item.src.split('?')[0]===url))return;
-  activeArtList.push({src:url+'?exclusive-art=1',exclusive:true,edition:code});
+  activeArtList.push({src:url+'?exclusive-art=1',fallbacks:['webp','jpeg','png'].map(ext=>'../imagens/cartas/alternativas/'+code+'.'+ext),exclusive:true,edition:code});
  });
  if(token!==artScanToken)return;
  showDetailArt();
