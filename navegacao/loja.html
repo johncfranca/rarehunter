@@ -754,8 +754,9 @@
             const seconds = totalSeconds % 60;
 
             const pad = (n) => String(n).padStart(2, '0');
-            document.getElementById('weekly-countdown').textContent =
-                `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+            const countdown = document.getElementById('weekly-countdown');
+            if (!countdown) return;
+            countdown.textContent = `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
         }
 
         // ===================================================================
@@ -1495,8 +1496,7 @@
                 if (input) { input.addEventListener('input', renderWeeklyDealsSection); input.addEventListener('change', renderWeeklyDealsSection); }
             });
             renderWeeklyDealsSection();
-            updateWeeklyCountdown();
-            setInterval(updateWeeklyCountdown, 1000);
+
         })();
     </script>
 
