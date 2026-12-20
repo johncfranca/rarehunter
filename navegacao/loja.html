@@ -965,7 +965,7 @@
 
         function getCardImageUrl(card) {
             const id = Number(card && card.Id);
-            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[id] || id;
+            const imageId = id;
             return window.RHCardArt?.candidates(imageId, card?.CardCode)[0] || `../imagens/cartas/${imageId}.png`;
         }
 
