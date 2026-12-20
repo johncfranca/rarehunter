@@ -587,7 +587,7 @@
   function getRareHunterRarity(card) {
     const value = Number(card?.Stars ?? card?.starChips ?? card?.Price ?? 0);
     const atk = Number(card?.Attack ?? card?.ATK ?? 0);
-    if (value >= 99999 || atk >= 5000) return { code: "EX", label: "LENDÁRIA — EXODIA", icon: "👑", cls: "rarity-ex" };
+    if (value >= 99999 || atk >= 5000) return { code: "EX", label: "LENDÁRIA — EXODIA", icon: "🧩", cls: "rarity-ex" };
     if (atk >= 2500) return { code: "UR", label: "ULTRA RARA", icon: "UR", cls: "rarity-ur" };
     if (atk >= 2000) return { code: "SR", label: "SUPER RARA", icon: "SR", cls: "rarity-sr" };
     if (atk >= 1400) return { code: "R", label: "RARA", icon: "R", cls: "rarity-r" };
@@ -642,7 +642,7 @@
     if (subtypeLabel) {
       tags.push(`<span class="ygo-cim-tag">${subtypeLabel}</span>`);
     }
-    tags.push(`<span class="ygo-cim-tag rarity ${rarityInfo.cls}" title="${rarityInfo.label}">${rarityInfo.code === "EX" ? "👑 EXODIA" : rarityInfo.code + " · " + rarityLabel}</span>`);
+    tags.push(`<span class="ygo-cim-tag rarity ${rarityInfo.cls}" title="${rarityInfo.label}">${rarityInfo.code === "EX" ? "🧩 EXODIA" : rarityInfo.code + " · " + rarityLabel}</span>`);
     tagsEl.innerHTML = tags.join("");
 
     const starsRow = document.getElementById("ygoCimStarsRow");
