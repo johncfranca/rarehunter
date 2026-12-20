@@ -20,6 +20,32 @@
 button:disabled{opacity:.5;cursor:not-allowed}
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
+<style>
+  /* Modais: o gesto de rolagem fica no painel da frente, nunca na página de trás. */
+  body.rh-modal-open { overflow: hidden !important; overscroll-behavior: none; }
+  #welcome-gift-modal, #deck-preview-modal {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  #welcome-gift-modal > section, #deck-preview-modal > section {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+  @media (max-width: 640px) {
+    #welcome-gift-modal, #deck-preview-modal { padding-top: 12px !important; padding-bottom: 12px !important; }
+    #welcome-gift-modal > section, #deck-preview-modal > section { max-height: calc(100dvh - 24px); }
+  }
+</style>
 </head>
 <body class="antialiased">
 <main class="max-w-5xl mx-auto px-4 py-8 sm:py-12">
@@ -86,7 +112,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p class="mt-3 text-sm leading-relaxed text-slate-300">Obrigado por se cadastrar no Rare Hunter! Como presente de boas-vindas, você ganhou uma arte alternativa exclusiva para o seu deck e <strong class="text-amber-300">1.000 estrelas</strong>.</p>
 <div class="my-5 flex justify-center"><img id="welcome-gift-art" class="h-64 w-auto rounded-xl object-contain drop-shadow-2xl" alt="Carta exclusiva de presente"></div>
 <p id="welcome-gift-card-name" class="font-['Cinzel'] text-lg font-bold text-amber-100">Arte exclusiva</p>
-<div class="mt-4 rounded-xl border border-cyan-400/25 bg-cyan-400/10 p-3 text-left text-xs leading-relaxed text-cyan-100"><strong class="block text-sm text-cyan-200 mb-1"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Sua arte é um acessório visual</strong>Depois de resgatar, você poderá ativar ou desativar essa arte nas opções de aparência. Quando estiver ativada, todas as cópias dessa carta usadas por você terão essa arte — e os outros jogadores também poderão vê-la durante o duelo. Isso não muda os atributos, efeitos ou regras da carta.</div>
+
 <div class="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-sm text-amber-200">Você também receberá +1.000 estrelas</div>
 <p id="welcome-gift-error" class="hidden mt-3 text-xs text-red-300"></p>
 <button id="claim-welcome-gift" type="button" class="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-yellow-600 px-6 py-3 font-bold text-slate-950">Resgatar meu presente</button>
@@ -165,7 +191,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     const gift=giftCards[deck];if(!gift){message('Não foi possível identificar o presente deste deck.','error');return;}
     document.getElementById('welcome-gift-art').src=gift.path;
     document.getElementById('welcome-gift-card-name').textContent=gift.name;
-    giftError.classList.add('hidden');giftModal.classList.remove('hidden');giftModal.classList.add('flex');
+    giftError.classList.add('hidden');giftModal.classList.remove('hidden');giftModal.classList.add('flex');document.body.classList.add('rh-modal-open');
     giftButton.dataset.deck=deck;
   }
   giftButton.addEventListener('click',async()=>{
