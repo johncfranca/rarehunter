@@ -1,4 +1,4 @@
-/* Rare Hunter TCG — sincronização PvP com estado público e mão privada. */
+/* Rare Hunter — sincronização PvP com estado público e mão privada. */
 (function (global) {
   'use strict';
   function createPvPSync(client, matchId, onUpdate) {
