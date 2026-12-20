@@ -111,7 +111,7 @@
 <div class="dialog p-4 sm:p-6">
 <div class="detail-modal-header"><span class="text-xs tracking-widest text-cyan-300 font-bold">DETALHES DA CARTA</span><div class="flex items-center gap-2"><button id="detail-prev-top" type="button" aria-label="Carta anterior" class="modal-arrow"><i class="fa-solid fa-chevron-left"></i></button><button id="detail-next-top" type="button" aria-label="Próxima carta" class="modal-arrow"><i class="fa-solid fa-chevron-right"></i></button><button class="modal-close" id="close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button></div></div>
 <div class="grid sm:grid-cols-[230px_1fr] gap-5 items-start">
-<div class="detail-art"><img id="detail-image" alt=""><div id="detail-fallback" class="fallback hidden h-full items-center justify-center"><i class="fa-regular fa-image"></i></div><span id="exclusive-art-seal" class="exclusive-art-seal">ARTE EXCLUSIVA</span><div id="alt-step-controls" class="alt-step-controls" style="display:none"><button id="alt-art-prev" type="button" aria-label="Arte anterior" class="modal-arrow">‹</button><button id="alt-art-next" type="button" aria-label="Próxima arte" class="modal-arrow">›</button></div></div>
+<div class="detail-art" id="detail-art"><button type="button" class="modal-close-near-card" id="close-near-card" aria-label="Fechar carta" title="Fechar"><i class="fa-solid fa-xmark"></i></button><img id="detail-image" alt=""><div id="detail-fallback" class="fallback hidden h-full items-center justify-center"><i class="fa-regular fa-image"></i></div><span id="exclusive-art-seal" class="exclusive-art-seal">ARTE EXCLUSIVA</span><div id="alt-step-controls" class="alt-step-controls" style="display:none"><button id="alt-art-prev" type="button" aria-label="Arte anterior" class="modal-arrow">‹</button><button id="alt-art-next" type="button" aria-label="Próxima arte" class="modal-arrow">›</button></div></div>
 <div class="min-w-0">
 <h2 id="detail-name" class="text-xl font-extrabold text-cyan-100"></h2>
 <div id="detail-tags" class="flex flex-wrap gap-2 mt-3"></div>
@@ -181,7 +181,7 @@ async function loadCatalogAlternateArts(){
  }
 }
 function showDetailArt(){
- const artBox=document.getElementById('detail-art');let badge=artBox.querySelector('.catalog-rarity-ribbon');if(!badge){badge=document.createElement('span');artBox.appendChild(badge);}const currentCard=allCards.find(x=>Number(x.Id)===Number(document.getElementById('detail-image').dataset.cardId))||{};const rarity=getCatalogRarity(currentCard);badge.className='catalog-rarity-ribbon '+rarity.cls;badge.textContent=rarity.code==='EX'?'✧':rarity.code;badge.title=rarity.label;
+ const artBox=document.getElementById('detail-art');if(!artBox)return;let badge=artBox.querySelector('.catalog-rarity-ribbon');if(!badge){badge=document.createElement('span');artBox.appendChild(badge);}const currentCard=allCards.find(x=>Number(x.Id)===Number(document.getElementById('detail-image').dataset.cardId))||{};const rarity=getCatalogRarity(currentCard);badge.className='catalog-rarity-ribbon '+rarity.cls;badge.textContent=rarity.code==='EX'?'✧':rarity.code;badge.title=rarity.label;
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback'),item=activeArtList[activeArtIndex];
  if(item){
   let fallbackIndex=0;
@@ -403,6 +403,7 @@ document.getElementById('detail-next-top').addEventListener('click',()=>{if(sele
 document.getElementById('prev').addEventListener('click',()=>{if(page>1){page--;render();}});
 document.getElementById('next').addEventListener('click',()=>{if(page<Math.ceil(visibleCards.length/PAGE_SIZE)){page++;render();}});
 document.getElementById('close').addEventListener('click',closeDetails);
+document.getElementById('close-near-card').addEventListener('click',closeDetails);
 
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDetails();});
 document.getElementById('detail-prev').addEventListener('click',()=>{if(selectedIndex>0)openDetails(selectedIndex-1);});
