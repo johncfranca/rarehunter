@@ -1222,6 +1222,8 @@
 
         function persistAccountData() {
             const snapshot = JSON.parse(JSON.stringify(accountData || {}));
+            snapshot.updatedAt = new Date().toISOString();
+            accountData.updatedAt = snapshot.updatedAt;
             localStorage.setItem(getAccountStorageKey(), JSON.stringify(snapshot));
             if (!authenticatedUserId || !window.RH_SUPABASE) {
                 accountSyncError = new Error('Sessão autenticada do Supabase não encontrada.');
@@ -1285,18 +1287,32 @@
             const localSaved = localStorage.getItem(getAccountStorageKey());
             let saved = localSaved;
             let loadedFromCloud = false;
+            let localData = null;
+            try { localData = localSaved ? JSON.parse(localSaved) : null; } catch (e) {
+                console.warn('[Rare Hunter] Cache local de decks inválido; tentando recuperar da nuvem.', e);
+            }
 
-            // A nuvem é a fonte oficial. O armazenamento local só serve como cache
-            // e como origem de migração para contas que ainda não têm dados remotos.
+            // Compara a versão local com a versão remota. Um salvamento local mais
+            // recente não pode ser descartado por uma resposta antiga do Supabase.
             if (authenticatedUserId) {
                 const cloudResult = await window.RH_SUPABASE
                     .from('player_game_data')
-                    .select('data')
+                    .select('data, updated_at')
                     .eq('user_id', authenticatedUserId)
                     .maybeSingle();
                 if (cloudResult.error) throw cloudResult.error;
-                if (cloudResult.data?.data && typeof cloudResult.data.data === 'object' && !Array.isArray(cloudResult.data.data)) {
-                    accountData = cloudResult.data.data;
+                const cloudData = cloudResult.data?.data && typeof cloudResult.data.data === 'object'
+                    && !Array.isArray(cloudResult.data.data) ? cloudResult.data.data : null;
+                const localTime = Date.parse(localData?.updatedAt || 0) || 0;
+                const cloudTime = Date.parse(cloudData?.updatedAt || cloudResult.data?.updated_at || 0) || 0;
+                if (localData && cloudData && localTime > cloudTime) {
+                    accountData = localData;
+                    saved = JSON.stringify(accountData);
+                    loadedFromCloud = false;
+                    console.warn('[Rare Hunter] Cache local mais recente que a nuvem; preservando e reenviando o salvamento local.');
+                } else if (cloudData) {
+                    accountData = cloudData;
+                    accountData.updatedAt = accountData.updatedAt || cloudResult.data.updated_at || null;
                     saved = JSON.stringify(accountData);
                     localStorage.setItem(getAccountStorageKey(), saved);
                     loadedFromCloud = true;
