@@ -65,7 +65,7 @@ function renderGods(){
  const gods=cards.filter(c=>GOD_IDS.includes(Number(c.Id)));
  $('count-gods').textContent=gods.length;
  $('gods-grid').innerHTML=gods.map(c=>{
-  const imageId=({998:723,999:724,1000:725})[Number(c.Id)]||c.Id;
+  const imageId=c.Id;
   const paddedId=String(imageId).padStart(4,'0');
   const src='../imagens/cartas/'+paddedId+'.webp';
   return '<article class="tile p-2"><button class="art w-full" onclick="showImage(\''+src+'\')"><img src="'+src+'" alt="'+esc(c.Name)+'" onerror="this.onerror=null;this.src=\'../imagens/cartas/'+paddedId+'.jpg\'"></button><div class="pt-2"><div class="text-[10px] gold font-bold">ID '+c.Id+'</div><div class="text-xs font-bold leading-tight">'+esc(c.Name)+'</div><div class="text-[10px] text-amber-300 mt-1">Em revisão • Divino</div></div></article>';
