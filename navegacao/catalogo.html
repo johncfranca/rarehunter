@@ -304,6 +304,8 @@ function renderCardDetails(c,index){
  selectedIndex=index;
  const img=document.getElementById('detail-image'),fallback=document.getElementById('detail-fallback');img.alt=c.Name;setImage(img,c.Id,fallback);setDetailArt(c);
  document.getElementById('detail-name').textContent=c.Name||'Carta';
+ const rarity=Number(c.Stars)>=999999?'LENDÁRIA':Number(c.Attack)<=1300?'NORMAL':Number(c.Attack)<=1999?'RARA':Number(c.Attack)<=2500?'SUPER RARA':'ULTRA RARA';
+ document.getElementById('detail-tags').insertAdjacentHTML('beforeend','<span class="tag">ID #'+Number(c.Id)+'</span><span class="tag">'+rarity+'</span>');
  const type=Number(c.Type),isSpellTrap=[20,21,22,23].includes(type),isRitual=type===22;
  const fusionRecipes=findFusionRecipes(c.Id);
  const isFusion=Array.isArray(c.FusionMaterials)&&c.FusionMaterials.length>=2;
