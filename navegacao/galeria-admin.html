@@ -67,7 +67,7 @@ function renderGods(){
  $('gods-grid').innerHTML=gods.map(c=>{
   const imageId=({998:723,999:724,1000:725})[Number(c.Id)]||c.Id;
   const src='../imagens/cartas/'+imageId+'.webp';
-  return '<article class="tile p-2"><button class="art w-full" onclick="showImage(\''+src+'\')"><img src="'+src+'" alt="'+esc(c.Name)+'" onerror="this.onerror=null;this.src=\'../imagens/cartas/'+imageId+'.jpg\'"></button><div class="pt-2"><div class="text-[10px] gold font-bold">ID '+c.Id+'</div><div class="text-xs font-bold leading-tight">'+esc(c.Name)+'</div><div class="text-[10px] text-amber-300 mt-1">Em revisão • Divino</div></div></article>';
+  return '<article class="tile p-2"><button class="art w-full" onclick="showImage(\''+src+'\')"><img src="'+src+'" alt="'+esc(c.Name)+'" onerror="this.onerror=null;this.src=\'../imagens/cartas/'+paddedId+'.jpg\'"></button><div class="pt-2"><div class="text-[10px] gold font-bold">ID '+c.Id+'</div><div class="text-xs font-bold leading-tight">'+esc(c.Name)+'</div><div class="text-[10px] text-amber-300 mt-1">Em revisão • Divino</div></div></article>';
  }).join('')||'<p class="muted text-sm col-span-3">Cartas divinas não encontradas no cadastro mestre.</p>';
 }
 function renderFiles(){
