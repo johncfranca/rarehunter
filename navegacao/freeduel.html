@@ -85,6 +85,19 @@
             box-shadow: 0 12px 28px -10px rgba(212, 175, 55, 0.28);
         }
 
+        .opponent-card.is-locked {
+            filter: grayscale(1);
+            opacity: 0.48;
+            cursor: not-allowed;
+            border-color: rgba(100, 116, 139, 0.28);
+            box-shadow: none;
+        }
+        .opponent-card.is-locked:hover {
+            border-color: rgba(100, 116, 139, 0.4);
+            transform: none;
+            box-shadow: none;
+        }
+
         .sidebar-scroll::-webkit-scrollbar,
         .custom-scroll::-webkit-scrollbar {
             width: 5px;
@@ -824,6 +837,12 @@
             return '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-950/90 text-gold-400 border border-gold-500/40">Lendário</span>';
         }
 
+        function isFreeDuelOpponentAvailable(opp) {
+            const heishinIndex = opponentsList.findIndex(item => item.id === 'heishin');
+            const opponentIndex = opponentsList.findIndex(item => item.id === opp?.id);
+            return heishinIndex >= 0 && opponentIndex >= 0 && opponentIndex <= heishinIndex;
+        }
+
         function renderOpponents() {
             const grid = document.getElementById('opponents-grid');
             const stats = getDuelStats();
@@ -840,15 +859,17 @@
 
             grid.innerHTML = filtered.map(opp => {
                 const record = stats[opp.id] || { wins: 0, losses: 0 };
+                const available = isFreeDuelOpponentAvailable(opp);
                 return `
-                    <button type="button" onclick="openOpponentModal('${opp.id}')"
-                        class="opponent-card min-w-0 rounded-xl p-1.5 sm:p-2 flex flex-col items-center text-center gap-1.5 animate-fade hover:border-gold-400 transition">
+                    <button type="button" ${available ? `onclick="openOpponentModal('${opp.id}')` : 'disabled aria-disabled="true" title="Em breve"'}
+                        class="opponent-card ${available ? '' : 'is-locked'} min-w-0 rounded-xl p-1.5 sm:p-2 flex flex-col items-center text-center gap-1.5 animate-fade transition">
                         <div class="w-full max-w-[74px] sm:max-w-[96px] aspect-[2/3] rounded-lg bg-obsidian-950 border border-gold-500/35 overflow-hidden relative shadow-md">
                             ${renderOpponentVisual(opp.id, opp.nome)}
+                            ${available ? '' : '<div class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/65 text-slate-200"><i class="fa-solid fa-lock text-xl"></i><span class="text-[9px] font-bold uppercase tracking-wider">Em breve</span></div>'}
                         </div>
                         <span class="w-full text-[9px] sm:text-xs font-bold text-slate-100 leading-tight line-clamp-2 min-h-[2.2em]">${opp.nome}</span>
-                        <span class="text-[8px] sm:text-[10px] text-gold-400/90 leading-tight line-clamp-1">${opp.titulo || ''}</span>
-                        <span class="text-[8px] sm:text-[9px] text-slate-500"><b class="text-emerald-400">${record.wins}V</b> · <b class="text-red-400">${record.losses}D</b></span>
+                        <span class="text-[8px] sm:text-[10px] ${available ? 'text-gold-400/90' : 'text-slate-500'} leading-tight line-clamp-1">${available ? (opp.titulo || '') : 'Indisponível'}</span>
+                        <span class="text-[8px] sm:text-[9px] text-slate-500">${available ? `<b class="text-emerald-400">${record.wins}V</b> · <b class="text-red-400">${record.losses}D</b>` : '<i class="fa-solid fa-lock mr-1"></i>Conteúdo bloqueado'}</span>
                     </button>
                 `;
             }).join('');
@@ -859,7 +880,7 @@
         // =====================================================================
         function openOpponentModal(oppId) {
             const opp = opponentsList.find(o => o.id === oppId);
-            if (!opp) return;
+            if (!opp || !isFreeDuelOpponentAvailable(opp)) return;
 
             const aceCard = masterCardsMap.get(opp.ace_card_id) || { Id: opp.ace_card_id, Name: `Carta ${opp.ace_card_id}`, Attack: 0, Defense: 0, CardCode: 0 };
 
@@ -971,7 +992,7 @@
 
         async function startFreeDuel(oppId) {
             const opp = opponentsList.find(o => o.id === oppId);
-            if (!opp) return;
+            if (!opp || !isFreeDuelOpponentAvailable(opp)) return;
 
             // Rele a conta e o deck ativo no instante de iniciar o duelo.
             // Evita usar uma cópia antiga mantida em memória desde a abertura da tela.
