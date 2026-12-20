@@ -241,24 +241,70 @@
       });
     }
 
-    // Bloqueio global de áreas configurado pelo painel administrativo (persistido no Supabase).
+    // Bloqueios globais: mantém os itens visíveis no menu, identifica com cadeado e impede a navegação.
     (async () => {
       try {
         const pageKey = (location.pathname.split('/').pop() || '').toLowerCase();
         const adminId = '9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
-        if (user.id === adminId || user.app_metadata?.role === 'admin') return;
+        const isAdmin = user.id === adminId || user.app_metadata?.role === 'admin';
         const { data: controls, error: controlsError } = await window.RH_SUPABASE
-          .from('site_feature_controls').select('page_key,enabled,notice');
+          .from('site_feature_controls').select('page_key,label,enabled,notice');
         if (controlsError || !controls) return;
-        controls.filter(item => item.enabled === false).forEach(item => {
+        const blocked = new Map(controls.filter(item => item.enabled === false).map(item => [String(item.page_key).toLowerCase(), item]));
+        const lockStyle = document.createElement('style');
+        lockStyle.id = 'rh-menu-lock-style';
+        lockStyle.textContent = '.rh-menu-lock{display:inline-flex!important;align-items:center;justify-content:center;margin-left:8px;color:#d4af37;font-size:.78em;vertical-align:middle;flex:0 0 auto}.rh-menu-locked{opacity:.78!important}.rh-menu-locked .rh-menu-lock{filter:drop-shadow(0 0 3px #d4af3766)}';
+        document.head.appendChild(lockStyle);
+        const getKey = link => {
+          try { return (new URL(link.href, location.href).pathname.split('/').pop() || '').toLowerCase(); }
+          catch (_) { return ''; }
+        };
+        const decorateLinks = () => {
           document.querySelectorAll('a[href]').forEach(link => {
-            const href = (link.getAttribute('href') || '').split('?')[0].toLowerCase();
-            if (href === item.page_key || href.endsWith('/' + item.page_key)) link.style.setProperty('display','none','important');
+            const item = blocked.get(getKey(link));
+            if (!item || isAdmin) {
+              link.classList.remove('rh-menu-locked');
+              link.querySelector('.rh-menu-lock')?.remove();
+              return;
+            }
+            link.classList.add('rh-menu-locked');
+            if (!link.querySelector('.rh-menu-lock')) {
+              const lock = document.createElement('span');
+              lock.className = 'rh-menu-lock';
+              lock.setAttribute('aria-label', 'Indisponível');
+              lock.title = 'Indisponível';
+              lock.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i>';
+              link.appendChild(lock);
+            }
           });
-        });
-        const data = controls.find(item => item.page_key === pageKey);
-        if (!data || data.enabled !== false) return;
-        document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#070b14;color:#e5e7eb;font-family:Inter,Arial,sans-serif"><section style="width:min(440px,100%);padding:30px;border:1px solid #78350f;border-radius:22px;background:#0d1422;text-align:center;box-shadow:0 20px 60px #0008"><div style="font-size:48px;color:#f5d061">⛔</div><div style="font:900 12px Inter,Arial;color:#f5d061;letter-spacing:.2em;margin:12px 0">RARE HUNTER TCG</div><h1 style="font:700 25px Georgia,serif;margin:0 0 12px">Área temporariamente indisponível</h1><p style="color:#aab4c5;line-height:1.6;font-size:14px">' + String(data.notice || 'Esta área está temporariamente indisponível.').replace(/[<>]/g,'') + '</p><a href="home.html" style="display:inline-block;margin-top:22px;padding:12px 22px;border-radius:12px;background:#d4af37;color:#111827;font-weight:800;text-decoration:none">Voltar para a Home</a></section></main>';
+        };
+        decorateLinks();
+        const observer = new MutationObserver(decorateLinks);
+        observer.observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('click', event => {
+          const link = event.target.closest && event.target.closest('a[href]');
+          if (!link || isAdmin) return;
+          const item = blocked.get(getKey(link));
+          if (!item) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const message = String(item.notice || 'Esta área está temporariamente indisponível. Volte em breve.').replace(/[<>]/g, '');
+          let toast = document.getElementById('rh-locked-area-toast');
+          if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'rh-locked-area-toast';
+            toast.style.cssText = 'position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10050;width:min(92vw,420px);padding:13px 16px;border:1px solid #d4af3766;border-radius:14px;background:#0b1220;color:#e5e7eb;box-shadow:0 12px 35px #0009;font:600 13px/1.45 Inter,Arial,sans-serif;text-align:center';
+            document.body.appendChild(toast);
+          }
+          toast.textContent = '🔒 ' + (item.label || 'Área') + ': ' + message;
+          toast.style.display = 'block';
+          clearTimeout(window.__rhLockedToastTimer);
+          window.__rhLockedToastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3200);
+        }, true);
+        const current = blocked.get(pageKey);
+        if (current && !isAdmin) {
+          document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#070b14;color:#e5e7eb;font-family:Inter,Arial,sans-serif"><section style="width:min(440px,100%);padding:30px;border:1px solid #78350f;border-radius:22px;background:#0d1422;text-align:center;box-shadow:0 20px 60px #0008"><div style="font-size:48px;color:#f5d061">🔒</div><div style="font:900 12px Inter,Arial;color:#f5d061;letter-spacing:.2em;margin:12px 0">RARE HUNTER TCG</div><h1 style="font:700 25px Georgia,serif;margin:0 0 12px">Área temporariamente indisponível</h1><p style="color:#aab4c5;line-height:1.6;font-size:14px">' + String(current.notice || 'Esta área está temporariamente indisponível. Volte em breve.').replace(/[<>]/g,'') + '</p><a href="home.html" style="display:inline-block;margin-top:22px;padding:12px 22px;border-radius:12px;background:#d4af37;color:#111827;font-weight:800;text-decoration:none">Voltar para a Home</a></section></main>';
+        }
       } catch (error) { console.warn('[RH feature controls]', error); }
     })();
 
