@@ -375,6 +375,7 @@
         let opponentsList = [];
         let activeTierFilter = 'all';
         let playerActiveDeck = null;
+        let unlockedAlternateArts = new Map();
 
         function getFallback40Deck() {
             return {
@@ -420,6 +421,17 @@
             if (!accountId) {
                 console.error('[Rare Hunters] Sessão autenticada não disponível para vincular o deck.');
             } else {
+                try {
+                    const { data: arts, error: artsError } = await window.RH_SUPABASE
+                        .from('player_card_alternate_arts')
+                        .select('card_id, art_code')
+                        .eq('user_id', accountId);
+                    if (artsError) throw artsError;
+                    unlockedAlternateArts = new Map((arts || []).map(art => [Number(art.card_id), String(art.art_code)]));
+                } catch (e) {
+                    console.warn('[Rare Hunter] Não foi possível carregar as artes alternativas da capa:', e);
+                    unlockedAlternateArts = new Map();
+                }
                 try {
                     const result = await window.RH_SUPABASE
                         .from('player_game_data')
@@ -502,20 +514,43 @@
         function renderActiveDeckCover() {
             const cover = document.getElementById('active-deck-cover');
             if (!cover || !playerActiveDeck) return;
-            const signatureId = Number(playerActiveDeck.coverCardId || playerActiveDeck.signatureCardId || playerActiveDeck.cards?.[0] || 0);
-            if (!signatureId) {
+
+            // Usa exatamente a mesma regra da galeria de Decks:
+            // capa escolhida, desde que esteja no deck; caso contrário, primeira carta.
+            const selectedId = Number(playerActiveDeck.coverCardId);
+            const coverId = selectedId && playerActiveDeck.cards.some(id => Number(id) === selectedId)
+                ? selectedId : Number(playerActiveDeck.cards?.[0] || 0);
+            if (!coverId) {
                 cover.innerHTML = '<i class="fa-solid fa-layer-group text-gold-400"></i>';
                 return;
             }
-            const card = masterCardsMap.get(signatureId);
+
+            const card = masterCardsMap.get(coverId);
             if (!card) return;
+
+            // A galeria de Decks prioriza a arte alternativa resgatada pelo jogador.
+            const alternateCode = unlockedAlternateArts.get(coverId);
+            if (alternateCode) {
+                const img = document.createElement('img');
+                img.alt = card.Name || 'Carta da capa';
+                img.className = 'w-full h-full object-contain';
+                img.src = '/imagens/cartas/alternativas/' + alternateCode + '.jpg?v=20261217-claim1';
+                img.onerror = () => loadBaseCoverArt(cover, card, coverId);
+                cover.replaceChildren(img);
+                return;
+            }
+            loadBaseCoverArt(cover, card, coverId);
+        }
+
+        function loadBaseCoverArt(cover, card, cardId) {
+            const imageId = ({ 998: 723, 999: 724, 1000: 725 })[Number(cardId)] || Number(cardId);
             const code = Number(card.CardCode || 0);
             const paths = window.RHCardArt
-                ? window.RHCardArt.candidates(signatureId, code)
-                : [`../imagens/cartas/${signatureId}.png`];
+                ? window.RHCardArt.candidates(imageId, code)
+                : [`../imagens/cartas/${imageId}.png`];
             let step = 0;
             const img = document.createElement('img');
-            img.alt = card.Name || 'Carta assinatura';
+            img.alt = card.Name || 'Carta da capa';
             img.className = 'w-full h-full object-contain';
             img.src = paths[step];
             img.onerror = () => {
@@ -1068,6 +1103,6 @@
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
-<script src="../basededados/perfil-global.js?v=free-duel-deck-sidebar-20261220"></script>
+<script src="../basededados/perfil-global.js?v=free-duel-cover-match-20261220"></script>
 <script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script></body>
 </html>
