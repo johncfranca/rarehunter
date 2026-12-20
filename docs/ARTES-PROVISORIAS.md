@@ -25,3 +25,10 @@ Quando uma arte definitiva for adicionada ao diretório local com o ID correto, 
 As imagens são obras de terceiros; a licença do código ou dos dados do repositório de origem não transfere os direitos das artes. A documentação da fonte atribui as artes à Konami e recomenda observar os direitos/licenças aplicáveis. O fallback é carregado diretamente do repositório de origem, não copiado para este projeto. A disponibilidade depende do serviço externo e de sua permanência pública.
 
 Fonte de dados e notas: https://github.com/hzrqftr/yugioh-forbiddenmemories/blob/main/DATASET.md
+## Padrão obrigatório para novas artes locais
+
+- Arte normal: usar o ID da carta com, no mínimo, quatro dígitos, preservando a extensão original. Exemplos: `0001.jpg`, `0035.webp`, `0723.png`, `1000.jpeg`.
+- Diretório das artes normais: `imagens/cartas/`.
+- Artes alternativas: manter o identificador de edição já adotado, sem zeros à esquerda, dentro de `imagens/cartas/alternativas/`. Exemplos: `374-ALT1.jpg`, `15-ALT1.jpg`.
+- Não renomear IDs no cadastro mestre nem alterar os códigos das edições alternativas ao organizar os arquivos.
+- O carregador `basededados/card-art.js` prioriza o nome com quatro dígitos e mantém compatibilidade de fallback para arquivos antigos.
