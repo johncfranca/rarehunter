@@ -27,7 +27,8 @@
     if (fm) paths.push(fm);
     const ygopro = YGO_PRO(cardCode);
     if (ygopro) paths.push(ygopro);
-    return [...new Set(paths)];
+    const versioned = [...new Set(paths)].map(path => path + (path.includes('?') ? '&' : '?') + 'v=20261217-art-sync');
+    return versioned;
   }
   function load(img, cardId, cardCode, fallback) {
     if (!img) return;

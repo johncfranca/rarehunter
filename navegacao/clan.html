@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTER TCG — Clans, Estrelas da Season, Torneios Internos & Ranking</title>
+    <title>RARE HUNTERS — Clans, Estrelas da Season, Torneios Internos & Ranking</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -110,33 +110,10 @@
     <!-- ===================================================================== -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
 
-        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between">
-            <a href="home.html" class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-500/20 to-mystic-purple/20 border border-gold-500/40 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <polygon points="12 3 22 20 2 20" stroke-linejoin="round"/>
-                        <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
-                        <path d="M8.5 14c1.8-1.5 5.2-1.5 7 0" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-display font-bold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-200 to-gold-500 leading-none">
-                        RARE HUNTER TCG
-                    </h1>
-                    <p class="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Forbidden Memories</p>
-                </div>
-            </a>
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
-        </div>
+        <div class="rh-sidebar-top">
+  <a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a>
+  <button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button>
+</div>
 
         <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
             <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -667,5 +644,9 @@
     </script>
 
 <script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
+<script src="aviso-desenvolvimento.js?v=20261217-1"></script>
+<script>
+(()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+</script>
 </body>
 </html>

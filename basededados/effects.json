@@ -8,6 +8,15 @@
       }
     ]
   },
+  "109": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
+  "258": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
+  "269": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
   "301": {
     "descriptionOverride": "Aumenta ATK e DEF de Guerreiros em 500. Não funciona em monstros DARK.",
     "effects": [
@@ -481,6 +490,9 @@
       }
     ]
   },
+  "642": {
+    "displayEffect": "Este card pode ser usado como um substituto para qualquer 1 Matéria de Fusão mencionada por nome no Card de Monstro de Fusão, mas a(s) outra(s) matéria(s) deve(m) estar correta(s)."
+  },
   "651": {
     "descriptionOverride": "Aumenta ATK e DEF de Guerreiros em 500.",
     "effects": [
@@ -601,22 +613,16 @@
     ]
   },
   "724": {
-    "displayEffect": "Ao ser invocada, ativa Mountain. Ganha 500 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
+    "displayEffect": "Ao ser invocada, ativa Harpie's Feather Duster. Ganha 300 pontos de ATK para cada Harpia nos cemitérios de ambos os duelistas.",
     "effects": [
       {
         "trigger": "on_summon",
-        "action": "activate_field",
-        "fieldId": 332
-      },
-      {
-        "trigger": "continuous",
-        "action": "graveyard_harpie_boost",
-        "atkPerCard": 500
+        "action": "harpie_feather_duster"
       }
     ]
   },
   "725": {
-    "displayEffect": "Ao ser invocado, ativa Wasteland. Ganha 500 pontos de ATK para cada monstro Zumbi no seu campo, incluindo esta carta.",
+    "displayEffect": "Ao ser invocado, ativa Wasteland. Ganha 100 pontos de ATK para cada monstro Zumbi nos cemitérios de ambos os duelistas.",
     "effects": [
       {
         "trigger": "on_summon",
@@ -625,8 +631,8 @@
       },
       {
         "trigger": "continuous",
-        "action": "own_field_zombie_boost",
-        "atkPerCard": 500
+        "action": "zombie_graveyard_boost",
+        "atkPerCard": 100
       }
     ]
   }

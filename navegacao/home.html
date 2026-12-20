@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTER TCG — Home</title>
+    <title>RARE HUNTERS — Home</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -109,20 +109,12 @@
     <!-- ===================================================================== -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
         
-        <!-- Cabeçalho da navegação: logo mantida apenas na tela de login -->
-        <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-end">
-            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Fechar menu">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
+        <!-- A marca agora fica na barra global fixa do jogador. -->
+        <div class="hidden"></div>
 
-        <!-- Botão Destaque: RANQUEADA (PVP) -->
-        <div class="p-3 border-b border-slate-800/70">
-            <a href="ranqueada.html" 
-                class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-obsidian-950 font-bold text-xs tracking-wide uppercase flex items-center justify-center gap-2 shadow-md">
-                <i class="fa-solid fa-swords text-sm"></i>
-                <span>Ranqueada (PVP)</span>
-            </a>
+        <div class="rh-sidebar-top">
+          <a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a>
+          <button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button>
         </div>
 
         <!-- Lista de Navegação com Caminhos Prontos -->
@@ -149,7 +141,7 @@
                 <span>Modo História</span>
             </a>
 
-            <button type="button" onclick="openDuelModeModal();toggleSidebar();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition text-left"><i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i><span>Jogar</span></button>
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition text-left"><i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i><span>Free Duel</span></a>
 
             <a href="torneios.html" 
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
@@ -221,13 +213,6 @@
             </a>
         </nav>
 
-        <!-- Rodapé da Sidebar: Sair -->
-        <div class="p-3 shrink-0 border-t border-slate-800/80 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Sair da Conta</span>
-            </button>
-        </div>
     </aside>
 
     <!-- ===================================================================== -->
@@ -406,6 +391,9 @@
         loadPlayerSession();
     </script>
 
-<script src="../basededados/perfil-global.js?v=level-rewards-20261217"></script>
+<script src="../basededados/perfil-global.js?v=nav-neutral-20261217"></script>
+<script>
+(()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+</script>
 </body>
 </html>
