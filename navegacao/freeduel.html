@@ -861,7 +861,7 @@
                 const record = stats[opp.id] || { wins: 0, losses: 0 };
                 const available = isFreeDuelOpponentAvailable(opp);
                 return `
-                    <button type="button" ${available ? `onclick="openOpponentModal('${opp.id}')` : 'disabled aria-disabled="true" title="Em breve"'}
+                    <button type="button" ${available ? `onclick="openOpponentModal('${opp.id}')"` : 'disabled aria-disabled="true" title="Em breve"'}
                         class="opponent-card ${available ? '' : 'is-locked'} min-w-0 rounded-xl p-1.5 sm:p-2 flex flex-col items-center text-center gap-1.5 animate-fade transition">
                         <div class="w-full max-w-[74px] sm:max-w-[96px] aspect-[2/3] rounded-lg bg-obsidian-950 border border-gold-500/35 overflow-hidden relative shadow-md">
                             ${renderOpponentVisual(opp.id, opp.nome)}
