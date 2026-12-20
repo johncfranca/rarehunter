@@ -43,7 +43,11 @@ main{padding:clamp(20px,4vw,46px);max-width:1120px;width:100%}.eyebrow{font-size
  if(!client){gate.hidden=false;msg.textContent='Não foi possível conectar ao serviço de autenticação.';account.textContent='Sem conexão';return;}
  try{
   const {data,error}=await client.auth.getUser();if(error)throw error;
-  const user=data?.user;const allowed=user?.app_metadata?.role==='admin';
+  const user=data?.user;
+  // A conta proprietária é reconhecida pelo mesmo ID usado no Painel Mestre interno.
+  // Contas administrativas adicionais continuam dependendo de app_metadata.role.
+  const OWNER_USER_ID='9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
+  const allowed=!!user && (user.id===OWNER_USER_ID || user.app_metadata?.role==='admin');
   if(!allowed){gate.hidden=false;account.textContent='Acesso restrito';document.getElementById('login').onclick=()=>location.href='/index.html';return;}
   app.hidden=false;account.textContent='Administrador • '+(user.user_metadata?.display_name||user.email||'Conta autorizada');
  }catch(e){gate.hidden=false;account.textContent='Acesso restrito';msg.textContent='Entre no Rare Hunter com uma conta autorizada e abra novamente /admin.';document.getElementById('login').onclick=()=>location.href='/index.html';}
