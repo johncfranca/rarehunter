@@ -314,11 +314,6 @@
 
                 <!-- Navegação por Abas Internas do Painel Admin -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="setAdminTab('ROUTES')" id="adm-tab-ROUTES"
-                        class="px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/45 text-xs font-bold text-gold-300 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-eye-slash"></i>
-                        <span>Ocultar & Desativar Páginas (404)</span>
-                    </button>
                     <button onclick="setAdminTab('BANLIST')" id="adm-tab-BANLIST"
                         class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-ban"></i>
@@ -343,31 +338,7 @@
                 <!-- =============================================================== -->
                 <!-- ABA 1: CONTROLE DE VISIBILIDADE & KILL SWITCH (404 INVISÍVEL)   -->
                 <!-- =============================================================== -->
-                <section id="panel-ROUTES" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
-                        <div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/35 text-[10px] font-bold uppercase tracking-wider text-red-300">
-                                Modo Furtivo / Kill Switch
-                            </span>
-                            <h3 class="font-display font-bold text-base text-slate-100 mt-1.5">
-                                Ocultar Links & Desativar Páginas do Site
-                            </h3>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                Quando desativada, a página <strong class="text-slate-200">some do menu</strong> para jogadores comuns e qualquer acesso direto exibe <strong class="text-red-300">"404 — Página não encontrada"</strong>.
-                            </p>
-                        </div>
 
-                        <button onclick="copyGuardSnippet()"
-                            class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-gold-500/35 text-xs font-semibold text-gold-300 transition flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-code"></i>
-                            <span>Copiar Script Guardião p/ Páginas</span>
-                        </button>
-                    </div>
-
-                    <div id="routes-control-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        <!-- Renderizado via JS -->
-                    </div>
-                </section>
 
                 
                 <section id="panel-SITE_ACCESS" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
@@ -1090,7 +1061,6 @@
                 };
             });
             saveRoutes();
-            renderRoutesGrid();
             const target = routesState.find(r => r.file === file);
             showFeedback(
                 target.enabled ? 'success' : 'info',
@@ -1482,7 +1452,7 @@
         }
 
         function setAdminTab(tab) {
-            ['ROUTES', 'BANLIST', 'ACCOUNTS', 'SYSTEM', 'TESTTOOLS'].forEach(t => {
+            ['BANLIST', 'ACCOUNTS', 'SYSTEM', 'TESTTOOLS'].forEach(t => {
                 const btn = document.getElementById('adm-tab-' + t);
                 const panel = document.getElementById('panel-' + t);
                 if (!btn || !panel) return;
