@@ -104,7 +104,6 @@
 #admin-badge-trigger:hover{background:rgba(12,18,30,.95)!important}
 #admin-auth-popover{display:none!important}
 .admin-tab-grid button{width:100%;min-width:0;white-space:normal;text-align:left;line-height:1.25}
-#panel-SITE_ACCESS{margin-top:18px}
 @media(max-width:640px){
   body:has(#admin-badge-trigger) .flex-1.flex.flex-col.min-w-0>header{align-items:flex-start!important;padding:14px!important}
   body:has(#admin-badge-trigger) .flex-1.flex.flex-col.min-w-0>header>div:first-child{align-items:flex-start!important;min-width:0}
@@ -350,13 +349,7 @@
 
 
                 
-                <section id="panel-SITE_ACCESS" class="relic-card rounded-2xl p-4 sm:p-5 space-y-4 animate-fade">
-                  <div class="flex items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-                    <div><span class="text-[10px] uppercase tracking-widest text-gold-300 font-bold">Controle global</span><h3 class="font-display text-lg text-slate-100 mt-1">Bloquear / liberar áreas do site</h3><p class="text-xs text-slate-400 mt-1">A alteração vale para todos os jogadores e dispositivos. Sua conta proprietária continua com acesso.</p></div>
-                    <button type="button" onclick="loadSiteFeatureControls()" class="px-3 py-2 rounded-lg border border-slate-700 text-xs">Atualizar</button>
-                  </div>
-                  <div id="site-feature-controls" class="grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-xs text-slate-400">Carregando controles...</p></div>
-                </section>
+                
                 <!-- =============================================================== -->
                 <!-- ABA 2: GERENCIADOR DA BANLIST (BUSCA INTELIGENTE DA LIVRARIA)   -->
                 <!-- =============================================================== -->
@@ -1652,35 +1645,6 @@
         };
 
         
-        async function loadSiteFeatureControls() {
-            const box = document.getElementById('site-feature-controls');
-            if (!box) return;
-            box.innerHTML = '<p class="text-xs text-slate-400">Carregando...</p>';
-            try {
-                const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', { body: { action: 'list_site_controls' } });
-                if (error) throw error;
-                const controls = data.controls || [];
-                box.innerHTML = controls.map(c => `
-                  <article class="rounded-xl border ${c.enabled ? 'border-emerald-500/25' : 'border-red-500/35'} bg-obsidian-950/80 p-3 flex items-center justify-between gap-3">
-                    <div class="min-w-0"><strong class="text-sm text-slate-100">${escapeHtml(c.label)}</strong><p class="text-[10px] mt-1 ${c.enabled ? 'text-emerald-300' : 'text-red-300'}">${c.enabled ? 'LIBERADA' : 'BLOQUEADA PARA JOGADORES'}</p></div>
-                    <button type="button" onclick="toggleSiteFeatureControl('${c.page_key}', ${!c.enabled})" class="shrink-0 px-3 py-2 rounded-lg text-[11px] font-bold ${c.enabled ? 'bg-red-950/70 border border-red-500/40 text-red-200' : 'bg-emerald-950/70 border border-emerald-500/40 text-emerald-200'}">${c.enabled ? 'Bloquear' : 'Liberar'}</button>
-                  </article>`).join('') || '<p class="text-xs text-slate-400">Nenhuma área configurada.</p>';
-            } catch (error) {
-                box.innerHTML = '<p class="text-xs text-red-300">Falha ao carregar controles: ' + escapeHtml(error.message || error) + '</p>';
-            }
-        }
-        async function toggleSiteFeatureControl(pageKey, enabled) {
-            const labels = { 'rankings.html':'Rankings','loja.html':'Loja','torneios.html':'Torneios','freeduel.html':'Free Duel','historia.html':'Modo História','catalogo.html':'Catálogo','livraria.html':'Livraria','decks.html':'Decks','doacoes.html':'Doações & Passes','clan.html':'Clãs & Guerras','recrutamento.html':'Recrutamento','banlist.html':'Banlist' };
-            const label = labels[pageKey] || pageKey;
-            if (!confirm((enabled ? 'Liberar ' : 'Bloquear ') + label + ' para todos os jogadores?')) return;
-            try {
-                const { data, error } = await window.RH_SUPABASE.functions.invoke('admin-test-tools', { body: { action: 'set_site_control', page_key: pageKey, enabled } });
-                if (error) throw error;
-                if (!data?.success) throw new Error(data?.error || 'Não foi possível salvar.');
-                showFeedback('success', label + (enabled ? ' liberada.' : ' bloqueada para jogadores.'));
-                await loadSiteFeatureControls();
-            } catch (error) { showFeedback('error', error.message || 'Falha ao alterar a área.'); }
-        }
         (async function bootstrapAdminConfig() {
             if (!await checkAdminAccess()) return;
             try { await loadAdminTestPlayers(); } catch (error) { showTestToolsFeedback('error', error.message); }
@@ -1693,7 +1657,6 @@
             renderBanlist();
             renderAccountsList();
             applySidebarVisibilityPreview();
-            await loadSiteFeatureControls();
         })();
     </script>
 <script>(()=>{const init=()=>{const sidebar=document.getElementById('sidebar');if(!sidebar||sidebar.dataset.rhNavReady)return;sidebar.dataset.rhNavReady='1';document.getElementById('rh-sidebar-reopen')?.remove();sidebar.querySelector('.rh-sidebar-toggle')?.setAttribute('aria-hidden','true');sidebar.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script>
