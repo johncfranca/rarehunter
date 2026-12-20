@@ -1026,9 +1026,9 @@
     </div>
 
     <div class="duelist-box box-player" id="playerProfileCard">
-      <div class="avatar-frame" id="playerAvatar">FOTO<span class="lvl-badge" id="playerLevelBadge">19</span></div>
+      <div class="avatar-frame" id="playerAvatar">FOTO<span class="lvl-badge" id="playerLevelBadge">—</span></div>
       <div class="duelist-info">
-        <div class="duelist-name" id="playerNameLabel">[CBK] JOHN</div>
+        <div class="duelist-name" id="playerNameLabel">DUELISTA</div>
         <div class="hp-pill hp-player"><div class="hp-fill" id="playerHpFill"></div><span>HP</span><strong id="playerLp">8000</strong></div>
       </div>
     </div>
@@ -3167,6 +3167,13 @@
     };
 
     function applyProfiles() {
+      // Não leia dados locais de jogador antes de a sessão Supabase confirmar a conta.
+      if (!window.RH_CURRENT_USER?.id) {
+        el.playerNameLabel.textContent = "DUELISTA";
+        el.playerLevelBadge.textContent = "—";
+        renderAvatar(el.playerAvatar, el.playerLevelBadge, "", "FOTO");
+        return;
+      }
       const merged = readSavedProfiles();
       if (engine.profiles) {
         engine.profiles.account = { ...(engine.profiles.account || {}), ...merged.account };
@@ -3956,6 +3963,7 @@
     setTimeout(retryPendingDuelSaves, 1800);
     bootDb();
   </script>
+  <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
 </body>
 </html>
 
