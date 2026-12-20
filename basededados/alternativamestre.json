@@ -2,7 +2,7 @@
   "_meta": {
     "arquivo": "alternativamestre",
     "versao": 1,
-    "finalidade": "Cadastro central de artes alternativas das cartas do Rare Hunter TCG.",
+    "finalidade": "Cadastro central de artes alternativas das cartas do Rare Hunter.",
     "observacao": "Uma arte alternativa mantém o mesmo cardId da carta original. Não cria uma nova carta nem altera atributos, efeitos, fusões ou regras."
   },
   "regras": {
