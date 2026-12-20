@@ -397,16 +397,20 @@
         async function checkPlayerActiveDeck() {
             // A tela Decks usa player_game_data como fonte oficial; o Free Duel
             // precisa consultar a mesma fonte para não depender de um cache local antigo.
-            for (let attempt = 0; attempt < 80 && !window.RH_SUPABASE?.auth?.getUser; attempt++) {
+            // Aguarda o perfil-global validar a sessão e publicar RH_CURRENT_USER.
+            // Isso evita consultar o inventário antes de a identidade da conta estar sincronizada.
+            for (let attempt = 0; attempt < 120 && (!window.RH_CURRENT_USER?.id || !window.RH_SUPABASE?.from); attempt++) {
                 await new Promise(resolve => setTimeout(resolve, 100));
             }
 
-            let accountId = '';
+            let accountId = String(window.RH_CURRENT_USER?.id || '');
             let cloudAccountData = null;
             try {
-                const auth = await window.RH_SUPABASE?.auth?.getUser?.();
-                accountId = auth?.data?.user?.id || '';
-                if (accountId) {
+                if (!accountId && window.RH_SUPABASE?.auth?.getUser) {
+                    const auth = await window.RH_SUPABASE.auth.getUser();
+                    accountId = auth?.data?.user?.id || '';
+                }
+                if (accountId && window.RH_SUPABASE?.from) {
                     const result = await window.RH_SUPABASE
                         .from('player_game_data')
                         .select('data')
