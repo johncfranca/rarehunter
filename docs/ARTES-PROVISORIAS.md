@@ -1,6 +1,6 @@
 # Artes provisórias de Forbidden Memories
 
-O Rare Hunter TCG tenta primeiro carregar a arte própria hospedada em `imagens/cartas/`. Para cartas originais de Forbidden Memories (IDs 1–722) sem arte local, a biblioteca, o modal de detalhes e a tela de duelo usam uma imagem provisória remota.
+O Rare Hunter tenta primeiro carregar a arte própria hospedada em `imagens/cartas/`. Para cartas originais de Forbidden Memories (IDs 1–722) sem arte local, a biblioteca, o modal de detalhes e a tela de duelo usam uma imagem provisória remota.
 
 ## Fonte de fallback
 
