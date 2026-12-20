@@ -1446,7 +1446,7 @@
         loadMasterJson();
     </script>
 
-<script src="../basededados/perfil-global.js?v=responsive-sidebar-20261220"></script>
+<script src="../basededados/perfil-global.js?v=bottom-nav-only-20261220"></script>
 <script src="aviso-desenvolvimento.js?v=20261217-1"></script>
 <script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script></body>
 </html>
