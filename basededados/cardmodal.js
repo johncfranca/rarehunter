@@ -424,6 +424,7 @@
         border: 1px solid rgba(45, 212, 191, 0.45);
         color: #5eead4;
       }
+      .ygo-cim-tag.rarity-ex{color:#fde68a;border-color:#facc15;background:linear-gradient(135deg,rgba(120,53,15,.6),rgba(30,41,59,.9))}.ygo-cim-tag.rarity-ur{color:#fbbf24;border-color:#f59e0b}.ygo-cim-tag.rarity-sr{color:#d8b4fe;border-color:#a855f7}.ygo-cim-tag.rarity-r{color:#93c5fd;border-color:#3b82f6}.ygo-cim-tag.rarity-n{color:#cbd5e1;border-color:#94a3b8}
       .ygo-cim-qty-badge {
         padding: 4px 8px;
         border-radius: 4px;
@@ -583,6 +584,15 @@
     tryNext();
   }
 
+  function getRareHunterRarity(card) {
+    const value = Number(card?.Stars ?? card?.starChips ?? card?.Price ?? 0);
+    const atk = Number(card?.Attack ?? card?.ATK ?? 0);
+    if (value >= 99999 || atk >= 5000) return { code: "EX", label: "LENDÁRIA — EXODIA", icon: "👑", cls: "rarity-ex" };
+    if (atk >= 2500) return { code: "UR", label: "ULTRA RARA", icon: "UR", cls: "rarity-ur" };
+    if (atk >= 2000) return { code: "SR", label: "SUPER RARA", icon: "SR", cls: "rarity-sr" };
+    if (atk >= 1400) return { code: "R", label: "RARA", icon: "R", cls: "rarity-r" };
+    return { code: "N", label: "NORMAL", icon: "N", cls: "rarity-n" };
+  }
   function renderCardDetails(rawCard, opts = {}) {
     const card = rawCard || {};
     const id = getCardId(card);
@@ -618,7 +628,8 @@
     const attrNum = parseNum(card.Attribute ?? card.attribute);
     const attrLabel = (card.AttributeName || ATTRIBUTE_MAP[attrNum] || (isMonster ? "TREVAS" : "")).toUpperCase();
     const subtypeLabel = (card.Race || card.MonsterType || card.SubType || (isMonster ? "GUERREIRO" : isSpell ? "MAGIA" : "ARMADILHA")).toUpperCase();
-    const rarityLabel = (card.Rarity || card.rarity || "SECRETA").toUpperCase();
+    const rarityInfo = getRareHunterRarity(card);
+    const rarityLabel = rarityInfo.label;
 
     const tagsEl = document.getElementById("ygoCimTags");
     const tags = [
@@ -631,7 +642,7 @@
     if (subtypeLabel) {
       tags.push(`<span class="ygo-cim-tag">${subtypeLabel}</span>`);
     }
-    tags.push(`<span class="ygo-cim-tag rarity">${rarityLabel}</span>`);
+    tags.push(`<span class="ygo-cim-tag rarity ${rarityInfo.cls}" title="${rarityInfo.label}">${rarityInfo.code === "EX" ? "👑 EXODIA" : rarityInfo.code + " · " + rarityLabel}</span>`);
     tagsEl.innerHTML = tags.join("");
 
     const starsRow = document.getElementById("ygoCimStarsRow");
