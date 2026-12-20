@@ -783,7 +783,7 @@
             if (!window.RH_SUPABASE) {
                 await new Promise((resolve, reject) => {
                     const script = document.createElement('script');
-                    script.src = '../basededados/supabase-client.js';
+                    script.src = '../basededados/supabase-client.js?v=owner-admin-role-fix-20261220';
                     script.onload = resolve;
                     script.onerror = () => reject(new Error('Não foi possível conectar à conta.'));
                     document.head.appendChild(script);
