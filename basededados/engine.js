@@ -185,6 +185,26 @@
       (Array.isArray(entry?.effects) && entry.effects.some((effect) => effect?.trigger === "on_equip"))));
   }
 
+  // Retorna o bônus de equipamento da IA mesmo quando o JSON de efeitos
+  // ainda não terminou de carregar. Os dois equipamentos universais têm
+  // valores conhecidos e não podem bloquear a invocação combinada do Heishin.
+  function getEnemyEquipmentBoost(card) {
+    const id = toFiniteNumber(card?.Id ?? card?.id);
+    if (id === null || !isSupportedEquipment(card)) return null;
+    const entry = cardEffects[String(id)];
+    const effect = Array.isArray(entry?.effects)
+      ? entry.effects.find((item) => item?.trigger === "on_equip" && item?.action === "equip_boost")
+      : null;
+    if (effect) {
+      const atk = toFiniteNumber(effect.atk) ?? EQUIP_BONUS;
+      const def = toFiniteNumber(effect.def) ?? EQUIP_BONUS;
+      return atk > 0 ? { id, atk, def } : null;
+    }
+    if (id === 657) return { id, atk: 1000, def: 1000 };
+    if (id === 668) return { id, atk: 500, def: 500 };
+    return null;
+  }
+
   function safeParse(raw) {
     if (!raw) return null;
     try {
@@ -1775,15 +1795,12 @@
         for (let equipIdx = 0; equipIdx < state.enemyHandCards.length; equipIdx++) {
           if (equipIdx === monsterIdx) continue;
           const equip = state.enemyHandCards[equipIdx];
-          if (getCardKind(equip) !== "EQUIP" || !isSupportedEquipment(equip) ||
+          if (getCardKind(equip) !== "EQUIP" ||
               !getEquipmentCompatibility(equip, monster)) continue;
-          const equipId = toFiniteNumber(equip.Id ?? equip.id);
-          const entry = equipId === null ? null : cardEffects[String(equipId)];
-          const effect = Array.isArray(entry?.effects) ? entry.effects.find(item => item?.trigger === "on_equip") : null;
-          if (effect?.action !== "equip_boost") continue;
-          const atkBonus = toFiniteNumber(effect.atk) ?? EQUIP_BONUS;
-          const defBonus = toFiniteNumber(effect.def) ?? EQUIP_BONUS;
-          if (atkBonus <= 0) continue;
+          const boost = getEnemyEquipmentBoost(equip);
+          if (!boost) continue;
+          const { id: equipId, atk: atkBonus, def: defBonus } = boost;
+          // Megamorph e Bright Castle vêm primeiro; depois, o combo com maior ATK final.
           const universalEquipPriority = (equipId === 657 || equipId === 668) ? 100000 : 0;
           const score = universalEquipPriority + (getCardAtk(monster) + atkBonus) * 1.15 + (getCardDef(monster) + defBonus) * 0.35;
           if (!bestCombo || score > bestCombo.score) bestCombo = { monsterIdx, equipIdx, monster, equip, equipId, atkBonus, defBonus, score };
@@ -1818,6 +1835,8 @@
         updateEnemyHandDisplay();
         updateEnemyDeckDisplay();
         recalculateMonsterStats(state.field[freeEnemyZone]);
+        // Invocação equipada conta como invocação normal para efeitos de entrada de chefes.
+        resolveBossSummon(state.field[freeEnemyZone]);
         notes.push(`${profiles.opponent.name} invocou ${updatedMonster.Name} equipado com ${equip.Name} (ATK +${atkBonus})`);
         if (typeof state.onEnemyAction === "function") {
           await state.onEnemyAction({ type: "summon-equipped", zone: freeEnemyZone, card: { ...updatedMonster }, equipCard: { ...equip }, atkBonus, defBonus, position: state.field[freeEnemyZone].position });
@@ -1872,15 +1891,9 @@
         for (let handIdx = 0; handIdx < state.enemyHandCards.length; handIdx++) {
           const equipCard = state.enemyHandCards[handIdx];
           if (getCardKind(equipCard) !== "EQUIP" || !isSupportedEquipment(equipCard)) continue;
-          const equipId = toFiniteNumber(equipCard.Id ?? equipCard.id);
-          const effectEntry = cardEffects[String(equipId)];
-          const equipEffect = Array.isArray(effectEntry?.effects)
-            ? effectEntry.effects.find(effect => effect?.trigger === "on_equip")
-            : null;
-          if (equipEffect?.action !== "equip_boost") continue;
-          const atkBonus = toFiniteNumber(equipEffect.atk) ?? EQUIP_BONUS;
-          const defBonus = toFiniteNumber(equipEffect.def) ?? EQUIP_BONUS;
-          if (atkBonus <= 0) continue;
+          const boost = getEnemyEquipmentBoost(equipCard);
+          if (!boost) continue;
+          const { id: equipId, atk: atkBonus, def: defBonus } = boost;
           for (const zone of getEnemyMonsters()) {
             const unit = state.field[zone];
             if (!unit?.card || equippedThisTurn.has(zone) ||
