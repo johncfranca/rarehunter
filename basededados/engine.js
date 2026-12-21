@@ -2172,7 +2172,6 @@
       notes.push(`${profiles.opponent.name} comprou ${enemyCardsDrawnAfterPlay} carta(s) para completar a mão`);
     }
 
-    const playedMonsterThisTurn = notes.some(note => note.includes("invocou"));
     const diagnostic = {
       phase: "turn",
       turn: enemyTurnNumber,
