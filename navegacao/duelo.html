@@ -1260,6 +1260,7 @@
       duelSaveId: createDuelSaveUuid(),
       lastVictoryDrops: []
     };
+    state.selectedSetEquipZone = null;
 
     const $ = (id) => document.getElementById(id);
     const el = {
@@ -3357,6 +3358,9 @@
         addBtn("⚙", "Selecionar equipamento", state.equipSelection.includes(idx), () => {
           toggleEquipSelection(idx); tocarSfx("click"); renderAll();
         });
+        addBtn("⬇", "Setar equipamento", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
+          selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
+        });
       } else if (kind === "MAGIC" || kind === "RITUAL") {
         const activateLabel = kind === "RITUAL" ? "Ativar ritual" : (isFieldTerrain ? "Ativar magia de campo" : "Ativar magia");
         addBtn("✨", activateLabel, state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
@@ -3473,7 +3477,7 @@
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
       const pendingKind = pendingCard ? readKind(pendingCard) : null;
       const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP" || pendingKind === "RITUAL";
-      const pendingIsEquip = pendingKind === "EQUIP" || state.equipSelection.length > 0;
+      const pendingIsEquip = (pendingKind === "EQUIP" && state.pendingPlacement?.mode !== "SET") || state.equipSelection.length > 0;
 
       el.slots.forEach((slot) => {
         const z = slot.dataset.zone;
@@ -3531,6 +3535,12 @@
             openCardInfo(fieldCard,{isPlayerOwned:false});
             return;
           }
+          if (state.selectedSetEquipZone && z.startsWith("player-m-")) {
+            const equipped = engine.equipSetCard(state.selectedSetEquipZone, z);
+            if (equipped) state.selectedSetEquipZone = null;
+            renderAll();
+            return;
+          }
           const selectedHandIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
           const selectedHandCard = Number.isInteger(selectedHandIdx) ? state.hand[selectedHandIdx] : null;
           const selectedFusionIndices = getFusionIndices();
@@ -3561,6 +3571,36 @@
             renderAll();
           }
         });
+
+        if (z.startsWith("player-st-") && item.faceDown && z.startsWith("player-")) {
+          const fieldKind = readKind(fieldCard);
+          if (fieldKind === "MAGIC" || fieldKind === "EQUIP") {
+            const actionBar = document.createElement("div");
+            actionBar.className = "field-pos-icons";
+            const actionBtn = document.createElement("button");
+            actionBtn.type = "button";
+            actionBtn.className = "pos-icon-btn";
+            actionBtn.textContent = fieldKind === "MAGIC" ? "✨" : "⚙";
+            actionBtn.title = fieldKind === "MAGIC" ? "Ativar magia setada" : "Selecionar equipamento setado";
+            actionBtn.addEventListener("click", (event) => {
+              event.stopPropagation();
+              if (state.duelEnded || ui.animatingFm) return;
+              if (fieldKind === "MAGIC") {
+                if (engine.activateSetMagic(z)) tocarSfx("click");
+              } else {
+                state.selectedSetEquipZone = state.selectedSetEquipZone === z ? null : z;
+                state.selectedHand = null;
+                state.pendingPlacement = null;
+                state.lastFieldActionMessage = state.selectedSetEquipZone
+                  ? "Agora toque em um monstro seu para equipar " + getCardName(fieldCard) + "."
+                  : "Seleção do equipamento cancelada.";
+              }
+              renderAll();
+            });
+            actionBar.appendChild(actionBtn);
+            slot.appendChild(actionBar);
+          }
+        }
 
         if (z.startsWith("player-m-")) {
           const bar = document.createElement("div");
@@ -3655,8 +3695,8 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".hand-card-wrap, .slot, .card-action-popover")) {
         let changed = false;
-        if (state.selectedHand !== null || state.pendingPlacement !== null || state.equipSelection.length) {
-          state.selectedHand = null; state.pendingPlacement = null; state.equipSelection = []; changed = true;
+        if (state.selectedHand !== null || state.pendingPlacement !== null || state.equipSelection.length || state.selectedSetEquipZone) {
+          state.selectedHand = null; state.pendingPlacement = null; state.equipSelection = []; state.selectedSetEquipZone = null; changed = true;
         }
         if (state.selectedAttackerZone) {
           engine.clearAttackSelection(); changed = true;
@@ -3676,6 +3716,13 @@
       slot.addEventListener("click", () => {
         if (state.duelEnded || ui.animatingFm) return;
         const existing = state.field[z];
+
+        if (state.selectedSetEquipZone && z.startsWith("player-m-")) {
+          const equipped = engine.equipSetCard(state.selectedSetEquipZone, z);
+          if (equipped) state.selectedSetEquipZone = null;
+          renderAll();
+          return;
+        }
 
         if (state.equipSelection.length && z.startsWith("player-m-")) {
           executeEquipSelection(z);
