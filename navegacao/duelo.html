@@ -2999,7 +2999,9 @@
         RITUAL: "RITUAL",
         EQUIP: "EQUIPAMENTO"
       })[kind] || "CARTA";
-      const subtypeLabel = String(n.Race || n.MonsterType || n.SubType || (isMonster ? "GUERREIRO" : kindLabel)).toUpperCase();
+      const DUEL_MONSTER_TYPE_NAMES = {0:"DRAGÃO",1:"MAGO",2:"ZUMBI",3:"GUERREIRO",4:"BESTA-GUERREIRA",5:"BESTA",6:"BESTA ALADA",7:"DEMÔNIO",8:"FADA",9:"INSETO",10:"DINOSSAURO",11:"RÉPTIL",12:"PEIXE",13:"SERPENTE MARINHA",14:"MÁQUINA",15:"TROVÃO",16:"AQUÁTICO",17:"PIRO",18:"ROCHA",19:"PLANTA",20:"MAGIA",21:"ARMADILHA",22:"RITUAL",23:"EQUIPAMENTO",24:"BESTA DIVINA"};
+      const monsterTypeNum = parseNum(n.Type ?? n.type);
+      const subtypeLabel = String(n.Race || n.MonsterType || n.SubType || (isMonster ? (DUEL_MONSTER_TYPE_NAMES[monsterTypeNum] || "MONSTRO") : kindLabel)).toUpperCase();
       const rarityLabel = String(n.Rarity || n.rarity || "SECRETA").toUpperCase();
 
       const tags = [
