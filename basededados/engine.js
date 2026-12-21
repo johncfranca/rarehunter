@@ -332,6 +332,30 @@
     state.enemyDeck = state.enemyDrawPile.length + (isHeishinOpponent() ? state.enemyDeckDisplayBonus : 0);
   }
 
+  // Reabastece a mão inimiga até 5. Se o monte acabar durante a compra,
+  // embaralha o cemitério inimigo e continua, sem criar cópias de cartas.
+  function refillEnemyHandUpToMax() {
+    let drawnCount = 0;
+    while (!state.duelEnded && state.enemyHandCards.length < MAX_HAND_SIZE) {
+      if (state.enemyDrawPile.length === 0) {
+        if (!state.enemyGy.length) break;
+        state.enemyDrawPile = [...state.enemyGy];
+        state.enemyGy = [];
+        for (let i = state.enemyDrawPile.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.enemyDrawPile[i], state.enemyDrawPile[j]] = [state.enemyDrawPile[j], state.enemyDrawPile[i]];
+        }
+      }
+      const next = state.enemyDrawPile.pop();
+      if (!next) break;
+      state.enemyHandCards.push(next);
+      drawnCount++;
+    }
+    updateEnemyHandDisplay();
+    updateEnemyDeckDisplay();
+    return drawnCount;
+  }
+
   function setEvent(type, message) {
     state.lastEvent = { type, message };
     return state.lastEvent;
@@ -1920,12 +1944,8 @@
 
   async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
-    // A IA compra do deck específico do adversário; nunca consulta a base geral.
-    const enemyHandLimit = MAX_HAND_SIZE;
-    while (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < enemyHandLimit) {
-      state.enemyHandCards.push(state.enemyDrawPile.pop());
-    }
-    updateEnemyHandDisplay();
+    // Antes de decidir as jogadas, o NPC completa a mão até 5.
+    const cardsDrawnAtTurnStart = refillEnemyHandUpToMax();
     const handCountAtDecisionStart = state.enemyHandCards.length;
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -2145,16 +2165,10 @@
       }
     }
 
-    // Repor a mão depois de todas as jogadas do NPC: assim, cartas
-    // consumidas durante o turno não deixam o adversário abaixo de 5.
-    let enemyCardsDrawnAfterPlay = 0;
-    while (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < MAX_HAND_SIZE) {
-      state.enemyHandCards.push(state.enemyDrawPile.pop());
-      enemyCardsDrawnAfterPlay++;
-    }
+    // Termina o turno com a mão novamente completa, reciclando o cemitério
+    // inimigo se o monte de compra ficar vazio durante a reposição.
+    const enemyCardsDrawnAfterPlay = refillEnemyHandUpToMax();
     if (enemyCardsDrawnAfterPlay > 0) {
-      updateEnemyHandDisplay();
-      updateEnemyDeckDisplay();
       notes.push(`${profiles.opponent.name} comprou ${enemyCardsDrawnAfterPlay} carta(s) para completar a mão`);
     }
 
@@ -2164,6 +2178,7 @@
       turn: enemyTurnNumber,
       opponent: profiles.opponent.name,
       handAtDecisionStart: handCountAtDecisionStart,
+      cardsDrawnAtTurnStart,
       remainingHand: state.enemyHandCards.length,
       cardsDrawnAfterPlay: enemyCardsDrawnAfterPlay,
       drawPile: state.enemyDrawPile.length,
