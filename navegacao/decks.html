@@ -686,10 +686,15 @@
                                 <option value="all">Todos os Tipos</option>
                             </select>
                             <select id="chest-sort" class="input-relic rounded-xl px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="recent-desc">Mais recentes primeiro</option>
                                 <option value="id-asc">Ordenar: ID</option>
                                 <option value="atk-desc">Maior ATK</option>
                                 <option value="def-desc">Maior DEF</option>
                                 <option value="name-asc">Nome (A-Z)</option>
+                            </select>
+                            <select id="chest-recency-filter" class="input-relic rounded-xl px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="all">Todas as datas</option>
+                                <option value="7">Recentes (7 dias)</option>
                             </select>
                         </div>
                     </div>
@@ -806,6 +811,7 @@
         let authenticatedUserId = null;
         let activeStarterDeckKey = '';
         let unlockedAlternateArts = new Map();
+        let cardAcquiredAt = new Map();
         let masterCardsMap = new Map();
         let cardDisplayEffects = {};
         let isDeckEditing = false;
@@ -1258,6 +1264,17 @@
         // Atualiza uma conta já existente sem apagar seus decks ou sua seleção ativa.
         // A migração acontece uma única vez para não reabastecer cartas que o jogador
         // tenha usado ou reorganizado em visitas futuras.
+        async function loadCardAcquisitionDates() {
+            cardAcquiredAt = new Map();
+            if (!authenticatedUserId || !window.RH_SUPABASE) return;
+            const { data, error } = await window.RH_SUPABASE
+                .from('player_cards')
+                .select('card_id, acquired_at')
+                .eq('user_id', authenticatedUserId);
+            if (error) throw error;
+            cardAcquiredAt = new Map((data || []).map(row => [Number(row.card_id), row.acquired_at || null]));
+        }
+
         function ensureTestingChestInventory() {
             // Não conceder mais o baú de testes com 3 cópias de todas as cartas.
             // O inventário passa a conter somente as cartas do deck inicial.
@@ -1853,6 +1870,8 @@
             const searchQuery = document.getElementById('chest-search').value.trim().toLowerCase().replace(/^#/, '');
             const typeFilter = document.getElementById('chest-type-filter').value;
             const sortBy = document.getElementById('chest-sort').value;
+            const recencyFilter = document.getElementById('chest-recency-filter').value;
+            const recentCutoff = Date.now() - (Number(recencyFilter) || 7) * 24 * 60 * 60 * 1000;
 
             let totalOwnedSum = 0;
             const chestEntries = [];
@@ -1864,6 +1883,8 @@
                 const altEditions = Object.entries(accountData.chestEditions || {}).filter(([key, qty]) => key.startsWith(String(id) + '|') && Number(qty) > 0).map(([key, qty]) => ({ code: key.split('|')[1], qty: Number(qty) }));
                 totalOwnedSum += originalQty + altEditions.reduce((sum, item) => sum + item.qty, 0);
                 if (originalQty <= 0 && altEditions.length === 0) return;
+                const acquiredAt = Date.parse(cardAcquiredAt.get(Number(id)) || '') || 0;
+                if (recencyFilter !== 'all' && (!acquiredAt || acquiredAt < recentCutoff)) return;
                 if (searchQuery) { const matchName = String(card.Name || '').toLowerCase().includes(searchQuery); const matchId = String(id).padStart(3, '0').includes(searchQuery) || String(id) === searchQuery; if (!matchName && !matchId) return; }
                 if (typeFilter !== 'all' && String(card.Type) !== typeFilter) return;
                 const category = document.getElementById('chest-category-filter').value;
@@ -1881,16 +1902,17 @@
                     const inDeckQty = deck.cards.reduce((sum, cId, i) => sum + (Number(cId) === Number(id) && String(deck.cardEditions && deck.cardEditions[i] || 'ORIGINAL') === editionCode ? 1 : 0), 0);
                     const totalInDeck = deck.cards.filter(cId => Number(cId) === Number(id)).length, banLimit = getDeckCardLimit(id, 'ALL');
                     const availQty = Math.max(0, Math.min(item.qty - inDeckQty, banLimit - totalInDeck));
-                    chestEntries.push({ id: Number(id), card, editionCode, ownedQty: item.qty, availQty, inDeckQty, banLimit });
+                    chestEntries.push({ id: Number(id), card, editionCode, ownedQty: item.qty, availQty, inDeckQty, banLimit, acquiredAt });
                 });
             });
 
             document.getElementById('chest-total-count').textContent = totalOwnedSum;
 
             chestEntries.sort((a, b) => {
-                if (sortBy === 'atk-desc') return (b.card.Attack || 0) - (a.card.Attack || 0);
-                if (sortBy === 'def-desc') return (b.card.Defense || 0) - (a.card.Defense || 0);
+                if (sortBy === 'atk-desc') return (b.card.Attack || 0) - (a.card.Attack || 0) || b.acquiredAt - a.acquiredAt;
+                if (sortBy === 'def-desc') return (b.card.Defense || 0) - (a.card.Defense || 0) || b.acquiredAt - a.acquiredAt;
                 if (sortBy === 'name-asc') return a.card.Name.localeCompare(b.card.Name);
+                if (sortBy === 'recent-desc') return b.acquiredAt - a.acquiredAt || a.id - b.id;
                 return a.id - b.id;
             });
 
@@ -1952,6 +1974,7 @@
         document.getElementById('chest-type-filter').addEventListener('change', renderAll);
         document.getElementById('chest-category-filter').addEventListener('change', renderAll);
         document.getElementById('chest-sort').addEventListener('change', renderAll);
+        document.getElementById('chest-recency-filter').addEventListener('change', renderAll);
         ['chest-atk-min','chest-atk-max','chest-def-min','chest-def-max','chest-level-filter','chest-attribute-filter'].forEach(id => {
             document.getElementById(id).addEventListener('input', renderAll);
             document.getElementById(id).addEventListener('change', renderAll);
@@ -1980,6 +2003,8 @@
             populateTypeSelect();
             await loadMasterCards();
             await initAccountDecksAndChest();
+            try { await loadCardAcquisitionDates(); }
+            catch (e) { console.warn('[Rare Hunter] Datas de aquisição indisponíveis; mantendo a coleção acessível:', e); }
             renderAll();
         })();
     </script>
