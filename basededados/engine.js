@@ -792,18 +792,23 @@
         const equipId = toFiniteNumber(equipEntry.card?.Id ?? equipEntry.card?.id);
         const effectEntry = equipId === null ? null : cardEffects[String(equipId)];
         const equipEffect = Array.isArray(effectEntry?.effects)
-          ? effectEntry.effects.find((effect) => effect?.trigger === "on_equip")
+          ? effectEntry.effects.find((effect) => effect?.trigger === "on_equip" && effect?.action === "equip_boost")
           : null;
+        const fallbackBoost = getEnemyEquipmentBoost(equipEntry.card);
         const compatible = getEquipmentCompatibility(equipEntry.card, monsterEntry.card);
-        if (compatible && equipEffect?.action === "equip_boost") {
+        const boost = equipEffect
+          ? { atk: toFiniteNumber(equipEffect.atk) ?? EQUIP_BONUS, def: toFiniteNumber(equipEffect.def) ?? EQUIP_BONUS }
+          : fallbackBoost;
+        if (compatible && boost) {
           const monster = { ...monsterEntry.card };
           if (!Number.isFinite(monster._rhBaseAttack)) monster._rhBaseAttack = getCardAtk(monster);
           if (!Number.isFinite(monster._rhBaseDefense)) monster._rhBaseDefense = getCardDef(monster);
-          monster._rhEquipBonusAtk = (toFiniteNumber(monster._rhEquipBonusAtk) ?? 0) + (toFiniteNumber(equipEffect.atk) ?? EQUIP_BONUS);
-          monster._rhEquipBonusDef = (toFiniteNumber(monster._rhEquipBonusDef) ?? 0) + (toFiniteNumber(equipEffect.def) ?? EQUIP_BONUS);
+          monster._rhEquipBonusAtk = (toFiniteNumber(monster._rhEquipBonusAtk) ?? 0) + boost.atk;
+          monster._rhEquipBonusDef = (toFiniteNumber(monster._rhEquipBonusDef) ?? 0) + boost.def;
           monster.Attack = monster.Atk = monster.atk = monster._rhBaseAttack + monster._rhEquipBonusAtk;
           monster.Defense = monster.Def = monster.def = monster._rhBaseDefense + monster._rhEquipBonusDef;
-          steps.push({ kind: "equip", equipCard: equipEntry.card, monsterCard: monster, compatible: true });
+          steps.push({ kind: "equip", equipCard: equipEntry.card, monsterCard: monster, compatible: true, atkBonus: boost.atk, defBonus: boost.def });
+          matchedAny = true;
           if (!equipEntry.generated) consumedEntries.push(equipEntry);
           current = { ...monsterEntry, card: monster };
         } else {
@@ -1866,8 +1871,9 @@
     const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
     const mode = playerMonsters.length && getCardAtk(monster) <= strongestPlayerAtk &&
       getCardDef(monster) > getCardAtk(monster) ? "DEF" : "ATK";
-    const equipmentIds = (outcome.steps || [])
-      .filter(step => step.kind === "equip" && step.compatible)
+    const equipmentSteps = (outcome.steps || []).filter(step => step.kind === "equip" && step.compatible);
+    const equipCards = equipmentSteps.map(step => ({ ...step.equipCard }));
+    const equipmentIds = equipmentSteps
       .map(step => toFiniteNumber(step.equipCard?.Id ?? step.equipCard?.id))
       .filter(id => id !== null);
 
@@ -1900,6 +1906,8 @@
         card: { ...monster },
         materials: combo.entries.map(entry => ({ ...entry.card })),
         equipmentIds,
+        equipCards,
+        equipCard: equipCards[0] || null,
         position: mode
       });
     }
