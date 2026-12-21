@@ -2,7 +2,7 @@
   "use strict";
 
   const MAX_HAND_SIZE = 5;
-  const HEISHIN_HAND_SIZE = 15;
+  const HEISHIN_HAND_SIZE = 30;
   const ENEMY_VISIBLE_HAND_SIZE = 5;
   const MAX_FUSION_CARDS = 5;
 
