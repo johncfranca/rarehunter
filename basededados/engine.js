@@ -258,6 +258,7 @@
     playerGy: [],
     field: {},
     activeTerrainId: null,
+    enemyAttackLockTurns: 0,
     selectedHand: null,
     pendingPlacement: null,
     fusionModeActive: false,
@@ -362,6 +363,62 @@
     sendToGraveyard(zone.startsWith("player-") ? "player" : "enemy", unit.card);
     delete state.field[zone];
     recalculateAllMonsterStats();
+  }
+
+  // Resolve efeitos das magias instantâneas no momento da ativação.
+  function resolvePlayerSpell(card) {
+    const id = toFiniteNumber(card?.Id ?? card?.id);
+    if (![336, 337, 342, 348].includes(id)) return false;
+
+    if (id === 336) {
+      const zones = Object.keys(state.field);
+      let destroyed = 0;
+      for (const zone of zones) {
+        if (!state.field[zone]) continue;
+        destroyCardAt(zone);
+        destroyed++;
+      }
+      sendToGraveyard("player", card);
+      setEvent("spell-activated", `Dark Hole destruiu todas as ${destroyed} cartas no campo!`);
+      pushAnimFeedback({ kind: "spell-dark-hole", card, destroyed });
+      return true;
+    }
+
+    if (id === 337) {
+      const zones = ENEMY_MON_ZONES.filter(zone => state.field[zone]?.card);
+      for (const zone of zones) destroyCardAt(zone);
+      sendToGraveyard("player", card);
+      setEvent("spell-activated", `Raigeki destruiu ${zones.length} monstro(s) do oponente!`);
+      pushAnimFeedback({ kind: "spell-raigeki", card, destroyed: zones.length });
+      return true;
+    }
+
+    if (id === 342) {
+      const before = state.playerLp;
+      applyLpChange("player", 5000);
+      const recovered = state.playerLp - before;
+      sendToGraveyard("player", card);
+      setEvent("spell-activated", `Dian Keto recuperou ${recovered.toLocaleString("pt-BR")} Pontos de Vida!`);
+      pushAnimFeedback({ kind: "spell-heal", card, amount: recovered });
+      return true;
+    }
+
+    if (id === 348) {
+      let revealed = 0;
+      for (const zone of ENEMY_MON_ZONES) {
+        const unit = state.field[zone];
+        if (!unit?.card) continue;
+        if (unit.faceDown) revealed++;
+        unit.faceDown = false;
+      }
+      state.enemyAttackLockTurns = Math.max(state.enemyAttackLockTurns || 0, 3);
+      sendToGraveyard("player", card);
+      setEvent("spell-activated", `Espadas da Luz Reveladora revelou ${revealed} monstro(s) e impediu ataques do oponente pelos próximos 3 turnos dele!`);
+      pushAnimFeedback({ kind: "spell-revealing-light", card, revealed, turns: 3 });
+      return true;
+    }
+
+    return false;
   }
 
   const PLAYER_TRAP_RULES = {
@@ -1098,6 +1155,17 @@
     if ((kind === "MAGIC" || kind === "RITUAL") && mode !== "ACTIVATE") mode = "SET";
 
     if (kind === "MONSTER" && !["ATK", "DEF", "SET"].includes(mode)) mode = "ATK";
+
+    if (kind === "MAGIC" && mode === "ACTIVATE" && resolvePlayerSpell(card)) {
+      state.hand.splice(handIdx, 1);
+      finishFusionMode();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.selectedAttackerZone = null;
+      state.playedCardThisTurn = true;
+      return true;
+    }
+
     const isFaceDown = (isST && mode === "SET") || (kind === "MONSTER" && mode === "SET");
     if (kind === "MONSTER" && mode === "SET") mode = "DEF";
 
@@ -1503,7 +1571,7 @@
       }
     }
 
-    if (enemyTurnNumber > 1) {
+    if (enemyTurnNumber > 1 && (state.enemyAttackLockTurns || 0) <= 0) {
       for (const eZone of getEnemyMonsters()) {
         if (state.duelEnded) break;
         const eUnit = state.field[eZone];
@@ -1571,6 +1639,12 @@
 
         if (checkVictory()) break;
       }
+    }
+
+    if ((state.enemyAttackLockTurns || 0) > 0) {
+      state.enemyAttackLockTurns -= 1;
+      if (state.enemyAttackLockTurns > 0) notes.push(`Espadas da Luz: ${state.enemyAttackLockTurns} turno(s) de bloqueio restantes.`);
+      else notes.push("O efeito de Espadas da Luz terminou.");
     }
 
     return notes.length ? notes.join(" · ") : `${profiles.opponent.name} encerrou o turno.`;
@@ -1656,6 +1730,7 @@
     refreshProfiles();
     state.field = {};
     state.activeTerrainId = toFiniteNumber(profiles.opponent.terrainId) ?? null;
+    state.enemyAttackLockTurns = 0;
     state.hand = [];
     state.playerGy = [];
     state.enemyGy = [];
