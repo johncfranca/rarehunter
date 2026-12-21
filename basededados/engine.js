@@ -2145,6 +2145,19 @@
       }
     }
 
+    // Repor a mão depois de todas as jogadas do NPC: assim, cartas
+    // consumidas durante o turno não deixam o adversário abaixo de 5.
+    let enemyCardsDrawnAfterPlay = 0;
+    while (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < MAX_HAND_SIZE) {
+      state.enemyHandCards.push(state.enemyDrawPile.pop());
+      enemyCardsDrawnAfterPlay++;
+    }
+    if (enemyCardsDrawnAfterPlay > 0) {
+      updateEnemyHandDisplay();
+      updateEnemyDeckDisplay();
+      notes.push(`${profiles.opponent.name} comprou ${enemyCardsDrawnAfterPlay} carta(s) para completar a mão`);
+    }
+
     const playedMonsterThisTurn = notes.some(note => note.includes("invocou"));
     const diagnostic = {
       phase: "turn",
@@ -2152,6 +2165,7 @@
       opponent: profiles.opponent.name,
       handAtDecisionStart: handCountAtDecisionStart,
       remainingHand: state.enemyHandCards.length,
+      cardsDrawnAfterPlay: enemyCardsDrawnAfterPlay,
       drawPile: state.enemyDrawPile.length,
       freeMonsterZone: Boolean(freeEnemyZone),
       monstersAtStart: monsterPool.map(card => ({ id: toFiniteNumber(card?.Id ?? card?.id), name: card?.Name, atk: getCardAtk(card), def: getCardDef(card) })),
