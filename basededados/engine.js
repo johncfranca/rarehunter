@@ -2,6 +2,8 @@
   "use strict";
 
   const MAX_HAND_SIZE = 5;
+  const HEISHIN_HAND_SIZE = 10;
+  const ENEMY_VISIBLE_HAND_SIZE = 5;
   const MAX_FUSION_CARDS = 5;
 
   const FALLBACK_CARDS = [
@@ -250,6 +252,8 @@
     hand: [],
     enemyHand: 5,
     enemyHandCards: [],
+    enemyHandDisplayCount: 0,
+    enemyDeckDisplayBonus: 0,
     enemyDrawPile: [],
     configuredEnemyDeck: [],
     onEnemyAction: null,
@@ -284,6 +288,20 @@
 
   let lpSeq = 1;
   let animSeq = 1;
+
+  function isHeishinOpponent() {
+    return String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().includes("heishin");
+  }
+
+  function updateEnemyHandDisplay() {
+    state.enemyHand = isHeishinOpponent()
+      ? Math.min(ENEMY_VISIBLE_HAND_SIZE, state.enemyHandCards.length)
+      : state.enemyHandCards.length;
+  }
+
+  function updateEnemyDeckDisplay() {
+    state.enemyDeck = state.enemyDrawPile.length + (isHeishinOpponent() ? state.enemyDeckDisplayBonus : 0);
+  }
 
   function setEvent(type, message) {
     state.lastEvent = { type, message };
@@ -1666,9 +1684,10 @@
   async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
     // A IA compra do deck específico do adversário; nunca consulta a base geral.
-    if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < MAX_HAND_SIZE) {
+    const enemyHandLimit = isHeishin ? HEISHIN_HAND_SIZE : MAX_HAND_SIZE;
+    if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < enemyHandLimit) {
       state.enemyHandCards.push(state.enemyDrawPile.pop());
-      state.enemyHand = state.enemyHandCards.length;
+      updateEnemyHandDisplay();
     }
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -1723,8 +1742,8 @@
         };
         state.enemyGy.push(equip);
         heishinComboSummoned = true;
-        state.enemyHand = state.enemyHandCards.length;
-        state.enemyDeck = state.enemyDrawPile.length;
+        updateEnemyHandDisplay();
+        updateEnemyDeckDisplay();
         recalculateMonsterStats(state.field[freeEnemyZone]);
         notes.push(`${profiles.opponent.name} invocou ${updatedMonster.Name} equipado com ${equip.Name} (ATK +${atkBonus})`);
         if (typeof state.onEnemyAction === "function") {
@@ -1750,7 +1769,7 @@
       if (picked) {
         const handIndex = state.enemyHandCards.indexOf(picked);
         if (handIndex >= 0) state.enemyHandCards.splice(handIndex, 1);
-        state.enemyHand = state.enemyHandCards.length;
+        updateEnemyHandDisplay();
         const shouldDefend = playerMonsters.length > 0 &&
           getCardAtk(picked) < strongestPlayerAtk &&
           getCardDef(picked) >= getCardAtk(picked);
@@ -1761,7 +1780,7 @@
           attackedThisTurn: false,
           summonedTurn: enemyTurnNumber
         };
-        state.enemyDeck = state.enemyDrawPile.length;
+        updateEnemyDeckDisplay();
         notes.push(`${profiles.opponent.name} invocou ${picked.Name} em ${shouldDefend ? "DEF" : "ATK"}`);
         recalculateMonsterStats(state.field[freeEnemyZone]);
         if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "summon", zone: freeEnemyZone, card: { ...picked }, position: state.field[freeEnemyZone].position });
@@ -1770,7 +1789,7 @@
     }
 
     // Seto e Heishin usam equipamentos de forma ofensiva antes da fase de batalha.
-    const usesAggressiveEquipment = opponentName.includes("seto");
+    const usesAggressiveEquipment = opponentName.includes("seto") || isHeishin;
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
@@ -1812,7 +1831,7 @@
         recalculateMonsterStats(unit);
         state.enemyHandCards.splice(handIdx, 1);
         state.enemyGy.push(equipCard);
-        state.enemyHand = state.enemyHandCards.length;
+        updateEnemyHandDisplay();
         equippedThisTurn.add(zone);
         equipPlays++;
         notes.push(`${profiles.opponent.name} equipou ${equipCard.Name} em ${updatedMonster.Name} (ATK +${atkBonus})`);
@@ -1986,6 +2005,8 @@
     state.playerGy = [];
     state.enemyGy = [];
     state.enemyHandCards = [];
+    state.enemyHandDisplayCount = 0;
+    state.enemyDeckDisplayBonus = 0;
     state.enemyDrawPile = [...state.configuredEnemyDeck].sort(() => Math.random() - 0.5);
     const opponentKey = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const isHeishin = opponentKey.includes("heishin");
@@ -2002,11 +2023,13 @@
         state.enemyHandCards.push(guaranteedEquip);
       }
     }
-    while (state.enemyHandCards.length < MAX_HAND_SIZE && state.enemyDrawPile.length > 0) {
+    const openingHandLimit = isHeishin ? HEISHIN_HAND_SIZE : MAX_HAND_SIZE;
+    state.enemyDeckDisplayBonus = isHeishin ? ENEMY_VISIBLE_HAND_SIZE : 0;
+    while (state.enemyHandCards.length < openingHandLimit && state.enemyDrawPile.length > 0) {
       state.enemyHandCards.push(state.enemyDrawPile.pop());
     }
-    state.enemyHand = state.enemyHandCards.length;
-    state.enemyDeck = state.enemyDrawPile.length;
+    updateEnemyHandDisplay();
+    updateEnemyDeckDisplay();
     state.selectedHand = null;
     state.pendingPlacement = null;
     finishFusionMode();
@@ -2030,6 +2053,7 @@
 
   global.DuelEngine = {
     MAX_HAND_SIZE,
+    HEISHIN_HAND_SIZE,
     MAX_FUSION_CARDS,
     state,
     profiles,
