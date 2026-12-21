@@ -1924,25 +1924,27 @@
     }
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
-    const isHeishin = opponentName.includes("heishin");
+    const isHeishin = isHeishinOpponent();
     const monsterPool = state.enemyHandCards.filter(card => getCardKind(card) === "MONSTER");
-    let heishinComboSummoned = false;
+    let npcComboSummoned = false;
 
-    if (freeEnemyZone && monsterPool.length && isHeishin) {
+    // Todos os NPCs avaliam primeiro combinações de monstros + equipamentos.
+    // Se não houver combinação válida, seguem para a invocação normal de monstro.
+    if (freeEnemyZone && monsterPool.length) {
       const playerMonsters = getPlayerMonsters().map(zone => state.field[zone]);
       const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
       const bestCombo = findBestNpcSummonCombo(state.enemyHandCards, strongestPlayerAtk);
       if (bestCombo) {
         const execution = await executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
         if (execution) {
-          heishinComboSummoned = true;
+          npcComboSummoned = true;
           notes.push(execution.summary);
           if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
         }
       }
     }
 
-    if (freeEnemyZone && monsterPool.length && (!isHeishin || !heishinComboSummoned)) {
+    if (freeEnemyZone && monsterPool.length && !npcComboSummoned) {
       const playerMonsters = getPlayerMonsters().map((zone) => state.field[zone]);
       const strongestPlayerAtk = playerMonsters.reduce(
         (max, unit) => Math.max(max, getCardAtk(unit.card)), 0
@@ -1977,7 +1979,7 @@
     }
 
     // Seto e Heishin usam equipamentos de forma ofensiva antes da fase de batalha.
-    const usesAggressiveEquipment = opponentName.includes("seto") || (isHeishin && !heishinComboSummoned);
+    const usesAggressiveEquipment = opponentName.includes("seto") || (isHeishin && !npcComboSummoned);
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
