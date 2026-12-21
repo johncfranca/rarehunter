@@ -998,7 +998,7 @@
 }
   
     .duel-moment-banner{position:fixed;z-index:120;left:50%;top:34%;width:max-content;max-width:88vw;padding:10px 22px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);background:linear-gradient(110deg,rgba(8,14,27,.96),rgba(27,37,55,.94));border:1px solid rgba(226,185,76,.8);border-left:4px solid #e2b94c;box-shadow:0 10px 30px #0009,0 0 22px rgba(226,185,76,.18);color:#fff;border-radius:7px}
-    .duel-moment-banner.show{animation:duelMomentIn 620ms cubic-bezier(.2,.75,.25,1) both}
+    .duel-moment-banner.show{animation:duelMomentIn 500ms cubic-bezier(.2,.75,.25,1) both}
     .duel-moment-title{display:block;font-size:clamp(15px,3.4vw,24px);font-weight:900;letter-spacing:.12em;color:#f4d77c;text-shadow:0 2px 10px #000}
     .duel-moment-subtitle{display:block;margin-top:3px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d9e2f1}
     @keyframes duelMomentIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.88)}16%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.03)}}
@@ -2020,7 +2020,7 @@
       void el.duelMomentBanner.offsetWidth;
       el.duelMomentBanner.classList.add("show");
       clearTimeout(ui.duelBannerTimer);
-      ui.duelBannerTimer = setTimeout(() => el.duelMomentBanner?.classList.remove("show"), 620);
+      ui.duelBannerTimer = setTimeout(() => el.duelMomentBanner?.classList.remove("show"), 500);
     }
 
     async function animatePlayerAttack(targetZone, attackerZone = state.selectedAttackerZone) {
@@ -2045,12 +2045,12 @@
         node.style.opacity = "1";
         node.style.transform = "translate(-50%,-50%) scale(.78)";
         await new Promise(resolve => requestAnimationFrame(resolve));
-        node.style.transition = "left 260ms cubic-bezier(.2,.72,.25,1),top 260ms cubic-bezier(.2,.72,.25,1),transform 260ms ease";
+        node.style.transition = "left 500ms cubic-bezier(.2,.72,.25,1),top 500ms cubic-bezier(.2,.72,.25,1),transform 500ms ease";
         node.style.left = target.x + "px";
         node.style.top = target.y + "px";
         node.style.transform = "translate(-50%,-50%) scale(.88) rotate(-4deg)";
         tocarSfx("attack");
-        await esperar(285);
+        await esperar(520);
         node.style.transition = "opacity 110ms ease,transform 110ms ease";
         node.style.opacity = "0";
         node.style.transform = "translate(-50%,-50%) scale(1.04)";
@@ -2276,7 +2276,7 @@
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
       node.style.transform = "translate(-50%,-50%) scale(.82)";
-      await esperar(320);
+      await esperar(520);
       limparCamadaFm();
     }
 
@@ -2942,7 +2942,7 @@
           node.style.opacity = "1";
           node.style.transform = "translate(-50%,-50%) scale(.72)";
           await new Promise(resolve => requestAnimationFrame(resolve));
-          node.style.transition = "left 280ms cubic-bezier(.2,.72,.25,1),top 280ms cubic-bezier(.2,.72,.25,1),transform 280ms ease";
+          node.style.transition = "left 500ms cubic-bezier(.2,.72,.25,1),top 500ms cubic-bezier(.2,.72,.25,1),transform 500ms ease";
           node.style.left = target.x + "px";
           node.style.top = target.y + "px";
           node.style.transform = "translate(-50%,-50%) scale(.82)";
@@ -2951,7 +2951,7 @@
           limparCamadaFm();
           ui.animatingResultZone = null;
           renderAll();
-          await esperar(220);
+          await esperar(500);
         } else if (action.type === "set-card") {
           ui.animatingResultZone = action.zone;
           renderAll();
