@@ -2272,11 +2272,11 @@
       node.style.transform = "translate(-50%,-50%) scale(1)";
       tocarSfx("summon");
       await esperar(260);
-      node.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 180ms ease";
+      node.style.transition = "left 300ms cubic-bezier(.2,.72,.25,1), top 300ms cubic-bezier(.2,.72,.25,1), transform 300ms ease, opacity 120ms ease";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
       node.style.transform = "translate(-50%,-50%) scale(.82)";
-      await esperar(660);
+      await esperar(320);
       limparCamadaFm();
     }
 
@@ -2942,7 +2942,7 @@
           node.style.opacity = "1";
           node.style.transform = "translate(-50%,-50%) scale(.72)";
           await new Promise(resolve => requestAnimationFrame(resolve));
-          node.style.transition = "left 680ms cubic-bezier(.2,.72,.25,1),top 680ms cubic-bezier(.2,.72,.25,1),transform 680ms ease";
+          node.style.transition = "left 280ms cubic-bezier(.2,.72,.25,1),top 280ms cubic-bezier(.2,.72,.25,1),transform 280ms ease";
           node.style.left = target.x + "px";
           node.style.top = target.y + "px";
           node.style.transform = "translate(-50%,-50%) scale(.82)";
@@ -2951,7 +2951,7 @@
           limparCamadaFm();
           ui.animatingResultZone = null;
           renderAll();
-          await esperar(420);
+          await esperar(220);
         } else if (action.type === "set-card") {
           ui.animatingResultZone = action.zone;
           renderAll();
