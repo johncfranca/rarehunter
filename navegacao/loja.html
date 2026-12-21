@@ -297,7 +297,26 @@
         }
 .rh-rarity-ribbon{position:absolute;top:7px;right:0;z-index:8;min-width:48px;height:27px;padding:0 8px 0 10px;display:flex;align-items:center;justify-content:center;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);border:1px solid rgba(255,255,255,.5);border-right:0;border-radius:4px 0 0 4px;background:linear-gradient(135deg,#0e7490,#06b6d4);color:white;font:900 13px/1 Inter,Arial,sans-serif;letter-spacing:.04em;text-shadow:0 1px 2px #000;box-shadow:0 2px 8px #0009}.rh-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1);color:#111827}.rh-rarity-ribbon.r{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.rh-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)}.rh-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15);color:#271500}.rh-rarity-ribbon.ex{background:linear-gradient(135deg,#7f1d1d,#facc15);color:#fff7d6;min-width:38px;font-size:17px;border:1px solid #fde68a}
 .rh-rarity-ribbon{position:absolute!important;top:2px!important;right:2px!important;left:auto!important;z-index:8!important;width:19px!important;min-width:19px!important;max-width:19px!important;height:13px!important;min-height:13px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;clip-path:polygon(18% 0,100% 0,100% 100%,18% 100%,0 50%)!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:2px!important;box-shadow:0 1px 3px #0009!important;font:900 7px/1 Arial,sans-serif!important;letter-spacing:0!important;text-shadow:0 1px 1px #000!important;white-space:nowrap!important;pointer-events:none!important}.rh-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1)!important;color:#111827!important}.rh-rarity-ribbon.r{background:linear-gradient(135deg,#1d4ed8,#60a5fa)!important;color:white!important}.rh-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)!important;color:white!important}.rh-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15)!important;color:#271500!important}.rh-rarity-ribbon.ex{width:17px!important;min-width:17px!important;max-width:17px!important;font-size:9px!important;background:linear-gradient(135deg,#7f1d1d,#facc15)!important;color:#fff7d6!important;border-color:#fde68a!important}
-.rh-rarity-ribbon{top:2px!important;right:2px!important;width:12px!important;min-width:12px!important;max-width:12px!important;height:9px!important;min-height:9px!important;padding:0!important;font-size:5px!important;border-radius:2px!important;clip-path:polygon(15% 0,100% 0,100% 100%,15% 100%,0 50%)!important;box-shadow:0 1px 2px #0008!important}.rh-rarity-ribbon.ex{width:11px!important;min-width:11px!important;max-width:11px!important;font-size:7px!important}</style>
+.rh-rarity-ribbon{top:2px!important;right:2px!important;width:12px!important;min-width:12px!important;max-width:12px!important;height:9px!important;min-height:9px!important;padding:0!important;font-size:5px!important;border-radius:2px!important;clip-path:polygon(15% 0,100% 0,100% 100%,15% 100%,0 50%)!important;box-shadow:0 1px 2px #0008!important}.rh-rarity-ribbon.ex{width:11px!important;min-width:11px!important;max-width:11px!important;font-size:7px!important}
+/* Abertura cinematográfica dos boosters */
+#booster-pulled-modal .rh-opening-shell{background:radial-gradient(ellipse at 50% 28%,rgba(30,64,100,.55),transparent 58%),linear-gradient(180deg,#080e19,#05070d);border:1px solid rgba(212,175,55,.42);box-shadow:0 25px 80px #000c}
+.rh-pack-progress{height:5px;background:#172033;border-radius:99px;overflow:hidden}.rh-pack-progress>span{display:block;height:100%;background:linear-gradient(90deg,#a8791a,#f5d061);transition:width .25s ease}
+.rh-reveal-stage{min-height:390px;display:flex;align-items:center;justify-content:center;perspective:1200px;padding:12px 0}
+.rh-flip-card{position:relative;width:min(66vw,220px);aspect-ratio:5/7.2;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.2,.75,.2,1);filter:drop-shadow(0 16px 24px #000b)}
+.rh-flip-card.is-revealed{transform:rotateY(180deg)}
+.rh-card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;overflow:hidden;border:3px solid #b68a36;background:#090d16}
+.rh-card-back{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#26170c 0%,#100b08 58%,#050505 100%);border:5px ridge #9c6b2b}
+.rh-card-back:before{content:'';position:absolute;inset:8%;border:2px solid #d49a42;border-radius:5px;background:repeating-radial-gradient(ellipse at 50% 50%,#6e3b16 0 2px,#1b100a 3px 6px,#a66b2b 7px 8px);box-shadow:inset 0 0 22px #000}
+.rh-card-back:after{content:'RH';position:relative;z-index:1;font:800 30px Cinzel,serif;color:#f4c86b;text-shadow:0 2px 8px #000,0 0 12px #b87925}
+.rh-card-front{transform:rotateY(180deg);padding:5px;background:#080b12}
+.rh-card-front img{width:100%;height:100%;object-fit:contain;display:block}
+.rh-reveal-glow{animation:rhRevealGlow .8s ease-out}@keyframes rhRevealGlow{0%{filter:brightness(2.2) drop-shadow(0 0 28px #f5d061);transform:scale(.92)}100%{filter:brightness(1) drop-shadow(0 0 0 transparent);transform:scale(1)}}
+.rh-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:55vh;overflow:auto;padding:3px}
+.rh-summary-card{background:rgba(4,8,15,.88);border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:7px;min-width:0}
+.rh-summary-card img{width:100%;height:clamp(115px,28vw,190px);object-fit:contain;background:#0b101a;border-radius:6px}
+@media(min-width:600px){.rh-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rh-reveal-stage{min-height:430px}.rh-flip-card{width:230px}}
+@media(prefers-reduced-motion:reduce){.rh-flip-card,.rh-pack-progress>span{transition:none}.rh-reveal-glow{animation:none}}
+</style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
@@ -550,20 +569,32 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: CARTAS SORTIDAS AO ABRIR UM BOOSTER                        -->
+    <!-- MODAL 2: ABERTURA SEQUENCIAL DO BOOSTER -->
     <!-- ===================================================================== -->
-    <div id="booster-pulled-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-        <div class="relic-card w-full max-w-lg rounded-2xl p-5 space-y-4 animate-fade border-gold-500/50">
-            <div class="text-center">
-                <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Pacote Aberto • Enviado ao Baú</span>
-                <h3 id="pulled-title" class="font-display font-bold text-lg text-gold-400 mt-0.5">Cartas Conquistadas!</h3>
+    <div id="booster-pulled-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="pulled-title">
+        <div class="rh-opening-shell w-full max-w-lg rounded-2xl p-4 sm:p-5 space-y-3 animate-fade max-h-[94dvh] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span id="pulled-kicker" class="text-[9px] uppercase tracking-[.22em] font-bold text-gold-400">ABERTURA DO BOOSTER</span>
+                    <h3 id="pulled-title" class="font-display font-bold text-base sm:text-lg text-white mt-0.5">Cartas Conquistadas!</h3>
+                </div>
+                <button type="button" onclick="closePulledModal()" aria-label="Fechar abertura" class="w-9 h-9 shrink-0 rounded-lg border border-slate-700 bg-slate-900 text-slate-300"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div id="pulled-cards-list" class="space-y-2 max-h-72 overflow-y-auto custom-scroll text-xs">
-                <!-- Cartas sorteadas -->
+            <div id="pulled-progress-wrap" class="space-y-1">
+                <div class="flex justify-between text-[10px] text-slate-400"><span>Cartas reveladas</span><strong id="pulled-progress-label" class="text-gold-300">0 / 0</strong></div>
+                <div class="rh-pack-progress"><span id="pulled-progress-bar" style="width:0%"></span></div>
             </div>
-            <button onclick="closePulledModal()" class="btn-gold w-full py-2.5 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
-                Guardar no Baú
-            </button>
+            <div id="pulled-reveal-stage" class="rh-reveal-stage flex-1 overflow-y-auto">
+                <!-- Carta fechada/revelada via JS -->
+            </div>
+            <div id="pulled-card-caption" class="text-center min-h-[38px]">
+                <p class="text-xs font-semibold text-slate-200">Toque em Revelar para descobrir sua carta.</p>
+            </div>
+            <div id="pulled-actions" class="grid grid-cols-2 gap-2">
+                <button id="pulled-summary-btn" type="button" onclick="showBoosterSummary()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-[10px] sm:text-xs font-bold text-slate-200"><i class="fa-solid fa-grip mr-1.5"></i>Resumo</button>
+                <button id="pulled-reveal-btn" type="button" onclick="revealCurrentBoosterCard()" class="btn-gold rounded-xl px-3 py-3 text-[10px] sm:text-xs font-extrabold uppercase text-obsidian-950"><i class="fa-solid fa-eye mr-1.5"></i>Revelar</button>
+            </div>
+            <button id="pulled-finish-btn" type="button" onclick="closePulledModal()" class="hidden btn-gold w-full py-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase"><i class="fa-solid fa-check mr-1.5"></i>Concluir e guardar no Baú</button>
         </div>
     </div>
 
@@ -1244,6 +1275,9 @@
             return pool[pool.length - 1].cardId;
         }
 
+        // Estado visual da abertura. O sorteio e a entrega ao baú continuam usando a lógica existente.
+        let boosterOpeningState = null;
+
         function openBoosterPack(boosterId) {
             const booster = BOOSTERS_CONFIG.find(b => b.id === boosterId);
             if (!booster) return;
@@ -1256,35 +1290,90 @@
                 addCardToPlayerChest(cid, 1);
             }
 
-            document.getElementById('pulled-title').textContent = `${booster.nome} Aberto!`;
-            document.getElementById('pulled-cards-list').innerHTML = pulledIds.map(cid => {
-                const c = getCardInfo(cid);
-                return `
-                    <div data-card-id="${c.Id}" class="store-pulled-card flex items-center gap-3 bg-obsidian-950 border border-gold-500/30 rounded-xl px-3 py-2">
-                        <div class="store-pulled-art shrink-0 overflow-hidden rounded bg-obsidian-900 border border-slate-700">
-                            <img src="${getCardImageUrl(c)}" alt="${c.Name}" loading="lazy" data-fallback-step="0"
-                                onerror="handleCardFallback(this, ${c.Id}, ${c.CardCode || 0})" class="w-full h-full object-contain">
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1.5">${String(c.Id).padStart(3, '0')}</span>
-                            <strong class="text-slate-100 text-xs">${c.Name}</strong>
-                            <p class="text-[10px] text-slate-400">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</p>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); openCardInfoModal(${c.Id});"
-                            title="Informações da carta" class="w-5 h-5 shrink-0 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">i</button>
-                    </div>
-                `;
-            }).join('');
-
+            boosterOpeningState = { booster, cards: pulledIds, index: 0, revealed: false, summary: false };
+            renderBoosterOpening();
             const modal = document.getElementById('booster-pulled-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function renderBoosterOpening() {
+            const state = boosterOpeningState;
+            if (!state) return;
+            const total = state.cards.length;
+            const revealedCount = state.summary ? total : state.index + (state.revealed ? 1 : 0);
+            document.getElementById('pulled-title').textContent = state.summary ? 'Resumo do Booster' : state.booster.nome;
+            document.getElementById('pulled-kicker').textContent = state.summary ? 'TODAS AS CARTAS DO PACOTE' : 'ABERTURA DO BOOSTER';
+            document.getElementById('pulled-progress-label').textContent = state.summary ? `${total} / ${total}` : `${revealedCount} / ${total}`;
+            document.getElementById('pulled-progress-bar').style.width = `${(revealedCount / Math.max(1,total))*100}%`;
+            const stage = document.getElementById('pulled-reveal-stage');
+            const caption = document.getElementById('pulled-card-caption');
+            const revealBtn = document.getElementById('pulled-reveal-btn');
+            const summaryBtn = document.getElementById('pulled-summary-btn');
+            const finishBtn = document.getElementById('pulled-finish-btn');
+            const actions = document.getElementById('pulled-actions');
+
+            if (state.summary) {
+                stage.innerHTML = `<div class="rh-summary-grid w-full">${state.cards.map(cid => {
+                    const c = getCardInfo(cid);
+                    return `<button type="button" data-card-id="${c.Id}" onclick="openCardInfoModal(${c.Id})" class="rh-summary-card text-left">
+                        <img src="${getCardImageUrl(c)}" alt="${c.Name}" loading="lazy" onerror="handleCardFallback(this,${c.Id},${c.CardCode || 0})">
+                        <strong class="block text-[10px] sm:text-xs text-slate-100 mt-2 leading-tight">${c.Name}</strong>
+                        <span class="block text-[9px] text-slate-400 mt-1">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</span>
+                    </button>`;
+                }).join('')}</div>`;
+                caption.innerHTML = '<p class="text-xs font-semibold text-emerald-300">Todas as cartas foram adicionadas ao seu Baú.</p>';
+                actions.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+                return;
+            }
+
+            const cid = state.cards[state.index];
+            const c = getCardInfo(cid);
+            const image = `<img src="${getCardImageUrl(c)}" alt="${c.Name}" onerror="handleCardFallback(this,${c.Id},${c.CardCode || 0})">`;
+            stage.innerHTML = `<div class="rh-flip-card ${state.revealed ? 'is-revealed' : ''}" aria-label="${state.revealed ? c.Name : 'Carta fechada'}">
+                <div class="rh-card-face rh-card-back"></div>
+                <div class="rh-card-face rh-card-front ${state.revealed ? 'rh-reveal-glow' : ''}">${image}</div>
+            </div>`;
+            if (state.revealed) {
+                caption.innerHTML = `<p class="text-[9px] uppercase tracking-widest text-gold-400">${c.Rarity || 'CARTA REVELADA'} • ${state.index+1} DE ${total}</p><strong class="block text-sm text-white mt-1">${c.Name}</strong><span class="text-[10px] text-slate-400">ATK ${c.Attack ?? 0} / DEF ${c.Defense ?? 0}</span>`;
+                revealBtn.innerHTML = state.index === total - 1 ? '<i class="fa-solid fa-grip mr-1.5"></i>Ver resumo' : '<i class="fa-solid fa-chevron-right mr-1.5"></i>Próxima';
+            } else {
+                caption.innerHTML = `<p class="text-xs font-semibold text-slate-200">Carta ${state.index+1} de ${total}</p><p class="text-[10px] text-slate-500 mt-1">Toque em Revelar para descobrir.</p>`;
+                revealBtn.innerHTML = '<i class="fa-solid fa-eye mr-1.5"></i>Revelar';
+            }
+            actions.classList.remove('hidden');
+            finishBtn.classList.add('hidden');
+        }
+
+        function revealCurrentBoosterCard() {
+            const state = boosterOpeningState;
+            if (!state) return;
+            if (!state.revealed) {
+                state.revealed = true;
+                renderBoosterOpening();
+                return;
+            }
+            if (state.index < state.cards.length - 1) {
+                state.index += 1;
+                state.revealed = false;
+                renderBoosterOpening();
+            } else {
+                showBoosterSummary();
+            }
+        }
+
+        function showBoosterSummary() {
+            if (!boosterOpeningState) return;
+            boosterOpeningState.summary = true;
+            renderBoosterOpening();
         }
 
         function closePulledModal() {
             const modal = document.getElementById('booster-pulled-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            boosterOpeningState = null;
         }
 
         // ===================================================================
