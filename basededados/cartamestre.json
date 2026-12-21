@@ -137542,7 +137542,7 @@
     "Published": true
   },
   {
-    "Name": "Cavaleiro Montado",
+    "Name": "Mounted Knight",
     "Description": "Um guerreiro montado que avança sobre os inimigos com grande velocidade.",
     "Id": 728,
     "GuardianStarA": 2,
@@ -137559,7 +137559,7 @@
     "Published": true
   },
   {
-    "Name": "Dragão Mecânico Escarlate",
+    "Name": "Scarlet Mechanical Dragon",
     "Description": "Um dragão mecânico que libera poder destrutivo em alta velocidade.",
     "Id": 729,
     "GuardianStarA": 5,
@@ -137576,7 +137576,7 @@
     "Published": true
   },
   {
-    "Name": "Dragão Dourado de Gaia",
+    "Name": "Golden Gaia Dragon",
     "Description": "Um poderoso dragão dourado acompanhado por um cavaleiro.",
     "Id": 730,
     "GuardianStarA": 5,
@@ -137593,7 +137593,7 @@
     "Published": true
   },
   {
-    "Name": "Cavaleiro das Trevas Montado",
+    "Name": "Dark Knight Rider",
     "Description": "Um cavaleiro sombrio que domina o campo de batalha montado em seu corcel.",
     "Id": 731,
     "GuardianStarA": 1,
@@ -137610,7 +137610,7 @@
     "Published": true
   },
   {
-    "Name": "Cavaleiro Negro de Armadura",
+    "Name": "Black Armored Knight",
     "Description": "Um guerreiro de armadura sombria que ataca com força e precisão.",
     "Id": 732,
     "GuardianStarA": 2,
@@ -137627,7 +137627,7 @@
     "Published": true
   },
   {
-    "Name": "Cavaleiro Alado da Luz",
+    "Name": "Winged Knight of Light",
     "Description": "Um cavaleiro alado de grande poder que protege os céus.",
     "Id": 733,
     "GuardianStarA": 2,
