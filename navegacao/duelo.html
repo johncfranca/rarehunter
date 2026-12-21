@@ -3476,7 +3476,8 @@
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
       const pendingKind = pendingCard ? readKind(pendingCard) : null;
-      const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP" || pendingKind === "RITUAL";
+      const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP" || pendingKind === "RITUAL" ||
+        (pendingKind === "EQUIP" && state.pendingPlacement?.mode === "SET");
       const pendingIsEquip = (pendingKind === "EQUIP" && state.pendingPlacement?.mode !== "SET") || state.equipSelection.length > 0;
 
       el.slots.forEach((slot) => {
