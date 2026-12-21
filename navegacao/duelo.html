@@ -996,7 +996,14 @@
   .gy-thumb { max-width: 58px; }
   .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
 }
-  </style>
+  
+    .duel-moment-banner{position:fixed;z-index:120;left:50%;top:34%;width:max-content;max-width:88vw;padding:10px 22px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);background:linear-gradient(110deg,rgba(8,14,27,.96),rgba(27,37,55,.94));border:1px solid rgba(226,185,76,.8);border-left:4px solid #e2b94c;box-shadow:0 10px 30px #0009,0 0 22px rgba(226,185,76,.18);color:#fff;border-radius:7px}
+    .duel-moment-banner.show{animation:duelMomentIn 620ms cubic-bezier(.2,.75,.25,1) both}
+    .duel-moment-title{display:block;font-size:clamp(15px,3.4vw,24px);font-weight:900;letter-spacing:.12em;color:#f4d77c;text-shadow:0 2px 10px #000}
+    .duel-moment-subtitle{display:block;margin-top:3px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d9e2f1}
+    @keyframes duelMomentIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.88)}16%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.03)}}
+    @media(prefers-reduced-motion:reduce){.duel-moment-banner.show{animation-duration:1ms}}
+</style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
 <body class="pvp-duel-active">
@@ -1242,6 +1249,8 @@
 
     const ui = {
       endSoundPlayed: false,
+      lastTurnBannerKey: null,
+      duelBannerTimer: null,
       animatingFm: false,
       dragAttackFrom: null,
       pointerPos: null,
@@ -1292,6 +1301,7 @@
       attackArrowSvg: $("attackArrowSvg"),
       attackArrowLine: $("attackArrowLine"),
       fmFxLayer: $("fmFxLayer"),
+      duelMomentBanner: null,
       fmBrilho: $("fmBrilho"),
       centerLpPopup: $("centerLpPopup"),
       musicBtn: $("musicBtn"),
@@ -1996,6 +2006,63 @@
       el.fmFxLayer?.querySelectorAll(".fm-carta").forEach((n) => n.remove());
     }
 
+    function showDuelMoment(title, subtitle = "") {
+      if (!el.duelMomentBanner) {
+        const banner = document.createElement("div");
+        banner.className = "duel-moment-banner";
+        banner.innerHTML = '<strong class="duel-moment-title"></strong><span class="duel-moment-subtitle"></span>';
+        document.body.appendChild(banner);
+        el.duelMomentBanner = banner;
+      }
+      el.duelMomentBanner.querySelector(".duel-moment-title").textContent = title;
+      el.duelMomentBanner.querySelector(".duel-moment-subtitle").textContent = subtitle;
+      el.duelMomentBanner.classList.remove("show");
+      void el.duelMomentBanner.offsetWidth;
+      el.duelMomentBanner.classList.add("show");
+      clearTimeout(ui.duelBannerTimer);
+      ui.duelBannerTimer = setTimeout(() => el.duelMomentBanner?.classList.remove("show"), 620);
+    }
+
+    async function animatePlayerAttack(targetZone, attackerZone = state.selectedAttackerZone) {
+      if (ui.animatingFm || !attackerZone) return false;
+      const attacker = state.field[attackerZone];
+      if (!attacker?.card) return false;
+      const card = normalizeCard(attacker.card);
+      const start = getCenter(getSlotByZone(attackerZone));
+      const target = getCenter(getSlotByZone(targetZone));
+      if (!start || !target) {
+        const ok = engine.attack(targetZone, attackerZone);
+        if (ok) { tocarSfx("attack"); renderAll(); }
+        return ok;
+      }
+      const ok = engine.attack(targetZone, attackerZone);
+      if (!ok) return false;
+      ui.animatingFm = true;
+      renderAll();
+      try {
+        el.fmFxLayer.classList.add("ativo");
+        const node = criarCartaFm(card, start.x, start.y, "fusao-centro");
+        node.style.opacity = "1";
+        node.style.transform = "translate(-50%,-50%) scale(.78)";
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        node.style.transition = "left 260ms cubic-bezier(.2,.72,.25,1),top 260ms cubic-bezier(.2,.72,.25,1),transform 260ms ease";
+        node.style.left = target.x + "px";
+        node.style.top = target.y + "px";
+        node.style.transform = "translate(-50%,-50%) scale(.88) rotate(-4deg)";
+        tocarSfx("attack");
+        await esperar(285);
+        node.style.transition = "opacity 110ms ease,transform 110ms ease";
+        node.style.opacity = "0";
+        node.style.transform = "translate(-50%,-50%) scale(1.04)";
+        await esperar(120);
+      } finally {
+        limparCamadaFm();
+        ui.animatingFm = false;
+        renderAll();
+      }
+      return true;
+    }
+
     // Todas as sequências visuais passam por uma única fila. Isso impede
     // que fusão, descarte, equipamento e invocação disputem a mesma camada.
     let fmAnimationQueue = Promise.resolve();
@@ -2059,7 +2126,7 @@
       criarParticulasFusao(x, y);
       playSound("fuse_impact");
       tocarSfx("fusionFlash");
-      await esperar(520);
+      await esperar(240);
     }
 
     async function animarFusaoFm(materials, resultCard, targetZone, sourcePoints = []) {
@@ -2081,7 +2148,7 @@
       first.style.transform = "translate(-50%,-50%) scale(.92) rotate(-12deg)";
       second.style.transform = "translate(-50%,-50%) scale(.92) rotate(12deg)";
       tocarSfx("fusionStep");
-      await esperar(660);
+      await esperar(300);
       first.style.transition = second.style.transition = "left 480ms ease-in,top 480ms ease-in,transform 480ms cubic-bezier(.3,.7,.2,1),opacity 480ms ease";
       first.style.left = second.style.left = `${dest.x}px`;
       first.style.transform = "translate(-50%,-50%) scale(.16) rotate(190deg)";
@@ -2190,7 +2257,7 @@
         resultNode.style.opacity = "1";
         resultNode.style.transform = "translate(-50%,-50%) scale(.84) rotate(0deg)";
         tocarSfx("summon");
-        await esperar(520);
+        await esperar(220);
         limparCamadaFm();
         return;
       }
@@ -2204,7 +2271,7 @@
       node.style.opacity = "1";
       node.style.transform = "translate(-50%,-50%) scale(1)";
       tocarSfx("summon");
-      await esperar(820);
+      await esperar(260);
       node.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1), top 620ms cubic-bezier(.2,.72,.25,1), transform 620ms ease, opacity 180ms ease";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
@@ -2880,7 +2947,7 @@
           node.style.top = target.y + "px";
           node.style.transform = "translate(-50%,-50%) scale(.82)";
           tocarSfx("summon");
-          await esperar(760);
+          await esperar(300);
           limparCamadaFm();
           ui.animatingResultZone = null;
           renderAll();
@@ -2900,7 +2967,7 @@
           node.style.top = target.y + "px";
           node.style.transform = "translate(-50%,-50%) scale(.78)";
           tocarSfx("summon");
-          await esperar(680);
+          await esperar(280);
           node.style.opacity = "0";
           await esperar(180);
           limparCamadaFm();
@@ -2922,10 +2989,10 @@
           node.style.top = target.y + "px";
           node.style.transform = "translate(-50%,-50%) scale(.9) rotate(-5deg)";
           tocarSfx("attack");
-          await esperar(470);
+          await esperar(285);
           node.style.transition = "opacity 180ms ease,transform 180ms ease";
           node.style.opacity = "0";
-          await esperar(200);
+          await esperar(120);
           limparCamadaFm();
           renderAll();
           await esperar(520);
@@ -3320,6 +3387,16 @@
     function renderHud() {
       const currentTurn = Number(ui.turnCounter) || 1;
       el.phaseFullText.innerHTML = `DUEL PHASE - <span id="turnLabel">TURNO ${currentTurn}</span>`;
+      const turnKey = `${state.turn}:${state.activeSide}`;
+      if (ui.lastTurnBannerKey !== null && ui.lastTurnBannerKey !== turnKey && !state.duelEnded) {
+        showDuelMoment(state.activeSide === "enemy" ? "TURNO DO OPONENTE" : "SEU TURNO", `TURNO ${state.turn}`);
+      }
+      ui.lastTurnBannerKey = turnKey;
+      const eventType = String(state.lastEvent?.type || "");
+      if (ui.lastEventBannerType !== eventType && /spell-activated|trap-activated|field-terrain-change/.test(eventType)) {
+        showDuelMoment(eventType === "trap-activated" ? "ARMADILHA ATIVADA" : "MAGIA ATIVADA", state.lastEvent?.message || "");
+      }
+      ui.lastEventBannerType = eventType;
       el.turnOwnerLabel.textContent = state.duelEnded ? "Duelo encerrado" : state.activeSide === "enemy" ? "Turno do Oponente" : "Turno do Jogador";
       if (el.duelLog) {
         const fCount = getFusionIndices().length;
@@ -3591,8 +3668,7 @@
           }
           if (selectedHandCard || selectedFusionIndices.length) return;
           if (z.startsWith("enemy-m-") && state.selectedAttackerZone) {
-            if (engine.attack(z)) tocarSfx("attack");
-            renderAll();
+            animatePlayerAttack(z);
             return;
           }
           if (z.startsWith("player-m-")) {
@@ -3762,8 +3838,7 @@
         }
 
         if (state.selectedAttackerZone && z.startsWith("enemy-m-")) {
-          if (engine.attack(z)) tocarSfx("attack");
-          renderAll();
+          animatePlayerAttack(z);
           return;
         }
 
@@ -3830,8 +3905,8 @@
         if ((payload.startsWith("attack:") || ui.dragAttackFrom) && z.startsWith("enemy-m-")) {
           const atkZone = ui.dragAttackFrom || payload.replace("attack:", "");
           ui.dragAttackFrom = null;
-          if (engine.attack(z, atkZone)) tocarSfx("attack");
-          renderAll(); return;
+          animatePlayerAttack(z, atkZone);
+          return;
         }
         const fusionList = getFusionIndices();
         const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
