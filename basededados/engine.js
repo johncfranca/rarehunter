@@ -1779,6 +1779,133 @@
     return true;
   }
 
+  // Planeja a melhor sequência de fusão + equipamentos sem alterar a mão ou o campo.
+  function findBestNpcSummonCombo(handCards, strongestPlayerAtk = 0) {
+    const maxMaterials = Math.min(MAX_FUSION_CARDS, handCards.length);
+    let best = null;
+
+    const evaluate = (entries, outcome) => {
+      if (!outcome?.resultCard || getCardKind(outcome.resultCard) !== "MONSTER") return;
+      const atk = getCardAtk(outcome.resultCard);
+      const def = getCardDef(outcome.resultCard);
+      const canBeat = atk > strongestPlayerAtk;
+      const score = canBeat
+        ? 100000000 + atk * 100 + def
+        : def * 100 + atk;
+      if (!best || score > best.score) {
+        best = { entries: entries.slice(), outcome, atk, def, score, canBeat };
+      }
+    };
+
+    const visit = (entries, used) => {
+      if (entries.length >= 2) {
+        const outcome = resolveFusionSelection(entries);
+        evaluate(entries, outcome);
+      }
+      if (entries.length >= maxMaterials) return;
+
+      const currentOutcome = entries.length >= 2
+        ? resolveFusionSelection(entries)
+        : { resultCard: entries[0].card };
+      const currentMonster = currentOutcome?.resultCard;
+      if (!currentMonster || getCardKind(currentMonster) !== "MONSTER") return;
+
+      for (let idx = 0; idx < handCards.length; idx++) {
+        if (used.has(idx)) continue;
+        const candidate = handCards[idx];
+        const kind = getCardKind(candidate);
+        let isValidNext = false;
+
+        if (kind === "EQUIP") {
+          isValidNext = getEquipmentCompatibility(candidate, currentMonster) &&
+            getEnemyEquipmentBoost(candidate) !== null;
+        } else if (kind === "MONSTER") {
+          isValidNext = getPairFusionCandidates(currentMonster, candidate).length > 0;
+        }
+        if (!isValidNext) continue;
+
+        const nextEntries = [...entries, { idx, order: entries.length + 1, card: candidate }];
+        const nextOutcome = resolveFusionSelection(nextEntries);
+        if (!nextOutcome?.resultCard || getCardKind(nextOutcome.resultCard) !== "MONSTER") continue;
+
+        used.add(idx);
+        visit(nextEntries, used);
+        used.delete(idx);
+      }
+    };
+
+    for (let idx = 0; idx < handCards.length; idx++) {
+      if (getCardKind(handCards[idx]) !== "MONSTER") continue;
+      visit([{ idx, order: 1, card: handCards[idx] }], new Set([idx]));
+    }
+    return best;
+  }
+
+  function executeNpcSummonCombo(zone, combo, enemyTurnNumber) {
+    if (!zone || !combo?.outcome?.resultCard || !Array.isArray(combo.entries)) return false;
+    const outcome = combo.outcome;
+    const consumed = Array.isArray(outcome.consumedEntries) ? outcome.consumedEntries : [];
+    const survivorIdx = Number.isInteger(outcome.survivorEntry?.idx) ? outcome.survivorEntry.idx : null;
+    const removeIndices = [...new Set([
+      ...consumed.filter(entry => Number.isInteger(entry.idx)).map(entry => entry.idx),
+      ...(survivorIdx !== null ? [survivorIdx] : [])
+    ])].sort((a, b) => b - a);
+    const removed = new Map();
+    for (const idx of removeIndices) {
+      const card = state.enemyHandCards.splice(idx, 1)[0];
+      if (card) removed.set(idx, card);
+    }
+    for (const entry of consumed) {
+      const card = removed.get(entry.idx);
+      if (card) sendToGraveyard("enemy", card);
+    }
+    for (const card of outcome.generatedDiscardCards || []) sendToGraveyard("enemy", card);
+
+    const monster = { ...outcome.resultCard };
+    const playerMonsters = getPlayerMonsters().map(playerZone => state.field[playerZone]);
+    const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
+    const mode = playerMonsters.length && getCardAtk(monster) <= strongestPlayerAtk &&
+      getCardDef(monster) > getCardAtk(monster) ? "DEF" : "ATK";
+    const equipmentIds = (outcome.steps || [])
+      .filter(step => step.kind === "equip" && step.compatible)
+      .map(step => toFiniteNumber(step.equipCard?.Id ?? step.equipCard?.id))
+      .filter(id => id !== null);
+
+    state.field[zone] = {
+      card: monster,
+      position: mode,
+      faceDown: false,
+      attackedThisTurn: false,
+      summonedTurn: enemyTurnNumber,
+      summonMethod: outcome.matched ? "fusion" : "normal",
+      equipmentIds
+    };
+    recalculateMonsterStats(state.field[zone]);
+    updateEnemyHandDisplay();
+    updateEnemyDeckDisplay();
+    resolveBossSummon(state.field[zone]);
+
+    const sequence = combo.entries.map(entry => entry.card.Name).join(" → ");
+    const equipmentNames = (outcome.steps || [])
+      .filter(step => step.kind === "equip" && step.compatible)
+      .map(step => step.equipCard?.Name)
+      .filter(Boolean);
+    const summary = equipmentNames.length
+      ? `${profiles.opponent.name} invocou ${monster.Name} com ${equipmentNames.join(", ")} (ATK ${getCardAtk(monster)})`
+      : `${profiles.opponent.name} invocou ${monster.Name} (ATK ${getCardAtk(monster)})`;
+    if (typeof state.onEnemyAction === "function") {
+      await state.onEnemyAction({
+        type: outcome.matched ? "summon-equipped" : "summon",
+        zone,
+        card: { ...monster },
+        materials: combo.entries.map(entry => ({ ...entry.card })),
+        equipmentIds,
+        position: mode
+      });
+    }
+    return { summary, zone };
+  }
+
   async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
     // A IA compra do deck específico do adversário; nunca consulta a base geral.
@@ -1794,60 +1921,16 @@
     let heishinComboSummoned = false;
 
     if (freeEnemyZone && monsterPool.length && isHeishin) {
-      let bestCombo = null;
-      for (let monsterIdx = 0; monsterIdx < state.enemyHandCards.length; monsterIdx++) {
-        const monster = state.enemyHandCards[monsterIdx];
-        if (getCardKind(monster) !== "MONSTER") continue;
-        for (let equipIdx = 0; equipIdx < state.enemyHandCards.length; equipIdx++) {
-          if (equipIdx === monsterIdx) continue;
-          const equip = state.enemyHandCards[equipIdx];
-          if (getCardKind(equip) !== "EQUIP" ||
-              !getEquipmentCompatibility(equip, monster)) continue;
-          const boost = getEnemyEquipmentBoost(equip);
-          if (!boost) continue;
-          const { id: equipId, atk: atkBonus, def: defBonus } = boost;
-          // Megamorph e Bright Castle vêm primeiro; depois, o combo com maior ATK final.
-          const universalEquipPriority = (equipId === 657 || equipId === 668) ? 100000 : 0;
-          const score = universalEquipPriority + (getCardAtk(monster) + atkBonus) * 1.15 + (getCardDef(monster) + defBonus) * 0.35;
-          if (!bestCombo || score > bestCombo.score) bestCombo = { monsterIdx, equipIdx, monster, equip, equipId, atkBonus, defBonus, score };
-        }
-      }
+      const playerMonsters = getPlayerMonsters().map(zone => state.field[zone]);
+      const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
+      const bestCombo = findBestNpcSummonCombo(state.enemyHandCards, strongestPlayerAtk);
       if (bestCombo) {
-        const { monsterIdx, equipIdx, monster, equip, equipId, atkBonus, defBonus } = bestCombo;
-        const updatedMonster = { ...monster };
-        if (!Number.isFinite(updatedMonster._rhBaseAttack)) updatedMonster._rhBaseAttack = getCardAtk(updatedMonster);
-        if (!Number.isFinite(updatedMonster._rhBaseDefense)) updatedMonster._rhBaseDefense = getCardDef(updatedMonster);
-        updatedMonster._rhEquipBonusAtk = (toFiniteNumber(updatedMonster._rhEquipBonusAtk) ?? 0) + atkBonus;
-        updatedMonster._rhEquipBonusDef = (toFiniteNumber(updatedMonster._rhEquipBonusDef) ?? 0) + defBonus;
-        updatedMonster.Attack = updatedMonster.Atk = updatedMonster.atk = updatedMonster._rhBaseAttack + updatedMonster._rhEquipBonusAtk;
-        updatedMonster.Defense = updatedMonster.Def = updatedMonster.def = updatedMonster._rhBaseDefense + updatedMonster._rhEquipBonusDef;
-        const removed = [monsterIdx, equipIdx].sort((a,b) => b-a);
-        for (const index of removed) state.enemyHandCards.splice(index, 1);
-        const playerMonsters = getPlayerMonsters().map(zone => state.field[zone]);
-        const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
-        const shouldDefend = playerMonsters.length > 0 &&
-          getCardAtk(updatedMonster) < strongestPlayerAtk &&
-          getCardDef(updatedMonster) >= getCardAtk(updatedMonster);
-        state.field[freeEnemyZone] = {
-          card: updatedMonster,
-          position: shouldDefend ? "DEF" : "ATK",
-          faceDown: false,
-          attackedThisTurn: false,
-          summonedTurn: enemyTurnNumber,
-          equipmentIds: [equipId]
-        };
-        sendToGraveyard("enemy", equip);
-        heishinComboSummoned = true;
-        updateEnemyHandDisplay();
-        updateEnemyDeckDisplay();
-        recalculateMonsterStats(state.field[freeEnemyZone]);
-        // Invocação equipada conta como invocação normal para efeitos de entrada de chefes.
-        resolveBossSummon(state.field[freeEnemyZone]);
-        notes.push(`${profiles.opponent.name} invocou ${updatedMonster.Name} equipado com ${equip.Name} (ATK +${atkBonus})`);
-        if (typeof state.onEnemyAction === "function") {
-          await state.onEnemyAction({ type: "summon-equipped", zone: freeEnemyZone, card: { ...updatedMonster }, equipCard: { ...equip }, atkBonus, defBonus, position: state.field[freeEnemyZone].position });
+        const execution = executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
+        if (execution) {
+          heishinComboSummoned = true;
+          notes.push(execution.summary);
+          if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
         }
-        if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
       }
     }
 
@@ -1856,8 +1939,7 @@
       const strongestPlayerAtk = playerMonsters.reduce(
         (max, unit) => Math.max(max, getCardAtk(unit.card)), 0
       );
-      const availableChoices = [...monsterPool];
-      const picked = availableChoices.reduce((best, card) => {
+      const picked = monsterPool.reduce((best, card) => {
         if (!best) return card;
         const score = getCardAtk(card) * 1.15 + getCardDef(card) * 0.35;
         const bestScore = getCardAtk(best) * 1.15 + getCardDef(best) * 0.35;
@@ -1887,7 +1969,7 @@
     }
 
     // Seto e Heishin usam equipamentos de forma ofensiva antes da fase de batalha.
-    const usesAggressiveEquipment = opponentName.includes("seto") || isHeishin;
+    const usesAggressiveEquipment = opponentName.includes("seto") || (isHeishin && !heishinComboSummoned);
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
