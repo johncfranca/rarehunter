@@ -1684,7 +1684,7 @@
   async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
     // A IA compra do deck específico do adversário; nunca consulta a base geral.
-    const enemyHandLimit = isHeishin ? HEISHIN_HAND_SIZE : MAX_HAND_SIZE;
+    const enemyHandLimit = isHeishinOpponent() ? HEISHIN_HAND_SIZE : MAX_HAND_SIZE;
     if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < enemyHandLimit) {
       state.enemyHandCards.push(state.enemyDrawPile.pop());
       updateEnemyHandDisplay();
