@@ -1737,7 +1737,7 @@
       const remaining = [];
       for (const item of queue) {
         try {
-          const { data, error } = await client.rpc('record_player_duel', {
+          const { data, error } = await client.rpc('record_player_duel_with_drops', {
             p_duel_id: item.duel_id,
             p_mode: item.mode,
             p_result: item.result,
@@ -1785,7 +1785,7 @@
         turns: Number(state.turn || ui.turnCounter || 0),
         opponent: match?.opponent?.nome || match?.opponent?.name || engine.profiles?.opponent?.name || 'Oponente',
         stars: won ? Math.max(0, Number(match?.opponent?.star_chips_recompensa || 0)) : 0,
-        card_ids: (ui.lastVictoryDrops || []).map(entry => parseNum(getCardId(entry.card))).filter(id => id > 0),
+        card_ids: (ui.lastVictoryDrops || []).flatMap(entry => Array(Math.max(1, Number(entry.qty) || 1)).fill(parseNum(getCardId(entry.card)))).filter(id => id > 0),
         queued_at: new Date().toISOString()
       };
       const queue = readPendingDuelSaves();
