@@ -2759,7 +2759,9 @@
         if (!shouldAnimate) { tocarSfx("summon"); return true; }
 
         ui.animatingFm = true;
-        ui.animatingResultZone = zone;
+        // Equipamentos alteram os atributos no motor imediatamente; manter a
+        // carta visível durante a animação permite mostrar o bônus sem atraso.
+        ui.animatingResultZone = isEquipPlacement ? null : zone;
         renderAll();
         let animationTask;
         if (feedback.kind === "equip-success") {
@@ -3688,10 +3690,15 @@
         if (state.duelEnded || ui.animatingFm) return;
         const dragIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
         const dragCard = Number.isInteger(dragIdx) ? state.hand[dragIdx] : null;
-        const dragIsEquip = dragCard && readKind(dragCard) === "EQUIP";
+        const dragKind = dragCard ? readKind(dragCard) : null;
+        const dragIsEquip = dragKind === "EQUIP";
+        const dragIsST = ["MAGIC", "TRAP", "RITUAL"].includes(dragKind);
         const equipTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && dragIsEquip;
-        const occupiedMonsterTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && dragCard && readKind(dragCard) === "MONSTER";
-        const emptyTarget = z.startsWith("player-") && !state.field[z] && !dragIsEquip;
+        const occupiedMonsterTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && dragKind === "MONSTER";
+        const emptyTarget = Boolean(dragCard) && !state.field[z] && (
+          dragIsST ? z.startsWith("player-st-") :
+          dragKind === "MONSTER" ? z.startsWith("player-m-") : false
+        );
         if ((ui.dragAttackFrom && z.startsWith("enemy-m-")) || emptyTarget || equipTarget || occupiedMonsterTarget) {
           e.preventDefault(); slot.classList.add("drag-over");
         }
