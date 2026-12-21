@@ -1702,6 +1702,31 @@
     function writePendingDuelSaves(items) {
       try { localStorage.setItem(PENDING_DUEL_SAVES_KEY, JSON.stringify(items.slice(-30))); } catch {}
     }
+    // Mantém o baú visível sincronizado com a coleção oficial de cartas do jogador.
+    // Usa MAX em vez de somar para que reenvios/retries nunca dupliquem drops.
+    async function syncPlayerCardsIntoCloudChest(client, userId) {
+      const [cardsResult, gameResult] = await Promise.all([
+        client.from('player_cards').select('card_id,quantity').eq('user_id', userId),
+        client.from('player_game_data').select('data').eq('user_id', userId).maybeSingle()
+      ]);
+      if (cardsResult.error) throw cardsResult.error;
+      if (gameResult.error) throw gameResult.error;
+      const snapshot = gameResult.data?.data && typeof gameResult.data.data === 'object' ? gameResult.data.data : {};
+      const chest = { ...(snapshot.chest || {}) };
+      for (const row of (cardsResult.data || [])) {
+        const id = String(Number(row.card_id) || '');
+        if (!id) continue;
+        chest[id] = Math.max(Number(chest[id]) || 0, Number(row.quantity) || 0);
+      }
+      const nextSnapshot = { ...snapshot, chest, updatedAt: new Date().toISOString() };
+      const saved = await client.from('player_game_data').upsert({
+        user_id: userId,
+        data: nextSnapshot,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+      if (saved.error) throw saved.error;
+    }
+
     async function syncPendingDuelSaves() {
       const client = window.RH_SUPABASE;
       if (!client) return;
@@ -1726,6 +1751,10 @@
             item.last_error = String(reason).slice(0, 500);
             console.warn('[Rare Hunter] Duelo ainda pendente:', item.last_error, error || data);
             remaining.push(item);
+          }
+          else {
+            // Só confirma o duelo na fila depois de refletir a coleção no baú da nuvem.
+            await syncPlayerCardsIntoCloudChest(client, authData.user.id);
           }
         } catch (error) {
           item.last_error = String(error?.message || error || 'Erro desconhecido').slice(0, 500);
