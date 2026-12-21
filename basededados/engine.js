@@ -1841,7 +1841,7 @@
     return best;
   }
 
-  function executeNpcSummonCombo(zone, combo, enemyTurnNumber) {
+  async function executeNpcSummonCombo(zone, combo, enemyTurnNumber) {
     if (!zone || !combo?.outcome?.resultCard || !Array.isArray(combo.entries)) return false;
     const outcome = combo.outcome;
     const consumed = Array.isArray(outcome.consumedEntries) ? outcome.consumedEntries : [];
@@ -1925,7 +1925,7 @@
       const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
       const bestCombo = findBestNpcSummonCombo(state.enemyHandCards, strongestPlayerAtk);
       if (bestCombo) {
-        const execution = executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
+        const execution = await executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
         if (execution) {
           heishinComboSummoned = true;
           notes.push(execution.summary);
