@@ -18,6 +18,7 @@
   const PLAYER_MON_ZONES = ["player-m-1", "player-m-2", "player-m-3", "player-m-4", "player-m-5"];
   const PLAYER_ST_ZONES = ["player-st-1", "player-st-2", "player-st-3", "player-st-4", "player-st-5"];
   const ENEMY_MON_ZONES = ["enemy-m-1", "enemy-m-2", "enemy-m-3", "enemy-m-4", "enemy-m-5"];
+  const ENEMY_ST_ZONES = ["enemy-st-1", "enemy-st-2", "enemy-st-3", "enemy-st-4", "enemy-st-5"];
 
   const NUMERIC_TYPE_MAP = {
     0: "Dragon", 1: "Spellcaster", 2: "Zombie", 3: "Warrior",
@@ -1920,11 +1921,11 @@
   async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
     // A IA compra do deck específico do adversário; nunca consulta a base geral.
-    const enemyHandLimit = isHeishinOpponent() ? HEISHIN_HAND_SIZE : MAX_HAND_SIZE;
-    if (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < enemyHandLimit) {
+    const enemyHandLimit = MAX_HAND_SIZE;
+    while (state.enemyDrawPile.length > 0 && state.enemyHandCards.length < enemyHandLimit) {
       state.enemyHandCards.push(state.enemyDrawPile.pop());
-      updateEnemyHandDisplay();
     }
+    updateEnemyHandDisplay();
     const handCountAtDecisionStart = state.enemyHandCards.length;
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -1995,7 +1996,7 @@
 
     // Seto e Heishin podem equipar monstros que já estão no campo, mesmo sem zona livre.
     let heishinFieldEquipPlayed = false;
-    const usesAggressiveEquipment = opponentName.includes("seto") || isHeishin;
+    const usesAggressiveEquipment = true;
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
@@ -2036,7 +2037,7 @@
         updateEnemyHandDisplay();
         equippedThisTurn.add(zone);
         equipPlays++;
-        if (isHeishin) heishinFieldEquipPlayed = true;
+        heishinFieldEquipPlayed = true;
         notes.push(`${profiles.opponent.name} equipou ${equipCard.Name} em ${updatedMonster.Name} (ATK +${atkBonus})`);
         if (typeof state.onEnemyAction === "function") {
           await state.onEnemyAction({ type: "equip", zone, card: { ...equipCard }, monsterCard: { ...unit.card }, atkBonus, defBonus });
@@ -2044,31 +2045,32 @@
       }
     }
 
-    // Fallback exclusivo do Heishin: consumir uma carta quando nenhuma jogada
-    // válida de invocação/equipamento foi possível. Não simula ativação de magia:
-    // ainda não existe resolvedor de efeitos do lado inimigo neste motor.
-    let heishinFallbackAction = false;
-    const heishinSummoned = notes.some(note => note.includes("invocou"));
-    if (isHeishin && !heishinSummoned && !heishinFieldEquipPlayed && state.enemyHandCards.length > 0) {
-      const cardValue = (card) => {
+    // Regra geral: se ainda não colocou nenhuma carta no campo neste turno,
+    // baixa uma Magia/Armadilha da mão em uma zona inimiga disponível.
+    let fallbackAction = false;
+    const playedMonsterThisTurn = notes.some(note => note.includes("invocou"));
+    const playedFieldCardThisTurn = playedMonsterThisTurn || heishinFieldEquipPlayed;
+    if (!playedFieldCardThisTurn && state.enemyHandCards.length > 0) {
+      const freeEnemyStZone = ENEMY_ST_ZONES.find(zone => !state.field[zone]);
+      const settableIndex = state.enemyHandCards.findIndex(card => {
         const kind = getCardKind(card);
-        if (kind === "MONSTER") return 10000 + getCardAtk(card) * 2 + getCardDef(card);
-        if (kind === "EQUIP" || isSupportedEquipment(card)) return getEnemyEquipmentBoost(card) ? 5000 : 0;
-        return 1000;
-      };
-      let weakestIndex = 0;
-      for (let i = 1; i < state.enemyHandCards.length; i++) {
-        if (cardValue(state.enemyHandCards[i]) < cardValue(state.enemyHandCards[weakestIndex])) weakestIndex = i;
-      }
-      const discarded = state.enemyHandCards.splice(weakestIndex, 1)[0];
-      if (discarded) {
-        sendToGraveyard("enemy", discarded);
+        return kind === "MAGIC" || kind === "TRAP" || kind === "RITUAL";
+      });
+      if (freeEnemyStZone && settableIndex >= 0) {
+        const [setCard] = state.enemyHandCards.splice(settableIndex, 1);
+        state.field[freeEnemyStZone] = {
+          card: { ...setCard },
+          position: "SET",
+          faceDown: true,
+          attackedThisTurn: false,
+          summonedTurn: enemyTurnNumber
+        };
         updateEnemyHandDisplay();
         updateEnemyDeckDisplay();
-        notes.push(profiles.opponent.name + " descartou " + (discarded.Name || "uma carta") + " (sem jogada válida disponível)");
-        heishinFallbackAction = true;
+        notes.push(`${profiles.opponent.name} setou ${setCard.Name || "uma carta"}`);
+        fallbackAction = true;
         if (typeof state.onEnemyAction === "function") {
-          await state.onEnemyAction({ type: "discard", card: { ...discarded } });
+          await state.onEnemyAction({ type: "set-card", zone: freeEnemyStZone, card: { ...setCard } });
         }
       }
     }
@@ -2157,21 +2159,14 @@
       comboFound,
       summoned: playedMonsterThisTurn,
       fieldEquipmentPlayed: heishinFieldEquipPlayed,
-      fallbackAction: heishinFallbackAction,
-      decision: playedMonsterThisTurn ? "jogada realizada" : heishinFieldEquipPlayed ? "equipamento aplicado em monstro no campo" : heishinFallbackAction ? "descarte de último recurso" : !freeEnemyZone ? "sem zona livre de monstro" : !monsterPool.length ? "nenhum monstro reconhecido na mão" : comboFound ? "combinação encontrada, mas execução não confirmou" : "sem combinação; verificar fallback de invocação",
+      fallbackAction,
+      decision: playedMonsterThisTurn ? "monstro invocado" : heishinFieldEquipPlayed ? "equipamento aplicado em monstro no campo" : fallbackAction ? "magia/armadilha setada" : !freeEnemyZone && !ENEMY_ST_ZONES.some(zone => !state.field[zone]) ? "campo inimigo sem zonas livres" : "nenhuma jogada legal disponível na mão",
       notes: [...notes]
     };
     state.npcDiagnostics.push(diagnostic);
     if (state.npcDiagnostics.length > 12) state.npcDiagnostics.shift();
     console.info("[Rare Hunter][NPC AI] Decisão do turno:", diagnostic);
-    if (!playedMonsterThisTurn && freeEnemyZone) {
-      const visibleReason = !monsterPool.length
-        ? "IA: não reconheceu nenhum monstro na mão."
-        : comboFound
-          ? "IA: encontrou combinação, mas não confirmou a execução."
-          : "IA: não encontrou combinação; fallback não invocou monstro.";
-      notes.push(visibleReason);
-    }
+
 
     if ((state.enemyAttackLockTurns || 0) > 0) {
       state.enemyAttackLockTurns -= 1;
