@@ -53,7 +53,7 @@
     ]
   },
   "303": {
-    "descriptionOverride": "Aumenta ATK e DEF de Demônios e monstros DARK em 500.",
+    "descriptionOverride": "Aumenta ATK e DEF de Demônios e de qualquer monstro do atributo Trevas em 500.",
     "effects": [
       {
         "trigger": "on_equip",
@@ -65,7 +65,7 @@
             7
           ],
           "attributes": [
-            6
+            1
           ],
           "matchAny": true
         }
