@@ -279,6 +279,7 @@
     hand: [],
     enemyHand: 5,
     enemyHandCards: [],
+    npcDiagnostics: [],
     enemyHandDisplayCount: 0,
     enemyDeckDisplayBonus: 0,
     enemyDrawPile: [],
@@ -1926,7 +1927,18 @@
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const isHeishin = isHeishinOpponent();
     const monsterPool = state.enemyHandCards.filter(card => getCardKind(card) === "MONSTER");
+    const equipmentPool = state.enemyHandCards.filter(card => getCardKind(card) === "EQUIP" || isSupportedEquipment(card));
+    const equipmentChecks = equipmentPool.map(equip => ({
+      id: toFiniteNumber(equip?.Id ?? equip?.id),
+      name: equip?.Name || equip?.name || "Equipamento",
+      kind: getCardKind(equip),
+      supported: isSupportedEquipment(equip),
+      boost: getEnemyEquipmentBoost(equip),
+      compatibleMonsters: monsterPool.filter(monster => getEquipmentCompatibility(equip, monster))
+        .map(monster => ({ id: toFiniteNumber(monster?.Id ?? monster?.id), name: monster?.Name || monster?.name }))
+    }));
     let npcComboSummoned = false;
+    let comboFound = false;
 
     // Todos os NPCs avaliam primeiro combinações de monstros + equipamentos.
     // Se não houver combinação válida, seguem para a invocação normal de monstro.
@@ -1935,6 +1947,7 @@
       const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
       const bestCombo = findBestNpcSummonCombo(state.enemyHandCards, strongestPlayerAtk);
       if (bestCombo) {
+        comboFound = true;
         const execution = await executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
         if (execution) {
           npcComboSummoned = true;
@@ -2097,6 +2110,34 @@
       }
     }
 
+    const playedMonsterThisTurn = notes.some(note => note.includes("invocou"));
+    const diagnostic = {
+      phase: "turn",
+      turn: enemyTurnNumber,
+      opponent: profiles.opponent.name,
+      hand: state.enemyHandCards.length + (playedMonsterThisTurn ? 1 : 0),
+      remainingHand: state.enemyHandCards.length,
+      drawPile: state.enemyDrawPile.length,
+      freeMonsterZone: Boolean(freeEnemyZone),
+      monstersAtStart: monsterPool.map(card => ({ id: toFiniteNumber(card?.Id ?? card?.id), name: card?.Name, atk: getCardAtk(card), def: getCardDef(card) })),
+      equipmentsAtStart: equipmentChecks,
+      comboFound,
+      summoned: playedMonsterThisTurn,
+      decision: !freeEnemyZone ? "sem zona livre de monstro" : !monsterPool.length ? "nenhum monstro reconhecido na mão" : playedMonsterThisTurn ? "jogada realizada" : comboFound ? "combinação encontrada, mas execução não confirmou" : "sem combinação; verificar fallback de invocação",
+      notes: [...notes]
+    };
+    state.npcDiagnostics.push(diagnostic);
+    if (state.npcDiagnostics.length > 12) state.npcDiagnostics.shift();
+    console.info("[Rare Hunter][NPC AI] Decisão do turno:", diagnostic);
+    if (!playedMonsterThisTurn && freeEnemyZone) {
+      const visibleReason = !monsterPool.length
+        ? "IA: não reconheceu nenhum monstro na mão."
+        : comboFound
+          ? "IA: encontrou combinação, mas não confirmou a execução."
+          : "IA: não encontrou combinação; fallback não invocou monstro.";
+      notes.push(visibleReason);
+    }
+
     if ((state.enemyAttackLockTurns || 0) > 0) {
       state.enemyAttackLockTurns -= 1;
       if (state.enemyAttackLockTurns > 0) notes.push(`Espadas da Luz: ${state.enemyAttackLockTurns} turno(s) de bloqueio restantes.`);
@@ -2194,6 +2235,7 @@
     state.enemyHandDisplayCount = 0;
     state.enemyDeckDisplayBonus = 0;
     state.enemyDrawPile = [...state.configuredEnemyDeck].sort(() => Math.random() - 0.5);
+    state.npcDiagnostics = [];
     const opponentKey = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const isHeishin = opponentKey.includes("heishin");
     if (isHeishin) {
@@ -2215,6 +2257,22 @@
     }
     updateEnemyHandDisplay();
     updateEnemyDeckDisplay();
+    const openingDiagnostic = {
+      phase: "initial",
+      opponent: profiles.opponent.name,
+      configuredDeck: state.configuredEnemyDeck.length,
+      drawPile: state.enemyDrawPile.length,
+      hand: state.enemyHandCards.length,
+      handLimit: openingHandLimit,
+      isHeishin,
+      handTypes: state.enemyHandCards.reduce((acc, card) => {
+        const kind = getCardKind(card);
+        acc[kind] = (acc[kind] || 0) + 1;
+        return acc;
+      }, {})
+    };
+    state.npcDiagnostics.push(openingDiagnostic);
+    console.info("[Rare Hunter][NPC AI] Mão inicial:", openingDiagnostic);
     state.selectedHand = null;
     state.pendingPlacement = null;
     finishFusionMode();
