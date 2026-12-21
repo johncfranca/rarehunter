@@ -1671,9 +1671,68 @@
       state.enemyHand = state.enemyHandCards.length;
     }
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
+    const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const isHeishin = opponentName.includes("heishin");
     const monsterPool = state.enemyHandCards.filter(card => getCardKind(card) === "MONSTER");
 
-    if (freeEnemyZone && monsterPool.length) {
+    if (freeEnemyZone && monsterPool.length && isHeishin) {
+      let bestCombo = null;
+      for (let monsterIdx = 0; monsterIdx < state.enemyHandCards.length; monsterIdx++) {
+        const monster = state.enemyHandCards[monsterIdx];
+        if (getCardKind(monster) !== "MONSTER") continue;
+        for (let equipIdx = 0; equipIdx < state.enemyHandCards.length; equipIdx++) {
+          if (equipIdx === monsterIdx) continue;
+          const equip = state.enemyHandCards[equipIdx];
+          if (getCardKind(equip) !== "EQUIP" || !isSupportedEquipment(equip) ||
+              !getEquipmentCompatibility(equip, monster)) continue;
+          const equipId = toFiniteNumber(equip.Id ?? equip.id);
+          const entry = equipId === null ? null : cardEffects[String(equipId)];
+          const effect = Array.isArray(entry?.effects) ? entry.effects.find(item => item?.trigger === "on_equip") : null;
+          if (effect?.action !== "equip_boost") continue;
+          const atkBonus = toFiniteNumber(effect.atk) ?? EQUIP_BONUS;
+          const defBonus = toFiniteNumber(effect.def) ?? EQUIP_BONUS;
+          if (atkBonus <= 0) continue;
+          const score = (getCardAtk(monster) + atkBonus) * 1.15 + (getCardDef(monster) + defBonus) * 0.35;
+          if (!bestCombo || score > bestCombo.score) bestCombo = { monsterIdx, equipIdx, monster, equip, equipId, atkBonus, defBonus, score };
+        }
+      }
+      if (bestCombo) {
+        const { monsterIdx, equipIdx, monster, equip, equipId, atkBonus, defBonus } = bestCombo;
+        const updatedMonster = { ...monster };
+        if (!Number.isFinite(updatedMonster._rhBaseAttack)) updatedMonster._rhBaseAttack = getCardAtk(updatedMonster);
+        if (!Number.isFinite(updatedMonster._rhBaseDefense)) updatedMonster._rhBaseDefense = getCardDef(updatedMonster);
+        updatedMonster._rhEquipBonusAtk = (toFiniteNumber(updatedMonster._rhEquipBonusAtk) ?? 0) + atkBonus;
+        updatedMonster._rhEquipBonusDef = (toFiniteNumber(updatedMonster._rhEquipBonusDef) ?? 0) + defBonus;
+        updatedMonster.Attack = updatedMonster.Atk = updatedMonster.atk = updatedMonster._rhBaseAttack + updatedMonster._rhEquipBonusAtk;
+        updatedMonster.Defense = updatedMonster.Def = updatedMonster.def = updatedMonster._rhBaseDefense + updatedMonster._rhEquipBonusDef;
+        const removed = [monsterIdx, equipIdx].sort((a,b) => b-a);
+        for (const index of removed) state.enemyHandCards.splice(index, 1);
+        const playerMonsters = getPlayerMonsters().map(zone => state.field[zone]);
+        const strongestPlayerAtk = playerMonsters.reduce((max, unit) => Math.max(max, getCardAtk(unit.card)), 0);
+        const shouldDefend = playerMonsters.length > 0 &&
+          getCardAtk(updatedMonster) < strongestPlayerAtk &&
+          getCardDef(updatedMonster) >= getCardAtk(updatedMonster);
+        state.field[freeEnemyZone] = {
+          card: updatedMonster,
+          position: shouldDefend ? "DEF" : "ATK",
+          faceDown: false,
+          attackedThisTurn: false,
+          summonedTurn: enemyTurnNumber,
+          equipmentIds: [equipId]
+        };
+        state.enemyGy.push(equip);
+        state.enemyHand = state.enemyHandCards.length;
+        state.enemyDeck = state.enemyDrawPile.length;
+        recalculateMonsterStats(state.field[freeEnemyZone]);
+        notes.push(`${profiles.opponent.name} invocou ${updatedMonster.Name} equipado com ${equip.Name} (ATK +${atkBonus})`);
+        if (typeof state.onEnemyAction === "function") {
+          await state.onEnemyAction({ type: "summon-equipped", zone: freeEnemyZone, card: { ...updatedMonster }, equipCard: { ...equip }, atkBonus, defBonus, position: state.field[freeEnemyZone].position });
+        }
+        if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
+      }
+    }
+
+    if (freeEnemyZone && monsterPool.length && !isHeishin) {
       const playerMonsters = getPlayerMonsters().map((zone) => state.field[zone]);
       const strongestPlayerAtk = playerMonsters.reduce(
         (max, unit) => Math.max(max, getCardAtk(unit.card)), 0
@@ -1709,8 +1768,7 @@
     }
 
     // Seto e Heishin usam equipamentos de forma ofensiva antes da fase de batalha.
-    const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
-    const usesAggressiveEquipment = opponentName.includes("seto") || opponentName.includes("heishin");
+    const usesAggressiveEquipment = opponentName.includes("seto");
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
@@ -1927,7 +1985,24 @@
     state.enemyGy = [];
     state.enemyHandCards = [];
     state.enemyDrawPile = [...state.configuredEnemyDeck].sort(() => Math.random() - 0.5);
-    for (let i = 0; i < MAX_HAND_SIZE && state.enemyDrawPile.length > 0; i++) state.enemyHandCards.push(state.enemyDrawPile.pop());
+    const opponentKey = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const isHeishin = opponentKey.includes("heishin");
+    if (isHeishin) {
+      const guaranteedEquipIndex = state.enemyDrawPile.findIndex(card => {
+        if (getCardKind(card) !== "EQUIP" || !isSupportedEquipment(card)) return false;
+        const id = toFiniteNumber(card.Id ?? card.id);
+        const entry = id === null ? null : cardEffects[String(id)];
+        const effect = Array.isArray(entry?.effects) ? entry.effects.find(item => item?.trigger === "on_equip") : null;
+        return effect?.action === "equip_boost" && (toFiniteNumber(effect.atk) ?? EQUIP_BONUS) > 0;
+      });
+      if (guaranteedEquipIndex >= 0) {
+        const [guaranteedEquip] = state.enemyDrawPile.splice(guaranteedEquipIndex, 1);
+        state.enemyHandCards.push(guaranteedEquip);
+      }
+    }
+    while (state.enemyHandCards.length < MAX_HAND_SIZE && state.enemyDrawPile.length > 0) {
+      state.enemyHandCards.push(state.enemyDrawPile.pop());
+    }
     state.enemyHand = state.enemyHandCards.length;
     state.enemyDeck = state.enemyDrawPile.length;
     state.selectedHand = null;
