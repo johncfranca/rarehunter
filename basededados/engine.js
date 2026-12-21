@@ -1830,7 +1830,7 @@
           summonedTurn: enemyTurnNumber,
           equipmentIds: [equipId]
         };
-        state.enemyGy.push(equip);
+        sendToGraveyard("enemy", equip);
         heishinComboSummoned = true;
         updateEnemyHandDisplay();
         updateEnemyDeckDisplay();
@@ -1900,7 +1900,7 @@
                 !getEquipmentCompatibility(equipCard, unit.card)) continue;
             const score = atkBonus * 100 + getCardAtk(unit.card) + (unit.position === "ATK" ? 25 : 0);
             if (!bestPlay || score > bestPlay.score) {
-              bestPlay = { handIdx, equipCard, equipId, equipEffect, zone, atkBonus, defBonus, score };
+              bestPlay = { handIdx, equipCard, equipId, zone, atkBonus, defBonus, score };
             }
           }
         }
