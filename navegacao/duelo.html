@@ -2881,6 +2881,28 @@
           ui.animatingResultZone = null;
           renderAll();
           await esperar(420);
+        } else if (action.type === "set-card") {
+          ui.animatingResultZone = action.zone;
+          renderAll();
+          const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
+          const target = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .35 };
+          el.fmFxLayer.classList.add("ativo");
+          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro");
+          node.style.opacity = "1";
+          node.style.transform = "translate(-50%,-50%) scale(.72)";
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          node.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1),top 620ms cubic-bezier(.2,.72,.25,1),transform 620ms ease";
+          node.style.left = target.x + "px";
+          node.style.top = target.y + "px";
+          node.style.transform = "translate(-50%,-50%) scale(.78)";
+          tocarSfx("summon");
+          await esperar(680);
+          node.style.opacity = "0";
+          await esperar(180);
+          limparCamadaFm();
+          ui.animatingResultZone = null;
+          renderAll();
+          await esperar(260);
         } else if (action.type === "attack" || action.type === "direct-attack") {
           const start = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .3 };
           const target = action.type === "attack"
