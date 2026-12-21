@@ -1944,8 +1944,11 @@
 
   async function runSimpleEnemyTurn(enemyTurnNumber) {
     const notes = [];
-    // Antes de decidir as jogadas, o NPC completa a mão até 5.
+    // Compra no início do turno do NPC e atualiza a interface antes de qualquer jogada.
     const cardsDrawnAtTurnStart = refillEnemyHandUpToMax();
+    if (cardsDrawnAtTurnStart > 0 && typeof state.onEnemyAction === "function") {
+      await state.onEnemyAction({ type: "draw", count: cardsDrawnAtTurnStart });
+    }
     const handCountAtDecisionStart = state.enemyHandCards.length;
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -2165,12 +2168,8 @@
       }
     }
 
-    // Termina o turno com a mão novamente completa, reciclando o cemitério
-    // inimigo se o monte de compra ficar vazio durante a reposição.
-    const enemyCardsDrawnAfterPlay = refillEnemyHandUpToMax();
-    if (enemyCardsDrawnAfterPlay > 0) {
-      notes.push(`${profiles.opponent.name} comprou ${enemyCardsDrawnAfterPlay} carta(s) para completar a mão`);
-    }
+    // A mão não é reposta no fim do turno: a compra pertence ao início do turno do NPC.
+    const enemyCardsDrawnAfterPlay = 0;
 
     const diagnostic = {
       phase: "turn",
