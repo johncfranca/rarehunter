@@ -965,8 +965,10 @@
       setEvent("warn", "Armadilhas precisam ser setadas.");
       return false;
     }
-    if (kind === "MAGIC" && mode !== "SET" && mode !== "ACTIVATE") {
-      setEvent("warn", "Magias podem ser setadas ou ativadas.");
+    if ((kind === "MAGIC" || kind === "RITUAL") && mode !== "SET" && mode !== "ACTIVATE") {
+      setEvent("warn", kind === "RITUAL"
+        ? "Rituais podem ser setados ou ativados."
+        : "Magias podem ser setadas ou ativadas.");
       return false;
     }
     if (kind === "EQUIP") {
@@ -1274,7 +1276,16 @@
 
     if (kind === "MONSTER" && !["ATK", "DEF", "SET"].includes(mode)) mode = "ATK";
 
-    if (kind === "MAGIC" && mode === "ACTIVATE" && resolvePlayerSpell(card)) {
+    if (kind === "RITUAL" && mode === "ACTIVATE") {
+      setEvent("warn", "A invocação ritual ainda não está implementada. A carta continua na sua mão.");
+      return false;
+    }
+
+    if (kind === "MAGIC" && mode === "ACTIVATE") {
+      if (!resolvePlayerSpell(card)) {
+        setEvent("warn", card.Name + " ainda não possui efeito de ativação implementado. A carta continua na sua mão.");
+        return false;
+      }
       state.hand.splice(handIdx, 1);
       finishFusionMode();
       state.selectedHand = null;
