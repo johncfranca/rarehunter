@@ -2840,12 +2840,27 @@
     async function animarAcaoOponente(action) {
       ui.animatingFm = true;
       try {
-        if (action.type === "summon") {
+        if (action.type === "summon" || action.type === "summon-equipped") {
           ui.animatingResultZone = action.zone;
           renderAll();
           const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
           const target = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .35 };
           el.fmFxLayer.classList.add("ativo");
+          if (action.type === "summon-equipped" && action.equipCard) {
+            const equipNode = criarCartaFm(action.equipCard, start.x, start.y, "selecionada");
+            equipNode.style.opacity = "1";
+            equipNode.style.transform = "translate(-50%,-50%) scale(.68)";
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            equipNode.style.transition = "left 420ms ease,top 420ms ease,opacity 260ms ease";
+            equipNode.style.left = target.x + "px";
+            equipNode.style.top = target.y + "px";
+            tocarSfx("summon");
+            await esperar(440);
+            equipNode.style.opacity = "0";
+            await esperar(180);
+            limparCamadaFm();
+            el.fmFxLayer.classList.add("ativo");
+          }
           const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro fusao-resultado");
           node.style.opacity = "1";
           node.style.transform = "translate(-50%,-50%) scale(.72)";
