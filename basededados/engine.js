@@ -368,7 +368,35 @@
   // Resolve efeitos das magias instantâneas no momento da ativação.
   function resolvePlayerSpell(card) {
     const id = toFiniteNumber(card?.Id ?? card?.id);
-    if (![336, 337, 342, 348].includes(id)) return false;
+    const supportedIds = new Set([
+      320, 329, 336, 337, 338, 339, 340, 341, 342,
+      343, 344, 345, 346, 347, 348, 349, 350,
+      653, 656, 660, 661, 662, 663, 664, 672
+    ]);
+    if (!supportedIds.has(id)) return false;
+
+    const finishSpell = (message, kind = "spell-activated", payload = {}) => {
+      sendToGraveyard("player", card);
+      setEvent(kind, message);
+      pushAnimFeedback({ kind: "spell-resolved", card, effectId: id, ...payload });
+      return true;
+    };
+    const destroyEnemyMonsters = predicate => {
+      const zones = ENEMY_MON_ZONES.filter(zone => {
+        const unit = state.field[zone];
+        return unit?.card && getCardKind(unit.card) === "MONSTER" && predicate(unit.card, unit);
+      });
+      zones.forEach(destroyCardAt);
+      return zones.length;
+    };
+    const destroyEnemyBackrow = () => {
+      const zones = Object.keys(state.field).filter(zone =>
+        zone.startsWith("enemy-") && !zone.startsWith("enemy-m-") && state.field[zone]?.card
+      );
+      zones.forEach(destroyCardAt);
+      return zones.length;
+    };
+    const healTrap = getArmedPlayerTrapIds().find(trap => trap.id === 688);
 
     if (id === 336) {
       const zones = Object.keys(state.field);
@@ -385,22 +413,96 @@
     }
 
     if (id === 337) {
-      const zones = ENEMY_MON_ZONES.filter(zone => state.field[zone]?.card);
-      for (const zone of zones) destroyCardAt(zone);
-      sendToGraveyard("player", card);
-      setEvent("spell-activated", `Raigeki destruiu ${zones.length} monstro(s) do oponente!`);
-      pushAnimFeedback({ kind: "spell-raigeki", card, destroyed: zones.length });
-      return true;
+      const destroyed = destroyEnemyMonsters(() => true);
+      return finishSpell(`Raigeki destruiu ${destroyed} monstro(s) do oponente!`, "spell-activated", { destroyed });
     }
 
-    if (id === 342) {
+    if (id === 320) {
+      let changed = 0;
+      for (const zone of ENEMY_MON_ZONES) {
+        const unit = state.field[zone];
+        if (!unit?.card || unit.position !== "DEF") continue;
+        unit.position = "ATK";
+        unit.faceDown = false;
+        changed++;
+      }
+      return finishSpell(`Stop Defense colocou ${changed} monstro(s) adversário(s) em posição de ATK.`, "spell-activated", { changed });
+    }
+
+    if (id === 329) {
+      const destroyed = destroyEnemyMonsters(monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 0);
+      return finishSpell(`Dragon Capture Jar destruiu ${destroyed} Dragão(ões) do oponente.`, "spell-activated", { destroyed });
+    }
+
+    if ([338, 339, 340, 341, 342].includes(id)) {
+      const amounts = { 338: 200, 339: 500, 340: 1000, 341: 2000, 342: 5000 };
+      const amount = amounts[id];
+      if (healTrap) {
+        activatePlayerTrap(healTrap.zone, null, `Bad Reaction to Simochi inverteu ${card.Name}: ${amount} de dano ao oponente.`);
+        applyLpChange("enemy", -amount);
+        sendToGraveyard("player", card);
+        return true;
+      }
       const before = state.playerLp;
-      applyLpChange("player", 5000);
+      applyLpChange("player", amount);
       const recovered = state.playerLp - before;
-      sendToGraveyard("player", card);
-      setEvent("spell-activated", `Dian Keto recuperou ${recovered.toLocaleString("pt-BR")} Pontos de Vida!`);
-      pushAnimFeedback({ kind: "spell-heal", card, amount: recovered });
-      return true;
+      return finishSpell(`${card.Name} recuperou ${recovered.toLocaleString("pt-BR")} Pontos de Vida.`, "spell-heal", { amount: recovered });
+    }
+
+    if ([343, 344, 345, 346, 347].includes(id)) {
+      const amounts = { 343: 50, 344: 100, 345: 200, 346: 500, 347: 1000 };
+      const amount = amounts[id];
+      const goblinFan = getArmedPlayerTrapIds().find(trap => trap.id === 687);
+      if (goblinFan) {
+        activatePlayerTrap(goblinFan.zone, null, `Goblin Fan refletiu ${card.Name}: ${amount} de dano ao oponente.`);
+        applyLpChange("enemy", -amount);
+      } else {
+        applyLpChange("enemy", -amount);
+      }
+      return finishSpell(`${card.Name} causou ${amount} de dano ao oponente.`, "spell-damage", { amount });
+    }
+
+    if (id === 349) {
+      let affected = 0;
+      for (const zone of ENEMY_MON_ZONES) {
+        const unit = state.field[zone];
+        if (!unit?.card) continue;
+        if (!Number.isFinite(unit.card._rhSpellbindingAtk)) unit.card._rhSpellbindingAtk = getCardAtk(unit.card);
+        unit.card._rhSpellbindingAtk = Math.max(0, unit.card._rhSpellbindingAtk - 500);
+        unit.card.Attack = unit.card.Atk = unit.card.atk = unit.card._rhSpellbindingAtk;
+        affected++;
+      }
+      return finishSpell(`Spellbinding Circle reduziu o ATK de ${affected} monstro(s) adversário(s) em 500.`, "spell-activated", { affected });
+    }
+
+    if (id === 350) {
+      let revealed = 0;
+      for (const [zone, unit] of Object.entries(state.field)) {
+        if (!zone.endsWith("-m-1") && !/-m-[1-5]$/.test(zone)) continue;
+        if (!unit?.card) continue;
+        if (unit.faceDown) revealed++;
+        unit.faceDown = false;
+      }
+      return finishSpell(`Dark-piercing Light revelou os monstros dos dois lados do campo (${revealed} revelado(s)).`, "spell-activated", { revealed });
+    }
+
+    const removalRules = {
+      653: monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 3,
+      656: monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 2,
+      660: monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 14,
+      661: monster => getCardAtk(monster) >= 1500,
+      662: monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 9,
+      663: monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 18,
+      664: monster => Number(monster.Type ?? monster.CardType ?? monster.type) === 12
+    };
+    if (removalRules[id]) {
+      const destroyed = destroyEnemyMonsters(removalRules[id]);
+      return finishSpell(`${card.Name} destruiu ${destroyed} monstro(s) do oponente.`, "spell-activated", { destroyed });
+    }
+
+    if (id === 672) {
+      const destroyed = destroyEnemyBackrow();
+      return finishSpell(`Harpie's Feather Duster destruiu ${destroyed} carta(s) de Magia/Armadilha do oponente.`, "spell-activated", { destroyed });
     }
 
     if (id === 348) {
