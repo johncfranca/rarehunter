@@ -150,6 +150,12 @@
     const monsterId = toFiniteNumber(monster?.Id ?? monster?.id ?? monsterCardOrId);
     if (equipId === null || monsterId === null || !monster) return false;
     if (equipId === 657 || equipId === 668) return true;
+    // Dark Energy (303): fallback da IA caso effects.json ainda não tenha carregado.
+    if (equipId === 303) {
+      const type = toFiniteNumber(monster.Type ?? monster.CardType ?? monster.type);
+      const attribute = toFiniteNumber(monster.Attribute ?? monster.attribute);
+      return type === 7 || attribute === 1;
+    }
 
     const entry = cardEffects[String(equipId)];
     const effect = Array.isArray(entry?.effects)
@@ -181,7 +187,7 @@
   function isSupportedEquipment(card) {
     const id = toFiniteNumber(card?.Id ?? card?.id);
     const entry = id === null ? null : cardEffects[String(id)];
-    return Boolean(id !== null && ([657, 668].includes(id) || EQUIP_COMPATIBILITY.has(id) ||
+    return Boolean(id !== null && ([303, 657, 668].includes(id) || EQUIP_COMPATIBILITY.has(id) ||
       (Array.isArray(entry?.effects) && entry.effects.some((effect) => effect?.trigger === "on_equip"))));
   }
 
@@ -201,7 +207,7 @@
       return atk > 0 ? { id, atk, def } : null;
     }
     if (id === 657) return { id, atk: 1000, def: 1000 };
-    if (id === 668) return { id, atk: 500, def: 500 };
+    if (id === 668 || id === 303) return { id, atk: 500, def: 500 };
     return null;
   }
 
@@ -1885,12 +1891,14 @@
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
-      const maxEquipPlays = Math.min(3, state.enemyHandCards.filter(card => getCardKind(card) === "EQUIP").length);
+      const maxEquipPlays = Math.min(isHeishin ? 5 : 3, state.enemyHandCards.filter(card =>
+        getCardKind(card) === "EQUIP" || isSupportedEquipment(card)
+      ).length);
       while (equipPlays < maxEquipPlays && !state.duelEnded) {
         let bestPlay = null;
         for (let handIdx = 0; handIdx < state.enemyHandCards.length; handIdx++) {
           const equipCard = state.enemyHandCards[handIdx];
-          if (getCardKind(equipCard) !== "EQUIP" || !isSupportedEquipment(equipCard)) continue;
+          if ((getCardKind(equipCard) !== "EQUIP" && !isSupportedEquipment(equipCard)) || !isSupportedEquipment(equipCard)) continue;
           const boost = getEnemyEquipmentBoost(equipCard);
           if (!boost) continue;
           const { id: equipId, atk: atkBonus, def: defBonus } = boost;
@@ -1916,7 +1924,7 @@
         unit.equipmentIds = [...(Array.isArray(unit.equipmentIds) ? unit.equipmentIds : []), equipId];
         recalculateMonsterStats(unit);
         state.enemyHandCards.splice(handIdx, 1);
-        state.enemyGy.push(equipCard);
+        sendToGraveyard("enemy", equipCard);
         updateEnemyHandDisplay();
         equippedThisTurn.add(zone);
         equipPlays++;
