@@ -1175,12 +1175,12 @@
   // Os valores originais ficam preservados. ATK/DEF exibidos são sempre
   // recalculados a partir da base + equipamentos + terreno ativo.
   const FIELD_TERRAIN_RULES = {
-    330: { favorable: [4, 5, 8, 18] },       // Forest: Beast-Warrior, Beast, Insect, Plant
-    331: { favorable: [2, 9, 17] },          // Wasteland: Zombie, Dinosaur, Rock
+    330: { favorable: [4, 5, 9, 19] },       // Forest: Beast-Warrior, Beast, Insect, Plant
+    331: { favorable: [2, 10, 18] },         // Wasteland: Zombie, Dinosaur, Rock
     332: { favorable: [0, 6, 15] },          // Mountain: Dragon, Winged Beast, Thunder
     333: { favorable: [3, 4] },              // Sogen: Warrior, Beast-Warrior
-    334: { favorable: [14, 15], unfavorable: [13, 16] }, // Umi
-    335: { favorable: [1, 7], unfavorable: [19] } // Yami: Spellcaster/Fiend favor; Fairy unfavorable
+    334: { favorable: [14, 15], unfavorable: [13, 16] }, // Umi: Machine/Thunder; Sea Serpent/Aqua penalized
+    335: { favorable: [1, 7], unfavorable: [8] } // Yami: Spellcaster/Fiend favor; Fairy unfavorable
   };
 
   function getActiveTerrainId() {
