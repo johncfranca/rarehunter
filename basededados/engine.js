@@ -1923,6 +1923,7 @@
       state.enemyHandCards.push(state.enemyDrawPile.pop());
       updateEnemyHandDisplay();
     }
+    const handCountAtDecisionStart = state.enemyHandCards.length;
     const freeEnemyZone = ENEMY_MON_ZONES.find((z) => !state.field[z]);
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const isHeishin = isHeishinOpponent();
@@ -2115,7 +2116,7 @@
       phase: "turn",
       turn: enemyTurnNumber,
       opponent: profiles.opponent.name,
-      hand: state.enemyHandCards.length + (playedMonsterThisTurn ? 1 : 0),
+      handAtDecisionStart: handCountAtDecisionStart,
       remainingHand: state.enemyHandCards.length,
       drawPile: state.enemyDrawPile.length,
       freeMonsterZone: Boolean(freeEnemyZone),
