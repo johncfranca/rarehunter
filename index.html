@@ -558,7 +558,7 @@
         const password = document.getElementById('reg-pass').value;
         const confirmation = document.getElementById('reg-pass-confirm').value;
         if (username.length < 3) return showFeedback('error', 'O nome do duelista deve ter pelo menos 3 caracteres.');
-        if (!/^[\\p{L}\\p{N} ]+$/u.test(username)) return showFeedback('error', 'Use apenas letras, números e espaços no nome do duelista.');
+        if (!/^[\p{L}\p{N} ]+$/u.test(username)) return showFeedback('error', 'Use apenas letras, números e espaços no nome do duelista.');
         if (!email || !email.includes('@')) return showFeedback('error', 'Informe um e-mail válido.');
         if (password.length < 6) return showFeedback('error', 'A senha precisa ter pelo menos 6 caracteres.');
         if (password !== confirmation) return showFeedback('error', 'As senhas digitadas não coincidem.');
