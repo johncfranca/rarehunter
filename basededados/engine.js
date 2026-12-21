@@ -149,6 +149,7 @@
       : cardsById.get(toFiniteNumber(monsterCardOrId));
     const monsterId = toFiniteNumber(monster?.Id ?? monster?.id ?? monsterCardOrId);
     if (equipId === null || monsterId === null || !monster) return false;
+    if (equipId === 657 || equipId === 668) return true;
 
     const entry = cardEffects[String(equipId)];
     const effect = Array.isArray(entry?.effects)
@@ -180,7 +181,7 @@
   function isSupportedEquipment(card) {
     const id = toFiniteNumber(card?.Id ?? card?.id);
     const entry = id === null ? null : cardEffects[String(id)];
-    return Boolean(id !== null && (EQUIP_COMPATIBILITY.has(id) ||
+    return Boolean(id !== null && ([657, 668].includes(id) || EQUIP_COMPATIBILITY.has(id) ||
       (Array.isArray(entry?.effects) && entry.effects.some((effect) => effect?.trigger === "on_equip"))));
   }
 
@@ -994,8 +995,8 @@
         setEvent("warn", "Este equipamento ainda não possui compatibilidade cadastrada.");
         return false;
       }
-      if (mode !== "EQUIP") {
-        setEvent("warn", "Selecione Equipar para escolher um monstro no campo.");
+      if (mode !== "EQUIP" && mode !== "SET") {
+        setEvent("warn", "Escolha Equipar ou Setar para usar este equipamento.");
         return false;
       }
     }
@@ -1151,6 +1152,22 @@
       return true;
     }
 
+    if (kind === "EQUIP" && (explicitMode || state.pendingPlacement?.mode) === "SET") {
+      if (!targetZone.startsWith("player-st-") || state.field[targetZone]) {
+        setEvent("warn", "Escolha um espaço M/T vazio para setar o equipamento.");
+        return false;
+      }
+      state.field[targetZone] = { card, position: "SET", faceDown: true, attackedThisTurn: false, setTurn: state.turn };
+      state.hand.splice(handIdx, 1);
+      finishFusionMode();
+      state.selectedHand = null;
+      state.pendingPlacement = null;
+      state.playedCardThisTurn = true;
+      pushAnimFeedback({ kind: "card-play-out", card, targetZone });
+      setEvent("set", card.Name + " foi setado no campo. Selecione-o depois para equipar um monstro.");
+      return true;
+    }
+
     if (kind === "EQUIP") {
       const targetUnit = state.field[targetZone];
       if (!targetZone.startsWith("player-m-") || !targetUnit?.card || getCardKind(targetUnit.card) !== "MONSTER") {
@@ -1246,14 +1263,10 @@
     }
 
     const cardIdForTerrain = toFiniteNumber(card.Id ?? card.id);
-    if (kind === "MAGIC" && FIELD_TERRAIN_RULES[cardIdForTerrain]) {
+    if (kind === "MAGIC" && FIELD_TERRAIN_RULES[cardIdForTerrain] &&
+        (explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null) || "ACTIVATE") === "ACTIVATE") {
       if (!targetZone.startsWith("player-st-")) {
         setEvent("warn", "Ative a magia de campo selecionando um espaço da linha M/T.");
-        return false;
-      }
-      const mode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null) || "ACTIVATE";
-      if (mode !== "ACTIVATE") {
-        setEvent("warn", "A magia de campo precisa ser ativada, não setada.");
         return false;
       }
       const previousTerrainId = state.activeTerrainId;
@@ -1276,7 +1289,7 @@
       return false;
     }
 
-    const isST = kind === "MAGIC" || kind === "TRAP" || kind === "RITUAL";
+    const isST = kind === "MAGIC" || kind === "TRAP" || kind === "RITUAL" || kind === "EQUIP";
 
     if (isST && !targetZone.startsWith("player-st-")) {
       setEvent("warn", "Magias e Armadilhas vão na linha M/T (parte de baixo).");
@@ -1290,9 +1303,14 @@
     let mode = explicitMode || (state.pendingPlacement?.handIdx === handIdx ? state.pendingPlacement.mode : null);
     if (!mode) mode = isST ? "SET" : "ATK";
     if (kind === "TRAP") mode = "SET";
-    if ((kind === "MAGIC" || kind === "RITUAL") && mode !== "ACTIVATE") mode = "SET";
+    if ((kind === "MAGIC" || kind === "RITUAL" || kind === "EQUIP") && mode !== "ACTIVATE" && mode !== "EQUIP") mode = "SET";
 
     if (kind === "MONSTER" && !["ATK", "DEF", "SET"].includes(mode)) mode = "ATK";
+
+    if (kind === "EQUIP" && mode === "EQUIP") {
+      setEvent("warn", "Selecione um monstro seu para equipar diretamente da mão.");
+      return false;
+    }
 
     if (kind === "RITUAL" && mode === "ACTIVATE") {
       setEvent("warn", "A invocação ritual ainda não está implementada. A carta continua na sua mão.");
@@ -1354,6 +1372,60 @@
 
     setEvent("summon", `${msg} Você já pode encerrar o turno.`);
     if (kind === "MONSTER" && !isFaceDown) resolveBossSummon(state.field[targetZone]);
+    return true;
+  }
+
+  function activateSetMagic(zone) {
+    if (state.duelEnded || state.activeSide !== "player") return false;
+    const unit = state.field[zone];
+    if (!zone?.startsWith("player-st-") || !unit?.faceDown || getCardKind(unit.card) !== "MAGIC") {
+      setEvent("warn", "Selecione uma magia setada na sua linha M/T.");
+      return false;
+    }
+    const card = unit.card;
+    const id = toFiniteNumber(card.Id ?? card.id);
+    if (id !== null && FIELD_TERRAIN_RULES[id]) {
+      const previousTerrainId = state.activeTerrainId;
+      state.activeTerrainId = id;
+      delete state.field[zone];
+      sendToGraveyard("player", card);
+      recalculateAllMonsterStats();
+      pushAnimFeedback({ kind: "field-terrain-change", terrainId: id, previousTerrainId, card });
+      state.playedCardThisTurn = true;
+      setEvent("field-terrain-change", card.Name + " foi ativada do campo e enviada ao Cemitério.");
+      return true;
+    }
+    if (!resolvePlayerSpell(card)) {
+      setEvent("warn", card.Name + " ainda não possui efeito de ativação implementado. A carta continua setada.");
+      return false;
+    }
+    delete state.field[zone];
+    sendToGraveyard("player", card);
+    state.playedCardThisTurn = true;
+    return true;
+  }
+
+  function equipSetCard(equipZone, monsterZone) {
+    if (state.duelEnded || state.activeSide !== "player") return false;
+    const unit = state.field[equipZone];
+    const target = state.field[monsterZone];
+    if (!equipZone?.startsWith("player-st-") || !unit?.faceDown || getCardKind(unit.card) !== "EQUIP") {
+      setEvent("warn", "Selecione um equipamento setado na sua linha M/T.");
+      return false;
+    }
+    if (!monsterZone?.startsWith("player-m-") || !target?.card || getCardKind(target.card) !== "MONSTER") {
+      setEvent("warn", "Escolha um monstro seu para receber o equipamento.");
+      return false;
+    }
+    const equipCard = unit.card;
+    delete state.field[equipZone];
+    const handIdx = state.hand.push(equipCard) - 1;
+    const placed = placeCard(handIdx, monsterZone, "EQUIP");
+    if (!placed) {
+      state.hand.splice(handIdx, 1);
+      state.field[equipZone] = unit;
+      return false;
+    }
     return true;
   }
 
@@ -1712,7 +1784,8 @@
           const atkBonus = toFiniteNumber(effect.atk) ?? EQUIP_BONUS;
           const defBonus = toFiniteNumber(effect.def) ?? EQUIP_BONUS;
           if (atkBonus <= 0) continue;
-          const score = (getCardAtk(monster) + atkBonus) * 1.15 + (getCardDef(monster) + defBonus) * 0.35;
+          const universalEquipPriority = (equipId === 657 || equipId === 668) ? 100000 : 0;
+          const score = universalEquipPriority + (getCardAtk(monster) + atkBonus) * 1.15 + (getCardDef(monster) + defBonus) * 0.35;
           if (!bestCombo || score > bestCombo.score) bestCombo = { monsterIdx, equipIdx, monster, equip, equipId, atkBonus, defBonus, score };
         }
       }
@@ -2082,6 +2155,8 @@
     placeCard,
     setMonsterPosition,
     toggleMonsterPosition,
+    activateSetMagic,
+    equipSetCard,
     executeDirectAttack,
     selectAttacker,
     attack,
