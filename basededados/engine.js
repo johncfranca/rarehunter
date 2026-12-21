@@ -396,8 +396,6 @@
       zones.forEach(destroyCardAt);
       return zones.length;
     };
-    const healTrap = getArmedPlayerTrapIds().find(trap => trap.id === 688);
-
     if (id === 336) {
       const zones = Object.keys(state.field);
       let destroyed = 0;
@@ -437,12 +435,6 @@
     if ([338, 339, 340, 341, 342].includes(id)) {
       const amounts = { 338: 200, 339: 500, 340: 1000, 341: 2000, 342: 5000 };
       const amount = amounts[id];
-      if (healTrap) {
-        activatePlayerTrap(healTrap.zone, null, `Bad Reaction to Simochi inverteu ${card.Name}: ${amount} de dano ao oponente.`);
-        applyLpChange("enemy", -amount);
-        sendToGraveyard("player", card);
-        return true;
-      }
       const before = state.playerLp;
       applyLpChange("player", amount);
       const recovered = state.playerLp - before;
@@ -452,13 +444,7 @@
     if ([343, 344, 345, 346, 347].includes(id)) {
       const amounts = { 343: 50, 344: 100, 345: 200, 346: 500, 347: 1000 };
       const amount = amounts[id];
-      const goblinFan = getArmedPlayerTrapIds().find(trap => trap.id === 687);
-      if (goblinFan) {
-        activatePlayerTrap(goblinFan.zone, null, `Goblin Fan refletiu ${card.Name}: ${amount} de dano ao oponente.`);
-        applyLpChange("enemy", -amount);
-      } else {
-        applyLpChange("enemy", -amount);
-      }
+      applyLpChange("enemy", -amount);
       return finishSpell(`${card.Name} causou ${amount} de dano ao oponente.`, "spell-damage", { amount });
     }
 
@@ -467,9 +453,8 @@
       for (const zone of ENEMY_MON_ZONES) {
         const unit = state.field[zone];
         if (!unit?.card) continue;
-        if (!Number.isFinite(unit.card._rhSpellbindingAtk)) unit.card._rhSpellbindingAtk = getCardAtk(unit.card);
-        unit.card._rhSpellbindingAtk = Math.max(0, unit.card._rhSpellbindingAtk - 500);
-        unit.card.Attack = unit.card.Atk = unit.card.atk = unit.card._rhSpellbindingAtk;
+        unit.card._rhSpellbindingPenalty = (toFiniteNumber(unit.card._rhSpellbindingPenalty) ?? 0) + 500;
+        recalculateMonsterStats(unit);
         affected++;
       }
       return finishSpell(`Spellbinding Circle reduziu o ATK de ${affected} monstro(s) adversário(s) em 500.`, "spell-activated", { affected });
@@ -1382,6 +1367,7 @@
     if (!Number.isFinite(card._rhBaseDefense)) card._rhBaseDefense = getCardDef(card);
     const equipAtk = toFiniteNumber(card._rhEquipBonusAtk) ?? 0;
     const equipDef = toFiniteNumber(card._rhEquipBonusDef) ?? 0;
+    const spellbindingPenalty = toFiniteNumber(card._rhSpellbindingPenalty) ?? 0;
     const terrain = getTerrainBonus(card);
     const id = Number(card.Id ?? card.id);
     let bossAtk = 0;
@@ -1399,7 +1385,7 @@
       ).length;
       bossAtk = zombiesInGraveyards * 100;
     }
-    card.Attack = card.Atk = card.atk = card._rhBaseAttack + equipAtk + terrain.atk + bossAtk;
+    card.Attack = card.Atk = card.atk = Math.max(0, card._rhBaseAttack + equipAtk + terrain.atk + bossAtk - spellbindingPenalty);
     card.Defense = card.Def = card.def = card._rhBaseDefense + equipDef + terrain.def;
     unit.terrainBonus = terrain;
     return { atk: card.Attack, def: card.Defense, terrain };
