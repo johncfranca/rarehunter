@@ -2097,13 +2097,12 @@
     const opponentKey = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const isHeishin = opponentKey.includes("heishin");
     if (isHeishin) {
-      const guaranteedEquipIndex = state.enemyDrawPile.findIndex(card => {
-        if (getCardKind(card) !== "EQUIP" || !isSupportedEquipment(card)) return false;
-        const id = toFiniteNumber(card.Id ?? card.id);
-        const entry = id === null ? null : cardEffects[String(id)];
-        const effect = Array.isArray(entry?.effects) ? entry.effects.find(item => item?.trigger === "on_equip") : null;
-        return effect?.action === "equip_boost" && (toFiniteNumber(effect.atk) ?? EQUIP_BONUS) > 0;
-      });
+      // Garante um equipamento ofensivo na mão inicial do Heishin.
+      // Usa o mesmo resolvedor da IA, que possui fallback para Megamorph e Bright Castle
+      // caso effects.json ainda não tenha sido aplicado quando o duelo é inicializado.
+      const guaranteedEquipIndex = state.enemyDrawPile.findIndex(card =>
+        getCardKind(card) === "EQUIP" && getEnemyEquipmentBoost(card) !== null
+      );
       if (guaranteedEquipIndex >= 0) {
         const [guaranteedEquip] = state.enemyDrawPile.splice(guaranteedEquipIndex, 1);
         state.enemyHandCards.push(guaranteedEquip);
