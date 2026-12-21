@@ -3321,8 +3321,12 @@
         addBtn("⚙", "Selecionar equipamento", state.equipSelection.includes(idx), () => {
           toggleEquipSelection(idx); tocarSfx("click"); renderAll();
         });
-      } else if (isFieldTerrain) {
-        addBtn("⬇", "Setar carta de campo", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
+      } else if (kind === "MAGIC" || kind === "RITUAL") {
+        const activateLabel = kind === "RITUAL" ? "Ativar ritual" : (isFieldTerrain ? "Ativar magia de campo" : "Ativar magia");
+        addBtn("✨", activateLabel, state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
+          selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
+        }, "activate-card-btn");
+        addBtn("⬇", isFieldTerrain ? "Setar carta de campo" : "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
       } else {
