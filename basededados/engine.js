@@ -2,7 +2,7 @@
   "use strict";
 
   const MAX_HAND_SIZE = 5;
-  const HEISHIN_HAND_SIZE = 10;
+  const HEISHIN_HAND_SIZE = 15;
   const ENEMY_VISIBLE_HAND_SIZE = 5;
   const MAX_FUSION_CARDS = 5;
 
@@ -2109,7 +2109,7 @@
       }
     }
     const openingHandLimit = isHeishin ? HEISHIN_HAND_SIZE : MAX_HAND_SIZE;
-    state.enemyDeckDisplayBonus = isHeishin ? ENEMY_VISIBLE_HAND_SIZE : 0;
+    state.enemyDeckDisplayBonus = isHeishin ? ENEMY_VISIBLE_HAND_SIZE * 2 : 0;
     while (state.enemyHandCards.length < openingHandLimit && state.enemyDrawPile.length > 0) {
       state.enemyHandCards.push(state.enemyDrawPile.pop());
     }
