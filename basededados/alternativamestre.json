@@ -78,6 +78,17 @@
         "descricao": "Definir forma de obtenção."
       },
       "padrao": false
+    },
+    {
+      "cardId": 738,
+      "varianteId": "silent-magician-lv8-alt1",
+      "nome": "Silent Magician LV8 — Arte Alternativa 01",
+      "imagem": "imagens/cartas/alternativas/738-ALT1.jpg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
     }
   ]
 }
