@@ -590,8 +590,9 @@
             <div id="pulled-card-caption" class="text-center min-h-[38px]">
                 <p class="text-xs font-semibold text-slate-200">Toque em Revelar para descobrir sua carta.</p>
             </div>
-            <div id="pulled-actions" class="grid grid-cols-2 gap-2">
-                <button id="pulled-summary-btn" type="button" onclick="showBoosterSummary()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-[10px] sm:text-xs font-bold text-slate-200"><i class="fa-solid fa-grip mr-1.5"></i>Resumo</button>
+            <div id="pulled-actions" class="grid grid-cols-3 gap-2">
+                <button id="pulled-prev-btn" type="button" onclick="previousBoosterCard()" class="rounded-xl border border-slate-700 bg-slate-900 px-2 py-3 text-[10px] sm:text-xs font-bold text-slate-200 disabled:opacity-35"><i class="fa-solid fa-chevron-left mr-1"></i>Anterior</button>
+                <button id="pulled-summary-btn" type="button" onclick="showBoosterSummary()" class="rounded-xl border border-slate-700 bg-slate-900 px-2 py-3 text-[10px] sm:text-xs font-bold text-slate-200"><i class="fa-solid fa-grip mr-1"></i>Resumo</button>
                 <button id="pulled-reveal-btn" type="button" onclick="revealCurrentBoosterCard()" class="btn-gold rounded-xl px-3 py-3 text-[10px] sm:text-xs font-extrabold uppercase text-obsidian-950"><i class="fa-solid fa-eye mr-1.5"></i>Revelar</button>
             </div>
             <button id="pulled-finish-btn" type="button" onclick="closePulledModal()" class="hidden btn-gold w-full py-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase"><i class="fa-solid fa-check mr-1.5"></i>Concluir e guardar no Baú</button>
@@ -1310,6 +1311,7 @@
             const caption = document.getElementById('pulled-card-caption');
             const revealBtn = document.getElementById('pulled-reveal-btn');
             const summaryBtn = document.getElementById('pulled-summary-btn');
+            const prevBtn = document.getElementById('pulled-prev-btn');
             const finishBtn = document.getElementById('pulled-finish-btn');
             const actions = document.getElementById('pulled-actions');
 
@@ -1328,6 +1330,7 @@
                 return;
             }
 
+            prevBtn.disabled = state.index === 0;
             const cid = state.cards[state.index];
             const c = getCardInfo(cid);
             const image = `<img src="${getCardImageUrl(c)}" alt="${c.Name}" onerror="handleCardFallback(this,${c.Id},${c.CardCode || 0})">`;
@@ -1361,6 +1364,14 @@
             } else {
                 showBoosterSummary();
             }
+        }
+
+        function previousBoosterCard() {
+            const state = boosterOpeningState;
+            if (!state || state.index <= 0) return;
+            state.index -= 1;
+            state.revealed = true;
+            renderBoosterOpening();
         }
 
         function showBoosterSummary() {
