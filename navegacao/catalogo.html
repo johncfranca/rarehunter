@@ -143,7 +143,8 @@ const REPOSITORY_ALTERNATE_ARTS=[
  {cardId:364,imagem:'imagens/cartas/alternativas/364-ALT1.jpg',varianteId:'364-ALT1'},
  {cardId:374,imagem:'imagens/cartas/alternativas/374-ALT1.jpg',varianteId:'374-ALT1'},
  {cardId:380,imagem:'imagens/cartas/alternativas/380-ALT1.jpg',varianteId:'380-ALT1'},
- {cardId:761,imagem:'imagens/cartas/alternativas/761-ALT1.jpg',varianteId:'761-ALT1'}
+ {cardId:761,imagem:'imagens/cartas/alternativas/761-ALT1.jpg',varianteId:'761-ALT1'},
+ {cardId:738,imagem:'imagens/cartas/alternativas/738-ALT1.jpg',varianteId:'silent-magician-lv8-alt1'}
 ];
 async function loadUnlockedAlternateArts(){
  try{
@@ -171,7 +172,7 @@ function setImage(img,id,fallback){const paths=imageCandidates(id);let i=0;img.o
 
 async function loadCatalogAlternateArts(){
  try{
-  const response=await fetch('../basededados/alternativamestre.json',{cache:'no-cache'});
+  const response=await fetch('../basededados/alternativamestre.json?v=20261221-738',{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   catalogAlternateArts=Array.isArray(data.alternativas)?data.alternativas:[];
