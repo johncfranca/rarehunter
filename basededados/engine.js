@@ -1799,13 +1799,13 @@
 
     const visit = (entries, used) => {
       if (entries.length >= 2) {
-        const outcome = resolveFusionSelection(entries);
+        const outcome = resolveFusionSelection(entries, entries.slice(1).map(() => ({ Id: 0 })));
         evaluate(entries, outcome);
       }
       if (entries.length >= maxMaterials) return;
 
       const currentOutcome = entries.length >= 2
-        ? resolveFusionSelection(entries)
+        ? resolveFusionSelection(entries, entries.slice(1).map(() => ({ Id: 0 })))
         : { resultCard: entries[0].card };
       const currentMonster = currentOutcome?.resultCard;
       if (!currentMonster || getCardKind(currentMonster) !== "MONSTER") return;
@@ -1825,7 +1825,7 @@
         if (!isValidNext) continue;
 
         const nextEntries = [...entries, { idx, order: entries.length + 1, card: candidate }];
-        const nextOutcome = resolveFusionSelection(nextEntries);
+        const nextOutcome = resolveFusionSelection(nextEntries, nextEntries.slice(1).map(() => ({ Id: 0 })));
         if (!nextOutcome?.resultCard || getCardKind(nextOutcome.resultCard) !== "MONSTER") continue;
 
         used.add(idx);
