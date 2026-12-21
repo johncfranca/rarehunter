@@ -1796,12 +1796,10 @@
       if (!outcome?.resultCard || getCardKind(outcome.resultCard) !== "MONSTER") return;
       const atk = getCardAtk(outcome.resultCard);
       const def = getCardDef(outcome.resultCard);
+      // Combos mais fracos continuam válidos; superar o ATK do jogador é uma vantagem, não um requisito.
       const canBeat = atk > strongestPlayerAtk;
       const equippedCount = (outcome.steps || []).filter(step => step.kind === "equip" && step.compatible).length;
-      const equipmentBonus = equippedCount * 1000000;
-      const score = equipmentBonus + (canBeat
-        ? 100000000 + atk * 100 + def
-        : def * 100 + atk);
+      const score = atk * 100 + def + (canBeat ? 50000 : 0) + equippedCount * 250;
       if (!best || score > best.score) {
         best = { entries: entries.slice(), outcome, atk, def, score, canBeat };
       }
@@ -1979,12 +1977,11 @@
         if (handIndex >= 0) state.enemyHandCards.splice(handIndex, 1);
         updateEnemyHandDisplay();
         const shouldDefend = playerMonsters.length > 0 &&
-          getCardAtk(picked) < strongestPlayerAtk &&
-          getCardDef(picked) >= getCardAtk(picked);
+          getCardAtk(picked) < strongestPlayerAtk;
         state.field[freeEnemyZone] = {
           card: { ...picked },
           position: shouldDefend ? "DEF" : "ATK",
-          faceDown: false,
+          faceDown: isHeishin && shouldDefend,
           attackedThisTurn: false,
           summonedTurn: enemyTurnNumber
         };
@@ -1996,8 +1993,9 @@
       }
     }
 
-    // Seto e Heishin usam equipamentos de forma ofensiva antes da fase de batalha.
-    const usesAggressiveEquipment = opponentName.includes("seto") || (isHeishin && !npcComboSummoned);
+    // Seto e Heishin podem equipar monstros que já estão no campo, mesmo sem zona livre.
+    let heishinFieldEquipPlayed = false;
+    const usesAggressiveEquipment = opponentName.includes("seto") || isHeishin;
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
@@ -2038,9 +2036,39 @@
         updateEnemyHandDisplay();
         equippedThisTurn.add(zone);
         equipPlays++;
+        if (isHeishin) heishinFieldEquipPlayed = true;
         notes.push(`${profiles.opponent.name} equipou ${equipCard.Name} em ${updatedMonster.Name} (ATK +${atkBonus})`);
         if (typeof state.onEnemyAction === "function") {
           await state.onEnemyAction({ type: "equip", zone, card: { ...equipCard }, monsterCard: { ...unit.card }, atkBonus, defBonus });
+        }
+      }
+    }
+
+    // Fallback exclusivo do Heishin: consumir uma carta quando nenhuma jogada
+    // válida de invocação/equipamento foi possível. Não simula ativação de magia:
+    // ainda não existe resolvedor de efeitos do lado inimigo neste motor.
+    let heishinFallbackAction = false;
+    const heishinSummoned = notes.some(note => note.includes("invocou"));
+    if (isHeishin && !heishinSummoned && !heishinFieldEquipPlayed && state.enemyHandCards.length > 0) {
+      const cardValue = (card) => {
+        const kind = getCardKind(card);
+        if (kind === "MONSTER") return 10000 + getCardAtk(card) * 2 + getCardDef(card);
+        if (kind === "EQUIP" || isSupportedEquipment(card)) return getEnemyEquipmentBoost(card) ? 5000 : 0;
+        return 1000;
+      };
+      let weakestIndex = 0;
+      for (let i = 1; i < state.enemyHandCards.length; i++) {
+        if (cardValue(state.enemyHandCards[i]) < cardValue(state.enemyHandCards[weakestIndex])) weakestIndex = i;
+      }
+      const discarded = state.enemyHandCards.splice(weakestIndex, 1)[0];
+      if (discarded) {
+        sendToGraveyard("enemy", discarded);
+        updateEnemyHandDisplay();
+        updateEnemyDeckDisplay();
+        notes.push(profiles.opponent.name + " descartou " + (discarded.Name || "uma carta") + " (sem jogada válida disponível)");
+        heishinFallbackAction = true;
+        if (typeof state.onEnemyAction === "function") {
+          await state.onEnemyAction({ type: "discard", card: { ...discarded } });
         }
       }
     }
@@ -2128,7 +2156,9 @@
       equipmentsAtStart: equipmentChecks,
       comboFound,
       summoned: playedMonsterThisTurn,
-      decision: !freeEnemyZone ? "sem zona livre de monstro" : !monsterPool.length ? "nenhum monstro reconhecido na mão" : playedMonsterThisTurn ? "jogada realizada" : comboFound ? "combinação encontrada, mas execução não confirmou" : "sem combinação; verificar fallback de invocação",
+      fieldEquipmentPlayed: heishinFieldEquipPlayed,
+      fallbackAction: heishinFallbackAction,
+      decision: playedMonsterThisTurn ? "jogada realizada" : heishinFieldEquipPlayed ? "equipamento aplicado em monstro no campo" : heishinFallbackAction ? "descarte de último recurso" : !freeEnemyZone ? "sem zona livre de monstro" : !monsterPool.length ? "nenhum monstro reconhecido na mão" : comboFound ? "combinação encontrada, mas execução não confirmou" : "sem combinação; verificar fallback de invocação",
       notes: [...notes]
     };
     state.npcDiagnostics.push(diagnostic);
