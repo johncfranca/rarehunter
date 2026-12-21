@@ -137542,7 +137542,7 @@
     "Published": true
   },
   {
-    "Name": "Mounted Knight",
+    "Name": "Gaia the Fierce Knight Origin",
     "Description": "Um guerreiro montado que avança sobre os inimigos com grande velocidade.",
     "Id": 728,
     "GuardianStarA": 2,
@@ -137559,7 +137559,7 @@
     "Published": true
   },
   {
-    "Name": "Scarlet Mechanical Dragon",
+    "Name": "Sky Galloping Gaia the Dragon Champion",
     "Description": "Um dragão mecânico que libera poder destrutivo em alta velocidade.",
     "Id": 729,
     "GuardianStarA": 5,
@@ -137576,7 +137576,7 @@
     "Published": true
   },
   {
-    "Name": "Golden Gaia Dragon",
+    "Name": "Gaia the Magical Knight of Dragons",
     "Description": "Um poderoso dragão dourado acompanhado por um cavaleiro.",
     "Id": 730,
     "GuardianStarA": 5,
@@ -137593,7 +137593,7 @@
     "Published": true
   },
   {
-    "Name": "Dark Knight Rider",
+    "Name": "Swift Gaia the Fierce Knight",
     "Description": "Um cavaleiro sombrio que domina o campo de batalha montado em seu corcel.",
     "Id": 731,
     "GuardianStarA": 1,
@@ -137610,7 +137610,7 @@
     "Published": true
   },
   {
-    "Name": "Black Armored Knight",
+    "Name": "Gaia Knight, the Force of Earth",
     "Description": "Um guerreiro de armadura sombria que ataca com força e precisão.",
     "Id": 732,
     "GuardianStarA": 2,
@@ -137627,7 +137627,7 @@
     "Published": true
   },
   {
-    "Name": "Winged Knight of Light",
+    "Name": "Gaia Drake, the Universal Force",
     "Description": "Um cavaleiro alado de grande poder que protege os céus.",
     "Id": 733,
     "GuardianStarA": 2,
@@ -137644,7 +137644,7 @@
     "Published": true
   },
   {
-    "Name": "Celestial Priestess",
+    "Name": "Silent Magician",
     "Description": "A radiant priestess who channels the power of light.",
     "Id": 734,
     "GuardianStarA": 8,
@@ -137661,7 +137661,7 @@
     "Published": true
   },
   {
-    "Name": "Dark Armored Dragon",
+    "Name": "Red-Eyes Dark Dragoon",
     "Description": "A heavily armored dragon warrior shrouded in darkness.",
     "Id": 735,
     "GuardianStarA": 1,
@@ -137678,7 +137678,7 @@
     "Published": true
   },
   {
-    "Name": "Blue-Eyes Ultimate Dragon",
+    "Name": "Blue-Eyes Twin Burst Dragon",
     "Description": "A legendary three-headed dragon that unleashes overwhelming power.",
     "Id": 736,
     "GuardianStarA": 8,
@@ -137695,7 +137695,7 @@
     "Published": true
   },
   {
-    "Name": "Dark Magician Knight",
+    "Name": "Soldier Gaia the Fierce Knight",
     "Description": "A powerful armored magician wielding the forces of darkness.",
     "Id": 737,
     "GuardianStarA": 2,
