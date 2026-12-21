@@ -371,7 +371,7 @@
     const supportedIds = new Set([
       320, 329, 336, 337, 338, 339, 340, 341, 342,
       343, 344, 345, 346, 347, 348, 349, 350,
-      653, 656, 660, 661, 662, 663, 664, 672
+      653, 655, 656, 660, 661, 662, 663, 664, 669, 672
     ]);
     if (!supportedIds.has(id)) return false;
 
@@ -399,6 +399,7 @@
     if (id === 336) {
       const zones = Object.keys(state.field);
       let destroyed = 0;
+      state.activeTerrainId = null;
       for (const zone of zones) {
         if (!state.field[zone]) continue;
         destroyCardAt(zone);
@@ -446,6 +447,36 @@
       const amount = amounts[id];
       applyLpChange("enemy", -amount);
       return finishSpell(`${card.Name} causou ${amount} de dano ao oponente.`, "spell-damage", { amount });
+    }
+
+    if (id === 655) {
+      let affected = 0;
+      for (const unit of Object.values(state.field)) {
+        const monster = unit?.card;
+        if (!monster || getCardKind(monster) !== "MONSTER" || !Number.isFinite(monster._rhBaseLevel) || !(toFiniteNumber(monster._rhLevelPenalty) > 0)) continue;
+        monster._rhLevelPenalty = 0;
+        monster.Level = monster.level = 0;
+        monster._rhBaseLevel = 0;
+        affected++;
+      }
+      return finishSpell(`Cursebreaker removeu a redução mágica e definiu o Nível de ${affected} monstro(s) afetado(s) como 0.`, "spell-activated", { affected });
+    }
+
+    if (id === 669) {
+      let affected = 0;
+      for (const zone of ENEMY_MON_ZONES) {
+        const unit = state.field[zone];
+        const monster = unit?.card;
+        if (!monster || getCardKind(monster) !== "MONSTER") continue;
+        if (!Number.isFinite(monster._rhBaseLevel)) monster._rhBaseLevel = toFiniteNumber(monster.Level ?? monster.level) ?? 0;
+        const currentPenalty = toFiniteNumber(monster._rhLevelPenalty) ?? 0;
+        const currentLevel = Math.max(0, monster._rhBaseLevel - currentPenalty);
+        const nextLevel = Math.max(0, currentLevel - 2);
+        monster._rhLevelPenalty = monster._rhBaseLevel - nextLevel;
+        monster.Level = monster.level = nextLevel;
+        affected++;
+      }
+      return finishSpell(`Shadow Spell reduziu o Nível de ${affected} monstro(s) adversário(s) em até 2.`, "spell-activated", { affected });
     }
 
     if (id === 349) {
@@ -1335,7 +1366,9 @@
     332: { favorable: [0, 6, 15] },          // Mountain: Dragon, Winged Beast, Thunder
     333: { favorable: [3, 4] },              // Sogen: Warrior, Beast-Warrior
     334: { favorable: [14, 15], unfavorable: [13, 16] }, // Umi: Machine/Thunder; Sea Serpent/Aqua penalized
-    335: { favorable: [1, 7], unfavorable: [8] } // Yami: Spellcaster/Fiend favor; Fairy unfavorable
+    335: { favorable: [1, 7], unfavorable: [8] }, // Yami: Spellcaster/Fiend favor; Fairy unfavorable
+    726: { favorable: [3, 4] }, // Galloping Gaia: Warrior and Beast-Warrior
+    727: { favorable: [6] } // Harpies' Hunting Ground: Winged Beast
   };
 
   function getActiveTerrainId() {
@@ -1365,12 +1398,17 @@
     const card = unit.card;
     if (!Number.isFinite(card._rhBaseAttack)) card._rhBaseAttack = getCardAtk(card);
     if (!Number.isFinite(card._rhBaseDefense)) card._rhBaseDefense = getCardDef(card);
+    if (!Number.isFinite(card._rhBaseLevel)) card._rhBaseLevel = toFiniteNumber(card.Level ?? card.level) ?? 0;
     const equipAtk = toFiniteNumber(card._rhEquipBonusAtk) ?? 0;
     const equipDef = toFiniteNumber(card._rhEquipBonusDef) ?? 0;
     const spellbindingPenalty = toFiniteNumber(card._rhSpellbindingPenalty) ?? 0;
     const terrain = getTerrainBonus(card);
     const id = Number(card.Id ?? card.id);
     let bossAtk = 0;
+    const levelPenalty = toFiniteNumber(card._rhLevelPenalty) ?? 0;
+    if (Number.isFinite(card._rhBaseLevel)) {
+      card.Level = card.level = Math.max(0, card._rhBaseLevel - levelPenalty);
+    }
     if (id === 724) {
       const harpiesInGraveyards = [...(state.playerGy || []), ...(state.enemyGy || [])].filter(graveCard => {
         if (!graveCard || getCardKind(graveCard) !== "MONSTER") return false;
