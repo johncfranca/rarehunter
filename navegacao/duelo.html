@@ -2841,7 +2841,11 @@
     async function animarAcaoOponente(action) {
       ui.animatingFm = true;
       try {
-        if (action.type === "summon" || action.type === "summon-equipped") {
+        if (action.type === "draw") {
+          // A compra já foi aplicada pelo motor no início do turno do NPC.
+          renderAll();
+          await esperar(220);
+        } else if (action.type === "summon" || action.type === "summon-equipped") {
           ui.animatingResultZone = action.zone;
           renderAll();
           const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
