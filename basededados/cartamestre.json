@@ -137710,5 +137710,22 @@
     "Ritual": null,
     "Attribute": 2,
     "Published": true
+  },
+  {
+    "Name": "Silent Magician LV8",
+    "Description": "A maga silenciosa que alcançou o auge de seu poder. Envolta por uma aura luminosa, ela libera uma magia devastadora que poucos conseguem suportar.",
+    "Id": 738,
+    "GuardianStarA": 8,
+    "GuardianStarB": 2,
+    "Level": 8,
+    "Type": 1,
+    "Attack": 3500,
+    "Defense": 1000,
+    "Stars": 999999,
+    "CardCode": "00000000",
+    "Fusions": [],
+    "Ritual": null,
+    "Attribute": 0,
+    "Published": true
   }
 ]
