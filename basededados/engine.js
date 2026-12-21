@@ -20,9 +20,9 @@
   const NUMERIC_TYPE_MAP = {
     0: "Dragon", 1: "Spellcaster", 2: "Zombie", 3: "Warrior",
     4: "Beast-Warrior", 5: "Beast", 6: "Winged Beast", 7: "Fiend",
-    8: "Insect", 9: "Dinosaur", 10: "Reptile", 11: "Fish",
-    12: "Sea Serpent", 13: "Machine", 14: "Thunder", 15: "Aqua",
-    16: "Pyro", 17: "Rock", 18: "Plant", 19: "Fairy",
+    8: "Fairy", 9: "Insect", 10: "Dinosaur", 11: "Reptile",
+    12: "Fish", 13: "Sea Serpent", 14: "Machine", 15: "Thunder",
+    16: "Aqua", 17: "Pyro", 18: "Rock", 19: "Plant",
     20: "Magic", 21: "Trap", 22: "Ritual", 23: "Equip",
     24: "Besta Divina"
   };
@@ -1018,7 +1018,7 @@
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...updatedMonster }, targetZone, bonus: Math.max(atkBonus, defBonus), atkBonus, defBonus });
         setEvent("equip-success", equipCard.Name + " equipada em " + updatedMonster.Name + ". ATK +" + atkBonus + " / DEF +" + defBonus + ".");
       } else if (equipEffect.action === "change_to_machine") {
-        const updatedMonster = { ...monster, Type: 13, CardType: 13, type: 13 };
+        const updatedMonster = { ...monster, Type: 14, CardType: 14, type: 14 };
         targetUnit.card = updatedMonster;
         targetUnit.equipmentIds = [...(Array.isArray(targetUnit.equipmentIds) ? targetUnit.equipmentIds : []), equipId];
         recalculateMonsterStats(targetUnit);
