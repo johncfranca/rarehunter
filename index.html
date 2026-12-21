@@ -521,6 +521,7 @@
         const message = String(error?.message || '');
         if (/Invalid login credentials/i.test(message)) return 'E-mail ou senha inválidos.';
         if (/already registered/i.test(message)) return 'Este e-mail já possui uma conta.';
+        if (/profiles_username_ci_key|profiles_username_key|duplicate key value/i.test(message)) return 'Este nome de duelista já está em uso. Escolha outro nome.';
         if (/password should be at least/i.test(message)) return 'A senha precisa ter pelo menos 6 caracteres.';
         if (/email not confirmed/i.test(message)) return 'Confirme seu e-mail antes de entrar.';
         return message || 'Não foi possível concluir a operação. Tente novamente.';
@@ -557,7 +558,7 @@
         const password = document.getElementById('reg-pass').value;
         const confirmation = document.getElementById('reg-pass-confirm').value;
         if (username.length < 3) return showFeedback('error', 'O nome do duelista deve ter pelo menos 3 caracteres.');
-        if (!/^[a-zA-Z0-9_]+$/.test(username)) return showFeedback('error', 'Use apenas letras, números e underline no nome do duelista.');
+        if (!/^[\\p{L}\\p{N} ]+$/u.test(username)) return showFeedback('error', 'Use apenas letras, números e espaços no nome do duelista.');
         if (!email || !email.includes('@')) return showFeedback('error', 'Informe um e-mail válido.');
         if (password.length < 6) return showFeedback('error', 'A senha precisa ter pelo menos 6 caracteres.');
         if (password !== confirmation) return showFeedback('error', 'As senhas digitadas não coincidem.');
