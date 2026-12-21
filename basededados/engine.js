@@ -779,8 +779,10 @@
       const next = entries[i];
       const currentKind = getCardKind(current.card);
       const nextKind = getCardKind(next.card);
-      const currentEquip = currentKind === "EQUIP";
-      const nextEquip = nextKind === "EQUIP";
+      // Cartas com efeito on_equip também são equipamentos mesmo quando
+      // o campo Type do catálogo não está classificado como EQUIP.
+      const currentEquip = currentKind === "EQUIP" || isSupportedEquipment(current.card);
+      const nextEquip = nextKind === "EQUIP" || isSupportedEquipment(next.card);
       const currentMonster = currentKind === "MONSTER";
       const nextMonster = nextKind === "MONSTER";
 
@@ -1795,9 +1797,11 @@
       const atk = getCardAtk(outcome.resultCard);
       const def = getCardDef(outcome.resultCard);
       const canBeat = atk > strongestPlayerAtk;
-      const score = canBeat
+      const equippedCount = (outcome.steps || []).filter(step => step.kind === "equip" && step.compatible).length;
+      const equipmentBonus = equippedCount * 1000000;
+      const score = equipmentBonus + (canBeat
         ? 100000000 + atk * 100 + def
-        : def * 100 + atk;
+        : def * 100 + atk);
       if (!best || score > best.score) {
         best = { entries: entries.slice(), outcome, atk, def, score, canBeat };
       }
@@ -1822,7 +1826,7 @@
         const kind = getCardKind(candidate);
         let isValidNext = false;
 
-        if (kind === "EQUIP") {
+        if (kind === "EQUIP" || isSupportedEquipment(candidate)) {
           isValidNext = getEquipmentCompatibility(candidate, currentMonster) &&
             getEnemyEquipmentBoost(candidate) !== null;
         } else if (kind === "MONSTER") {
