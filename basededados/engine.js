@@ -225,7 +225,8 @@
           name: src.opponent.name || src.opponent.displayName || opponent.name,
           level: toFiniteNumber(src.opponent.level) ?? opponent.level,
           hp: toFiniteNumber(src.opponent.hp ?? src.opponent.lp) ?? opponent.hp,
-          avatar: src.opponent.avatar || src.opponent.photo || opponent.avatar
+          avatar: src.opponent.avatar || src.opponent.photo || opponent.avatar,
+          terrainId: toFiniteNumber(src.opponent.terrainId) ?? opponent.terrainId ?? null
         };
       }
     }
@@ -1654,7 +1655,7 @@
   function initDuel() {
     refreshProfiles();
     state.field = {};
-    state.activeTerrainId = null;
+    state.activeTerrainId = toFiniteNumber(profiles.opponent.terrainId) ?? null;
     state.hand = [];
     state.playerGy = [];
     state.enemyGy = [];
