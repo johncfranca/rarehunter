@@ -1674,6 +1674,7 @@
     const opponentName = String(profiles.opponent.name || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const isHeishin = opponentName.includes("heishin");
     const monsterPool = state.enemyHandCards.filter(card => getCardKind(card) === "MONSTER");
+    let heishinComboSummoned = false;
 
     if (freeEnemyZone && monsterPool.length && isHeishin) {
       let bestCombo = null;
@@ -1721,6 +1722,7 @@
           equipmentIds: [equipId]
         };
         state.enemyGy.push(equip);
+        heishinComboSummoned = true;
         state.enemyHand = state.enemyHandCards.length;
         state.enemyDeck = state.enemyDrawPile.length;
         recalculateMonsterStats(state.field[freeEnemyZone]);
@@ -1732,7 +1734,7 @@
       }
     }
 
-    if (freeEnemyZone && monsterPool.length && !isHeishin) {
+    if (freeEnemyZone && monsterPool.length && (!isHeishin || !heishinComboSummoned)) {
       const playerMonsters = getPlayerMonsters().map((zone) => state.field[zone]);
       const strongestPlayerAtk = playerMonsters.reduce(
         (max, unit) => Math.max(max, getCardAtk(unit.card)), 0
