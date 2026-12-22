@@ -75,7 +75,7 @@
 <main class="max-w-6xl mx-auto px-4 py-7">
 <nav aria-label="Seções da Livraria" class="mb-6">
 <div class="grid grid-cols-3 gap-2 rounded-xl border border-amber-500/20 bg-slate-900/90 p-1.5">
-<a href="livraria.html?v=20261222-open" aria-label="Abrir Livraria" class="rounded-lg px-2 py-3 text-center text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-layer-group mr-1.5"></i>Livraria</a>
+<a href="livraria.html?v=20261222-unlock" aria-label="Abrir Livraria" class="rounded-lg px-2 py-3 text-center text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-layer-group mr-1.5"></i>Livraria</a>
 <a href="catalogo.html" aria-current="page" class="rounded-lg border border-amber-400/40 bg-amber-500/15 px-2 py-3 text-center text-xs sm:text-sm font-bold text-amber-300"><i class="fa-solid fa-book-open mr-1.5"></i>Catálogo</a>
 <a href="receitas.html" class="rounded-lg px-2 py-3 text-center text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Receitas</a>
 </div></nav>
@@ -342,7 +342,7 @@ function renderCardDetails(c,index){
 
  const recipeButton=(id,name,caption='')=>'<button type="button" class="recipe-card recipe-card-button" data-open-card-id="'+Number(id)+'" aria-label="Abrir detalhes de '+esc(name)+'"><img class="recipe-thumb" data-card-id="'+Number(id)+'" alt="'+esc(name)+'"><strong>'+esc(name)+'</strong>'+(caption?'<small class="recipe-caption">'+esc(caption)+'</small>':'')+'</button>';
  if(hasFusionRecipes){
-  content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>'<div class="recipe-row">'+recipeButton(r.ids[0],r.names[0])+'<span class="recipe-symbol">+</span>'+recipeButton(r.ids[1],r.names[1])+'<span class="recipe-symbol">→</span>'+recipeButton(c.Id,c.Name,'Resultado')+'</div>').join('')+'</div><p class="recipe-caption">Combine os dois materiais indicados durante o duelo para criar esta carta.</p></div></details></section>';
+  content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>'<div class="recipe-row">'+recipeButton(r.ids[0],r.names[0])+'<span class="recipe-symbol">+</span>'+recipeButton(r.ids[1],r.names[1])+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+'</div>').join('')+'</div><p class="recipe-caption">Combine os dois materiais indicados durante o duelo para criar esta carta.</p></div></details></section>';
  }
  if(!isSpellTrap){
   const monsterRituals=findRitualRecipes(c.Id);
@@ -350,7 +350,7 @@ function renderCardDetails(c,index){
    const entries=monsterRituals.map(r=>{
     const ritualCard=allCards.find(x=>Number(x.Id)===r.ritualId);
     const materialNames=r.ids.map(id=>allCards.find(x=>Number(x.Id)===id)?.Name||('Carta '+id));
-    return '<div class="ritual-recipe"><div class="text-[9px] text-center text-cyan-200 font-semibold tracking-wider">CARTA RITUAL: '+esc(r.ritualName)+'</div><div class="ritual-components">'+recipeButton(r.ritualId,ritualCard?.Name||r.ritualName,'Ativação')+'</div><div class="recipe-caption">Materiais necessários</div><div class="ritual-components">'+r.ids.map((id,i)=>recipeButton(id,materialNames[i])).join('<span class="recipe-symbol">+</span>')+'</div><div class="ritual-result"><span class="recipe-symbol">→</span>'+recipeButton(c.Id,c.Name,'Este monstro')+'</div></div>';
+    return '<div class="ritual-recipe"><div class="text-[9px] text-center text-cyan-200 font-semibold tracking-wider">CARTA RITUAL: '+esc(r.ritualName)+'</div><div class="ritual-components">'+recipeButton(r.ritualId,ritualCard?.Name||r.ritualName,'Ativação')+'</div><div class="recipe-caption">Materiais necessários</div><div class="ritual-components">'+r.ids.map((id,i)=>recipeButton(id,materialNames[i])).join('<span class="recipe-symbol">+</span>')+'</div><div class="ritual-result"><span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Este monstro')+'</div></div>';
    }).join('');
    content+='<section class="ritual-section"><details class="ritual-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-circle-nodes"></i>COMO INVOCAR — RITUAL</span><span class="ritual-toggle-hint">Ver receita</span></summary><div class="ritual-disclosure-content">'+entries+'</div></details></section>';
   }
@@ -362,7 +362,7 @@ function renderCardDetails(c,index){
    const names=ids.map(id=>allCards.find(x=>Number(x.Id)===id)?.Name||('Carta '+id));
    const resultId=Number(r.Result),resultCard=allCards.find(x=>Number(x.Id)===resultId),ritualCard=allCards.find(x=>Number(x.Id)===ritualCardId);
    const activation=ritualCard&&ritualCardId!==Number(c.Id)?'<div class="text-xs text-center text-cyan-200 font-bold tracking-wider">CARTA RITUAL</div><div class="ritual-components">'+recipeButton(ritualCardId,ritualCard.Name,'Ativação')+'</div><div class="recipe-caption">Reúna os materiais exigidos:</div>':'';
-   return '<div class="ritual-recipe">'+activation+'<div class="ritual-components">'+ids.map((id,i)=>recipeButton(id,names[i])).join('<span class="recipe-symbol">+</span>')+'</div><div class="ritual-result"><span class="recipe-symbol">→</span>'+recipeButton(resultId,resultCard?.Name||('Carta '+resultId),'Monstro Ritual')+'</div></div>';
+   return '<div class="ritual-recipe">'+activation+'<div class="ritual-components">'+ids.map((id,i)=>recipeButton(id,names[i])).join('<span class="recipe-symbol">+</span>')+'</div><div class="ritual-result"><span class="recipe-symbol">=</span>'+recipeButton(resultId,resultCard?.Name||('Carta '+resultId),'Monstro Ritual')+'</div></div>';
   }).join('');
   content+='<section class="ritual-section"><details class="ritual-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-circle-nodes"></i>RECEITA DO RITUAL</span><span class="ritual-toggle-hint">Ver receita</span></summary><div class="ritual-disclosure-content">'+(ritualEntries||'<p class="text-sm text-slate-400">A receita deste ritual ainda não foi cadastrada.</p>')+'<p class="recipe-caption">Use a carta Ritual e os materiais indicados para invocar o monstro correspondente.</p></div></details></section>';
  }
