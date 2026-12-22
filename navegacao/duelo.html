@@ -2941,7 +2941,7 @@
               if (effectIdBefore === 336) return true;
               if (effectIdBefore === 672) return targetZone.startsWith("enemy-") && !targetZone.startsWith("enemy-m-");
               if (effectIdBefore === 337) return targetZone.startsWith("enemy-m-");
-              return targetZone.startsWith("enemy-m-") && Number(unit.card.Attack ?? unit.card.atk ?? 0) >= 1500;
+              return targetZone.startsWith("enemy-m-") && Number(engine.getCardAtk?.(unit.card) ?? unit.card.Attack ?? unit.card.atk ?? 0) >= 1500;
             }).map(([targetZone, unit]) => ({ zone: targetZone, card: normalizeCard(unit.card) }))
           : [];
         const feedbackSeqBefore = state.animFeedback?.seq;
