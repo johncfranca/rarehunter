@@ -2247,6 +2247,116 @@
       }
     }
 
+
+    /* Layout aprovado pelo usuário: janela central, compacta, opaca e em duas colunas */
+    @media (max-width:900px) {
+      #cardInspector {
+        left:50% !important;
+        right:auto !important;
+        top:50% !important;
+        bottom:auto !important;
+        transform:translate(-50%,-48%) scale(.97) !important;
+        width:min(426px, calc(100vw - 34px)) !important;
+        max-width:426px !important;
+        max-height:min(390px, 46dvh) !important;
+        background:#030914 !important;
+        background-color:#030914 !important;
+        background-image:none !important;
+        border:2px solid #8b45b8 !important;
+        border-radius:14px !important;
+        box-shadow:0 18px 48px rgba(0,0,0,.94), 0 0 18px rgba(157,72,214,.13) !important;
+        backdrop-filter:none !important;
+        -webkit-backdrop-filter:none !important;
+      }
+      #cardInspector.open {
+        transform:translate(-50%,-50%) scale(1) !important;
+      }
+      #cardInspector .inspector-heading {
+        padding:8px 12px !important;
+        background:#030914 !important;
+        border-bottom:1px solid rgba(151,87,191,.45) !important;
+        font-size:.82rem !important;
+        letter-spacing:.02em !important;
+      }
+      #cardInspector .inspector-card {
+        padding:12px !important;
+        background:#030914 !important;
+      }
+      #cardInspector .inspector-content {
+        display:grid !important;
+        grid-template-columns:140px minmax(0,1fr) !important;
+        grid-template-rows:auto auto auto auto auto !important;
+        gap:7px 14px !important;
+        align-items:start !important;
+      }
+      #cardInspector .inspector-card-title {
+        grid-column:1 / -1 !important;
+        grid-row:1 !important;
+        padding:0 0 5px !important;
+        font-size:1rem !important;
+        line-height:1.2 !important;
+      }
+      #cardInspector .inspector-art {
+        grid-column:1 !important;
+        grid-row:2 / span 3 !important;
+        width:140px !important;
+        min-width:140px !important;
+        max-width:140px !important;
+        aspect-ratio:5 / 7 !important;
+        background:#01040a !important;
+        border:1px solid #66517d !important;
+      }
+      #cardInspector .inspector-tags {
+        grid-column:2 !important;
+        grid-row:2 !important;
+        gap:4px !important;
+      }
+      #cardInspector .inspector-tags .cim-tag {
+        font-size:.58rem !important;
+        padding:3px 6px !important;
+      }
+      #cardInspector .inspector-stars {
+        grid-column:2 !important;
+        grid-row:3 !important;
+        font-size:.7rem !important;
+      }
+      #cardInspector .inspector-stars .cim-stars {
+        font-size:.76rem !important;
+      }
+      #cardInspector .inspector-gs {
+        grid-column:2 !important;
+        grid-row:4 !important;
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:wrap !important;
+        gap:5px !important;
+      }
+      #cardInspector .inspector-gs .cim-gs-pill {
+        padding:4px 6px !important;
+        font-size:.58rem !important;
+      }
+      #cardInspector .inspector-gs .cim-gs-label { font-size:.48rem !important; }
+      #cardInspector .inspector-gs .cim-gs-val { font-size:.65rem !important; }
+      #cardInspector .inspector-atkdef {
+        grid-column:2 !important;
+        grid-row:5 !important;
+        gap:10px !important;
+        font-size:.68rem !important;
+      }
+      #cardInspector .inspector-description {
+        grid-column:1 / -1 !important;
+        grid-row:6 !important;
+        max-height:78px !important;
+        margin-top:2px !important;
+        padding:8px !important;
+        border:1px solid rgba(132,102,157,.38) !important;
+        border-radius:7px !important;
+        background:#080f1d !important;
+        font-size:.68rem !important;
+        line-height:1.35 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
