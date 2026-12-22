@@ -2053,44 +2053,48 @@
       left:50%;
       top:50%;
       transform:translate(-50%,-46%) scale(.96);
-      width:min(340px, calc(100vw - 24px));
-      max-height:min(72dvh,620px);
+      width:min(300px, calc(100vw - 32px));
+      max-height:min(56dvh, 440px);
       min-height:0;
       overflow:hidden;
       flex-direction:column;
       border:1px solid rgba(145,198,219,.32);
-      border-radius:12px;
+      border-radius:10px;
       background:rgba(5,18,29,.97);
-      box-shadow:0 18px 60px rgba(0,0,0,.72),0 0 28px rgba(64,185,220,.12);
+      box-shadow:0 14px 42px rgba(0,0,0,.66),0 0 18px rgba(64,185,220,.10);
       opacity:0;
       visibility:hidden;
       pointer-events:none;
       transition:opacity .14s ease,transform .14s ease,visibility .14s;
     }
     .card-inspector.open { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
-    .inspector-heading { display:flex; justify-content:space-between; align-items:center; padding:9px 11px; border-bottom:1px solid rgba(145,198,219,.16); color:#c6e0eb; font:700 .62rem Inter,system-ui,sans-serif; letter-spacing:.1em; }
-    .inspector-close { border:0; background:transparent; color:#b9dce8; font-size:1.45rem; line-height:1; padding:0 3px; }
+    .inspector-heading { display:flex; justify-content:space-between; align-items:center; padding:7px 9px; border-bottom:1px solid rgba(145,198,219,.16); color:#c6e0eb; font:700 .58rem Inter,system-ui,sans-serif; letter-spacing:.08em; }
+    .inspector-close { border:0; background:transparent; color:#b9dce8; font-size:1.25rem; line-height:1; padding:0 3px; }
     .inspector-chat { display:none; }
-    .inspector-card { min-height:0; flex:1; padding:10px; overflow:auto; }
-    .inspector-empty { min-height:110px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; text-align:center; color:#819cab; }
-    .inspector-empty-icon { font-size:1.5rem; color:#66c8e2; }
-    .inspector-empty strong { color:#b8d3df; font-size:.58rem; letter-spacing:.08em; }
-    .inspector-empty span:last-child { max-width:220px; font-size:.58rem; line-height:1.4; }
-    .inspector-content { display:grid; grid-template-columns:90px minmax(0,1fr); gap:7px 11px; align-items:start; }
-    .inspector-card-title { grid-column:1/-1; color:#e1f1f7; font-size:.78rem; font-weight:700; text-align:left; }
-    .inspector-art { grid-column:1; grid-row:2/span 5; width:90px; aspect-ratio:5/7; overflow:hidden; border-radius:5px; border:1px solid rgba(150,204,224,.24); }
+    .inspector-card { min-height:0; flex:1; padding:8px; overflow:auto; }
+    .inspector-empty { display:none !important; }
+    .inspector-content { display:grid; grid-template-columns:76px minmax(0,1fr); gap:5px 9px; align-items:start; }
+    .inspector-card-title { grid-column:1/-1; color:#e1f1f7; font-size:.72rem; font-weight:700; text-align:left; line-height:1.25; }
+    .inspector-art { grid-column:1; grid-row:2 / span 5; width:76px; aspect-ratio:5/7; overflow:hidden; border-radius:4px; border:1px solid rgba(150,204,224,.24); background:rgba(1,8,14,.7); }
     .inspector-art img { display:block; width:100%; height:100%; object-fit:contain; }
-    .inspector-tags { grid-column:2; display:flex; flex-wrap:wrap; gap:4px; }
-    .inspector-tags .cim-tag { font-size:.49rem; padding:3px 5px; }
-    .inspector-stars,.inspector-gs,.inspector-atkdef,.inspector-description { grid-column:2; font-size:.58rem; line-height:1.4; }
-    .inspector-atkdef { display:flex; flex-wrap:wrap; gap:8px; color:#c4dce7; }
-    .inspector-description { white-space:pre-wrap; }
+    .inspector-tags { grid-column:2; display:flex; flex-wrap:wrap; gap:3px; align-content:start; }
+    .inspector-tags .cim-tag { font-size:.43rem; padding:2px 4px; letter-spacing:.04em; }
+    .inspector-stars,.inspector-gs,.inspector-atkdef,.inspector-description { grid-column:2; min-width:0; font-size:.53rem; line-height:1.3; }
+    .inspector-stars { display:flex; flex-wrap:wrap; gap:3px; align-items:center; }
+    .inspector-stars .cim-stars { font-size:.58rem; letter-spacing:0; }
+    .inspector-gs { display:flex; flex-wrap:wrap; gap:3px; }
+    .inspector-gs .cim-gs-pill { padding:3px 5px; gap:4px; font-size:.48rem; }
+    .inspector-gs .cim-gs-icon { font-size:.7rem; }
+    .inspector-gs .cim-gs-label { font-size:.42rem; }
+    .inspector-gs .cim-gs-val { font-size:.55rem; }
+    .inspector-atkdef { display:flex; flex-wrap:wrap; gap:7px; color:#c4dce7; }
+    .inspector-atkdef strong { color:#fff; }
+    .inspector-description { grid-column:1/-1; max-height:100px; overflow:auto; margin-top:3px; padding-top:6px; border-top:1px solid rgba(145,198,219,.14); color:#c1d3dc; white-space:pre-wrap; }
     @media (min-width:901px) {
-      .card-inspector { width:min(350px,calc(100vw - 24px)); }
-      .inspector-art { width:118px; }
-      .inspector-content { grid-template-columns:118px minmax(0,1fr); }
-    }
-</style>
+      .card-inspector { width:min(330px,calc(100vw - 32px)); max-height:65dvh; }
+      .inspector-art { width:94px; }
+      .inspector-content { grid-template-columns:94px minmax(0,1fr); }
+    }</style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
 <body class="pvp-duel-active">
@@ -4516,8 +4520,25 @@
       panel.hidden = false;
       title.textContent = el.cimTitle.textContent || cardName;
       art.replaceChildren();
-      const sourceArt = el.cimArtBox.querySelector("img");
-      if (sourceArt) { const img = sourceArt.cloneNode(true); img.removeAttribute("id"); art.appendChild(img); }
+      const id = getCardId(card);
+      const code = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
+      const edition = String(card?.editionCode || "ORIGINAL");
+      const validAlt = edition.startsWith(String(id) + "-ALT") && /^\d+$/.test(edition.slice((String(id) + "-ALT").length));
+      const paths = validAlt ? [`../imagens/cartas/alternativas/${edition}.jpg`] :
+        (window.RHCardArt ? window.RHCardArt.candidates(id, code) :
+          (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []));
+      if (paths.length) {
+        const img = document.createElement("img");
+        img.alt = cardName || "Carta";
+        let pathIndex = 0;
+        const tryNext = () => {
+          if (pathIndex >= paths.length) { img.remove(); return; }
+          img.src = paths[pathIndex++];
+        };
+        img.addEventListener("error", tryNext);
+        art.appendChild(img);
+        tryNext();
+      }
       document.getElementById("inspectorTags").innerHTML = el.cimTags.innerHTML;
       document.getElementById("inspectorStars").innerHTML = el.cimStarsRow.style.display === "none" ? "" : el.cimStarsRow.innerHTML;
       document.getElementById("inspectorGs").innerHTML = el.cimGsRow.style.display === "none" ? "" : el.cimGsRow.innerHTML;
