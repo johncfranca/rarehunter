@@ -89,6 +89,28 @@
         "descricao": "Definir forma de obtenção."
       },
       "padrao": false
+    },
+    {
+      "cardId": 69,
+      "varianteId": "69-alt1",
+      "nome": "Arte Alternativa 01",
+      "imagem": "imagens/cartas/alternativas/69-ALT1.jpg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
+    },
+    {
+      "cardId": 748,
+      "varianteId": "748-alt1",
+      "nome": "Arte Alternativa 01",
+      "imagem": "imagens/cartas/alternativas/748-ALT1.jpg",
+      "desbloqueio": {
+        "tipo": "pendente",
+        "descricao": "Definir forma de obtenção."
+      },
+      "padrao": false
     }
   ]
 }
