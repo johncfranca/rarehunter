@@ -5736,11 +5736,12 @@
       if (starsTarget) {
         const levelText = el.cimStarsRow.textContent.match(/Nível\s*\d+/i)?.[0] || "";
         starsTarget.replaceChildren();
-        if (levelText) {
+        starsTarget.hidden = true;
+        if (levelText && tagsLayout) {
           const level = document.createElement("span");
-          level.className = "inspector-level";
+          level.className = "cim-tag inspector-level";
           level.textContent = levelText.toUpperCase();
-          starsTarget.appendChild(level);
+          tagsLayout.appendChild(level);
         }
       }
       const gsTarget = document.getElementById("inspectorGs");
