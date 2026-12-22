@@ -195,10 +195,14 @@
     .duel-log-toggle[aria-expanded="true"] .duel-log-chevron { transform:rotate(180deg); }
     .duel-log-history { max-height:min(42vh,340px); overflow-y:auto; overscroll-behavior:contain; margin-top:7px; padding:7px; border:1px solid rgba(212,175,55,.2); border-radius:5px; background:rgba(4,7,13,.94); scrollbar-width:thin; scrollbar-color:rgba(212,175,55,.55) transparent; }
     .duel-log-history[hidden] { display:none !important; }
-    .duel-log-entry { padding:6px 2px; border-bottom:1px solid rgba(212,175,55,.12); }
-    .duel-log-entry:last-child { border-bottom:0; }
-    .duel-log-entry-meta { margin-bottom:2px; color:#d4af37; font-size:.54rem; font-weight:800; letter-spacing:.04em; }
-    .duel-log-entry-message { color:#d8e1f2; font-size:.65rem; line-height:1.35; overflow-wrap:anywhere; }
+    .duel-log-entry { margin:7px 0; padding:9px 10px; border:1px solid rgba(80,145,225,.28); border-left:4px solid #398cff; border-radius:7px; background:linear-gradient(110deg,rgba(19,54,94,.82),rgba(8,19,37,.88)); }
+    .duel-log-entry.enemy { border-color:rgba(220,75,94,.3); border-left-color:#ed5265; background:linear-gradient(110deg,rgba(91,30,43,.82),rgba(34,12,22,.9)); }
+    .duel-log-entry-meta { margin-bottom:4px; color:#8fc3ff; font-size:.59rem; font-weight:900; letter-spacing:.045em; text-transform:uppercase; }
+    .duel-log-entry.enemy .duel-log-entry-meta { color:#ff9ba7; }
+    .duel-log-entry-message { color:#e1edff; font-size:.69rem; line-height:1.4; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .duel-log-entry.enemy .duel-log-entry-message { color:#ffe5e8; }
+    .duel-log-turn-divider { display:flex; align-items:center; gap:8px; margin:10px 1px 4px; color:#d4af37; font-size:.58rem; font-weight:900; letter-spacing:.08em; }
+    .duel-log-turn-divider::after { content:""; flex:1; height:1px; background:rgba(212,175,55,.22); }
 
     .left-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: auto 0; }
 
@@ -1511,22 +1515,34 @@
       const entries = duelLogEntries;
       if (entries.length === renderedDuelLogCount) return;
       const wasNearBottom = el.duelLogHistory.scrollHeight - el.duelLogHistory.scrollTop - el.duelLogHistory.clientHeight < 28;
-      el.duelLogHistory.innerHTML = '';
+      el.duelLogHistory.innerHTML = "";
       if (!entries.length) {
-        const empty = document.createElement('div');
-        empty.className = 'duel-log-entry-message';
-        empty.textContent = 'Aguardando eventos do duelo...';
+        const empty = document.createElement("div");
+        empty.className = "duel-log-entry-message";
+        empty.textContent = "Aguardando eventos do duelo...";
         el.duelLogHistory.appendChild(empty);
       }
+      const accountName = String(engine.profiles?.account?.name || el.playerNameLabel?.textContent || "JOGADOR").trim();
+      const opponentName = String(engine.profiles?.opponent?.name || el.enemyNameLabel?.textContent || "OPONENTE").trim();
+      let previousTurn = null;
       entries.forEach((entry) => {
-        const item = document.createElement('div');
-        item.className = 'duel-log-entry';
-        const meta = document.createElement('div');
-        meta.className = 'duel-log-entry-meta';
-        meta.textContent = 'TURNO ' + (Number(entry.turn) || 1) + ' · ' + (entry.side === 'enemy' ? 'OPONENTE' : 'JOGADOR');
-        const message = document.createElement('div');
-        message.className = 'duel-log-entry-message';
-        message.textContent = String(entry.message || '');
+        const turn = Number(entry.turn) || 1;
+        const side = entry.side === "enemy" ? "enemy" : "player";
+        if (turn !== previousTurn) {
+          const divider = document.createElement("div");
+          divider.className = "duel-log-turn-divider";
+          divider.textContent = "TURNO " + turn;
+          el.duelLogHistory.appendChild(divider);
+          previousTurn = turn;
+        }
+        const item = document.createElement("div");
+        item.className = "duel-log-entry" + (side === "enemy" ? " enemy" : " player");
+        const meta = document.createElement("div");
+        meta.className = "duel-log-entry-meta";
+        meta.textContent = side === "enemy" ? opponentName : accountName;
+        const message = document.createElement("div");
+        message.className = "duel-log-entry-message";
+        message.textContent = String(entry.message || "");
         item.append(meta, message);
         el.duelLogHistory.appendChild(item);
       });
@@ -1534,7 +1550,7 @@
       if (duelLogHistoryOpen && wasNearBottom) el.duelLogHistory.scrollTop = el.duelLogHistory.scrollHeight;
     }
 
-    el.duelLogToggle?.addEventListener("click", () => {
+        el.duelLogToggle?.addEventListener("click", () => {
       duelLogHistoryOpen = !duelLogHistoryOpen;
       el.duelLogHistory.hidden = !duelLogHistoryOpen;
       el.duelLogToggle.setAttribute("aria-expanded", String(duelLogHistoryOpen));
