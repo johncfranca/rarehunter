@@ -752,6 +752,48 @@
     const direct = fusionLookup.get(makePairKey(idA, idB)) || [];
     if (direct.length) return [...new Set(direct)].map((id) => cardsById.get(id)).filter(Boolean);
 
+    // Receitas especiais do catálogo Rare Hunter. As regras condicionais
+    // usam Type, Attribute e Attack dos materiais; fusões cadastradas acima
+    // sempre têm prioridade sobre estas regras.
+    const typeA = toFiniteNumber(cardA.Type ?? cardA.CardType ?? cardA.type);
+    const typeB = toFiniteNumber(cardB.Type ?? cardB.CardType ?? cardB.type);
+    const attrA = toFiniteNumber(cardA.Attribute ?? cardA.attribute);
+    const attrB = toFiniteNumber(cardB.Attribute ?? cardB.attribute);
+    const atkA = getCardAtk(cardA);
+    const atkB = getCardAtk(cardB);
+    let specialResultId = null;
+
+    // Red-Eyes Black Dragon + Dark Magician -> Red-Eyes Dark Dragoon.
+    if ((idA === 82 && idB === 35) || (idA === 35 && idB === 82)) {
+      specialResultId = 735;
+    // Magician of Black Chaos + Blue-Eyes Ultimate Dragon -> Dragon Master Magia.
+    } else if ((idA === 722 && idB === 380) || (idA === 380 && idB === 722)) {
+      specialResultId = 750;
+    // 2 Blackland Fire Dragon -> Tyrant Dragon.
+    } else if (idA === 10 && idB === 10) {
+      specialResultId = 746;
+    // Blue-Eyes White Dragon + qualquer Dinossauro -> Blue-Eyes Tyrant Dragon.
+    } else if ((idA === 1 && typeB === 10) || (idB === 1 && typeA === 10)) {
+      specialResultId = 749;
+    // Red-Eyes Black Dragon + Guerreiro com menos de 2799 ATK -> Red-Eyes Slash Dragon.
+    } else if ((idA === 82 && typeB === 3 && atkB < 2799) ||
+               (idB === 82 && typeA === 3 && atkA < 2799)) {
+      specialResultId = 751;
+    // Dragão de Luz + Dragão de Água com menos de 2799 ATK -> Light and Darkness Dragon.
+    } else if (typeA === 0 && typeB === 0 &&
+               ((attrA === 0 && attrB === 3 && atkB < 2799) ||
+                (attrB === 0 && attrA === 3 && atkA < 2799))) {
+      specialResultId = 741;
+    // Dois Dragões, ambos com menos de 2399 ATK -> King Dragun.
+    } else if (typeA === 0 && typeB === 0 && atkA < 2399 && atkB < 2399) {
+      specialResultId = 742;
+    }
+
+    if (specialResultId !== null) {
+      const specialResult = cardsById.get(specialResultId);
+      if (specialResult) return [specialResult];
+    }
+
     const aIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idA);
     const bIsSubstitute = FUSION_SUBSTITUTE_IDS.has(idB);
     if (aIsSubstitute === bIsSubstitute) return [];
