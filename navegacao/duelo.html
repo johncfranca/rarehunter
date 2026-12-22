@@ -1316,7 +1316,98 @@
       .slot, .hand-card, .icon-btn, .action-btn { transition-duration: .01ms !important; }
     }
 
-  </style>
+  
+    /* RARE HUNTER — arena ampla, inspirada na leitura espacial de Legacy */
+    @media (min-width: 901px) {
+      body {
+        grid-template-columns: minmax(145px, 170px) minmax(0, 1fr) minmax(145px, 170px);
+        gap: 12px;
+        padding: 14px clamp(12px, 1.8vw, 26px);
+        align-items: stretch;
+      }
+      .arena-center { min-height: calc(100dvh - 28px); gap: 12px; padding: 14px; }
+      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 82px; column-gap: 12px; row-gap: 14px; }
+      .board-lanes { padding: 18px 16px; row-gap: 14px; }
+      .row-5 { column-gap: clamp(8px, 1.1vw, 16px); row-gap: 12px; }
+      .slot { max-width: 96px; width: min(100%, 96px); }
+      .slot.pile-slot { max-width: 76px; }
+      .field-divider { height: 18px; }
+      .hand-bar { min-height: 156px; padding: 34px 14px 12px; gap: 12px; }
+      .hand-card-wrap { flex-basis: clamp(68px, 6.2vw, 88px); }
+      .enemy-hand-peek { min-height: 42px; gap: 10px; }
+      .peek-card { width: 44px; height: 31px; }
+      .left-hud, .right-hud { gap: 14px; }
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 7px; gap: 7px; }
+      .left-hud { gap: 7px; }
+      .phase-banner { padding: 7px 9px; }
+      .left-controls { justify-content: center; gap: 7px; }
+      .icon-btn { width: 36px; height: 36px; }
+      .action-btn { min-width: 88px; height: 36px; }
+      .arena-center {
+        padding: 8px 7px 10px;
+        gap: 9px;
+        min-width: 0;
+        border-radius: 12px;
+      }
+      .enemy-hand-peek { min-height: 34px; padding: 3px 8px; gap: clamp(5px, 2vw, 10px); }
+      .peek-card { width: clamp(29px, 8vw, 38px); height: clamp(21px, 5.8vw, 27px); }
+      .arena-main-grid {
+        grid-template-columns: minmax(0, 1fr) clamp(48px, 13vw, 62px);
+        column-gap: 6px;
+        row-gap: 8px;
+        width: 100%;
+      }
+      .board-lanes {
+        padding: 10px 7px;
+        row-gap: 9px;
+        border-radius: 10px;
+      }
+      .row-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        column-gap: clamp(4px, 1.5vw, 8px);
+        row-gap: 8px;
+      }
+      .slot {
+        width: min(100%, clamp(48px, calc((100vw - 112px) / 5), 68px));
+        max-width: none;
+        border-radius: 6px;
+      }
+      .slot.pile-slot { width: 100%; max-width: none; }
+      .owner-piles-col { gap: 10px; }
+      .pile-group { gap: 6px; }
+      .field-divider { height: 8px; }
+      .hand-bar {
+        min-height: 116px;
+        padding: 25px 6px 8px;
+        gap: 6px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: visible;
+        justify-content: center;
+        scrollbar-width: thin;
+      }
+      .hand-card-wrap {
+        flex: 0 0 clamp(48px, 13vw, 64px);
+        max-width: 64px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 5px; gap: 6px; }
+      .arena-center { padding: 7px 5px 8px; }
+      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 46px; column-gap: 5px; }
+      .board-lanes { padding: 8px 5px; }
+      .row-5 { column-gap: 3px; }
+      .slot { width: min(100%, 54px); }
+      .slot.pile-slot { width: 44px; }
+      .hand-bar { justify-content: flex-start; }
+      .hand-card-wrap { flex-basis: 52px; }
+    }
+
+</style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
 <body class="pvp-duel-active">
