@@ -3110,6 +3110,44 @@
       }
     }
 
+
+    /* Final layout: keep level beside the card, and allow description to breathe */
+    @media (max-width:900px) {
+      #cardInspector .inspector-content {
+        grid-template-columns:76px minmax(0,1fr) !important;
+        grid-template-rows:auto auto auto auto !important;
+        align-items:start !important;
+        gap:5px 7px !important;
+      }
+      #cardInspector .inspector-art {
+        grid-column:1 !important;
+        grid-row:2 / span 2 !important;
+        align-self:start !important;
+      }
+      #cardInspector .inspector-tags {
+        grid-column:2 !important;
+        grid-row:2 !important;
+        align-self:start !important;
+      }
+      #cardInspector .inspector-stars {
+        grid-column:2 !important;
+        grid-row:3 !important;
+        align-self:start !important;
+        justify-self:start !important;
+        margin:2px 0 0 !important;
+      }
+      #cardInspector .inspector-gs {
+        grid-column:1 / -1 !important;
+        grid-row:4 !important;
+      }
+      #cardInspector .inspector-description {
+        grid-column:1 / -1 !important;
+        grid-row:5 !important;
+        max-height:120px !important;
+        overflow-y:auto !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5639,7 +5677,7 @@
       panel.style.setProperty("transform", "none", "important");
       panel.style.setProperty("width", "min(232px, calc(100vw - 32px))", "important");
       panel.style.setProperty("max-width", "232px", "important");
-      panel.style.setProperty("max-height", "min(245px, 34dvh)", "important");
+      panel.style.setProperty("max-height", "min(390px, 52dvh)", "important");
       panel.style.setProperty("z-index", "999", "important");
       panel.style.setProperty("border", "1px solid #76508f", "important");
       panel.style.setProperty("box-shadow", "0 14px 40px rgba(0,0,0,.98)", "important");
