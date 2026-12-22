@@ -141,6 +141,36 @@
     return toFiniteNumber(card?.Defense ?? card?.def ?? card?.Def) ?? 0;
   }
 
+  // Guardian Stars do Forbidden Memories: vantagem concede +500 e desvantagem -500 ATK/DEF.
+  const GUARDIAN_STAR_CHAINS = [[2,1,4,3],[5,6,7,8,10,9]];
+  function normalizeGuardianStar(value) {
+    const n = toFiniteNumber(value);
+    return n !== null && n >= 1 && n <= 10 ? n : null;
+  }
+  function chooseGuardianStar(card, preferred = null) {
+    const a = normalizeGuardianStar(card?.GuardianStarA ?? card?.gsA);
+    const b = normalizeGuardianStar(card?.GuardianStarB ?? card?.gsB);
+    const p = normalizeGuardianStar(preferred);
+    return p && (p === a || p === b) ? p : (a || b || null);
+  }
+  function guardianStarRelation(starA, starB) {
+    const a = normalizeGuardianStar(starA), b = normalizeGuardianStar(starB);
+    if (!a || !b || a === b) return 0;
+    const chain = GUARDIAN_STAR_CHAINS.find(list => list.includes(a) && list.includes(b));
+    if (!chain) return 0;
+    const ia = chain.indexOf(a), ib = chain.indexOf(b);
+    return (ia + 1) % chain.length === ib ? 1 : (ib + 1) % chain.length === ia ? -1 : 0;
+  }
+  function getGuardianBattleValues(attacker, defender) {
+    const relation = guardianStarRelation(attacker?.guardianStar, defender?.guardianStar);
+    return {
+      relation,
+      attackerAtk: Math.max(0, getCardAtk(attacker?.card) + relation * 500),
+      defenderAtk: Math.max(0, getCardAtk(defender?.card) - relation * 500),
+      defenderDef: Math.max(0, getCardDef(defender?.card) - relation * 500)
+    };
+  }
+
   function getEquipmentCompatibility(equipCardOrId, monsterCardOrId) {
     const equipId = typeof equipCardOrId === "object"
       ? toFiniteNumber(equipCardOrId?.Id ?? equipCardOrId?.id)
@@ -1194,6 +1224,7 @@
         faceDown: false,
         attackedThisTurn: false,
         summonedTurn: state.turn,
+        guardianStar: chooseGuardianStar(survivorCard),
         summonMethod: "fusion"
       };
       recalculateMonsterStats(state.field[targetZone]);
@@ -1239,14 +1270,14 @@
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
+        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(fusionResult), summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
         resolveBossSummon(state.field[targetZone]);
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "tribute-replace" };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(card), summonMethod: "tribute-replace" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
@@ -1448,6 +1479,7 @@
       faceDown: isFaceDown,
       attackedThisTurn: false,
       summonedTurn: state.turn,
+      ...(kind === "MONSTER" ? { guardianStar: chooseGuardianStar(card) } : {}),
       ...(kind === "MONSTER" ? { summonMethod: isFaceDown ? "set" : "normal" } : {})
     };
     recalculateMonsterStats(state.field[targetZone]);
@@ -1814,13 +1846,18 @@
     const defender = state.field[targetZone];
     if (!defender || !targetZone.startsWith("enemy-m-")) return false;
 
-    const atkVal = getCardAtk(attacker.card);
+    const guardianValues = getGuardianBattleValues(attacker, defender);
+    const atkVal = guardianValues.attackerAtk;
     attacker.attackedThisTurn = true;
     state.selectedAttackerZone = null;
 
     defender.faceDown = false;
-    const defAtk = getCardAtk(defender.card);
-    const defDef = getCardDef(defender.card);
+    const defAtk = guardianValues.defenderAtk;
+    const defDef = guardianValues.defenderDef;
+    if (guardianValues.relation !== 0) {
+      const edge = guardianValues.relation > 0 ? "vantagem" : "desvantagem";
+      setEvent("guardian-star", "Guardian Star: " + edge + " no confronto (+/-500 ATK/DEF).");
+    }
 
     if (defender.position === "ATK") {
       if (atkVal > defAtk) {
@@ -1960,6 +1997,7 @@
       faceDown: false,
       attackedThisTurn: false,
       summonedTurn: enemyTurnNumber,
+      guardianStar: chooseGuardianStar(monster),
       summonMethod: outcome.matched ? "fusion" : "normal",
       equipmentIds
     };
@@ -2058,7 +2096,8 @@
           position: shouldDefend ? "DEF" : "ATK",
           faceDown: shouldDefend,
           attackedThisTurn: false,
-          summonedTurn: enemyTurnNumber
+          summonedTurn: enemyTurnNumber,
+          guardianStar: chooseGuardianStar(picked)
         };
         updateEnemyDeckDisplay();
         const summonMessage = `Invocou ${picked.Name} em posição de ${shouldDefend ? "defesa" : "ataque"}.`;
