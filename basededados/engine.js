@@ -1157,7 +1157,7 @@
     return true;
   }
 
-  function placeCard(handIdx, targetZone, explicitMode = null) {
+  function placeCard(handIdx, targetZone, explicitMode = null, preferredGuardianStar = null) {
     if (state.duelEnded) return false;
     if (state.activeSide !== "player") {
       setEvent("warn", "Aguarde o turno do jogador.");
@@ -1224,7 +1224,7 @@
         faceDown: false,
         attackedThisTurn: false,
         summonedTurn: state.turn,
-        guardianStar: chooseGuardianStar(survivorCard),
+        guardianStar: chooseGuardianStar(survivorCard, preferredGuardianStar),
         summonMethod: "fusion"
       };
       recalculateMonsterStats(state.field[targetZone]);
@@ -1270,14 +1270,14 @@
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(fusionResult), summonMethod: "fusion" };
+        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(fusionResult, preferredGuardianStar), summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
         resolveBossSummon(state.field[targetZone]);
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(card), summonMethod: "tribute-replace" };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(card, preferredGuardianStar), summonMethod: "tribute-replace" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
