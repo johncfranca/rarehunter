@@ -2929,6 +2929,122 @@
       #cardInspector .inspector-atkdef { display:none !important; }
     }
 
+
+    /* Compact Guardian Stars and description hierarchy */
+    @media (max-width:900px) {
+      #cardInspector .inspector-content {
+        grid-template-columns:64px minmax(0,1fr) !important;
+        grid-template-rows:auto auto auto auto !important;
+        gap:5px 7px !important;
+      }
+      #cardInspector .inspector-art {
+        width:64px !important;
+        min-width:64px !important;
+        max-width:64px !important;
+        grid-row:2 !important;
+      }
+      #cardInspector .inspector-tags {
+        grid-column:2 !important;
+        grid-row:2 !important;
+        display:flex !important;
+        flex-wrap:wrap !important;
+        align-content:start !important;
+        gap:3px !important;
+      }
+      #cardInspector .inspector-stars {
+        grid-column:2 !important;
+        grid-row:3 !important;
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        gap:4px !important;
+        white-space:nowrap !important;
+        font-size:.42rem !important;
+        line-height:1.1 !important;
+      }
+      #cardInspector .inspector-stars .cim-stars {
+        display:inline-block !important;
+        white-space:nowrap !important;
+        letter-spacing:-.7px !important;
+        font-size:.48rem !important;
+        line-height:1 !important;
+      }
+      #cardInspector .inspector-gs {
+        grid-column:1 / -1 !important;
+        grid-row:4 !important;
+        display:flex !important;
+        flex-direction:column !important;
+        gap:4px !important;
+        width:100% !important;
+        margin-top:2px !important;
+      }
+      #cardInspector .inspector-gs-heading {
+        font-size:.43rem !important;
+        line-height:1.1 !important;
+        letter-spacing:.08em !important;
+        font-weight:800 !important;
+        color:#8ed9ee !important;
+        padding:0 2px !important;
+      }
+      #cardInspector .inspector-gs-values {
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:5px !important;
+        width:100% !important;
+      }
+      #cardInspector .inspector-gs-item {
+        display:flex !important;
+        align-items:center !important;
+        gap:5px !important;
+        min-width:0 !important;
+        padding:5px 6px !important;
+        border:1px solid #34465d !important;
+        border-radius:7px !important;
+        background:#0a1423 !important;
+        color:#f2a1a8 !important;
+        font-size:.55rem !important;
+        line-height:1.1 !important;
+      }
+      #cardInspector .inspector-gs-symbol {
+        flex:0 0 auto !important;
+        font-size:.9rem !important;
+        color:#d7e7f5 !important;
+      }
+      #cardInspector .inspector-gs-item strong {
+        overflow:hidden !important;
+        text-overflow:ellipsis !important;
+        white-space:nowrap !important;
+      }
+      #cardInspector .inspector-description {
+        grid-column:1 / -1 !important;
+        grid-row:5 !important;
+        width:100% !important;
+        box-sizing:border-box !important;
+        margin-top:2px !important;
+        padding:6px !important;
+        max-height:65px !important;
+        overflow:auto !important;
+        background:#07111d !important;
+        border:1px solid #26384b !important;
+        border-radius:7px !important;
+        font-size:.48rem !important;
+        line-height:1.3 !important;
+      }
+      #cardInspector .inspector-desc-heading {
+        display:block !important;
+        margin-bottom:3px !important;
+        color:#8ed9ee !important;
+        font-size:.49rem !important;
+        font-weight:800 !important;
+        letter-spacing:.06em !important;
+      }
+      #cardInspector .inspector-desc-text {
+        white-space:pre-wrap !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5375,9 +5491,43 @@
       }
       document.getElementById("inspectorTags").innerHTML = el.cimTags.innerHTML;
       document.getElementById("inspectorStars").innerHTML = el.cimStarsRow.style.display === "none" ? "" : el.cimStarsRow.innerHTML;
-      document.getElementById("inspectorGs").innerHTML = el.cimGsRow.style.display === "none" ? "" : el.cimGsRow.innerHTML;
+      const gsTarget = document.getElementById("inspectorGs");
+      if (gsTarget) {
+        const gsPills = el.cimGsRow.style.display === "none" ? [] : [...el.cimGsRow.querySelectorAll(".cim-gs-pill")];
+        gsTarget.replaceChildren();
+        if (gsPills.length) {
+          const heading = document.createElement("div");
+          heading.className = "inspector-gs-heading";
+          heading.textContent = "GUARDIAN STARS";
+          gsTarget.appendChild(heading);
+          const values = document.createElement("div");
+          values.className = "inspector-gs-values";
+          gsPills.slice(0, 2).forEach((pill) => {
+            const item = document.createElement("div");
+            item.className = "inspector-gs-item";
+            const symbol = document.createElement("span");
+            symbol.className = "inspector-gs-symbol";
+            symbol.textContent = pill.querySelector(".cim-gs-icon")?.textContent?.trim() || "✦";
+            const name = document.createElement("strong");
+            name.textContent = pill.querySelector(".cim-gs-val")?.textContent?.trim() || "";
+            item.append(symbol, name);
+            values.appendChild(item);
+          });
+          gsTarget.appendChild(values);
+        }
+      }
       document.getElementById("inspectorAtkDef").innerHTML = el.cimAtkDef.style.display === "none" ? "" : el.cimAtkDef.innerHTML;
-      document.getElementById("inspectorDesc").textContent = el.cimDesc.textContent;
+      const descTarget = document.getElementById("inspectorDesc");
+      if (descTarget) {
+        descTarget.replaceChildren();
+        const label = document.createElement("strong");
+        label.className = "inspector-desc-heading";
+        label.textContent = "DESCRIÇÃO";
+        const body = document.createElement("div");
+        body.className = "inspector-desc-text";
+        body.textContent = el.cimDesc.textContent;
+        descTarget.append(label, body);
+      }
     }
 
     function showInlineCard(card, opts = {}) {
