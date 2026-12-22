@@ -2585,6 +2585,125 @@
       }
     }
 
+
+    /* Ficha compacta: fundo opaco garantido e conteúdo alinhado */
+    #cardInspector {
+      position:fixed !important;
+      isolation:isolate !important;
+      background:#020812 !important;
+      background-color:#020812 !important;
+      background-image:none !important;
+      opacity:0;
+      overflow:hidden !important;
+    }
+    #cardInspector::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:0;
+      background:#020812 !important;
+      opacity:1 !important;
+      pointer-events:none;
+    }
+    #cardInspector > * {
+      position:relative;
+      z-index:1;
+    }
+    #cardInspector.open { opacity:1 !important; }
+    #cardInspector .inspector-heading {
+      min-height:18px !important;
+      height:18px !important;
+      padding:0 5px !important;
+      justify-content:flex-end !important;
+      background:#020812 !important;
+      border-bottom:1px solid #182b3c !important;
+    }
+    #cardInspector .inspector-close {
+      font-size:1.05rem !important;
+      line-height:1 !important;
+    }
+    #cardInspector .inspector-card,
+    #cardInspector .inspector-content {
+      background:#020812 !important;
+      background-color:#020812 !important;
+      background-image:none !important;
+      opacity:1 !important;
+    }
+    #cardInspector .inspector-card { padding:5px 6px 7px !important; }
+    #cardInspector .inspector-content {
+      display:grid !important;
+      grid-template-columns:64px minmax(0,1fr) !important;
+      grid-template-rows:auto auto auto auto auto auto !important;
+      gap:4px 7px !important;
+      align-items:start !important;
+    }
+    #cardInspector .inspector-card-title {
+      grid-column:1 / -1 !important;
+      grid-row:1 !important;
+      font-size:.58rem !important;
+      line-height:1.2 !important;
+      padding:0 0 2px !important;
+    }
+    #cardInspector .inspector-art {
+      grid-column:1 !important;
+      grid-row:2 / span 4 !important;
+      width:64px !important;
+      min-width:64px !important;
+      max-width:64px !important;
+      aspect-ratio:5 / 7 !important;
+      background:#00040a !important;
+    }
+    #cardInspector .inspector-tags {
+      grid-column:2 !important;
+      grid-row:2 !important;
+      display:flex !important;
+      flex-wrap:wrap !important;
+      gap:3px !important;
+    }
+    #cardInspector .inspector-tags .cim-tag {
+      font-size:.32rem !important;
+      padding:2px 3px !important;
+    }
+    #cardInspector .inspector-stars {
+      grid-column:2 !important;
+      grid-row:3 !important;
+      font-size:.4rem !important;
+      line-height:1.25 !important;
+    }
+    #cardInspector .inspector-gs {
+      grid-column:2 !important;
+      grid-row:4 !important;
+      display:flex !important;
+      flex-direction:column !important;
+      gap:3px !important;
+    }
+    #cardInspector .inspector-gs .cim-gs-pill {
+      padding:3px 4px !important;
+      font-size:.37rem !important;
+    }
+    #cardInspector .inspector-gs .cim-gs-label { font-size:.29rem !important; }
+    #cardInspector .inspector-gs .cim-gs-val { font-size:.39rem !important; }
+    #cardInspector .inspector-atkdef {
+      grid-column:2 !important;
+      grid-row:5 !important;
+      display:flex !important;
+      flex-wrap:wrap !important;
+      gap:5px !important;
+      font-size:.4rem !important;
+      line-height:1.25 !important;
+    }
+    #cardInspector .inspector-description {
+      grid-column:1 / -1 !important;
+      grid-row:6 !important;
+      max-height:31px !important;
+      margin:2px 0 0 !important;
+      padding:4px 5px !important;
+      background:#07111d !important;
+      border:1px solid #1d3042 !important;
+      font-size:.39rem !important;
+      line-height:1.25 !important;
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -2631,7 +2750,7 @@
     </div>
 
     <section class="card-inspector" id="cardInspector" aria-live="polite">
-      <div class="inspector-heading"><span>INFORMAÇÕES DA CARTA</span><button type="button" class="inspector-close" id="inspectorClose" aria-label="Fechar informações">×</button></div>
+      <div class="inspector-heading"><span aria-hidden="true"></span><button type="button" class="inspector-close" id="inspectorClose" aria-label="Fechar informações">×</button></div>
       <div class="inspector-chat">
         <div class="inspector-chat-label">REGISTRO DO DUELO</div>
         <div class="inspector-chat-content" id="inspectorChatContent">Aguardando os próximos movimentos...</div>
