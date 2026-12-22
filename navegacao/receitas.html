@@ -19,17 +19,17 @@
 <section class="mb-5"><h1 class="heading">RECEITAS DE CARTAS</h1><p class="muted text-sm mt-2">Descubra como criar cartas por fusão e ritual e consulte os equipamentos cadastrados e seus alvos.</p></section>
 <div class="panel p-3 sm:p-4 mb-4 space-y-3"><input id="search" class="search" type="search" placeholder="Buscar carta, material, ritual ou equipamento...">
 <div class="grid grid-cols-3 gap-2"><button class="tab active" data-kind="all">Tudo</button><button class="tab" data-kind="fusion">Fusões</button><button class="tab" data-kind="ritual">Rituais</button></div><button class="tab w-full" data-kind="equip">Equipamentos e compatibilidade</button>
-<p id="count" class="muted text-xs">Carregando receitas...</p></div>
+<p id="count" class="muted text-xs">Carregando dados oficiais...</p></div>
 <div id="equipment-note" class="notice mb-4">As compatibilidades de equipamentos estão cadastradas no projeto, mas a própria base informa que a conferência integral ainda está em andamento. Consulte como referência, não como lista definitiva.</div>
-<div id="results" class="space-y-3"></div>
+<div id="results" class="space-y-3"></div><div id="pagination" class="flex items-center justify-between gap-3 mt-4" hidden><button id="prev" class="tab">← Anterior</button><span id="page-label" class="muted text-xs"></span><button id="next" class="tab">Próxima →</button></div>
 </main>
 <script>
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',24:'Besta Divina'};
 const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'DIVINO'};
-let cards=[],equipDB={},items=[],kind='all';
+let cards=[],equipDB={},items=[],kind='all',page=1;const PAGE_SIZE=24;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const name=id=>cards.find(c=>Number(c.Id)===Number(id))?.Name||('Carta #'+id);
-function art(id){return window.RHCardArt?.candidates?window.RHCardArt.candidates(id,0)[0]:'../imagens/cartas/'+String(id).padStart(4,'0')+'.webp'}
+function art(id){return window.RHCardArt?.candidates?window.RHCardArt.candidates(id,'')[0]:'../imagens/cartas/'+String(id).padStart(4,'0')+'.jpg'}
 function chip(id,caption=''){return '<div class="card-chip"><img loading="lazy" src="'+esc(art(id))+'" onerror="this.style.display=\'none\'"><span><b>'+esc(name(id))+'</b>'+(caption?'<br><small class="muted">'+esc(caption)+'</small>':'')+'</span></div>'}
 function build(){
 items=[];
@@ -57,11 +57,17 @@ items.push({kind:'equip',title:card.Name,search:[card.Name,eq.descriptionOverrid
 function render(){
 const q=document.getElementById('search').value.trim().toLocaleLowerCase('pt-BR');
 const shown=items.filter(x=>(kind==='all'||x.kind===kind)&&(!q||(x.title+' '+x.search).toLocaleLowerCase('pt-BR').includes(q)));
-document.getElementById('count').textContent=shown.length+' receitas e equipamentos encontrados';
-document.getElementById('results').innerHTML=shown.length?shown.map(x=>x.html).join(''):'<div class="entry text-sm muted text-center py-8">Nenhum resultado encontrado.</div>';
+const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);
+const start=(page-1)*PAGE_SIZE,visible=shown.slice(start,start+PAGE_SIZE);
+document.getElementById('count').textContent=shown.length.toLocaleString('pt-BR')+' registros encontrados · exibindo '+(shown.length?start+1:0)+'–'+Math.min(start+PAGE_SIZE,shown.length);
+document.getElementById('results').innerHTML=visible.length?visible.map(x=>x.html).join(''):'<div class="entry text-sm muted text-center py-8">Nenhum resultado encontrado.</div>';
+const pagination=document.getElementById('pagination');pagination.hidden=pages<=1;
+document.getElementById('page-label').textContent='Página '+page+' de '+pages;
+document.getElementById('prev').disabled=page<=1;document.getElementById('next').disabled=page>=pages;
 document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));
 }
-document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;render()}));
-document.getElementById('search').addEventListener('input',render);
-(async()=>{try{const [a,b]=await Promise.all([fetch('../basededados/cartamestre.json').then(r=>{if(!r.ok)throw Error('cartamestre');return r.json()}),fetch('../basededados/equipsmestre.json').then(r=>{if(!r.ok)throw Error('equipamentos');return r.json()})]);cards=a;equipDB=b.equipamentos||{};build();render()}catch(e){document.getElementById('count').textContent='Não foi possível carregar as bases de cartas e equipamentos.';console.error(e)}})();
+document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;page=1;render()}));
+document.getElementById('prev').addEventListener('click',()=>{page=Math.max(1,page-1);render()});document.getElementById('next').addEventListener('click',()=>{page++;render()});
+document.getElementById('search').addEventListener('input',()=>{page=1;render()});
+(async()=>{try{const [a,b]=await Promise.all([fetch('../basededados/cartamestre.json').then(r=>{if(!r.ok)throw Error('cartamestre');return r.json()}),fetch('../basededados/equipsmestre.json').then(r=>{if(!r.ok)throw Error('equipamentos');return r.json()})]);cards=a;equipDB=b.equipamentos||{};build();render()}catch(e){document.getElementById('count').textContent='Falha ao carregar os dados: '+(e?.message||e);document.getElementById('results').innerHTML='<div class="entry text-sm text-amber-200">Confira a conexão e tente atualizar a página.</div>';console.error('[Livraria/Receitas] Erro ao carregar JSON:',e)}})();
 </script></body></html>
