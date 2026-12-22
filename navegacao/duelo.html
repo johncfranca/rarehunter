@@ -5670,12 +5670,12 @@
 
       const tags = [];
       if (isMonster) {
+        if (subtypeLabel && subtypeLabel !== "MONSTRO") {
+          tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
+        }
         if (attrLabel) {
           const attrClass = attrLabel === "TREVAS" ? "attr-dark" : attrLabel === "LUZ" ? "attr-light" : "";
           tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
-        }
-        if (subtypeLabel && subtypeLabel !== "MONSTRO") {
-          tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
         }
       } else {
         tags.push(`<span class="cim-tag">${kindLabel}</span>`);
