@@ -3161,6 +3161,114 @@
       }
     }
 
+
+    /* Mobile inspector: compact vertical information column beside card art */
+    @media (max-width:900px) {
+      #cardInspector {
+        width:min(232px,calc(100vw - 32px)) !important;
+        max-width:232px !important;
+        max-height:min(430px,58dvh) !important;
+      }
+      #cardInspector .inspector-card { padding:6px !important; }
+      #cardInspector .inspector-heading {
+        height:12px !important;
+        min-height:12px !important;
+        padding:0 2px !important;
+      }
+      #cardInspector .inspector-close { font-size:.9rem !important; }
+      #cardInspector .inspector-card-title {
+        font-size:.58rem !important;
+        line-height:1.15 !important;
+        margin-bottom:2px !important;
+      }
+      #cardInspector .inspector-content {
+        display:grid !important;
+        grid-template-columns:64px minmax(0,1fr) !important;
+        grid-template-rows:auto auto auto !important;
+        gap:5px 6px !important;
+        align-items:start !important;
+      }
+      #cardInspector .inspector-art {
+        grid-column:1 !important;
+        grid-row:2 / span 3 !important;
+        width:64px !important;
+        min-width:64px !important;
+        max-width:64px !important;
+        margin:0 !important;
+      }
+      #cardInspector .inspector-art img {
+        width:100% !important;
+        height:auto !important;
+        display:block !important;
+      }
+      #cardInspector .inspector-tags {
+        grid-column:2 !important;
+        grid-row:2 !important;
+        display:flex !important;
+        flex-wrap:wrap !important;
+        align-content:flex-start !important;
+        gap:2px !important;
+      }
+      #cardInspector .inspector-tags .cim-tag,
+      #cardInspector .inspector-level {
+        font-size:.34rem !important;
+        line-height:1.1 !important;
+        padding:2px 3px !important;
+        border-radius:4px !important;
+      }
+      #cardInspector .inspector-stars { display:none !important; }
+      #cardInspector .inspector-gs {
+        grid-column:2 !important;
+        grid-row:3 !important;
+        display:flex !important;
+        flex-direction:column !important;
+        gap:3px !important;
+        width:100% !important;
+        margin:0 !important;
+      }
+      #cardInspector .inspector-gs-heading {
+        font-size:.38rem !important;
+        line-height:1.1 !important;
+        letter-spacing:.05em !important;
+        margin:0 0 1px !important;
+      }
+      #cardInspector .inspector-gs-values {
+        display:flex !important;
+        flex-direction:column !important;
+        gap:3px !important;
+        width:100% !important;
+      }
+      #cardInspector .inspector-gs-item {
+        min-height:20px !important;
+        padding:3px 4px !important;
+        gap:4px !important;
+        font-size:.43rem !important;
+        line-height:1.1 !important;
+      }
+      #cardInspector .inspector-gs-symbol { font-size:.7rem !important; }
+      #cardInspector .inspector-description {
+        grid-column:2 !important;
+        grid-row:4 !important;
+        width:100% !important;
+        box-sizing:border-box !important;
+        max-height:120px !important;
+        overflow:auto !important;
+        padding:5px !important;
+        margin:0 !important;
+        font-size:.4rem !important;
+        line-height:1.25 !important;
+      }
+      #cardInspector .inspector-desc-heading {
+        font-size:.4rem !important;
+        margin-bottom:2px !important;
+      }
+      #cardInspector .inspector-desc-text {
+        font-size:.4rem !important;
+        line-height:1.25 !important;
+        overflow-wrap:anywhere !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5616,14 +5724,14 @@
         Object.entries(props).forEach(([key, value]) => node.style.setProperty(key, value, "important"));
       };
       important(contentLayout, {
-        display:"grid", "grid-template-columns":"76px minmax(0,1fr)",
-        "grid-template-rows":"auto auto auto auto", "align-items":"start",
+        display:"grid", "grid-template-columns":"64px minmax(0,1fr)",
+        "grid-template-rows":"auto auto auto", "align-items":"start",
         gap:"5px 7px", width:"100%"
       });
-      important(artLayout, {"grid-column":"1", "grid-row":"2 / span 2", width:"76px", "min-width":"76px", "max-width":"76px", margin:"0"});
+      important(artLayout, {"grid-column":"1", "grid-row":"2 / span 3", width:"64px", "min-width":"64px", "max-width":"64px", margin:"0"});
       important(tagsLayout, {"grid-column":"2", "grid-row":"2", display:"flex", "flex-wrap":"wrap", "align-content":"start", gap:"3px"});
-      important(gsLayout, {"grid-column":"1 / -1", "grid-row":"4", display:"flex", "flex-direction":"column", gap:"4px", width:"100%"});
-      important(descLayout, {"grid-column":"1 / -1", "grid-row":"5", width:"100%", "max-height":"none", overflow:"visible"});
+      important(gsLayout, {"grid-column":"2", "grid-row":"3", display:"flex", "flex-direction":"column", gap:"3px", width:"100%"});
+      important(descLayout, {"grid-column":"2", "grid-row":"4", width:"100%", "max-height":"none", overflow:"visible"});
       const starsTarget = document.getElementById("inspectorStars");
       if (starsTarget) {
         const levelText = el.cimStarsRow.textContent.match(/Nível\s*\d+/i)?.[0] || "";
