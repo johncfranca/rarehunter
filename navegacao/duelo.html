@@ -5159,7 +5159,36 @@
     function showInlineCard(card, opts = {}) {
       if (!card) return;
       openCardInfo(card, { ...opts, inline: true });
-      document.getElementById("cardInspector")?.classList.add("open");
+      const panel = document.getElementById("cardInspector");
+      if (!panel) return;
+      /* Inline styles with !important avoid legacy translucent arena CSS. */
+      const solid = (node, color = "#020812") => {
+        if (!node) return;
+        node.style.setProperty("background", color, "important");
+        node.style.setProperty("background-color", color, "important");
+        node.style.setProperty("background-image", "none", "important");
+        node.style.setProperty("opacity", "1", "important");
+        node.style.setProperty("backdrop-filter", "none", "important");
+        node.style.setProperty("-webkit-backdrop-filter", "none", "important");
+      };
+      solid(panel);
+      solid(panel.querySelector(".inspector-heading"));
+      solid(panel.querySelector(".inspector-card"));
+      solid(panel.querySelector(".inspector-content"));
+      solid(panel.querySelector(".inspector-description"), "#07111d");
+      panel.style.setProperty("position", "fixed", "important");
+      panel.style.setProperty("left", "auto", "important");
+      panel.style.setProperty("right", "8px", "important");
+      panel.style.setProperty("top", "10px", "important");
+      panel.style.setProperty("bottom", "auto", "important");
+      panel.style.setProperty("transform", "none", "important");
+      panel.style.setProperty("width", "min(232px, calc(100vw - 32px))", "important");
+      panel.style.setProperty("max-width", "232px", "important");
+      panel.style.setProperty("max-height", "min(245px, 34dvh)", "important");
+      panel.style.setProperty("z-index", "999", "important");
+      panel.style.setProperty("border", "1px solid #76508f", "important");
+      panel.style.setProperty("box-shadow", "0 14px 40px rgba(0,0,0,.98)", "important");
+      panel.classList.add("open");
     }
 
     function hideInlineCard() {
