@@ -1047,38 +1047,62 @@
 }
   
 
-    /* Espadas da Luz Reveladora — permanecem no lado inimigo enquanto o bloqueio estiver ativo. */
+    /* Espadas da Luz Reveladora — visual clássico inspirado no PS1, com entrada animada. */
     .board-lanes { position: relative; }
     .revealing-swords-overlay {
-      position: absolute; z-index: 18; left: 0; right: 0; top: 0;
-      height: 48%; display: flex; align-items: center; justify-content: space-evenly;
-      pointer-events: none; opacity: 0; transform: translateY(-8px) scale(.94);
-      transition: opacity 420ms ease, transform 500ms cubic-bezier(.2,.75,.25,1);
+      position:absolute; z-index:18; left:0; right:0; top:0; height:48%;
+      display:flex; align-items:center; justify-content:space-evenly; gap:4%;
+      pointer-events:none; opacity:0; transform:translateY(-5px) scale(.98);
+      transition:opacity 360ms ease, transform 420ms cubic-bezier(.2,.75,.25,1);
+      isolation:isolate;
     }
-    .revealing-swords-overlay.active { opacity: 1; transform: translateY(0) scale(1); }
+    .revealing-swords-overlay.active { opacity:1; transform:translateY(0) scale(1); }
     .revealing-swords-overlay .light-sword {
-      width: clamp(22px, 4.2vw, 42px); height: clamp(112px, 19vw, 190px);
-      filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px rgba(174,255,224,.95))
-              drop-shadow(0 0 22px rgba(212,175,55,.42));
-      animation: revealingSwordFloat 2.2s ease-in-out infinite;
+      position:relative; z-index:2; flex:0 1 auto;
+      width:clamp(27px,4.6vw,48px); height:clamp(126px,21vw,198px);
+      overflow:visible;
+      filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(139,218,255,.9)) drop-shadow(0 0 17px rgba(61,156,255,.48));
+      animation:revealingSwordFloat 2.8s ease-in-out infinite;
+      transform-origin:50% 86%;
     }
-    .revealing-swords-overlay .light-sword:nth-child(2) { animation-delay: -.72s; }
-    .revealing-swords-overlay .light-sword:nth-child(3) { animation-delay: -1.44s; }
+    .revealing-swords-overlay .light-sword:nth-of-type(2) { animation-delay:-.9s; }
+    .revealing-swords-overlay .light-sword:nth-of-type(3) { animation-delay:-1.8s; }
+    .revealing-swords-overlay.entering .light-sword { animation:revealingSwordDrop .82s cubic-bezier(.18,.82,.24,1) both, revealingSwordFloat 2.8s .82s ease-in-out infinite; }
+    .revealing-swords-overlay.entering .light-sword:nth-of-type(2) { animation-delay:.12s,.94s; }
+    .revealing-swords-overlay.entering .light-sword:nth-of-type(3) { animation-delay:.24s,1.06s; }
+    .revealing-swords-overlay::before {
+      content:""; position:absolute; z-index:1; left:50%; bottom:9%; width:74%; height:18px;
+      transform:translateX(-50%) scale(.35); border-radius:50%; opacity:0;
+      background:radial-gradient(ellipse,rgba(255,255,255,.95) 0%,rgba(117,211,255,.62) 28%,rgba(65,145,255,.18) 58%,transparent 74%);
+      filter:blur(5px);
+    }
+    .revealing-swords-overlay.entering::before { animation:revealingSwordImpact .58s .48s ease-out both; }
     .revealing-swords-overlay .swords-counter {
-      position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
-      padding: 3px 9px; border: 1px solid rgba(212,175,55,.72); border-radius: 999px;
-      background: rgba(7,9,14,.82); color: #f5d061; font: 700 10px "Inter",sans-serif;
-      letter-spacing: .06em; white-space: nowrap; text-shadow: 0 1px 5px #000;
+      position:absolute; z-index:3; bottom:5px; left:50%; transform:translateX(-50%);
+      padding:3px 9px; border:1px solid rgba(139,207,255,.72); border-radius:999px;
+      background:rgba(5,12,25,.86); color:#d8f2ff; font:700 10px "Inter",sans-serif;
+      letter-spacing:.06em; white-space:nowrap; text-shadow:0 1px 5px #000;
+      box-shadow:0 0 10px rgba(74,164,255,.2);
+    }
+    @keyframes revealingSwordDrop {
+      0% { opacity:0; transform:translateY(-155%) rotate(-7deg) scale(.82); filter:brightness(2.5) drop-shadow(0 0 18px #fff); }
+      72% { opacity:1; transform:translateY(7%) rotate(2deg) scale(1.04); }
+      86% { transform:translateY(-4%) rotate(-1deg) scale(.98); }
+      100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(139,218,255,.9)) drop-shadow(0 0 17px rgba(61,156,255,.48)); }
     }
     @keyframes revealingSwordFloat {
-      0%,100% { transform: translateY(0) rotate(-2deg); opacity: .88; }
-      50% { transform: translateY(-9px) rotate(2deg); opacity: 1; }
+      0%,100% { transform:translateY(0) rotate(-.6deg); opacity:.94; }
+      50% { transform:translateY(-5px) rotate(.6deg); opacity:1; }
+    }
+    @keyframes revealingSwordImpact {
+      0% { opacity:0; transform:translateX(-50%) scale(.25); }
+      35% { opacity:.95; transform:translateX(-50%) scale(1.25); }
+      100% { opacity:0; transform:translateX(-50%) scale(1.8); }
     }
     @media (max-width:700px) {
-      .revealing-swords-overlay { height: 47%; }
-      .revealing-swords-overlay .light-sword { height: clamp(88px, 22vw, 145px); width: clamp(20px, 5.5vw, 31px); }
+      .revealing-swords-overlay { height:47%; gap:5%; }
+      .revealing-swords-overlay .light-sword { height:clamp(96px,24vw,150px); width:clamp(23px,6vw,34px); }
     }
-
 
     /* Cinematic spell effects — RARE HUNTER */
     .spell-fx-layer { position:fixed; inset:0; z-index:42; pointer-events:none; overflow:hidden; }
@@ -1196,11 +1220,33 @@
 
       <div class="board-lanes">
         <div class="revealing-swords-overlay" id="revealingSwordsOverlay" aria-hidden="true">
-          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
-          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
-          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
-          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
-          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
+          <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
+            <defs><linearGradient id="classicSwordBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d9dbb"/><stop offset=".2" stop-color="#dff7ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#c5ecff"/><stop offset="1" stop-color="#5d8eae"/></linearGradient><linearGradient id="classicSwordGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a2"/><stop offset=".48" stop-color="#c18a25"/><stop offset="1" stop-color="#704515"/></linearGradient></defs>
+            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade)" stroke="#d9f5ff" stroke-width="1.7"/>
+            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
+            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold)" stroke="#ffe7a0" stroke-width="1.5"/>
+            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold)" stroke="#ffe7a0" stroke-width="1.4"/>
+            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#6d4516" stroke-width="2"/>
+            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eafaff" stroke="#fff" stroke-width="1"/>
+          </svg>
+          <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
+            <defs><linearGradient id="classicSwordBlade2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d9dbb"/><stop offset=".2" stop-color="#dff7ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#c5ecff"/><stop offset="1" stop-color="#5d8eae"/></linearGradient><linearGradient id="classicSwordGold2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a2"/><stop offset=".48" stop-color="#c18a25"/><stop offset="1" stop-color="#704515"/></linearGradient></defs>
+            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade2)" stroke="#d9f5ff" stroke-width="1.7"/>
+            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
+            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold2)" stroke="#ffe7a0" stroke-width="1.5"/>
+            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold2)" stroke="#ffe7a0" stroke-width="1.4"/>
+            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#6d4516" stroke-width="2"/>
+            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eafaff" stroke="#fff" stroke-width="1"/>
+          </svg>
+          <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
+            <defs><linearGradient id="classicSwordBlade3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d9dbb"/><stop offset=".2" stop-color="#dff7ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#c5ecff"/><stop offset="1" stop-color="#5d8eae"/></linearGradient><linearGradient id="classicSwordGold3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a2"/><stop offset=".48" stop-color="#c18a25"/><stop offset="1" stop-color="#704515"/></linearGradient></defs>
+            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade3)" stroke="#d9f5ff" stroke-width="1.7"/>
+            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
+            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold3)" stroke="#ffe7a0" stroke-width="1.5"/>
+            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold3)" stroke="#ffe7a0" stroke-width="1.4"/>
+            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#6d4516" stroke-width="2"/>
+            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eafaff" stroke="#fff" stroke-width="1"/>
+          </svg>
           <span class="swords-counter" id="revealingSwordsCounter">3 turnos de proteção</span>
         </div>
         <div class="row-5">
@@ -3933,9 +3979,18 @@
       const counter = document.getElementById("revealingSwordsCounter");
       if (!overlay) return;
       const turns = Math.max(0, Number(state.enemyAttackLockTurns) || 0);
-      overlay.classList.toggle("active", turns > 0);
-      overlay.setAttribute("aria-hidden", turns > 0 ? "false" : "true");
-      if (counter) counter.textContent = turns > 0
+      const active = turns > 0;
+      const wasActive = overlay.dataset.swordsActive === "true";
+      overlay.classList.toggle("active", active);
+      overlay.setAttribute("aria-hidden", active ? "false" : "true");
+      if (active && !wasActive) {
+        overlay.classList.remove("entering");
+        void overlay.offsetWidth;
+        overlay.classList.add("entering");
+        window.setTimeout(() => overlay.classList.remove("entering"), 1900);
+      }
+      overlay.dataset.swordsActive = String(active);
+      if (counter) counter.textContent = active
         ? `${turns} turno${turns === 1 ? "" : "s"} de proteção`
         : "";
     }
