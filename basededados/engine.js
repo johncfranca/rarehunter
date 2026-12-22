@@ -2180,17 +2180,17 @@
       }
     }
 
-    // Regra geral: se ainda não colocou nenhuma carta no campo neste turno,
-    // baixa uma Magia/Armadilha da mão em uma zona inimiga disponível.
+    // O NPC pode fazer uma jogada de monstro e uma de magia no mesmo turno.
+    // Armadilhas seguem independentes e não consomem a permissão de magia.
     let fallbackAction = false;
-    const playedMonsterThisTurn = notes.some(note => note.includes("invocou"));
-    const playedFieldCardThisTurn = playedMonsterThisTurn || heishinFieldEquipPlayed;
-    if (!playedFieldCardThisTurn && state.enemyHandCards.length > 0) {
+    if (state.enemyHandCards.length > 0) {
       const freeEnemyStZone = ENEMY_ST_ZONES.find(zone => !state.field[zone]);
-      const settableIndex = state.enemyHandCards.findIndex(card => {
+      const magicIndex = state.enemyHandCards.findIndex(card => {
         const kind = getCardKind(card);
-        return kind === "MAGIC" || kind === "TRAP" || kind === "RITUAL";
+        return kind === "MAGIC" || kind === "RITUAL";
       });
+      const trapIndex = state.enemyHandCards.findIndex(card => getCardKind(card) === "TRAP");
+      const settableIndex = magicIndex >= 0 ? magicIndex : trapIndex;
       if (freeEnemyStZone && settableIndex >= 0) {
         const [setCard] = state.enemyHandCards.splice(settableIndex, 1);
         state.field[freeEnemyStZone] = {
@@ -2202,7 +2202,7 @@
         };
         updateEnemyHandDisplay();
         updateEnemyDeckDisplay();
-        const setMessage = "Setou uma carta de Magia/Armadilha.";
+        const setMessage = getCardKind(setCard) === "TRAP" ? "Setou uma Armadilha." : "Setou uma carta de Magia.";
         notes.push(`${profiles.opponent.name} ${setMessage}`);
         setEvent("set", setMessage, "enemy");
         fallbackAction = true;
