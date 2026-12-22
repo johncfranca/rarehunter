@@ -766,8 +766,11 @@
     // Red-Eyes Black Dragon + Dark Magician -> Red-Eyes Dark Dragoon.
     if ((idA === 82 && idB === 35) || (idA === 35 && idB === 82)) {
       specialResultId = 735;
-    // Magician of Black Chaos + Blue-Eyes Ultimate Dragon -> Dragon Master Magia.
-    } else if ((idA === 722 && idB === 380) || (idA === 380 && idB === 722)) {
+    // Magician of Black Chaos + Ultimate Dragon -> Dragon Master Magia.
+    // Aceita as duas entradas existentes no catálogo: Blue-Eyes Ultimate Dragon (380)
+    // e Ultimate Dragon (675).
+    } else if ((idA === 722 && (idB === 380 || idB === 675)) ||
+               (idB === 722 && (idA === 380 || idA === 675))) {
       specialResultId = 750;
     // 2 Blackland Fire Dragon -> Tyrant Dragon.
     } else if (idA === 10 && idB === 10) {
