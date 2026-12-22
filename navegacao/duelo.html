@@ -2875,6 +2875,60 @@
       }
     }
 
+
+    /* Final mobile card details layout: metadata beside art, Guardian Stars below */
+    @media (max-width:900px) {
+      #cardInspector .inspector-content {
+        grid-template-columns:76px minmax(0,1fr) !important;
+        grid-template-rows:auto auto auto auto auto !important;
+        gap:5px 7px !important;
+        align-items:start !important;
+      }
+      #cardInspector .inspector-card-title {
+        grid-column:1 / -1 !important;
+        grid-row:1 !important;
+      }
+      #cardInspector .inspector-art {
+        grid-column:1 !important;
+        grid-row:2 / span 2 !important;
+      }
+      #cardInspector .inspector-tags {
+        grid-column:2 !important;
+        grid-row:2 !important;
+        justify-content:flex-start !important;
+        align-content:start !important;
+      }
+      #cardInspector .inspector-stars {
+        grid-column:2 !important;
+        grid-row:3 !important;
+        text-align:left !important;
+        align-self:start !important;
+      }
+      #cardInspector .inspector-gs {
+        grid-column:1 / -1 !important;
+        grid-row:4 !important;
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:5px !important;
+        width:100% !important;
+        margin-top:2px !important;
+      }
+      #cardInspector .inspector-gs .cim-gs-pill {
+        width:100% !important;
+        min-width:0 !important;
+        box-sizing:border-box !important;
+        margin:0 !important;
+      }
+      #cardInspector .inspector-description {
+        grid-column:1 / -1 !important;
+        grid-row:5 !important;
+        width:100% !important;
+        box-sizing:border-box !important;
+        margin-top:2px !important;
+      }
+      #cardInspector .inspector-atkdef { display:none !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5225,7 +5279,6 @@
         tags.push(`<span class="cim-tag ${attrClass}">${attrLabel}</span>`);
       }
       if (subtypeLabel) tags.push(`<span class="cim-tag">${subtypeLabel}</span>`);
-      tags.push(`<span class="cim-tag rarity">${rarityLabel}</span>`);
       el.cimTags.innerHTML = tags.join("");
 
       if (isMonster) {
