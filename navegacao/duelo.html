@@ -1972,6 +1972,41 @@
       .hand-card-wrap { flex-basis:46px !important; }
     }
 
+
+    /* RARE HUNTER — preservar o cenário dinâmico e aproximar as colunas */
+    @media (max-width: 900px) {
+      /* Não usar background shorthand: o JS aplica a imagem do campo no body. */
+      body {
+        background-color: #07111a !important;
+        background-image: none;
+      }
+      .arena-center,
+      .board-lanes {
+        background: transparent !important;
+        background-color: transparent !important;
+      }
+      .row-5 {
+        grid-template-columns: repeat(5, max-content) !important;
+        justify-content: center !important;
+        column-gap: clamp(5px, 1.6vw, 8px) !important;
+        /* row-gap preservado: não alterar o espaçamento vertical. */
+      }
+      .slot:not(.pile-slot) {
+        width: clamp(43px, 11.5vw, 51px) !important;
+        /* Mantém a altura atual; só aproxima as cartas horizontalmente. */
+        aspect-ratio: auto !important;
+        height: auto !important;
+      }
+    }
+    @media (max-width: 420px) {
+      .row-5 {
+        column-gap: 5px !important;
+      }
+      .slot:not(.pile-slot) {
+        width: 46px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
