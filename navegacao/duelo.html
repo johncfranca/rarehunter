@@ -2007,6 +2007,18 @@
       }
     }
 
+
+    @media (max-width: 900px) {
+      .slot:not(.pile-slot) {
+        width: clamp(41px, 8.1vw, 49px) !important;
+        aspect-ratio: 5 / 7.1 !important;
+        height: auto !important;
+      }
+    }
+    @media (max-width: 420px) {
+      .slot:not(.pile-slot) { width: 41px !important; aspect-ratio: 5 / 7.1 !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
