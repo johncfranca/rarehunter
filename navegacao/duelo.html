@@ -2532,6 +2532,11 @@
       });
       renderedDuelLogCount = entries.length;
       if (duelLogHistoryOpen && wasNearBottom) el.duelLogHistory.scrollTop = el.duelLogHistory.scrollHeight;
+      const inlineChat = document.getElementById("inspectorChatContent");
+      if (inlineChat) inlineChat.textContent = entries.slice(-5).map((entry) => {
+        const sideName = entry.side === "enemy" ? opponentName : accountName;
+        return sideName + ": " + String(entry.message || "");
+      }).join("\n") || "Aguardando os próximos movimentos...";
     }
 
         el.duelLogToggle?.addEventListener("click", () => {
@@ -5041,6 +5046,7 @@
         });
 
         pc.addEventListener("click", (event) => {
+          showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") });
           if (state.duelEnded || ui.animatingFm) return;
           event.preventDefault();
           event.stopPropagation();
