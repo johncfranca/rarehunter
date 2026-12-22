@@ -1846,6 +1846,132 @@
       .hand-card-wrap { flex-basis:48px !important; }
     }
 
+
+    /* RARE HUNTER — refinamento exclusivamente visual da arena */
+    @media (max-width: 900px) {
+      .arena-center {
+        padding: 0 1px 3px !important;
+        gap: 4px !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      .enemy-hand-peek {
+        min-height: 19px !important;
+        padding: 0 4px 2px !important;
+        border: 0 !important;
+        background: transparent !important;
+        opacity: .72;
+      }
+      .peek-card {
+        width: 21px !important;
+        height: 15px !important;
+        border-color: rgba(184,222,238,.24) !important;
+        background: rgba(7,24,38,.2) !important;
+        box-shadow: none !important;
+      }
+      .arena-main-grid {
+        grid-template-columns: minmax(0,1fr) 31px !important;
+        column-gap: 4px !important;
+        row-gap: 0 !important;
+      }
+      .board-lanes {
+        padding: 5px 2px !important;
+        row-gap: 4px !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      .board-lanes::before,
+      .board-lanes::after { display:none !important; }
+      .row-5 { column-gap: 2px !important; row-gap: 4px !important; }
+      .slot {
+        width: clamp(40px,8.3vw,51px) !important;
+        aspect-ratio: 5/7.1 !important;
+        border: 1px solid rgba(190,224,239,.19) !important;
+        border-radius: 3px !important;
+        background: rgba(9,30,46,.075) !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+      .slot::before,
+      .slot::after { display:none !important; }
+      .slot-hint {
+        color: rgba(224,239,246,.25) !important;
+        font: 500 .34rem Inter,system-ui,sans-serif !important;
+        letter-spacing: .045em !important;
+        text-shadow: 0 1px 2px rgba(0,0,0,.5) !important;
+      }
+      .slot:hover {
+        border-color: rgba(104,220,244,.58) !important;
+        background: rgba(38,165,196,.10) !important;
+      }
+      .slot.selected,
+      .slot.active,
+      .slot.target-selected {
+        border-color: rgba(94,222,246,.9) !important;
+        background: rgba(40,177,211,.14) !important;
+        box-shadow: 0 0 0 1px rgba(94,222,246,.12) !important;
+      }
+      .slot.pile-slot {
+        width: 31px !important;
+        max-width: 31px !important;
+        border: 1px solid rgba(190,220,235,.17) !important;
+        border-radius: 4px !important;
+        background: rgba(7,23,37,.28) !important;
+        box-shadow: none !important;
+      }
+      .slot.pile-slot.grave-slot {
+        border-color: rgba(174,198,211,.14) !important;
+        background: rgba(9,23,35,.22) !important;
+      }
+      .grave-icon { opacity:.2 !important; }
+      .owner-piles-col { gap:4px !important; }
+      .pile-group { gap:2px !important; }
+      .pile-sub { color:rgba(224,239,246,.55) !important;font-size:.3rem !important; }
+      .pile-count {
+        min-width:16px !important;
+        padding:1px 2px !important;
+        background:rgba(4,15,25,.48) !important;
+        box-shadow:none !important;
+      }
+      .field-divider { height:2px !important; }
+      .field-divider::after {
+        background:linear-gradient(90deg,transparent,rgba(171,222,239,.16),transparent) !important;
+      }
+      .hand-bar {
+        padding:15px 2px 3px !important;
+        gap:4px !important;
+        border:0 !important;
+        border-top:1px solid rgba(180,216,231,.1) !important;
+        border-radius:0 !important;
+        background:rgba(4,16,27,.12) !important;
+        box-shadow:none !important;
+        backdrop-filter:none !important;
+      }
+      .hand-card-wrap {
+        flex:0 0 clamp(46px,11.4vw,57px) !important;
+        max-width:57px !important;
+        filter:drop-shadow(0 2px 4px rgba(0,0,0,.22)) !important;
+      }
+      .hand-card {
+        border:1px solid rgba(190,220,235,.24) !important;
+        box-shadow:0 2px 5px rgba(0,0,0,.16) !important;
+      }
+      .hand-card.selected {
+        border-color:#74e1f4 !important;
+        box-shadow:0 0 0 1px rgba(116,225,244,.32) !important;
+      }
+    }
+    @media (max-width: 420px) {
+      .arena-main-grid { grid-template-columns:minmax(0,1fr) 29px !important; }
+      .slot { width:clamp(39px,8.1vw,49px) !important; }
+      .slot.pile-slot { width:29px !important;max-width:29px !important; }
+      .board-lanes { padding:4px 1px !important; }
+      .row-5 { column-gap:1px !important; }
+      .hand-card-wrap { flex-basis:46px !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
