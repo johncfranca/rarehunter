@@ -1063,6 +1063,39 @@
       .revealing-swords-overlay .light-sword { height: clamp(88px, 22vw, 145px); width: clamp(20px, 5.5vw, 31px); }
     }
 
+
+    /* Cinematic spell effects — RARE HUNTER */
+    .spell-fx-layer { position:fixed; inset:0; z-index:42; pointer-events:none; overflow:hidden; }
+    .spell-fx-card-title { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+      padding:7px 16px; color:#f5d061; background:linear-gradient(110deg,#07090ef2,#131929f2);
+      border:1px solid #d4af37; border-radius:7px; font:700 12px "Cinzel",serif; letter-spacing:.1em;
+      box-shadow:0 0 22px #d4af3744; opacity:0; animation:spellTitlePop 1.05s ease both; }
+    @keyframes spellTitlePop { 0%{opacity:0;transform:translate(-50%,-50%) scale(.7)} 18%,76%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)} }
+    .spell-target-clone { position:absolute; width:clamp(48px,8vw,82px); aspect-ratio: .69; transform:translate(-50%,-50%);
+      border:2px solid #f5d061; border-radius:6px; box-shadow:0 0 14px #d4af3788; overflow:hidden;
+      background:linear-gradient(145deg,#131929,#07090e); display:grid; place-items:center; color:#fff; font-size:10px; text-align:center; }
+    .spell-target-clone .spell-target-name { padding:3px; text-shadow:0 1px 4px #000; }
+    .spell-target-clone.virus-hit { border-color:#e23d4f; box-shadow:0 0 18px #ff263f; animation:virusTarget .55s ease-in-out infinite alternate; }
+    @keyframes virusTarget { to { filter:hue-rotate(310deg) brightness(1.65); box-shadow:0 0 24px #ff263f; } }
+    .spell-target-clone.destroyed { animation:spellTargetDestroy .48s ease-in forwards; }
+    @keyframes spellTargetDestroy { to { opacity:0; transform:translate(-50%,-50%) scale(.18) rotate(18deg); filter:brightness(2); } }
+    .spell-lightning { position:absolute; top:0; width:5px; height:70%; background:linear-gradient(transparent,#fff,#a9eaff,#fff,transparent);
+      filter:drop-shadow(0 0 8px #b5eaff) drop-shadow(0 0 18px #5ac8ff); transform:scaleY(0); transform-origin:top;
+      animation:spellLightning .52s ease-out forwards; }
+    @keyframes spellLightning { 0%{transform:scaleY(0);opacity:0} 18%{opacity:1} 70%{transform:scaleY(1);opacity:1} 100%{transform:scaleY(1);opacity:0} }
+    .spell-black-hole { position:absolute; left:50%; top:43%; width:20px; height:20px; border-radius:50%;
+      background:radial-gradient(circle,#000 0 24%,#27104b 34%,#7c3aed 49%,#080910 65%,transparent 72%);
+      box-shadow:0 0 22px #7c3aed,0 0 55px #32106b; transform:translate(-50%,-50%) scale(.1);
+      animation:blackHoleExpand 1.15s cubic-bezier(.2,.7,.15,1) forwards; }
+    @keyframes blackHoleExpand { 35%{transform:translate(-50%,-50%) scale(7);opacity:1} 75%{transform:translate(-50%,-50%) scale(9) rotate(120deg);opacity:.92} 100%{transform:translate(-50%,-50%) scale(12) rotate(180deg);opacity:0} }
+    .spell-harpie-bird { position:absolute; left:-15%; top:28%; width:120px; height:70px; color:#f5d061;
+      filter:drop-shadow(0 0 9px #f5d061) drop-shadow(0 0 18px #fff); animation:harpieSweep 1.15s ease-in-out forwards; }
+    @keyframes harpieSweep { 0%{left:-18%;transform:translateY(18px) scale(.7) rotate(-8deg);opacity:0} 15%{opacity:1} 50%{transform:translateY(-10px) scale(1.05) rotate(2deg)} 100%{left:115%;transform:translateY(8px) scale(.82) rotate(8deg);opacity:0} }
+    .spell-virus-pulse { position:absolute; width:34px;height:34px;border:2px solid #ff304f;border-radius:50%;
+      box-shadow:0 0 12px #ff304f,inset 0 0 10px #ff304f66; transform:translate(-50%,-50%) scale(.2);
+      animation:virusPulse .62s ease-out forwards; }
+    @keyframes virusPulse { 45%{transform:translate(-50%,-50%) scale(1.5);opacity:1} 100%{transform:translate(-50%,-50%) scale(2.1);opacity:0} }
+
     .duel-moment-banner{position:fixed;z-index:120;left:50%;top:50%;width:max-content;max-width:88vw;padding:10px 22px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);background:linear-gradient(110deg,rgba(8,14,27,.96),rgba(27,37,55,.94));border:1px solid rgba(226,185,76,.8);border-left:4px solid #d4af37;box-shadow:0 10px 30px #0009,0 0 22px rgba(226,185,76,.18);color:#fff;border-radius:7px}
     .duel-moment-banner.show{animation:duelMomentIn 500ms cubic-bezier(.2,.75,.25,1) both}
     .duel-moment-title{display:block;font-size:clamp(15px,3.4vw,24px);font-weight:900;letter-spacing:.12em;color:#f5d061;text-shadow:0 2px 10px #000}
@@ -2901,6 +2934,16 @@
         const cardKind = readKind(cardBeforePlacement);
         const isEquipPlacement = cardKind === "EQUIP";
         const sourcePoint = getHandCardCenter(handIdx);
+        const effectIdBefore = Number(cardBeforePlacement.Id ?? cardBeforePlacement.id);
+        const specialSpellTargets = [336,337,661,672].includes(effectIdBefore)
+          ? Object.entries(state.field).filter(([targetZone, unit]) => {
+              if (!unit?.card) return false;
+              if (effectIdBefore === 336) return true;
+              if (effectIdBefore === 672) return targetZone.startsWith("enemy-") && !targetZone.startsWith("enemy-m-");
+              if (effectIdBefore === 337) return targetZone.startsWith("enemy-m-");
+              return targetZone.startsWith("enemy-m-") && Number(unit.card.Attack ?? unit.card.atk ?? 0) >= 1500;
+            }).map(([targetZone, unit]) => ({ zone: targetZone, card: normalizeCard(unit.card) }))
+          : [];
         const feedbackSeqBefore = state.animFeedback?.seq;
         const playerGyBefore = Array.isArray(state.playerGy) ? state.playerGy.length : 0;
         const effectiveMode = mode ?? state.pendingPlacement?.mode ?? (isEquipPlacement ? "EQUIP" : null);
@@ -2928,7 +2971,9 @@
         ui.animatingResultZone = isEquipPlacement ? null : zone;
         renderAll();
         let animationTask;
-        if (feedback.kind === "equip-success") {
+        if ([336,337,661,672].includes(effectIdBefore)) {
+          animationTask = () => animarMagiaEspecial(cardBeforePlacement, effectIdBefore, specialSpellTargets, sourcePoint);
+        } else if (feedback.kind === "equip-success") {
           animationTask = async () => {
             try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone, feedback.atkBonus || 0, feedback.defBonus || 0); }
             finally { commitStagedGy(); }
@@ -3623,6 +3668,92 @@
       if (fieldItem.summonMethod === "fusion") return "#a879c8";
       if (fieldItem.summonMethod === "ritual") return "#4b9fd8";
       return null;
+    }
+
+
+    async function animarMagiaEspecial(card, effectId, targets, sourcePoint) {
+      const layer = document.createElement("div");
+      layer.className = "spell-fx-layer";
+      document.body.appendChild(layer);
+      const center = { x: innerWidth * .5, y: innerHeight * .43 };
+      const title = document.createElement("div");
+      title.className = "spell-fx-card-title";
+      title.textContent = getCardName(card).toUpperCase();
+      layer.appendChild(title);
+      el.fmFxLayer.classList.add("ativo");
+      const spellNode = criarCartaFm(card, sourcePoint.x, sourcePoint.y, "fusao-centro");
+      spellNode.style.opacity = "1";
+      spellNode.style.transform = "translate(-50%,-50%) scale(.62)";
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      spellNode.style.transition = "left 480ms cubic-bezier(.2,.72,.25,1),top 480ms cubic-bezier(.2,.72,.25,1),transform 480ms ease";
+      spellNode.style.left = center.x + "px";
+      spellNode.style.top = center.y + "px";
+      spellNode.style.transform = "translate(-50%,-50%) scale(.9)";
+      tocarSfx("summon");
+      await esperar(500);
+      spellNode.style.opacity = "0";
+      await esperar(140);
+      spellNode.remove();
+      const clones = targets.map((target) => {
+        const pos = getCenter(getSlotByZone(target.zone));
+        if (!pos) return null;
+        const node = document.createElement("div");
+        node.className = "spell-target-clone";
+        node.style.left = pos.x + "px";
+        node.style.top = pos.y + "px";
+        const label = document.createElement("span");
+        label.className = "spell-target-name";
+        label.textContent = getCardName(target.card);
+        node.appendChild(label);
+        layer.appendChild(node);
+        return { node, pos };
+      }).filter(Boolean);
+      if (effectId === 337) {
+        clones.forEach(({pos}) => {
+          const bolt = document.createElement("i");
+          bolt.className = "spell-lightning";
+          bolt.style.left = (pos.x - 2) + "px";
+          bolt.style.top = Math.max(0, pos.y - 150) + "px";
+          bolt.style.height = Math.max(100, Math.min(210, innerHeight * .24)) + "px";
+          layer.appendChild(bolt);
+        });
+        await esperar(420);
+        clones.forEach(({node}) => node.classList.add("destroyed"));
+      } else if (effectId === 336) {
+        const hole = document.createElement("i");
+        hole.className = "spell-black-hole";
+        layer.appendChild(hole);
+        clones.forEach(({node,pos}) => {
+          node.style.transition = "left 850ms ease-in,top 850ms ease-in,transform 850ms ease-in,opacity 850ms ease";
+          requestAnimationFrame(() => {
+            node.style.left = center.x + "px"; node.style.top = center.y + "px";
+            node.style.transform = "translate(-50%,-50%) scale(.08) rotate(260deg)";
+            node.style.opacity = "0";
+          });
+        });
+        await esperar(1050);
+      } else if (effectId === 672) {
+        const bird = document.createElement("div");
+        bird.className = "spell-harpie-bird";
+        bird.innerHTML = '<svg viewBox="0 0 140 80" width="100%" height="100%" aria-hidden="true"><path d="M70 42 C44 4 16 7 4 15 C24 18 36 31 47 48 C25 36 14 40 8 48 C34 48 46 59 58 66 L70 54 C82 66 106 48 132 48 C126 40 115 36 93 48 C104 31 116 18 136 15 C124 7 96 4 70 42Z" fill="currentColor" stroke="#fff2b2" stroke-width="2"/><path d="M70 38 L61 70 L70 63 L79 70Z" fill="#fff2b2"/></svg>';
+        layer.appendChild(bird);
+        clones.forEach(({node}) => { node.style.borderColor="#f5d061"; node.style.boxShadow="0 0 18px #f5d061"; });
+        await esperar(620);
+        clones.forEach(({node}) => node.classList.add("destroyed"));
+        await esperar(480);
+      } else if (effectId === 661) {
+        clones.forEach(({node,pos}) => {
+          node.classList.add("virus-hit");
+          const pulse=document.createElement("i");
+          pulse.className="spell-virus-pulse";
+          pulse.style.left=pos.x+"px"; pulse.style.top=pos.y+"px";
+          layer.appendChild(pulse);
+        });
+        await esperar(650);
+        clones.forEach(({node}) => node.classList.add("destroyed"));
+      }
+      await esperar(520);
+      layer.remove();
     }
 
     function syncRevealingSwords() {
