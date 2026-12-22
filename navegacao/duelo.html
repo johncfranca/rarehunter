@@ -189,6 +189,16 @@
     .phase-top span { color: var(--text); }
     .phase-sub { margin-top: 4px; font-size: 0.72rem; color: var(--muted); }
     .duel-log-box { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(212, 175, 55, 0.18); font-size: 0.68rem; line-height: 1.3; color: #d8e1f2; }
+    .duel-log-toggle { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin-top:8px; padding:7px 9px; border:1px solid rgba(212,175,55,.28); border-radius:5px; background:rgba(7,11,19,.72); color:#e8c967; font:700 .58rem "Cinzel",Georgia,serif; letter-spacing:.06em; cursor:pointer; }
+    .duel-log-toggle:active { background:rgba(212,175,55,.13); }
+    .duel-log-chevron { font:700 1rem Inter,sans-serif; transition:transform .18s ease; }
+    .duel-log-toggle[aria-expanded="true"] .duel-log-chevron { transform:rotate(180deg); }
+    .duel-log-history { max-height:min(42vh,340px); overflow-y:auto; overscroll-behavior:contain; margin-top:7px; padding:7px; border:1px solid rgba(212,175,55,.2); border-radius:5px; background:rgba(4,7,13,.94); scrollbar-width:thin; scrollbar-color:rgba(212,175,55,.55) transparent; }
+    .duel-log-history[hidden] { display:none !important; }
+    .duel-log-entry { padding:6px 2px; border-bottom:1px solid rgba(212,175,55,.12); }
+    .duel-log-entry:last-child { border-bottom:0; }
+    .duel-log-entry-meta { margin-bottom:2px; color:#d4af37; font-size:.54rem; font-weight:800; letter-spacing:.04em; }
+    .duel-log-entry-message { color:#d8e1f2; font-size:.65rem; line-height:1.35; overflow-wrap:anywhere; }
 
     .left-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: auto 0; }
 
@@ -1150,6 +1160,10 @@
       <div class="phase-top" id="phaseFullText">DUEL PHASE - <span id="turnLabel">TURNO 1</span></div>
       <div class="phase-sub" id="turnOwnerLabel">Turno do Jogador</div>
       <div class="duel-log-box" id="duelLog"></div>
+      <button class="duel-log-toggle" id="duelLogToggle" type="button" aria-expanded="false" aria-controls="duelLogHistory">
+        <span>VER HISTÓRICO COMPLETO</span><span class="duel-log-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="duel-log-history" id="duelLogHistory" hidden aria-live="polite"></div>
     </div>
 
     <div class="left-controls">
@@ -1409,6 +1423,8 @@
       phaseFullText: $("phaseFullText"),
       turnOwnerLabel: $("turnOwnerLabel"),
       duelLog: $("duelLog"),
+      duelLogToggle: $("duelLogToggle"),
+      duelLogHistory: $("duelLogHistory"),
       playerProfileCard: $("playerProfileCard"),
       playerNameLabel: $("playerNameLabel"),
       playerLevelBadge: $("playerLevelBadge"),
@@ -1467,6 +1483,41 @@
       duelAgainBtn: $("duelAgainBtn"),
       backToModeBtn: $("backToModeBtn")
     };
+
+    let duelLogHistoryOpen = false;
+    let renderedDuelLogCount = -1;
+
+    function renderDuelLogHistory() {
+      if (!el.duelLogHistory) return;
+      const entries = Array.isArray(state.duelLog) ? state.duelLog : [];
+      if (entries.length === renderedDuelLogCount) return;
+      const wasNearBottom = el.duelLogHistory.scrollHeight - el.duelLogHistory.scrollTop - el.duelLogHistory.clientHeight < 28;
+      el.duelLogHistory.innerHTML = "";
+      entries.forEach((entry) => {
+        const item = document.createElement("div");
+        item.className = "duel-log-entry";
+        const meta = document.createElement("div");
+        meta.className = "duel-log-entry-meta";
+        meta.textContent = `TURNO ${Number(entry.turn) || 1} · ${entry.side === "enemy" ? "OPONENTE" : "JOGADOR"}`;
+        const message = document.createElement("div");
+        message.className = "duel-log-entry-message";
+        message.textContent = String(entry.message || "");
+        item.append(meta, message);
+        el.duelLogHistory.appendChild(item);
+      });
+      renderedDuelLogCount = entries.length;
+      if (duelLogHistoryOpen && wasNearBottom) el.duelLogHistory.scrollTop = el.duelLogHistory.scrollHeight;
+    }
+
+    el.duelLogToggle?.addEventListener("click", () => {
+      duelLogHistoryOpen = !duelLogHistoryOpen;
+      el.duelLogHistory.hidden = !duelLogHistoryOpen;
+      el.duelLogToggle.setAttribute("aria-expanded", String(duelLogHistoryOpen));
+      const label = el.duelLogToggle.querySelector("span");
+      if (label) label.textContent = duelLogHistoryOpen ? "RECOLHER HISTÓRICO" : "VER HISTÓRICO COMPLETO";
+      if (duelLogHistoryOpen) { renderDuelLogHistory(); el.duelLogHistory.scrollTop = el.duelLogHistory.scrollHeight; }
+      tocarSfx("click");
+    });
 
     const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
     const getCardId = (c) => c?.Id ?? c?.id ?? c?.CardId ?? c?.card_id ?? c?.number ?? null;
@@ -2991,6 +3042,13 @@
         const ok = effectiveMode ? origPlace(handIdx, zone, effectiveMode) : origPlace(handIdx, zone);
         if (!ok) return false;
 
+        // Setar magia/armadilha/ritual apenas posiciona a carta virada para baixo.
+        // A animação de ativação fica reservada para quando a carta for revelada e ativada.
+        if (effectiveMode === "SET" && ["MAGIC", "TRAP", "RITUAL"].includes(cardKind)) {
+          renderAll();
+          return true;
+        }
+
         const rawFeedback = state.animFeedback || {};
         const feedback = rawFeedback.seq !== feedbackSeqBefore ? rawFeedback : {};
         const stagedGyCards = ["field-fusion", "field-replace", "equip-success", "equip-fail", "field-terrain-change"].includes(feedback.kind) &&
@@ -3559,12 +3617,16 @@
       }
       ui.lastEventBannerType = eventType;
       el.turnOwnerLabel.textContent = state.duelEnded ? "Duelo encerrado" : state.activeSide === "enemy" ? "Turno do Oponente" : "Turno do Jogador";
+      if (state.lastEvent && Array.isArray(state.duelLog) && state.duelLog[state.duelLog.length - 1] !== state.lastEvent) {
+        state.duelLog.push({ ...state.lastEvent, turn: Number(state.turn) || 1, side: state.activeSide || "player" });
+      }
       if (el.duelLog) {
         const fCount = getFusionIndices().length;
         el.duelLog.textContent = fCount > 0
           ? `Fusão: ${fCount} carta(s) selecionada(s) — clique em MON para fundir (ou descartar uma a uma se não fundir).`
           : (state.lastEvent?.message || "");
       }
+      renderDuelLogHistory();
       syncLpAnimation();
 
       const pGyLen = Array.isArray(state.playerGy) ? state.playerGy.length : state.playerGy;
