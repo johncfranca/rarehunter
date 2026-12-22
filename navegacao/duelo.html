@@ -3269,6 +3269,64 @@
       }
     }
 
+
+    /* Guardian Stars em duas colunas; símbolos e nomes sempre na mesma linha */
+    @media (max-width:900px) {
+      #cardInspector .inspector-gs {
+        display:flex !important;
+        flex-direction:column !important;
+        min-width:0 !important;
+      }
+      #cardInspector .inspector-gs-values {
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        align-items:center !important;
+        gap:4px !important;
+        width:100% !important;
+        min-width:0 !important;
+      }
+      #cardInspector .inspector-gs-item {
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:center !important;
+        white-space:nowrap !important;
+        min-width:0 !important;
+        gap:3px !important;
+        padding:4px 3px !important;
+        font-size:.38rem !important;
+      }
+      #cardInspector .inspector-gs-symbol {
+        display:inline-block !important;
+        flex:0 0 auto !important;
+        white-space:nowrap !important;
+        font-size:.62rem !important;
+      }
+      #cardInspector .inspector-gs-item strong {
+        display:inline-block !important;
+        flex:0 1 auto !important;
+        min-width:0 !important;
+        white-space:nowrap !important;
+        overflow:hidden !important;
+        text-overflow:ellipsis !important;
+        font-size:.4rem !important;
+      }
+      #cardInspector .inspector-tags {
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
+        gap:2px !important;
+      }
+      #cardInspector .inspector-tags .cim-tag,
+      #cardInspector .inspector-level {
+        flex:0 0 auto !important;
+        white-space:nowrap !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
