@@ -6459,6 +6459,10 @@
         if (state.selectedAttackerZone === z) slot.classList.add("attacker-selected");
         if (state.selectedAttackerZone && z.startsWith("enemy-m-")) slot.classList.add("attack-target");
 
+        if (!item.faceDown && readKind(fieldCard) === "MONSTER" && !item.guardianStar) {
+          item.guardianStar = engine.chooseGuardianStar(fieldCard);
+        }
+
         const pc = document.createElement("div");
         pc.className = "placed-card" + (z.includes("-m-") && item.position === "DEF" ? " def-rotated" : "");
         pc.draggable = !state.duelEnded && !ui.animatingFm && state.activeSide === "player" && z.startsWith("player-m-") && item.position === "ATK" && !item.attackedThisTurn && ui.turnCounter > 1;
