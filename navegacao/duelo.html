@@ -2846,6 +2846,35 @@
       }
     }
 
+
+    /* Guardian Stars lado a lado; descrição e efeito abaixo */
+    @media (max-width:900px) {
+      #cardInspector .inspector-gs {
+        grid-column:1 / -1 !important;
+        grid-row:4 !important;
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        align-items:stretch !important;
+        gap:5px !important;
+        width:100% !important;
+      }
+      #cardInspector .inspector-gs .cim-gs-pill {
+        box-sizing:border-box !important;
+        width:100% !important;
+        min-width:0 !important;
+        margin:0 !important;
+        padding:5px 6px !important;
+      }
+      #cardInspector .inspector-description {
+        grid-column:1 / -1 !important;
+        grid-row:5 !important;
+        width:100% !important;
+        box-sizing:border-box !important;
+        margin-top:3px !important;
+        padding:6px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
