@@ -1486,22 +1486,47 @@
 
     let duelLogHistoryOpen = false;
     let renderedDuelLogCount = -1;
+    let observedEngineLogCount = 0;
+    let lastCapturedDuelEvent = null;
+    const duelLogEntries = [];
+
+    function captureDuelLogEvents() {
+      const engineEntries = Array.isArray(state.duelLog) ? state.duelLog : [];
+      if (engineEntries.length > observedEngineLogCount) {
+        duelLogEntries.push(...engineEntries.slice(observedEngineLogCount));
+        observedEngineLogCount = engineEntries.length;
+      }
+      const current = state.lastEvent;
+      if (!current || current === lastCapturedDuelEvent) return;
+      lastCapturedDuelEvent = current;
+      const entry = { ...current, turn: Number(current.turn ?? state.turn) || 1, side: current.side || state.activeSide || 'player' };
+      const last = duelLogEntries[duelLogEntries.length - 1];
+      const alreadyCaptured = last && last.type === entry.type && last.message === entry.message && Number(last.turn || 1) === entry.turn && (last.side || 'player') === entry.side;
+      if (!alreadyCaptured) duelLogEntries.push(entry);
+    }
 
     function renderDuelLogHistory() {
       if (!el.duelLogHistory) return;
-      const entries = Array.isArray(state.duelLog) ? state.duelLog : [];
+      captureDuelLogEvents();
+      const entries = duelLogEntries;
       if (entries.length === renderedDuelLogCount) return;
       const wasNearBottom = el.duelLogHistory.scrollHeight - el.duelLogHistory.scrollTop - el.duelLogHistory.clientHeight < 28;
-      el.duelLogHistory.innerHTML = "";
+      el.duelLogHistory.innerHTML = '';
+      if (!entries.length) {
+        const empty = document.createElement('div');
+        empty.className = 'duel-log-entry-message';
+        empty.textContent = 'Aguardando eventos do duelo...';
+        el.duelLogHistory.appendChild(empty);
+      }
       entries.forEach((entry) => {
-        const item = document.createElement("div");
-        item.className = "duel-log-entry";
-        const meta = document.createElement("div");
-        meta.className = "duel-log-entry-meta";
-        meta.textContent = `TURNO ${Number(entry.turn) || 1} · ${entry.side === "enemy" ? "OPONENTE" : "JOGADOR"}`;
-        const message = document.createElement("div");
-        message.className = "duel-log-entry-message";
-        message.textContent = String(entry.message || "");
+        const item = document.createElement('div');
+        item.className = 'duel-log-entry';
+        const meta = document.createElement('div');
+        meta.className = 'duel-log-entry-meta';
+        meta.textContent = 'TURNO ' + (Number(entry.turn) || 1) + ' · ' + (entry.side === 'enemy' ? 'OPONENTE' : 'JOGADOR');
+        const message = document.createElement('div');
+        message.className = 'duel-log-entry-message';
+        message.textContent = String(entry.message || '');
         item.append(meta, message);
         el.duelLogHistory.appendChild(item);
       });
@@ -3617,9 +3642,7 @@
       }
       ui.lastEventBannerType = eventType;
       el.turnOwnerLabel.textContent = state.duelEnded ? "Duelo encerrado" : state.activeSide === "enemy" ? "Turno do Oponente" : "Turno do Jogador";
-      if (state.lastEvent && Array.isArray(state.duelLog) && state.duelLog[state.duelLog.length - 1] !== state.lastEvent) {
-        state.duelLog.push({ ...state.lastEvent, turn: Number(state.turn) || 1, side: state.activeSide || "player" });
-      }
+      captureDuelLogEvents();
       if (el.duelLog) {
         const fCount = getFusionIndices().length;
         el.duelLog.textContent = fCount > 0
