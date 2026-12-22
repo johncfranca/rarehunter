@@ -2093,7 +2093,92 @@
       .card-inspector { width:min(330px,calc(100vw - 32px)); max-height:65dvh; }
       .inspector-art { width:94px; }
       .inspector-content { grid-template-columns:94px minmax(0,1fr); }
-    }</style>
+    } 
+    /* Override final e isolado para a ficha flutuante do duelo */
+    #cardInspector {
+      box-sizing:border-box !important;
+      width:min(264px, calc(100vw - 40px)) !important;
+      max-width:264px !important;
+      max-height:min(48dvh, 360px) !important;
+      background-color:#071522 !important;
+      background-image:none !important;
+      opacity:0;
+      backdrop-filter:none !important;
+      -webkit-backdrop-filter:none !important;
+      border:1px solid #426174 !important;
+      box-shadow:0 16px 48px rgba(0,0,0,.88) !important;
+      overflow:hidden !important;
+    }
+    #cardInspector.open { opacity:1; }
+    #cardInspector .inspector-heading { background:#10283a !important; }
+    #cardInspector .inspector-card { background:#071522 !important; padding:8px !important; }
+    #cardInspector .inspector-content {
+      display:grid !important;
+      grid-template-columns:68px minmax(0,1fr) !important;
+      grid-template-rows:auto auto auto auto auto auto !important;
+      gap:5px 8px !important;
+      align-items:start !important;
+      background:#071522 !important;
+    }
+    #cardInspector .inspector-card-title {
+      grid-column:1 / -1 !important;
+      grid-row:1 !important;
+      margin:0 !important;
+      padding:0 0 3px !important;
+      color:#f2f8fb !important;
+      font-size:.68rem !important;
+      line-height:1.2 !important;
+    }
+    #cardInspector .inspector-art {
+      grid-column:1 !important;
+      grid-row:2 / span 4 !important;
+      display:block !important;
+      width:68px !important;
+      min-width:68px !important;
+      max-width:68px !important;
+      height:auto !important;
+      aspect-ratio:5 / 7 !important;
+      margin:0 !important;
+      padding:0 !important;
+      background:#020a12 !important;
+      border:1px solid #49677a !important;
+      overflow:hidden !important;
+    }
+    #cardInspector .inspector-art img {
+      display:block !important;
+      width:100% !important;
+      height:100% !important;
+      max-width:100% !important;
+      object-fit:contain !important;
+    }
+    #cardInspector .inspector-tags { grid-column:2 !important; grid-row:2 !important; gap:2px !important; }
+    #cardInspector .inspector-tags .cim-tag { font-size:.39rem !important; padding:2px 3px !important; }
+    #cardInspector .inspector-stars { grid-column:2 !important; grid-row:3 !important; font-size:.47rem !important; gap:2px !important; }
+    #cardInspector .inspector-stars .cim-stars { font-size:.48rem !important; letter-spacing:0 !important; }
+    #cardInspector .inspector-gs { grid-column:2 !important; grid-row:4 !important; display:flex !important; flex-direction:column !important; gap:3px !important; }
+    #cardInspector .inspector-gs .cim-gs-pill { padding:3px 4px !important; gap:3px !important; font-size:.42rem !important; }
+    #cardInspector .inspector-gs .cim-gs-label { font-size:.36rem !important; }
+    #cardInspector .inspector-gs .cim-gs-val { font-size:.47rem !important; }
+    #cardInspector .inspector-atkdef { grid-column:2 !important; grid-row:5 !important; gap:5px !important; font-size:.48rem !important; }
+    #cardInspector .inspector-description {
+      grid-column:1 / -1 !important;
+      grid-row:6 !important;
+      max-height:64px !important;
+      margin:3px 0 0 !important;
+      padding-top:5px !important;
+      overflow:auto !important;
+      border-top:1px solid #294354 !important;
+      color:#d5e4ec !important;
+      font-size:.5rem !important;
+      line-height:1.35 !important;
+    }
+    @media (min-width:901px) {
+      #cardInspector { width:300px !important; max-width:300px !important; max-height:60dvh !important; }
+      #cardInspector .inspector-content { grid-template-columns:84px minmax(0,1fr) !important; }
+      #cardInspector .inspector-art { width:84px !important; min-width:84px !important; max-width:84px !important; }
+    }
+
+</style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
 <body class="pvp-duel-active">
