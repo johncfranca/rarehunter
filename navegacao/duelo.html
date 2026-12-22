@@ -423,6 +423,29 @@
     .pile-count { font-size: 1rem; font-weight: 700; pointer-events: none; }
     .pile-sub { position: absolute; bottom: 3px; font-size: 0.48rem; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; pointer-events: none; }
 
+    .field-guardian-star {
+      position: absolute;
+      z-index: 8;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      max-width: calc(100% - 4px);
+      padding: 2px 5px;
+      border: 1px solid rgba(250, 204, 21, .9);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(35, 25, 5, .98), rgba(10, 10, 8, .98));
+      color: #fde68a;
+      box-shadow: 0 0 8px rgba(250, 204, 21, .55), inset 0 0 4px rgba(255, 255, 255, .12);
+      font: 800 7px/1.2 Inter, sans-serif;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .field-guardian-star-icon { font-size: 10px; line-height: 1; color: #fff1a8; }
     .placed-card {
       position: absolute;
       inset: 0;
@@ -6610,6 +6633,16 @@
             pc.appendChild(stats);
           }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
+          if (readKind(fieldCard) === "MONSTER" && item.guardianStar) {
+            const starInfo = GUARDIAN_STAR_INFO[Number(item.guardianStar)];
+            if (starInfo) {
+              const starBadge = document.createElement("div");
+              starBadge.className = "field-guardian-star";
+              starBadge.title = "Guardian Star ativa: " + starInfo.name;
+              starBadge.innerHTML = '<span class="field-guardian-star-icon">' + starInfo.icon + '</span><span>' + starInfo.name.toUpperCase() + '</span>';
+              pc.appendChild(starBadge);
+            }
+          }
         }
 
         slot.appendChild(pc);
