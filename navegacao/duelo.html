@@ -2411,6 +2411,63 @@
       }
     }
 
+
+    /* Correção final: cenário ativo preservado e ficha compacta no mobile */
+    @media (max-width:900px) {
+      body { background-image: initial; }
+      #cardInspector {
+        box-sizing:border-box !important;
+        width:min(292px, calc(100vw - 36px)) !important;
+        max-width:292px !important;
+        max-height:min(278px, 34dvh) !important;
+        background:#030914 !important;
+        background-color:#030914 !important;
+        background-image:none !important;
+        opacity:0;
+        border:1.5px solid #8b45b8 !important;
+        border-radius:10px !important;
+        box-shadow:0 16px 44px rgba(0,0,0,.97) !important;
+        backdrop-filter:none !important;
+        -webkit-backdrop-filter:none !important;
+      }
+      #cardInspector.open { opacity:1; }
+      #cardInspector .inspector-heading {
+        padding:5px 8px !important;
+        background:#030914 !important;
+        font-size:.59rem !important;
+      }
+      #cardInspector .inspector-card {
+        padding:7px !important;
+        background:#030914 !important;
+      }
+      #cardInspector .inspector-content {
+        grid-template-columns:82px minmax(0,1fr) !important;
+        gap:4px 8px !important;
+      }
+      #cardInspector .inspector-card-title { font-size:.7rem !important; }
+      #cardInspector .inspector-art {
+        width:82px !important;
+        min-width:82px !important;
+        max-width:82px !important;
+        background:#01040a !important;
+      }
+      #cardInspector .inspector-tags .cim-tag { font-size:.39rem !important; padding:2px 3px !important; }
+      #cardInspector .inspector-stars { font-size:.48rem !important; }
+      #cardInspector .inspector-stars .cim-stars { font-size:.5rem !important; }
+      #cardInspector .inspector-gs .cim-gs-pill { padding:2px 3px !important; font-size:.42rem !important; }
+      #cardInspector .inspector-gs .cim-gs-label { font-size:.34rem !important; }
+      #cardInspector .inspector-gs .cim-gs-val { font-size:.46rem !important; }
+      #cardInspector .inspector-atkdef { font-size:.48rem !important; gap:5px !important; }
+      #cardInspector .inspector-description {
+        max-height:42px !important;
+        padding:5px !important;
+        background:#080f1d !important;
+        border:1px solid #29394d !important;
+        font-size:.47rem !important;
+        line-height:1.28 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5372,12 +5429,15 @@
         const terrainImage = isMobileField
           ? "../imagens/campos/" + terrainKey + "/vertical.jpg"
           : "../imagens/campos/" + terrainKey + "/horizontal." + (terrainKey === "yami" ? "jpg" : "webp");
-        document.body.style.backgroundImage =
-          "linear-gradient(rgba(4, 8, 16, .22), rgba(4, 8, 16, .30)), url('" + terrainImage + "')";
-        document.body.style.backgroundSize = "cover";
-        document.body.style.backgroundPosition = "center";
-        document.body.style.backgroundRepeat = "no-repeat";
-        document.body.style.backgroundAttachment = "fixed";
+        document.body.style.setProperty(
+          "background-image",
+          "linear-gradient(rgba(4, 8, 16, .22), rgba(4, 8, 16, .30)), url('" + terrainImage + "')",
+          "important"
+        );
+        document.body.style.setProperty("background-size", "cover", "important");
+        document.body.style.setProperty("background-position", "center", "important");
+        document.body.style.setProperty("background-repeat", "no-repeat", "important");
+        document.body.style.setProperty("background-attachment", "fixed", "important");
       } else {
         terrainBackgroundProps.forEach((prop) => document.body.style.removeProperty(prop));
       }
