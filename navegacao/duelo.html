@@ -2960,7 +2960,7 @@
         const isEquipPlacement = cardKind === "EQUIP";
         const sourcePoint = getHandCardCenter(handIdx);
         const effectIdBefore = Number(cardBeforePlacement.Id ?? cardBeforePlacement.id);
-        const spellAnimationIds = [320,329,336,337,338,339,340,341,342,343,344,345,346,347,349,350,655,656,660,661,662,663,664,672,653];
+        const spellAnimationIds = [320,329,336,337,338,339,340,341,342,343,344,345,346,347,349,350,653,655,656,660,661,662,663,664,669,672];
         const specialSpellTargets = spellAnimationIds.includes(effectIdBefore)
           ? Object.entries(state.field).filter(([targetZone, unit]) => {
               if (!unit?.card) return false;
