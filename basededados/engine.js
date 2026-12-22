@@ -1929,8 +1929,8 @@
       .map(step => step.equipCard?.Name)
       .filter(Boolean);
     const summary = equipmentNames.length
-      ? `${profiles.opponent.name} invocou ${monster.Name} com ${equipmentNames.join(", ")} (ATK ${getCardAtk(monster)})`
-      : `${profiles.opponent.name} invocou ${monster.Name} (ATK ${getCardAtk(monster)})`;
+      ? `Invocou ${monster.Name} e equipou ${equipmentNames.join(", ")} (ATK ${getCardAtk(monster)}).`
+      : `Invocou ${monster.Name} (ATK ${getCardAtk(monster)}).`;
     if (typeof state.onEnemyAction === "function") {
       await state.onEnemyAction({
         type: outcome.matched ? "summon-equipped" : "summon",
