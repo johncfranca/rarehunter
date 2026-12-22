@@ -2046,41 +2046,50 @@
       .inspector-atkdef strong { color:#effaff; }
       .inspector-description { color:#c1d3dc; font-size:.61rem; line-height:1.5; white-space:pre-wrap; }
     }
-    @media (max-width: 900px) {
-      .card-inspector {
-        display:flex !important;
-        position:relative;
-        width:100%;
-        min-height:0;
-        max-height:240px;
-        flex:none;
-        overflow:hidden;
-        margin-top:8px;
-        border:1px solid rgba(145,198,219,.24);
-        border-radius:10px;
-        background:rgba(5,18,29,.88);
-      }
-      .inspector-heading { display:flex; justify-content:space-between; padding:7px 9px; border-bottom:1px solid rgba(145,198,219,.15); color:#c6e0eb; font:700 .58rem Inter,system-ui,sans-serif; letter-spacing:.1em; }
-      .inspector-live { color:#70d8c0; font-size:.46rem; }
-      .inspector-chat { padding:6px 9px; border-bottom:1px solid rgba(145,198,219,.12); }
-      .inspector-chat-label { color:#7799aa; font-size:.45rem; letter-spacing:.1em; margin-bottom:3px; }
-      .inspector-chat-content { max-height:38px; overflow:auto; color:#c0d2dc; font-size:.55rem; line-height:1.35; white-space:pre-wrap; }
-      .inspector-card { min-height:0; flex:1; padding:7px 9px; overflow:auto; }
-      .inspector-empty { min-height:64px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px; text-align:center; color:#819cab; }
-      .inspector-empty-icon { font-size:1.2rem; color:#66c8e2; }
-      .inspector-empty strong { color:#b8d3df; font-size:.52rem; letter-spacing:.08em; }
-      .inspector-empty span:last-child { font-size:.53rem; line-height:1.35; }
-      .inspector-content { display:grid; grid-template-columns:64px minmax(0,1fr); gap:5px 9px; align-items:start; }
-      .inspector-card-title { grid-column:1 / -1; color:#e1f1f7; font-size:.67rem; font-weight:700; text-align:left; }
-      .inspector-art { grid-column:1; grid-row:2 / span 5; width:64px; aspect-ratio:5/7; overflow:hidden; border-radius:4px; border:1px solid rgba(150,204,224,.24); }
-      .inspector-art img { width:100%; height:100%; object-fit:contain; }
-      .inspector-tags { grid-column:2; display:flex; flex-wrap:wrap; gap:3px; }
-      .inspector-tags .cim-tag { font-size:.44rem; padding:2px 4px; }
-      .inspector-stars,.inspector-gs,.inspector-atkdef,.inspector-description { grid-column:2; font-size:.53rem; line-height:1.35; }
-      .inspector-atkdef { display:flex; gap:9px; color:#c4dce7; }
-      .inspector-description { white-space:pre-wrap; }
+    .card-inspector {
+      display:flex;
+      position:fixed;
+      z-index:120;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-46%) scale(.96);
+      width:min(340px, calc(100vw - 24px));
+      max-height:min(72dvh,620px);
+      min-height:0;
+      overflow:hidden;
+      flex-direction:column;
+      border:1px solid rgba(145,198,219,.32);
+      border-radius:12px;
+      background:rgba(5,18,29,.97);
+      box-shadow:0 18px 60px rgba(0,0,0,.72),0 0 28px rgba(64,185,220,.12);
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+      transition:opacity .14s ease,transform .14s ease,visibility .14s;
     }
-
+    .card-inspector.open { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
+    .inspector-heading { display:flex; justify-content:space-between; align-items:center; padding:9px 11px; border-bottom:1px solid rgba(145,198,219,.16); color:#c6e0eb; font:700 .62rem Inter,system-ui,sans-serif; letter-spacing:.1em; }
+    .inspector-close { border:0; background:transparent; color:#b9dce8; font-size:1.45rem; line-height:1; padding:0 3px; }
+    .inspector-chat { display:none; }
+    .inspector-card { min-height:0; flex:1; padding:10px; overflow:auto; }
+    .inspector-empty { min-height:110px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; text-align:center; color:#819cab; }
+    .inspector-empty-icon { font-size:1.5rem; color:#66c8e2; }
+    .inspector-empty strong { color:#b8d3df; font-size:.58rem; letter-spacing:.08em; }
+    .inspector-empty span:last-child { max-width:220px; font-size:.58rem; line-height:1.4; }
+    .inspector-content { display:grid; grid-template-columns:90px minmax(0,1fr); gap:7px 11px; align-items:start; }
+    .inspector-card-title { grid-column:1/-1; color:#e1f1f7; font-size:.78rem; font-weight:700; text-align:left; }
+    .inspector-art { grid-column:1; grid-row:2/span 5; width:90px; aspect-ratio:5/7; overflow:hidden; border-radius:5px; border:1px solid rgba(150,204,224,.24); }
+    .inspector-art img { display:block; width:100%; height:100%; object-fit:contain; }
+    .inspector-tags { grid-column:2; display:flex; flex-wrap:wrap; gap:4px; }
+    .inspector-tags .cim-tag { font-size:.49rem; padding:3px 5px; }
+    .inspector-stars,.inspector-gs,.inspector-atkdef,.inspector-description { grid-column:2; font-size:.58rem; line-height:1.4; }
+    .inspector-atkdef { display:flex; flex-wrap:wrap; gap:8px; color:#c4dce7; }
+    .inspector-description { white-space:pre-wrap; }
+    @media (min-width:901px) {
+      .card-inspector { width:min(350px,calc(100vw - 24px)); }
+      .inspector-art { width:118px; }
+      .inspector-content { grid-template-columns:118px minmax(0,1fr); }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -2127,7 +2136,7 @@
     </div>
 
     <section class="card-inspector" id="cardInspector" aria-live="polite">
-      <div class="inspector-heading"><span>CHAT &amp; CARTA</span><span class="inspector-live">● AO VIVO</span></div>
+      <div class="inspector-heading"><span>INFORMAÇÕES DA CARTA</span><button type="button" class="inspector-close" id="inspectorClose" aria-label="Fechar informações">×</button></div>
       <div class="inspector-chat">
         <div class="inspector-chat-label">REGISTRO DO DUELO</div>
         <div class="inspector-chat-content" id="inspectorChatContent">Aguardando os próximos movimentos...</div>
@@ -4517,8 +4526,22 @@
     }
 
     function showInlineCard(card, opts = {}) {
-      if (card) openCardInfo(card, { ...opts, inline: true });
+      if (!card) return;
+      openCardInfo(card, { ...opts, inline: true });
+      document.getElementById("cardInspector")?.classList.add("open");
     }
+
+    function hideInlineCard() {
+      document.getElementById("cardInspector")?.classList.remove("open");
+    }
+
+    document.getElementById("inspectorClose")?.addEventListener("click", hideInlineCard);
+    document.addEventListener("pointerdown", (event) => {
+      const panel = document.getElementById("cardInspector");
+      if (!panel?.classList.contains("open")) return;
+      if (event.pointerType === "touch" && !panel.contains(event.target) &&
+          !event.target.closest(".hand-card, .placed-card")) hideInlineCard();
+    });
 
     function closeCardInfoModal() {
       el.cimBackdrop?.classList.remove("open");
@@ -4835,6 +4858,7 @@
         attachCardArtwork(div, card, fb, true);
 
         div.addEventListener("mouseenter", () => showInlineCard(card, { isPlayerOwned: true }));
+        div.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
         div.addEventListener("focus", () => showInlineCard(card, { isPlayerOwned: true }));
         div.addEventListener("click", (e) => {
           showInlineCard(card, { isPlayerOwned: true });
@@ -5062,6 +5086,7 @@
         if (cid !== null && cid !== undefined && !item.faceDown) pc.dataset.cardId = String(cid);
 
         pc.addEventListener("mouseenter", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
+        pc.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
         pc.addEventListener("focus", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
         pc.addEventListener("dragstart", (e) => {
           if (!pc.draggable) return;
