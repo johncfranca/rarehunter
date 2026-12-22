@@ -1544,6 +1544,154 @@
       .action-btn { min-width: 70px; font-size: .55rem; }
     }
 
+
+    /* RARE HUNTER — visual tecnológico clean, mantendo o tabuleiro e os handlers */
+    @media (max-width: 900px) {
+      body {
+        padding: 4px 6px 7px !important;
+        gap: 5px !important;
+        background:
+          radial-gradient(ellipse at 50% 38%, rgba(22,105,145,.17), transparent 58%),
+          linear-gradient(180deg,#07111d 0%,#081522 52%,#050c15 100%) !important;
+      }
+      .left-hud { gap: 5px !important; }
+      .phase-banner {
+        padding: 6px 9px !important;
+        border: 1px solid rgba(78,161,197,.28) !important;
+        border-radius: 8px !important;
+        background: linear-gradient(110deg,rgba(10,26,41,.94),rgba(7,17,29,.94)) !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035) !important;
+      }
+      .phase-top { color:#65d8f4 !important; font:700 .62rem Inter,system-ui,sans-serif !important; letter-spacing:.11em !important; }
+      .phase-top span { color:#dcebf4 !important; }
+      .phase-sub { color:#8da8b9 !important; font-size:.58rem !important; margin-top:2px !important; }
+      .duel-log-box {
+        max-height: 2.7em;
+        overflow: hidden;
+        margin-top: 4px !important;
+        padding-top: 4px !important;
+        border-color:rgba(92,159,188,.16) !important;
+        color:#b5c8d4 !important;
+        font-size:.57rem !important;
+        line-height:1.28 !important;
+      }
+      .duel-log-toggle {
+        margin-top:4px !important;
+        padding:4px 7px !important;
+        border:0 !important;
+        border-top:1px solid rgba(92,159,188,.15) !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        color:#64cce9 !important;
+        font:600 .52rem Inter,system-ui,sans-serif !important;
+      }
+      .left-controls { gap:5px !important; min-height:32px; }
+      .icon-btn {
+        width:31px !important;height:31px !important;
+        border:1px solid rgba(101,169,199,.28) !important;
+        border-radius:7px !important;
+        background:rgba(12,31,47,.9) !important;
+        color:#b8d4e1 !important;
+        box-shadow:none !important;
+      }
+      .icon-btn.active { color:#6bdcf5 !important;border-color:rgba(75,205,236,.58) !important;background:rgba(15,66,87,.42) !important; }
+      .action-btn {
+        min-width:76px !important;height:31px !important;
+        border:1px solid rgba(67,180,214,.45) !important;
+        border-radius:7px !important;
+        background:linear-gradient(180deg,#12374b,#0c2536) !important;
+        color:#8de6f7 !important;
+        font:700 .56rem Inter,system-ui,sans-serif !important;
+        letter-spacing:.045em !important;
+      }
+      .surrender-btn { border-color:rgba(213,99,116,.4) !important;background:rgba(61,24,37,.7) !important;color:#e9a0ad !important; }
+      #playerProfileCard,#enemyProfileCard {
+        min-height:48px !important;padding:4px 7px !important;gap:6px !important;
+        border:1px solid rgba(79,159,195,.34) !important;border-radius:8px !important;
+        background:linear-gradient(120deg,rgba(12,37,57,.96),rgba(8,23,38,.96)) !important;
+        box-shadow:0 4px 12px rgba(0,0,0,.2) !important;
+      }
+      #enemyProfileCard { background:linear-gradient(120deg,rgba(48,27,42,.95),rgba(27,19,35,.96)) !important;border-color:rgba(183,104,135,.3) !important; }
+      #playerProfileCard .avatar-frame,#enemyProfileCard .avatar-frame { width:29px !important;height:35px !important;flex-basis:29px !important; }
+      #playerProfileCard .duelist-name,#enemyProfileCard .duelist-name { font:700 .55rem Inter,system-ui,sans-serif !important;color:#d7e8f1 !important; }
+      #playerProfileCard .hp-pill,#enemyProfileCard .hp-pill { min-height:20px !important;padding:2px 5px !important;border-radius:5px !important; }
+      #playerProfileCard .hp-pill strong,#enemyProfileCard .hp-pill strong { font-size:.7rem !important; }
+
+      .arena-center {
+        padding:6px !important;gap:6px !important;
+        border:1px solid rgba(79,153,187,.2) !important;border-radius:10px !important;
+        background:linear-gradient(155deg,rgba(9,25,39,.92),rgba(5,15,26,.97)) !important;
+        box-shadow:0 7px 20px rgba(0,0,0,.2) !important;
+      }
+      .enemy-hand-peek {
+        min-height:25px !important;padding:2px 6px !important;gap:6px !important;
+        border:1px solid rgba(78,158,191,.18) !important;border-radius:6px !important;
+        background:rgba(13,37,53,.48) !important;
+      }
+      .peek-card { width:25px !important;height:18px !important;border:1px solid rgba(78,179,210,.42) !important;border-radius:3px !important; }
+      .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) 36px !important;
+        column-gap:5px !important;row-gap:4px !important;
+        margin:0 !important;
+      }
+      .board-lanes {
+        padding:8px 4px !important;row-gap:6px !important;
+        border:1px solid rgba(91,158,190,.19) !important;border-radius:8px !important;
+        background:
+          linear-gradient(180deg,rgba(15,39,56,.56),rgba(8,24,38,.42)),
+          radial-gradient(ellipse at 50% 50%,rgba(45,133,166,.08),transparent 72%) !important;
+        box-shadow:inset 0 0 20px rgba(0,0,0,.18) !important;
+      }
+      .board-lanes::before { inset:3px !important;border:1px solid rgba(135,190,211,.055) !important; }
+      .row-5 { column-gap:2px !important;row-gap:6px !important; }
+      .slot {
+        width:clamp(44px,8.8vw,60px) !important;
+        aspect-ratio:5/7.1 !important;
+        border:1px solid rgba(92,160,191,.25) !important;
+        border-radius:4px !important;
+        background:linear-gradient(145deg,rgba(22,51,69,.34),rgba(5,19,31,.42)) !important;
+        box-shadow:inset 0 1px rgba(255,255,255,.025) !important;
+      }
+      .slot::before { inset:2px !important;border:1px solid rgba(163,205,220,.035) !important; }
+      .slot-hint { color:rgba(166,199,213,.3) !important;font:600 .39rem Inter,system-ui,sans-serif !important;letter-spacing:.08em !important; }
+      .slot:hover { border-color:rgba(77,206,235,.62) !important;background:rgba(20,70,91,.4) !important; }
+      .slot.selected,.slot.active,.slot.target-selected { border-color:#4dd8f3 !important;box-shadow:0 0 0 1px rgba(77,216,243,.28),0 0 12px rgba(77,216,243,.14) !important; }
+      .slot.pile-slot {
+        width:36px !important;max-width:36px !important;
+        border:1px solid rgba(89,162,195,.3) !important;border-radius:5px !important;
+        background:linear-gradient(155deg,#15364b,#081a2a 80%) !important;
+      }
+      .slot.pile-slot.grave-slot { border-color:rgba(111,151,173,.25) !important;background:linear-gradient(155deg,#172a38,#091723 80%) !important;box-shadow:none !important; }
+      .grave-slot::after { border-color:rgba(155,191,207,.08) !important; }
+      .grave-icon { opacity:.42 !important;filter:grayscale(1) brightness(.95) !important; }
+      .owner-piles-col { gap:6px !important; }
+      .pile-group { gap:3px !important; }
+      .pile-sub { color:#83a9bb !important;font:600 .34rem Inter,system-ui,sans-serif !important;letter-spacing:.02em !important; }
+      .pile-count { min-width:19px !important;padding:1px 3px !important;font-size:.62rem !important;background:rgba(3,13,23,.78) !important; }
+      .field-divider { height:4px !important; }
+      .field-divider::after { background:linear-gradient(90deg,transparent,rgba(67,172,207,.23),transparent) !important; }
+
+      .hand-bar {
+        min-height:0 !important;padding:20px 4px 6px !important;gap:5px !important;
+        border:1px solid rgba(82,154,185,.17) !important;border-radius:8px !important;
+        background:linear-gradient(180deg,rgba(10,29,44,.38),rgba(5,16,27,.7)) !important;
+        box-shadow:none !important;justify-content:center !important;
+      }
+      .hand-card-wrap { flex:0 0 clamp(47px,11.8vw,59px) !important;max-width:59px !important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25)) !important; }
+      .hand-card { border:1px solid rgba(103,172,199,.36) !important;border-radius:4px !important;box-shadow:0 3px 8px rgba(0,0,0,.22) !important; }
+      .hand-card.selected { border-color:#63def6 !important;box-shadow:0 0 0 1px rgba(99,222,246,.38),0 0 13px rgba(99,222,246,.18) !important; }
+      .card-action-popover { border:1px solid rgba(81,180,211,.42) !important;background:rgba(5,20,32,.97) !important; }
+      .act-icon-btn { border-color:rgba(83,166,195,.3) !important;background:#102c40 !important; }
+    }
+    @media (max-width: 420px) {
+      .arena-main-grid { grid-template-columns:minmax(0,1fr) 34px !important;column-gap:4px !important; }
+      .slot { width:clamp(42px,8.6vw,54px) !important; }
+      .slot.pile-slot { width:34px !important;max-width:34px !important; }
+      .board-lanes { padding:7px 3px !important; }
+      .row-5 { column-gap:1px !important; }
+      .hand-card-wrap { flex-basis:49px !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
