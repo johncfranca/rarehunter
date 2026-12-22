@@ -9,12 +9,19 @@
 .heading{font:800 clamp(22px,4vw,30px) Cinzel,serif;color:#f5d061;letter-spacing:.04em}.panel{background:#0c1420;border:1px solid rgba(212,175,55,.2);border-radius:15px}.muted{color:#94a3b8}
 .search{width:100%;background:#070d16;border:1px solid #334155;border-radius:10px;padding:12px;color:#fff;outline:none}.search:focus{border-color:#d4af37}
 .tab{border:1px solid #334155;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:700;color:#cbd5e1;background:#111827}.tab.active{color:#f5d061;border-color:#d4af37;background:#3a2b0e}
-.entry{background:#0b1220;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px;min-width:0}.recipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.card-chip{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;background:linear-gradient(135deg,#111c2c,#0b1422);border:1px solid #334155;border-radius:10px;padding:7px 9px;box-shadow:0 4px 12px #0004}.card-chip-art{width:48px;height:66px;flex:0 0 48px;object-fit:contain;border-radius:4px;background:#05080d;border:1px solid #475569;box-shadow:0 2px 7px #0007}.card-chip span{font-size:11px;line-height:1.35;overflow-wrap:anywhere}.card-chip small{display:inline-block;margin-top:3px;color:#94a3b8}.symbol{color:#f5d061;font-weight:900;font-size:18px}.pill{font-size:10px;padding:3px 7px;border:1px solid #475569;border-radius:99px;color:#cbd5e1}.notice{background:#201b0c;border:1px solid rgba(234,179,8,.28);color:#fef3c7;border-radius:10px;padding:11px;font-size:11px;line-height:1.5}
+.entry{background:#0b1220;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px;min-width:0}.recipe{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(3px,1.4vw,10px);width:100%}
+.card-chip{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;max-width:100%;width:100%;height:100%;background:transparent;border:0;border-radius:8px;padding:3px 1px;box-shadow:none;text-align:center}
+.card-chip-art{width:min(100%,82px);height:auto;aspect-ratio:0.72;object-fit:contain;flex:0 0 auto;border-radius:5px;background:#05080d;border:1px solid #475569;box-shadow:0 2px 7px #0007}
+.card-chip span{display:block;width:100%;font-size:clamp(10px,2.4vw,13px);font-weight:700;line-height:1.25;overflow-wrap:anywhere;color:#e2e8f0}
+.card-chip small{display:block;margin-top:3px;color:#94a3b8;font-size:10px;font-weight:500}
+.symbol{font-size:clamp(15px,3vw,21px);line-height:1;align-self:center}
+.entry{padding:12px 10px}
+@media(min-width:600px){.card-chip-art{width:min(100%,96px)}.entry{padding:16px}.recipe{gap:10px}}.symbol{color:#f5d061;font-weight:900;font-size:18px}.pill{font-size:10px;padding:3px 7px;border:1px solid #475569;border-radius:99px;color:#cbd5e1}.notice{background:#201b0c;border:1px solid rgba(234,179,8,.28);color:#fef3c7;border-radius:10px;padding:11px;font-size:11px;line-height:1.5}
 </style><script src="../basededados/card-art.js?v=20261222-card-thumbs"></script></head><body>
 <div class="max-w-6xl mx-auto px-4 pt-4"><a href="home.html" class="text-sm muted"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar ao início</a></div>
 <main class="max-w-6xl mx-auto px-4 py-6">
 <nav aria-label="Seções da Livraria" class="mb-6"><div class="grid grid-cols-3 gap-2 rounded-xl border border-amber-500/20 bg-slate-900/90 p-1.5">
-<a href="livraria.html" class="tab text-center"><i class="fa-solid fa-layer-group mr-1"></i>Coleção</a><a href="catalogo.html" class="tab text-center"><i class="fa-solid fa-book-open mr-1"></i>Livraria</a><a href="receitas.html" aria-current="page" class="tab active text-center"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Receitas</a>
+<a href="livraria.html" class="tab text-center"><i class="fa-solid fa-layer-group mr-1"></i>Livraria</a><a href="catalogo.html" class="tab text-center"><i class="fa-solid fa-book-open mr-1"></i>Catálogo</a><a href="receitas.html" aria-current="page" class="tab active text-center"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Receitas</a>
 </div></nav>
 <section class="mb-5"><h1 class="heading">RECEITAS DE CARTAS</h1><p class="muted text-sm mt-2">Descubra como criar cartas por fusão e ritual e consulte os equipamentos cadastrados e seus alvos.</p></section>
 <div class="panel p-3 sm:p-4 mb-4 space-y-3"><input id="search" class="search" type="search" placeholder="Buscar carta, material, ritual ou equipamento...">
@@ -37,7 +44,7 @@ const seen=new Set();
 cards.forEach(source=>(Array.isArray(source.Fusions)?source.Fusions:[]).forEach(f=>{
 const a=Number(f._card1),b=Number(f._card2),result=Number(f._result);if(!a||!b||!result)return;
 const key=[Math.min(a,b),Math.max(a,b),result].join('-');if(seen.has(key))return;seen.add(key);
-items.push({kind:'fusion',title:name(result),search:[name(a),name(b),name(result)].join(' '),html:'<div class="entry"><div class="flex justify-between gap-2 mb-2"><b class="text-sm text-amber-200">Fusão → '+esc(name(result))+'</b><span class="pill">FUSÃO</span></div><div class="recipe">'+chip(a,'Material 1')+'<span class="symbol">+</span>'+chip(b,'Material 2')+'<span class="symbol">→</span>'+chip(result,'Resultado')+'</div></div>'});
+items.push({kind:'fusion',title:name(result),search:[name(a),name(b),name(result)].join(' '),html:'<div class="entry"><div class="flex justify-between gap-2 mb-2"><b class="text-sm text-amber-200">COMO CRIAR — FUSÃO</b><span class="pill">'+esc(name(result))+'</span></div><div class="recipe">'+chip(a,'Material 1')+'<span class="symbol">+</span>'+chip(b,'Material 2')+'<span class="symbol">→</span>'+chip(result,'Resultado')+'</div></div>'});
 }));
 cards.filter(c=>Number(c.Type)===22&&Array.isArray(c.Ritual)).forEach(spell=>spell.Ritual.forEach(r=>{
 const result=Number(r.Result),ids=[r.Card1,r.Card2,r.Card3].map(Number).filter(x=>x>0);if(!result)return;
