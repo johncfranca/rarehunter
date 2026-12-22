@@ -310,7 +310,8 @@
     enemyLp: profiles.opponent.hp || 8000,
     lpFeedback: null,
     animFeedback: null,
-    lastEvent: { type: "info", message: "Turno 1 (Jogador): jogue 1 carta da mão para poder passar o turno." }
+    lastEvent: { type: "info", message: "Turno 1 (Jogador): jogue 1 carta da mão para poder passar o turno." },
+    duelLog: [{ type: "info", message: "Turno 1 (Jogador): jogue 1 carta da mão para poder passar o turno.", turn: 1, side: "player" }]
   };
 
   rebuildCardIndexes(state.cards);
@@ -357,7 +358,10 @@
   }
 
   function setEvent(type, message) {
-    state.lastEvent = { type, message };
+    const event = { type, message, turn: Number(state.turn) || 1, side: state.activeSide || "player" };
+    state.lastEvent = event;
+    if (!Array.isArray(state.duelLog)) state.duelLog = [];
+    state.duelLog.push(event);
     return state.lastEvent;
   }
 
