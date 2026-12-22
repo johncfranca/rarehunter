@@ -2468,6 +2468,70 @@
       }
     }
 
+
+    /* Painel mobile: superfície realmente sólida e footprint reduzido */
+    @media (max-width:900px) {
+      #cardInspector {
+        width:min(238px, calc(100vw - 44px)) !important;
+        max-width:238px !important;
+        max-height:min(232px, 29dvh) !important;
+        min-height:0 !important;
+        background:#020812 !important;
+        background-color:#020812 !important;
+        background-image:linear-gradient(#020812,#020812) !important;
+        opacity:0;
+        isolation:isolate !important;
+        contain:paint !important;
+        border:1px solid #8050a4 !important;
+        border-radius:8px !important;
+        box-shadow:0 14px 40px rgba(0,0,0,.98) !important;
+        backdrop-filter:none !important;
+        -webkit-backdrop-filter:none !important;
+      }
+      #cardInspector.open { opacity:1 !important; }
+      #cardInspector .inspector-heading {
+        background:#020812 !important;
+        background-color:#020812 !important;
+        background-image:none !important;
+        padding:5px 7px !important;
+        font-size:.52rem !important;
+      }
+      #cardInspector .inspector-card {
+        background:#020812 !important;
+        background-color:#020812 !important;
+        background-image:none !important;
+        padding:6px !important;
+      }
+      #cardInspector .inspector-content {
+        grid-template-columns:64px minmax(0,1fr) !important;
+        gap:4px 6px !important;
+        background:#020812 !important;
+      }
+      #cardInspector .inspector-card-title { font-size:.59rem !important; }
+      #cardInspector .inspector-art {
+        width:64px !important;
+        min-width:64px !important;
+        max-width:64px !important;
+        background:#00040a !important;
+      }
+      #cardInspector .inspector-tags .cim-tag { font-size:.33rem !important; padding:1px 3px !important; }
+      #cardInspector .inspector-stars { font-size:.41rem !important; }
+      #cardInspector .inspector-stars .cim-stars { font-size:.42rem !important; }
+      #cardInspector .inspector-gs .cim-gs-pill { padding:2px 3px !important; font-size:.36rem !important; }
+      #cardInspector .inspector-gs .cim-gs-label { font-size:.3rem !important; }
+      #cardInspector .inspector-gs .cim-gs-val { font-size:.39rem !important; }
+      #cardInspector .inspector-atkdef { font-size:.4rem !important; gap:4px !important; }
+      #cardInspector .inspector-description {
+        max-height:34px !important;
+        padding:4px !important;
+        background:#050d18 !important;
+        background-color:#050d18 !important;
+        border:1px solid #26374a !important;
+        font-size:.4rem !important;
+        line-height:1.24 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
