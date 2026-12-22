@@ -92,7 +92,7 @@
         {file:'home.html',label:'Home',icon:'<i class="fa-solid fa-house" aria-hidden="true"></i>'},
         {file:'decks.html',label:'Deck',icon:'<i class="fa-solid fa-layer-group" aria-hidden="true"></i>'},
         {file:'freeduel.html',label:'Jogar',icon:'<i class="fa-solid fa-gamepad" aria-hidden="true"></i>',play:true},
-        {file:'catalogo.html',label:'Catálogo',icon:'<i class="fa-solid fa-book-open" aria-hidden="true"></i>'},
+        {file:'livraria.html',label:'Livraria',icon:'<i class="fa-solid fa-book-open" aria-hidden="true"></i>'},
         {file:'#menu',label:'Menu',icon:'<i class="fa-solid fa-bars" aria-hidden="true"></i>',menu:true}
       ];
       nav.innerHTML = items.map(item => {
@@ -105,7 +105,7 @@
         if (existing) { existing.remove(); return; }
         const panel = document.createElement('div');
         panel.id = 'rh-quick-menu';
-        panel.innerHTML = '<div class="rh-qm-head"><a href="home.html" aria-label="Início"><img src="../imagens/logo/rhtfmlogo.png" alt="Rare Hunter"></a><button type="button" aria-label="Fechar">×</button></div><div class="rh-qm-section">JOGAR</div><a href="ranqueada.html" class="rh-quick-locked"><span>Ranqueada</span></a><a href="freeduel.html"><span>Free Duel</span></a><a href="historia.html" class="rh-quick-locked"><span>Modo História</span></a><a href="torneios.html" class="rh-quick-locked"><span>Torneios</span></a><div class="rh-qm-section">CARTAS & COLEÇÃO</div><a href="decks.html"><span>Meus Decks</span></a><a href="catalogo.html"><span>Catálogo</span></a><a href="banlist.html"><span>Banlist</span></a><a href="loja.html"><span>Loja</span></a><div class="rh-qm-section">COMUNIDADE</div><a href="clan.html" class="rh-quick-locked"><span>Clãs</span></a><a href="rankings.html" class="rh-quick-locked"><span>Rankings</span></a><a href="recrutamento.html" class="rh-quick-locked"><span>Recrutamento</span></a><a href="news.html" class="rh-quick-locked"><span>Notícias</span></a><div class="rh-qm-section">MINHA CONTA</div><a href="perfil.html"><span>Meu Perfil</span></a><a href="configuracoes-jogador.html"><span>Configurações</span></a><div class="rh-qm-section">SESSÃO</div><a href="#logout" id="rh-menu-logout"><span>Sair da conta</span></a>';
+        panel.innerHTML = '<div class="rh-qm-head"><a href="home.html" aria-label="Início"><img src="../imagens/logo/rhtfmlogo.png" alt="Rare Hunter"></a><button type="button" aria-label="Fechar">×</button></div><div class="rh-qm-section">JOGAR</div><a href="ranqueada.html" class="rh-quick-locked"><span>Ranqueada</span></a><a href="freeduel.html"><span>Free Duel</span></a><a href="historia.html" class="rh-quick-locked"><span>Modo História</span></a><a href="torneios.html" class="rh-quick-locked"><span>Torneios</span></a><div class="rh-qm-section">CARTAS & COLEÇÃO</div><a href="decks.html"><span>Meus Decks</span></a><a href="livraria.html"><span>Livraria</span></a><a href="banlist.html"><span>Banlist</span></a><a href="loja.html"><span>Loja</span></a><div class="rh-qm-section">COMUNIDADE</div><a href="clan.html" class="rh-quick-locked"><span>Clãs</span></a><a href="rankings.html" class="rh-quick-locked"><span>Rankings</span></a><a href="recrutamento.html" class="rh-quick-locked"><span>Recrutamento</span></a><a href="news.html" class="rh-quick-locked"><span>Notícias</span></a><div class="rh-qm-section">MINHA CONTA</div><a href="perfil.html"><span>Meu Perfil</span></a><a href="configuracoes-jogador.html"><span>Configurações</span></a><div class="rh-qm-section">SESSÃO</div><a href="#logout" id="rh-menu-logout"><span>Sair da conta</span></a>';
         document.body.appendChild(panel);
         panel.querySelector('button').addEventListener('click', () => panel.remove());
         panel.querySelector('#rh-menu-logout')?.addEventListener('click', async event => {
@@ -131,7 +131,7 @@
     document.body.classList.add('rh-has-bottom-nav');
   }
   // Aceita tanto o arquivo .html quanto a rota limpa usada pelo Cloudflare Pages.
-  const PLAYER_ALLOWED_FILES = new Set(['ranqueada.html','ranqueada','freeduel.html','freeduel','duelo.html','duelo','decks.html','decks','jogar.html','jogar','catalogo.html','catalogo','banlist.html','banlist','perfil.html','perfil']);
+  const PLAYER_ALLOWED_FILES = new Set(['ranqueada.html','ranqueada','freeduel.html','freeduel','duelo.html','duelo','decks.html','decks','jogar.html','jogar','catalogo.html','catalogo','livraria.html','livraria','banlist.html','banlist','perfil.html','perfil']);
   function showComingSoonNotice() {
     let notice = document.getElementById('rh-coming-soon-toast');
     if (!notice) {
