@@ -200,6 +200,8 @@
     .duel-log-entry-meta { margin-bottom:4px; color:#8fc3ff; font-size:.59rem; font-weight:900; letter-spacing:.045em; text-transform:uppercase; }
     .duel-log-entry.enemy .duel-log-entry-meta { color:#ff9ba7; }
     .duel-log-entry-message { color:#e1edff; font-size:.69rem; line-height:1.4; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .duel-log-entry-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .duel-log-entry-meta .duel-log-side { opacity:.72; font-size:.52rem; letter-spacing:.05em; }
     .duel-log-entry.enemy .duel-log-entry-message { color:#ffe5e8; }
     .duel-log-turn-divider { display:flex; align-items:center; gap:8px; margin:10px 1px 4px; color:#d4af37; font-size:.58rem; font-weight:900; letter-spacing:.08em; }
     .duel-log-turn-divider::after { content:""; flex:1; height:1px; background:rgba(212,175,55,.22); }
@@ -1539,10 +1541,20 @@
         item.className = "duel-log-entry" + (side === "enemy" ? " enemy" : " player");
         const meta = document.createElement("div");
         meta.className = "duel-log-entry-meta";
-        meta.textContent = side === "enemy" ? opponentName : accountName;
+        const name = document.createElement("span");
+        name.textContent = side === "enemy" ? opponentName : accountName;
+        const sideLabel = document.createElement("span");
+        sideLabel.className = "duel-log-side";
+        sideLabel.textContent = side === "enemy" ? "OPONENTE" : "JOGADOR";
+        meta.append(name, sideLabel);
         const message = document.createElement("div");
         message.className = "duel-log-entry-message";
-        message.textContent = String(entry.message || "");
+        let messageText = String(entry.message || "");
+        messageText = messageText.replace(/Turno\s+\d+\s*\(Jogador\)\s*[:—-]\s*/gi, "");
+        messageText = messageText.replace(/Você comprou\s*:/gi, "Comprou:");
+        messageText = messageText.replace(/Você comprou\s+(\d+)/gi, "Comprou $1");
+        messageText = messageText.replace(/Você já pode encerrar o turno\.?/gi, "");
+        message.textContent = messageText.trim();
         item.append(meta, message);
         el.duelLogHistory.appendChild(item);
       });
