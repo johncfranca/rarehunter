@@ -1095,6 +1095,31 @@
       box-shadow:0 0 12px #ff304f,inset 0 0 10px #ff304f66; transform:translate(-50%,-50%) scale(.2);
       animation:virusPulse .62s ease-out forwards; }
     @keyframes virusPulse { 45%{transform:translate(-50%,-50%) scale(1.5);opacity:1} 100%{transform:translate(-50%,-50%) scale(2.1);opacity:0} }
+    .spell-element-wave { position:absolute; left:50%; top:43%; width:24px; height:24px; border:3px solid #f5d061; border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 22px #d4af37; animation:spellWave .72s ease-out forwards; }
+    .spell-element-wave-329 { border-color:#8bd8ff; box-shadow:0 0 26px #52baff; }
+    .spell-element-wave-653 { border-color:#f4d16d; box-shadow:0 0 26px #f4d16d; }
+    .spell-element-wave-656 { border-color:#9a6cff; box-shadow:0 0 26px #9a6cff; }
+    .spell-element-wave-660 { border-color:#77e6ff; box-shadow:0 0 26px #77e6ff; }
+    .spell-element-wave-662 { border-color:#9bdf55; box-shadow:0 0 26px #9bdf55; }
+    .spell-element-wave-663 { border-color:#d7a16b; box-shadow:0 0 26px #d7a16b; }
+    .spell-element-wave-664 { border-color:#50c8ef; box-shadow:0 0 26px #50c8ef; }
+    @keyframes spellWave { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 20%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(13)} }
+    .spell-target-hit { animation:spellTargetHit .62s ease-in-out; }
+    @keyframes spellTargetHit { 0%,100%{filter:brightness(1)} 35%{filter:brightness(2.2) saturate(1.5);box-shadow:0 0 28px #f5d061} }
+    .spell-aura { position:absolute; left:50%; top:43%; width:40px; height:40px; border:2px solid #b68cff; border-radius:50%; transform:translate(-50%,-50%); animation:spellAura .8s ease-out forwards; }
+    .spell-aura-349 { border-color:#f5d061; box-shadow:0 0 24px #f5d061; }
+    .spell-aura-350 { border-color:#fff; box-shadow:0 0 30px #b8e8ff; }
+    .spell-aura-655 { border-color:#d9a7ff; box-shadow:0 0 24px #9b5de5; }
+    .spell-aura-669 { border-color:#8b5cf6; box-shadow:0 0 24px #8b5cf6; }
+    @keyframes spellAura { 0%{opacity:0;transform:translate(-50%,-50%) scale(.3)} 25%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(11) rotate(180deg)} }
+    .spell-lp-burst { position:absolute; left:50%; top:43%; transform:translate(-50%,-50%) scale(.65); font:900 clamp(26px,6vw,54px) "Cinzel",serif; letter-spacing:.04em; text-shadow:0 3px 12px #000,0 0 22px currentColor; animation:spellLpBurst 1.12s ease-out forwards; }
+    .spell-lp-burst.heal { color:#69ffad; }
+    .spell-lp-burst.damage { color:#ff4d58; }
+    .spell-lp-orb { position:absolute; left:50%; top:43%; width:28px; height:28px; border-radius:50%; transform:translate(-50%,-50%); animation:spellLpOrb 1.1s ease-out forwards; }
+    .spell-lp-orb.heal { background:radial-gradient(circle,#fff 0 8%,#7cffb2 28%,#18a65b 55%,transparent 72%); box-shadow:0 0 35px #36ff94; }
+    .spell-lp-orb.damage { background:radial-gradient(circle,#fff 0 8%,#ff8c50 28%,#df183e 55%,transparent 72%); box-shadow:0 0 35px #ff334e; }
+    @keyframes spellLpBurst { 0%{opacity:0;transform:translate(-50%,-50%) scale(.5)} 18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)} 78%{opacity:1} 100%{opacity:0;transform:translate(-50%,-70%) scale(1.25)} }
+    @keyframes spellLpOrb { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 25%{opacity:1;transform:translate(-50%,-50%) scale(5)} 100%{opacity:0;transform:translate(-50%,-50%) scale(8)} }
 
     .duel-moment-banner{position:fixed;z-index:120;left:50%;top:50%;width:max-content;max-width:88vw;padding:10px 22px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);background:linear-gradient(110deg,rgba(8,14,27,.96),rgba(27,37,55,.94));border:1px solid rgba(226,185,76,.8);border-left:4px solid #d4af37;box-shadow:0 10px 30px #0009,0 0 22px rgba(226,185,76,.18);color:#fff;border-radius:7px}
     .duel-moment-banner.show{animation:duelMomentIn 500ms cubic-bezier(.2,.75,.25,1) both}
@@ -2935,13 +2960,29 @@
         const isEquipPlacement = cardKind === "EQUIP";
         const sourcePoint = getHandCardCenter(handIdx);
         const effectIdBefore = Number(cardBeforePlacement.Id ?? cardBeforePlacement.id);
-        const specialSpellTargets = [336,337,661,672].includes(effectIdBefore)
+        const spellAnimationIds = [320,329,336,337,338,339,340,341,342,343,344,345,346,347,349,350,655,656,660,661,662,663,664,672,653];
+        const specialSpellTargets = spellAnimationIds.includes(effectIdBefore)
           ? Object.entries(state.field).filter(([targetZone, unit]) => {
               if (!unit?.card) return false;
+              const isMonsterZone = /^(player|enemy)-m-[1-5]$/.test(targetZone);
+              const isEnemyMonster = targetZone.startsWith("enemy-m-");
+              const type = Number(unit.card.Type ?? unit.card.CardType ?? unit.card.type);
               if (effectIdBefore === 336) return true;
-              if (effectIdBefore === 672) return targetZone.startsWith("enemy-") && !targetZone.startsWith("enemy-m-");
-              if (effectIdBefore === 337) return targetZone.startsWith("enemy-m-");
-              return targetZone.startsWith("enemy-m-") && Number(engine.getCardAtk?.(unit.card) ?? unit.card.Attack ?? unit.card.atk ?? 0) >= 1500;
+              if (effectIdBefore === 672) return targetZone.startsWith("enemy-") && !isMonsterZone;
+              if (effectIdBefore === 337) return isEnemyMonster;
+              if (effectIdBefore === 320) return isEnemyMonster && unit.position === "DEF";
+              if (effectIdBefore === 329) return isEnemyMonster && type === 0;
+              if (effectIdBefore === 653) return isEnemyMonster && type === 3;
+              if (effectIdBefore === 656) return isEnemyMonster && type === 2;
+              if (effectIdBefore === 660) return isEnemyMonster && type === 14;
+              if (effectIdBefore === 661) return isEnemyMonster && Number(engine.getCardAtk?.(unit.card) ?? unit.card.Attack ?? unit.card.atk ?? 0) >= 1500;
+              if (effectIdBefore === 662) return isEnemyMonster && type === 9;
+              if (effectIdBefore === 663) return isEnemyMonster && type === 18;
+              if (effectIdBefore === 664) return isEnemyMonster && type === 12;
+              if (effectIdBefore === 655) return isMonsterZone && Number(unit.card._rhLevelPenalty) > 0;
+              if ([349,669].includes(effectIdBefore)) return isEnemyMonster;
+              if (effectIdBefore === 350) return isMonsterZone;
+              return false;
             }).map(([targetZone, unit]) => ({ zone: targetZone, card: normalizeCard(unit.card) }))
           : [];
         const feedbackSeqBefore = state.animFeedback?.seq;
@@ -2971,8 +3012,8 @@
         ui.animatingResultZone = isEquipPlacement ? null : zone;
         renderAll();
         let animationTask;
-        if ([336,337,661,672].includes(effectIdBefore)) {
-          animationTask = () => animarMagiaEspecial(cardBeforePlacement, effectIdBefore, specialSpellTargets, sourcePoint);
+        if (spellAnimationIds.includes(effectIdBefore)) {
+          animationTask = () => animarMagiaEspecial(cardBeforePlacement, effectIdBefore, specialSpellTargets, sourcePoint, feedback);
         } else if (feedback.kind === "equip-success") {
           animationTask = async () => {
             try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone, feedback.atkBonus || 0, feedback.defBonus || 0); }
@@ -3671,7 +3712,7 @@
     }
 
 
-    async function animarMagiaEspecial(card, effectId, targets, sourcePoint) {
+    async function animarMagiaEspecial(card, effectId, targets, sourcePoint, feedback = {}) {
       const layer = document.createElement("div");
       layer.className = "spell-fx-layer";
       document.body.appendChild(layer);
@@ -3708,6 +3749,8 @@
         layer.appendChild(node);
         return { node, pos };
       }).filter(Boolean);
+
+      const destroyTargets = () => clones.forEach(({node}) => node.classList.add("destroyed"));
       if (effectId === 337) {
         clones.forEach(({pos}) => {
           const bolt = document.createElement("i");
@@ -3717,13 +3760,12 @@
           bolt.style.height = Math.max(100, Math.min(210, innerHeight * .24)) + "px";
           layer.appendChild(bolt);
         });
-        await esperar(420);
-        clones.forEach(({node}) => node.classList.add("destroyed"));
+        await esperar(420); destroyTargets();
       } else if (effectId === 336) {
         const hole = document.createElement("i");
         hole.className = "spell-black-hole";
         layer.appendChild(hole);
-        clones.forEach(({node,pos}) => {
+        clones.forEach(({node}) => {
           node.style.transition = "left 850ms ease-in,top 850ms ease-in,transform 850ms ease-in,opacity 850ms ease";
           requestAnimationFrame(() => {
             node.style.left = center.x + "px"; node.style.top = center.y + "px";
@@ -3738,9 +3780,7 @@
         bird.innerHTML = '<svg viewBox="0 0 140 80" width="100%" height="100%" aria-hidden="true"><path d="M70 42 C44 4 16 7 4 15 C24 18 36 31 47 48 C25 36 14 40 8 48 C34 48 46 59 58 66 L70 54 C82 66 106 48 132 48 C126 40 115 36 93 48 C104 31 116 18 136 15 C124 7 96 4 70 42Z" fill="currentColor" stroke="#fff2b2" stroke-width="2"/><path d="M70 38 L61 70 L70 63 L79 70Z" fill="#fff2b2"/></svg>';
         layer.appendChild(bird);
         clones.forEach(({node}) => { node.style.borderColor="#f5d061"; node.style.boxShadow="0 0 18px #f5d061"; });
-        await esperar(620);
-        clones.forEach(({node}) => node.classList.add("destroyed"));
-        await esperar(480);
+        await esperar(620); destroyTargets(); await esperar(480);
       } else if (effectId === 661) {
         clones.forEach(({node,pos}) => {
           node.classList.add("virus-hit");
@@ -3749,10 +3789,29 @@
           pulse.style.left=pos.x+"px"; pulse.style.top=pos.y+"px";
           layer.appendChild(pulse);
         });
+        await esperar(650); destroyTargets();
+      } else if ([329,653,656,660,662,663,664].includes(effectId)) {
+        const wave=document.createElement("i"); wave.className="spell-element-wave spell-element-wave-"+effectId; layer.appendChild(wave);
+        clones.forEach(({node}) => node.classList.add("spell-target-hit"));
+        await esperar(680); destroyTargets();
+      } else if (effectId === 320) {
+        clones.forEach(({node}) => { node.classList.add("spell-target-hit"); node.style.transform += " rotate(90deg)"; });
         await esperar(650);
-        clones.forEach(({node}) => node.classList.add("destroyed"));
+      } else if ([655,669,349,350].includes(effectId)) {
+        const aura=document.createElement("i"); aura.className="spell-aura spell-aura-"+effectId; layer.appendChild(aura);
+        clones.forEach(({node}) => node.classList.add("spell-target-hit"));
+        await esperar(760);
+      } else if ([338,339,340,341,342,343,344,345,346,347].includes(effectId)) {
+        const healing = effectId >= 338 && effectId <= 342;
+        const amount = Number(feedback.amount) || 0;
+        const popup=document.createElement("div");
+        popup.className="spell-lp-burst "+(healing?"heal":"damage");
+        popup.textContent=(healing?"+":"-")+amount.toLocaleString("pt-BR")+" LP";
+        layer.appendChild(popup);
+        const orb=document.createElement("i"); orb.className="spell-lp-orb "+(healing?"heal":"damage"); layer.appendChild(orb);
+        await esperar(1150);
       }
-      await esperar(520);
+      await esperar(350);
       layer.remove();
     }
 
