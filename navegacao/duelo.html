@@ -2532,6 +2532,59 @@
       }
     }
 
+
+    /* Superfície opaca da ficha: não herdar transparência do tabuleiro */
+    @media (max-width:900px) {
+      #cardInspector,
+      #cardInspector.open {
+        background:#020812 !important;
+        background-color:#020812 !important;
+        background-image:none !important;
+        opacity:1 !important;
+        isolation:isolate !important;
+        mix-blend-mode:normal !important;
+        width:min(220px, calc(100vw - 48px)) !important;
+        max-width:220px !important;
+        max-height:min(220px, 27dvh) !important;
+        border:1px solid #76508f !important;
+        box-shadow:0 14px 38px rgba(0,0,0,.98) !important;
+      }
+      #cardInspector .inspector-heading,
+      #cardInspector .inspector-card,
+      #cardInspector .inspector-content,
+      #cardInspector .inspector-description {
+        background:#020812 !important;
+        background-color:#020812 !important;
+        background-image:none !important;
+        opacity:1 !important;
+        mix-blend-mode:normal !important;
+      }
+      #cardInspector .inspector-card { padding:5px !important; }
+      #cardInspector .inspector-content {
+        grid-template-columns:58px minmax(0,1fr) !important;
+        gap:3px 5px !important;
+      }
+      #cardInspector .inspector-card-title { font-size:.54rem !important; }
+      #cardInspector .inspector-art {
+        width:58px !important;
+        min-width:58px !important;
+        max-width:58px !important;
+      }
+      #cardInspector .inspector-tags .cim-tag { font-size:.3rem !important; padding:1px 2px !important; }
+      #cardInspector .inspector-stars,
+      #cardInspector .inspector-atkdef { font-size:.37rem !important; }
+      #cardInspector .inspector-stars .cim-stars { font-size:.38rem !important; }
+      #cardInspector .inspector-gs .cim-gs-pill { padding:1px 2px !important; font-size:.33rem !important; }
+      #cardInspector .inspector-gs .cim-gs-label { font-size:.28rem !important; }
+      #cardInspector .inspector-gs .cim-gs-val { font-size:.35rem !important; }
+      #cardInspector .inspector-description {
+        max-height:30px !important;
+        padding:3px !important;
+        font-size:.36rem !important;
+        line-height:1.2 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
