@@ -1535,6 +1535,10 @@
 
   function activateSetMagic(zone) {
     if (state.duelEnded || state.activeSide !== "player") return false;
+    if (state.magicPlayedThisTurn) {
+      setEvent("warn", "Você já usou sua magia neste turno.");
+      return false;
+    }
     const unit = state.field[zone];
     if (!zone?.startsWith("player-st-") || !unit?.faceDown || getCardKind(unit.card) !== "MAGIC") {
       setEvent("warn", "Selecione uma magia setada na sua linha M/T.");
