@@ -3148,6 +3148,19 @@
       }
     }
 
+
+    @media (max-width:900px) {
+      #cardInspector .inspector-description {
+        max-height:none !important;
+        overflow:visible !important;
+        white-space:normal !important;
+      }
+      #cardInspector .inspector-desc-text {
+        white-space:pre-wrap !important;
+        overflow-wrap:anywhere !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5593,6 +5606,24 @@
         tryNext();
       }
       document.getElementById("inspectorTags").innerHTML = el.cimTags.innerHTML;
+      const contentLayout = document.getElementById("inspectorContent");
+      const artLayout = document.getElementById("inspectorArt");
+      const tagsLayout = document.getElementById("inspectorTags");
+      const gsLayout = document.getElementById("inspectorGs");
+      const descLayout = document.getElementById("inspectorDesc");
+      const important = (node, props) => {
+        if (!node) return;
+        Object.entries(props).forEach(([key, value]) => node.style.setProperty(key, value, "important"));
+      };
+      important(contentLayout, {
+        display:"grid", "grid-template-columns":"76px minmax(0,1fr)",
+        "grid-template-rows":"auto auto auto auto", "align-items":"start",
+        gap:"5px 7px", width:"100%"
+      });
+      important(artLayout, {"grid-column":"1", "grid-row":"2 / span 2", width:"76px", "min-width":"76px", "max-width":"76px", margin:"0"});
+      important(tagsLayout, {"grid-column":"2", "grid-row":"2", display:"flex", "flex-wrap":"wrap", "align-content":"start", gap:"3px"});
+      important(gsLayout, {"grid-column":"1 / -1", "grid-row":"4", display:"flex", "flex-direction":"column", gap:"4px", width:"100%"});
+      important(descLayout, {"grid-column":"1 / -1", "grid-row":"5", width:"100%", "max-height":"none", overflow:"visible"});
       const starsTarget = document.getElementById("inspectorStars");
       if (starsTarget) {
         const levelText = el.cimStarsRow.textContent.match(/Nível\s*\d+/i)?.[0] || "";
@@ -5677,7 +5708,7 @@
       panel.style.setProperty("transform", "none", "important");
       panel.style.setProperty("width", "min(232px, calc(100vw - 32px))", "important");
       panel.style.setProperty("max-width", "232px", "important");
-      panel.style.setProperty("max-height", "min(390px, 52dvh)", "important");
+      panel.style.setProperty("max-height", "min(520px, 68dvh)", "important");
       panel.style.setProperty("z-index", "999", "important");
       panel.style.setProperty("border", "1px solid #76508f", "important");
       panel.style.setProperty("box-shadow", "0 14px 40px rgba(0,0,0,.98)", "important");
