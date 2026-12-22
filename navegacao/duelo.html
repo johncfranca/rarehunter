@@ -6539,12 +6539,11 @@
         });
 
         pc.addEventListener("click", (event) => {
-          showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") });
           if (state.duelEnded || ui.animatingFm) return;
           event.preventDefault();
           event.stopPropagation();
           if (z.startsWith("enemy-") && !state.selectedAttackerZone) {
-            openCardInfo(fieldCard,{isPlayerOwned:false});
+            showInlineCard(fieldCard, { isPlayerOwned: false });
             return;
           }
           if (state.selectedSetEquipZone && z.startsWith("player-m-")) {
@@ -6571,6 +6570,7 @@
           }
           if (selectedHandCard || selectedFusionIndices.length) return;
           if (z.startsWith("enemy-m-") && state.selectedAttackerZone) {
+            hideInlineCard();
             animatePlayerAttack(z);
             return;
           }
@@ -6578,7 +6578,10 @@
             clearFusionSelection();
             state.selectedHand = null;
             state.pendingPlacement = null;
-            if (engine.selectAttacker(z)) tocarSfx("click");
+            if (engine.selectAttacker(z)) {
+              tocarSfx("click");
+              hideInlineCard();
+            }
             renderAll();
           }
         });
