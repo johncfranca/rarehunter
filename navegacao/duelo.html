@@ -4894,11 +4894,54 @@
       }
     }
 
-    function selectNormalSummonMode(idx, mode) {
+    function showGuardianStarChoice(card) {
+      const codes = [parseNum(card?.GuardianStarA ?? card?.gsA), parseNum(card?.GuardianStarB ?? card?.gsB)]
+        .filter((code, index, list) => code && GUARDIAN_STAR_INFO[code] && list.indexOf(code) === index);
+      if (codes.length < 2) return Promise.resolve(codes[0] || null);
+      return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "rh-guardian-choice-overlay";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);";
+        const panel = document.createElement("div");
+        panel.style.cssText = "width:min(360px,100%);padding:18px;border:1px solid #b88a36;border-radius:14px;background:#07111d;color:#eef5ff;box-shadow:0 18px 55px #000b;font-family:Inter,Arial,sans-serif;";
+        const title = document.createElement("div");
+        title.textContent = "ESCOLHA A GUARDIAN STAR";
+        title.style.cssText = "font-size:13px;font-weight:900;letter-spacing:.08em;color:#f5d27a;margin-bottom:6px;";
+        const subtitle = document.createElement("div");
+        subtitle.textContent = getCardName(card) + " — escolha a estrela ativa desta invocação.";
+        subtitle.style.cssText = "font-size:12px;color:#aebdce;margin-bottom:14px;";
+        const choices = document.createElement("div");
+        choices.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:9px;";
+        const finish = (value) => { overlay.remove(); resolve(value); };
+        codes.forEach((code) => {
+          const info = GUARDIAN_STAR_INFO[code];
+          const button = document.createElement("button");
+          button.type = "button";
+          button.innerHTML = '<span style="display:block;font-size:25px;line-height:1.2;color:#f6d477">' + info.icon + '</span><span style="display:block;margin-top:5px;font-size:12px;font-weight:800">' + info.name.toUpperCase() + '</span>';
+          button.style.cssText = "min-height:76px;border:1px solid #8c6a32;border-radius:10px;background:linear-gradient(180deg,#172638,#0b1420);color:#f2f6fb;cursor:pointer;";
+          button.addEventListener("click", () => finish(code));
+          choices.appendChild(button);
+        });
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "CANCELAR";
+        cancel.style.cssText = "margin-top:12px;width:100%;padding:9px;border:1px solid #34465a;border-radius:8px;background:#111d2b;color:#aebdce;font-weight:800;";
+        cancel.addEventListener("click", () => finish(null));
+        panel.append(title, subtitle, choices, cancel);
+        overlay.appendChild(panel);
+        overlay.addEventListener("click", (event) => { if (event.target === overlay) finish(null); });
+        document.body.appendChild(overlay);
+      });
+    }
+
+    async function selectNormalSummonMode(idx, mode) {
       state.equipSelection = [];
       clearFusionSelection();
       state.selectedHand = idx;
-      state.pendingPlacement = { handIdx: idx, mode };
+      const selectedCard = state.hand[idx];
+      const guardianStar = mode === "ATK" || mode === "DEF" ? await showGuardianStarChoice(selectedCard) : null;
+      if ((mode === "ATK" || mode === "DEF") && !guardianStar) return false;
+      state.pendingPlacement = { handIdx: idx, mode, guardianStar };
       if (typeof engine.preparePlacement === "function") {
         const prepared = engine.preparePlacement(idx, mode);
         if (!prepared) {
@@ -5133,7 +5176,9 @@
         state.fusionSelection = [];
         state.selectedHand = singleIdx;
         state.pendingPlacement = { handIdx: singleIdx, mode: "ATK" };
-        const ok = engine.placeCard(singleIdx, zone, "ATK");
+        const guardianStar = await showGuardianStarChoice(state.hand[singleIdx]);
+        if (!guardianStar) return false;
+        const ok = engine.placeCard(singleIdx, zone, "ATK", guardianStar);
         if (ok) {
           tocarSfx("summon");
           // Atualiza o campo imediatamente após a engine retirar a carta da mão.
@@ -5161,6 +5206,11 @@
         if (typeof engine.rejectInvalidFusion === "function") engine.rejectInvalidFusion();
         renderAll();
         return false;
+      }
+      let fusionGuardianStar = null;
+      if (resultKind === "MONSTER") {
+        fusionGuardianStar = await showGuardianStarChoice(outcome.resultCard);
+        if (!fusionGuardianStar) return false;
       }
       if (isSpellOrTrapResult) {
         fusionTargetZone = ["player-st-1","player-st-2","player-st-3","player-st-4","player-st-5"]
@@ -5224,7 +5274,8 @@
           position: "ATK",
           faceDown: false,
           attackedThisTurn: false,
-          summonedTurn: ui.turnCounter
+          summonedTurn: ui.turnCounter,
+          guardianStar: fusionGuardianStar
         };
       }
 
@@ -6513,7 +6564,7 @@
             if (selectedFusionIndices.length > 0) {
               executeHandFusionAction(z);
             } else if (Number.isInteger(selectedHandIdx)) {
-              const placed = engine.placeCard(selectedHandIdx, z, state.pendingPlacement?.mode ?? null);
+              const placed = engine.placeCard(selectedHandIdx, z, state.pendingPlacement?.mode ?? null, state.pendingPlacement?.guardianStar ?? null);
               if (placed && !ui.animatingFm) renderAll();
             }
             return;
@@ -6724,7 +6775,7 @@
         }
         if (handIdx !== null && handIdx !== undefined && z.startsWith("player-") &&
             (!existing || (z.startsWith("player-m-") && selectedCard && ["MONSTER", "EQUIP"].includes(readKind(selectedCard))))) {
-          const placed = engine.placeCard(handIdx, z, state.pendingPlacement?.mode ?? null);
+          const placed = engine.placeCard(handIdx, z, state.pendingPlacement?.mode ?? null, state.pendingPlacement?.guardianStar ?? null);
           if (placed) {
             renderAll();
             requestAnimationFrame(() => renderAll());
@@ -6783,7 +6834,7 @@
         const occupiedMonsterTarget = Boolean(state.field[z]) && z.startsWith("player-m-") && draggedCard && readKind(draggedCard) === "MONSTER";
         const emptyTarget = !state.field[z] && !draggedIsEquip;
         if (!Number.isNaN(idx) && z.startsWith("player-") && (emptyTarget || equipTarget || occupiedMonsterTarget)) {
-          engine.placeCard(idx, z, state.pendingPlacement?.mode ?? null);
+          engine.placeCard(idx, z, state.pendingPlacement?.mode ?? null, state.pendingPlacement?.guardianStar ?? null);
           if (!ui.animatingFm) renderAll();
         }
       });
