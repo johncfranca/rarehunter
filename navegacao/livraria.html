@@ -609,7 +609,7 @@
         <nav aria-label="Seções da Livraria" class="max-w-6xl w-full mx-auto px-4 pt-4">
             <div class="grid grid-cols-3 gap-2 rounded-xl border border-gold-500/20 bg-obsidian-900/90 p-1.5">
                 <a href="livraria.html?v=20261222-unlock" aria-current="page" class="rounded-lg border border-gold-400/40 bg-gold-500/15 px-2 py-3 text-center text-xs sm:text-sm font-bold text-gold-300"><i class="fa-solid fa-layer-group mr-1.5"></i>Livraria</a>
-                <a href="catalogo.html" class="rounded-lg px-2 py-3 text-center text-xs sm:text-sm font-semibold text-slate-300 hover:bg-obsidian-700"><i class="fa-solid fa-book-open mr-1.5"></i>Catálogo</a>
+                <a href="catalogo.html" id="open-catalog-view" class="rounded-lg px-2 py-3 text-center text-xs sm:text-sm font-semibold text-slate-300 hover:bg-obsidian-700"><i class="fa-solid fa-book-open mr-1.5"></i>Catálogo</a>
                 <a href="receitas.html" class="rounded-lg px-2 py-3 text-center text-xs sm:text-sm font-semibold text-slate-300 hover:bg-obsidian-700"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Receitas</a>
             </div>
         </nav>
@@ -1458,5 +1458,29 @@
 
 <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
 <!-- Livraria liberada: não carregar a tela genérica de desenvolvimento. -->
-<script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script></body>
+<script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script>
+<!-- Catálogo incorporado: mantém a Livraria montada e preserva filtros/estado. -->
+<style>
+#rh-catalog-overlay{position:fixed;inset:0;z-index:10050;display:none;background:#07090e}
+#rh-catalog-overlay.open{display:block}
+#rh-catalog-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07090e}
+#rh-catalog-close{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:12px;width:42px;height:42px;border:1px solid rgba(212,175,55,.65);border-radius:12px;background:rgba(12,16,26,.96);color:#f5d061;font-size:20px;box-shadow:0 4px 18px #0009}
+</style>
+<div id="rh-catalog-overlay" aria-hidden="true">
+ <button id="rh-catalog-close" type="button" aria-label="Voltar à Livraria" title="Voltar à Livraria">✕</button>
+ <iframe id="rh-catalog-frame" title="Catálogo de cartas" loading="lazy"></iframe>
+</div>
+<script>
+(()=>{
+ const overlay=document.getElementById('rh-catalog-overlay');
+ const frame=document.getElementById('rh-catalog-frame');
+ const openLink=document.getElementById('open-catalog-view');
+ const close=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';frame.src='about:blank';};
+ openLink?.addEventListener('click',e=>{e.preventDefault();if(!overlay.classList.contains('open')){frame.src='catalogo.html?embedded=1';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}});
+ document.getElementById('rh-catalog-close')?.addEventListener('click',close);
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='rh-close-catalog')close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
+})();
+</script>
+</body>
 </html>
