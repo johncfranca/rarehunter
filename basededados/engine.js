@@ -2011,7 +2011,7 @@
         state.field[freeEnemyZone] = {
           card: { ...picked },
           position: shouldDefend ? "DEF" : "ATK",
-          faceDown: isHeishin && shouldDefend,
+          faceDown: shouldDefend,
           attackedThisTurn: false,
           summonedTurn: enemyTurnNumber
         };
@@ -2025,13 +2025,13 @@
       }
     }
 
-    // Seto e Heishin podem equipar monstros que já estão no campo, mesmo sem zona livre.
+    // Todos os duelistas usam o mesmo limite e a mesma lógica de equipamentos, inclusive em monstros já no campo.
     let heishinFieldEquipPlayed = false;
     const usesAggressiveEquipment = true;
     if (usesAggressiveEquipment) {
       const equippedThisTurn = new Set();
       let equipPlays = 0;
-      const maxEquipPlays = Math.min(isHeishin ? 5 : 3, state.enemyHandCards.filter(card =>
+      const maxEquipPlays = Math.min(5, state.enemyHandCards.filter(card =>
         getCardKind(card) === "EQUIP" || isSupportedEquipment(card)
       ).length);
       while (equipPlays < maxEquipPlays && !state.duelEnded) {
