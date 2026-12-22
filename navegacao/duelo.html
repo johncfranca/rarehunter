@@ -1030,6 +1030,39 @@
   .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
 }
   
+
+    /* Espadas da Luz Reveladora — permanecem no lado inimigo enquanto o bloqueio estiver ativo. */
+    .board-lanes { position: relative; }
+    .revealing-swords-overlay {
+      position: absolute; z-index: 18; left: 0; right: 0; top: 0;
+      height: 48%; display: flex; align-items: center; justify-content: space-evenly;
+      pointer-events: none; opacity: 0; transform: translateY(-8px) scale(.94);
+      transition: opacity 420ms ease, transform 500ms cubic-bezier(.2,.75,.25,1);
+    }
+    .revealing-swords-overlay.active { opacity: 1; transform: translateY(0) scale(1); }
+    .revealing-swords-overlay .light-sword {
+      width: clamp(22px, 4.2vw, 42px); height: clamp(112px, 19vw, 190px);
+      filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px rgba(174,255,224,.95))
+              drop-shadow(0 0 22px rgba(212,175,55,.42));
+      animation: revealingSwordFloat 2.2s ease-in-out infinite;
+    }
+    .revealing-swords-overlay .light-sword:nth-child(2) { animation-delay: -.72s; }
+    .revealing-swords-overlay .light-sword:nth-child(3) { animation-delay: -1.44s; }
+    .revealing-swords-overlay .swords-counter {
+      position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+      padding: 3px 9px; border: 1px solid rgba(212,175,55,.72); border-radius: 999px;
+      background: rgba(7,9,14,.82); color: #f5d061; font: 700 10px "Inter",sans-serif;
+      letter-spacing: .06em; white-space: nowrap; text-shadow: 0 1px 5px #000;
+    }
+    @keyframes revealingSwordFloat {
+      0%,100% { transform: translateY(0) rotate(-2deg); opacity: .88; }
+      50% { transform: translateY(-9px) rotate(2deg); opacity: 1; }
+    }
+    @media (max-width:700px) {
+      .revealing-swords-overlay { height: 47%; }
+      .revealing-swords-overlay .light-sword { height: clamp(88px, 22vw, 145px); width: clamp(20px, 5.5vw, 31px); }
+    }
+
     .duel-moment-banner{position:fixed;z-index:120;left:50%;top:50%;width:max-content;max-width:88vw;padding:10px 22px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);background:linear-gradient(110deg,rgba(8,14,27,.96),rgba(27,37,55,.94));border:1px solid rgba(226,185,76,.8);border-left:4px solid #d4af37;box-shadow:0 10px 30px #0009,0 0 22px rgba(226,185,76,.18);color:#fff;border-radius:7px}
     .duel-moment-banner.show{animation:duelMomentIn 500ms cubic-bezier(.2,.75,.25,1) both}
     .duel-moment-title{display:block;font-size:clamp(15px,3.4vw,24px);font-weight:900;letter-spacing:.12em;color:#f5d061;text-shadow:0 2px 10px #000}
@@ -1082,7 +1115,14 @@
     <div class="enemy-hand-peek" id="enemyHandPeek"></div>
 
     <section class="arena-main-grid">
+
       <div class="board-lanes">
+        <div class="revealing-swords-overlay" id="revealingSwordsOverlay" aria-hidden="true">
+          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
+          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
+          <svg class="light-sword" viewBox="0 0 48 180" aria-hidden="true"><path d="M24 2 L31 42 L27 52 L27 137 L24 171 L21 137 L21 52 L17 42 Z" fill="#f5fff8" stroke="#b8ffe0" stroke-width="2"/><path d="M24 8 L24 166" stroke="#fff" stroke-width="3"/><path d="M10 48 L38 48 L34 57 L14 57 Z" fill="#d4af37" stroke="#fff1a8" stroke-width="1.5"/><path d="M20 137 L28 137 L24 178 Z" fill="#d4af37"/></svg>
+          <span class="swords-counter" id="revealingSwordsCounter">3 turnos de proteção</span>
+        </div>
         <div class="row-5">
           <div class="slot" data-zone="enemy-st-1"><span class="slot-hint">M/T</span></div>
           <div class="slot" data-zone="enemy-st-2"><span class="slot-hint">M/T</span></div>
@@ -3583,7 +3623,20 @@
       return null;
     }
 
+    function syncRevealingSwords() {
+      const overlay = document.getElementById("revealingSwordsOverlay");
+      const counter = document.getElementById("revealingSwordsCounter");
+      if (!overlay) return;
+      const turns = Math.max(0, Number(state.enemyAttackLockTurns) || 0);
+      overlay.classList.toggle("active", turns > 0);
+      overlay.setAttribute("aria-hidden", turns > 0 ? "false" : "true");
+      if (counter) counter.textContent = turns > 0
+        ? `${turns} turno${turns === 1 ? "" : "s"} de proteção`
+        : "";
+    }
+
     function renderField() {
+      syncRevealingSwords();
       const activeTerrainId = Number(state.activeTerrainId) || 0;
       // Artes oficiais dos campos: nunca usar a miniatura da carta como cenário.
       // IDs conforme cartamestre.json: Forest 330, Wasteland 331, Mountain 332,
