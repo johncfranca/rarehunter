@@ -2019,6 +2019,35 @@
       .slot:not(.pile-slot) { width: 41px !important; aspect-ratio: 5 / 7.1 !important; }
     }
 
+ 
+    @media (min-width: 901px) {
+      body { grid-template-columns: 286px minmax(0,1fr) 210px !important; gap:12px !important; }
+      .left-hud { min-width:0; gap:10px; }
+      .card-inspector { display:flex; flex-direction:column; min-height:260px; flex:1 1 auto; min-width:0; overflow:hidden; border:1px solid rgba(145,198,219,.19); border-radius:11px; background:rgba(5,18,29,.42); box-shadow:inset 0 1px rgba(255,255,255,.025); backdrop-filter:blur(7px); }
+      .inspector-heading { display:flex; justify-content:space-between; padding:9px 11px; border-bottom:1px solid rgba(145,198,219,.13); color:#c6e0eb; font:700 .61rem Inter,system-ui,sans-serif; letter-spacing:.12em; }
+      .inspector-live { color:#70d8c0; font-size:.48rem; }
+      .inspector-chat { padding:8px 10px; border-bottom:1px solid rgba(145,198,219,.12); }
+      .inspector-chat-label { color:#7799aa; font:600 .48rem Inter,system-ui,sans-serif; letter-spacing:.1em; margin-bottom:5px; }
+      .inspector-chat-content { max-height:66px; overflow:auto; color:#c0d2dc; font:500 .59rem/1.45 Inter,system-ui,sans-serif; white-space:pre-wrap; }
+      .inspector-card { min-height:0; flex:1; padding:10px; overflow:auto; }
+      .inspector-empty { min-height:190px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:9px; text-align:center; color:#819cab; }
+      .inspector-empty-icon { font-size:2rem; color:#66c8e2; opacity:.65; }
+      .inspector-empty strong { color:#b8d3df; font-size:.59rem; letter-spacing:.1em; }
+      .inspector-empty span:last-child { max-width:190px; font-size:.59rem; line-height:1.5; }
+      .inspector-content { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+      .inspector-card-title { color:#e1f1f7; font:700 .78rem/1.3 Inter,system-ui,sans-serif; text-align:center; }
+      .inspector-art { width:min(100%,170px); aspect-ratio:5/7; margin:0 auto; overflow:hidden; border-radius:6px; border:1px solid rgba(150,204,224,.24); background:rgba(5,14,24,.4); }
+      .inspector-art img { display:block; width:100%; height:100%; object-fit:contain; }
+      .inspector-tags { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+      .inspector-tags .cim-tag { font-size:.49rem; padding:3px 5px; }
+      .inspector-stars { color:#f2d47c; font-size:.63rem; text-align:center; }
+      .inspector-gs { display:flex; flex-direction:column; gap:4px; }
+      .inspector-atkdef { display:flex; justify-content:space-around; gap:8px; padding:7px; border:1px solid rgba(134,190,213,.16); border-radius:6px; color:#a8c7d5; font-size:.61rem; }
+      .inspector-atkdef strong { color:#effaff; }
+      .inspector-description { color:#c1d3dc; font-size:.61rem; line-height:1.5; white-space:pre-wrap; }
+    }
+    @media (max-width: 900px) { .card-inspector { display:none; } }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -2063,6 +2092,23 @@
         <div class="hp-pill hp-player"><div class="hp-fill" id="playerHpFill"></div><span>HP</span><strong id="playerLp">8000</strong></div>
       </div>
     </div>
+
+    <section class="card-inspector" id="cardInspector" aria-live="polite">
+      <div class="inspector-heading"><span>CHAT &amp; CARTA</span><span class="inspector-live">● AO VIVO</span></div>
+      <div class="inspector-chat">
+        <div class="inspector-chat-label">REGISTRO DO DUELO</div>
+        <div class="inspector-chat-content" id="inspectorChatContent">Aguardando os próximos movimentos...</div>
+      </div>
+      <div class="inspector-card">
+        <div class="inspector-empty" id="inspectorEmpty"><span class="inspector-empty-icon">◇</span><strong>INFORMAÇÕES DA CARTA</strong><span>Selecione uma carta ou passe o mouse sobre ela para visualizar seus detalhes.</span></div>
+        <div class="inspector-content" id="inspectorContent" hidden>
+          <div class="inspector-card-title" id="inspectorTitle"></div><div class="inspector-art" id="inspectorArt"></div>
+          <div class="inspector-tags" id="inspectorTags"></div><div class="inspector-stars" id="inspectorStars"></div>
+          <div class="inspector-gs" id="inspectorGs"></div><div class="inspector-atkdef" id="inspectorAtkDef"></div>
+          <div class="inspector-description" id="inspectorDesc"></div>
+        </div>
+      </div>
+    </section>
   </aside>
 
   <main class="arena-center">
@@ -4406,7 +4452,34 @@
         ${qty > 0 ? `<span class="cim-qty-badge">x${qty}</span>` : ""}
       `;
 
+      if (opts.inline === true) {
+        updateInlineCardInspector(n, enName);
+        return;
+      }
       el.cimBackdrop.classList.add("open");
+    }
+
+    function updateInlineCardInspector(card, cardName) {
+      const panel = document.getElementById("inspectorContent");
+      if (!panel) return;
+      const empty = document.getElementById("inspectorEmpty");
+      const title = document.getElementById("inspectorTitle");
+      const art = document.getElementById("inspectorArt");
+      if (empty) empty.hidden = true;
+      panel.hidden = false;
+      title.textContent = el.cimTitle.textContent || cardName;
+      art.replaceChildren();
+      const sourceArt = el.cimArtBox.querySelector("img");
+      if (sourceArt) { const img = sourceArt.cloneNode(true); img.removeAttribute("id"); art.appendChild(img); }
+      document.getElementById("inspectorTags").innerHTML = el.cimTags.innerHTML;
+      document.getElementById("inspectorStars").innerHTML = el.cimStarsRow.style.display === "none" ? "" : el.cimStarsRow.innerHTML;
+      document.getElementById("inspectorGs").innerHTML = el.cimGsRow.style.display === "none" ? "" : el.cimGsRow.innerHTML;
+      document.getElementById("inspectorAtkDef").innerHTML = el.cimAtkDef.style.display === "none" ? "" : el.cimAtkDef.innerHTML;
+      document.getElementById("inspectorDesc").textContent = el.cimDesc.textContent;
+    }
+
+    function showInlineCard(card, opts = {}) {
+      if (card) openCardInfo(card, { ...opts, inline: true });
     }
 
     function closeCardInfoModal() {
@@ -4723,7 +4796,10 @@
         div.appendChild(fb);
         attachCardArtwork(div, card, fb, true);
 
+        div.addEventListener("mouseenter", () => showInlineCard(card, { isPlayerOwned: true }));
+        div.addEventListener("focus", () => showInlineCard(card, { isPlayerOwned: true }));
         div.addEventListener("click", (e) => {
+          showInlineCard(card, { isPlayerOwned: true });
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
@@ -4947,6 +5023,8 @@
         const cid = getCardId(fieldCard);
         if (cid !== null && cid !== undefined && !item.faceDown) pc.dataset.cardId = String(cid);
 
+        pc.addEventListener("mouseenter", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
+        pc.addEventListener("focus", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
         pc.addEventListener("dragstart", (e) => {
           if (!pc.draggable) return;
           clearFusionSelection();
