@@ -1381,7 +1381,7 @@
         state.hand.splice(handIdx, 1);
         sendToGraveyard("player", equipCard);
         for (const zone of harpieZones) {
-          state.field[zone] = { card: { ...harpie }, position: "ATK", faceDown: false, attackedThisTurn: false, equipmentIds: [] };
+          state.field[zone] = { card: { ...harpie }, position: "ATK", faceDown: false, attackedThisTurn: false, guardianStar: chooseGuardianStar(harpie), equipmentIds: [] };
         }
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...harpie }, targetZone, bonus: 0, summonedCopies: 2 });
         setEvent("equip-success", "Egotista Elegante invocou duas cópias da Dama Harpia.");
@@ -2465,6 +2465,7 @@
     getCardKind,
     getCardAtk,
     getCardDef,
+    chooseGuardianStar,
     getEquipmentCompatibility,
     setCardEffects,
     isSupportedEquipment,
