@@ -3073,6 +3073,43 @@
       }
     }
 
+
+    /* Finalização mobile: nível legível e descrição sem corte prematuro */
+    @media (max-width:900px) {
+      #cardInspector {
+        max-height:min(330px, 43dvh) !important;
+      }
+      #cardInspector .inspector-stars {
+        min-height:20px !important;
+        margin:3px 0 0 !important;
+      }
+      #cardInspector .inspector-level {
+        display:inline-flex !important;
+        padding:3px 7px !important;
+        border:1px solid #26394d !important;
+        border-radius:5px !important;
+        background:#0a1423 !important;
+        color:#dce8f2 !important;
+        font-size:.48rem !important;
+        font-weight:700 !important;
+        line-height:1.2 !important;
+      }
+      #cardInspector .inspector-description {
+        max-height:105px !important;
+        overflow-y:auto !important;
+        overflow-x:hidden !important;
+        white-space:normal !important;
+        padding:7px !important;
+        font-size:.47rem !important;
+        line-height:1.35 !important;
+      }
+      #cardInspector .inspector-desc-text {
+        display:block !important;
+        white-space:pre-wrap !important;
+        overflow-wrap:anywhere !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5520,7 +5557,7 @@
       document.getElementById("inspectorTags").innerHTML = el.cimTags.innerHTML;
       const starsTarget = document.getElementById("inspectorStars");
       if (starsTarget) {
-        const levelText = el.cimStarsRow.textContent.match(/Nível\\s*\\d+/i)?.[0] || "";
+        const levelText = el.cimStarsRow.textContent.match(/Nível\s*\d+/i)?.[0] || "";
         starsTarget.replaceChildren();
         if (levelText) {
           const level = document.createElement("span");
