@@ -330,6 +330,8 @@
     fusionStepCount: 0,
     selectedAttackerZone: null,
     playedCardThisTurn: false,
+    monsterPlayedThisTurn: false,
+    magicPlayedThisTurn: false,
     turn: 1,
     activeSide: "player",
     duelEnded: false,
@@ -1114,8 +1116,11 @@
     const card = state.hand[handIdx];
     if (!card) return false;
     const kind = getCardKind(card);
-    if (state.playedCardThisTurn && kind !== "EQUIP") {
-      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
+    if ((kind === "MONSTER" && state.monsterPlayedThisTurn) ||
+        ((kind === "MAGIC" || kind === "RITUAL") && state.magicPlayedThisTurn)) {
+      setEvent("warn", kind === "MONSTER"
+        ? "Você já fez sua invocação de monstro neste turno."
+        : "Você já usou sua magia neste turno.");
       return false;
     }
     if (kind === "TRAP" && mode !== "SET") {
@@ -1157,6 +1162,12 @@
     return true;
   }
 
+  function markCardPlayedThisTurn(kind) {
+    state.playedCardThisTurn = true;
+    if (kind === "MONSTER") state.monsterPlayedThisTurn = true;
+    if (kind === "MAGIC" || kind === "RITUAL") state.magicPlayedThisTurn = true;
+  }
+
   function placeCard(handIdx, targetZone, explicitMode = null, preferredGuardianStar = null) {
     if (state.duelEnded) return false;
     if (state.activeSide !== "player") {
@@ -1165,8 +1176,11 @@
     }
     const pendingCard = state.hand[handIdx];
     const pendingKind = pendingCard ? getCardKind(pendingCard) : null;
-    if (state.playedCardThisTurn && pendingKind !== "EQUIP") {
-      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
+    if ((pendingKind === "MONSTER" && state.monsterPlayedThisTurn) ||
+        ((pendingKind === "MAGIC" || pendingKind === "RITUAL") && state.magicPlayedThisTurn)) {
+      setEvent("warn", pendingKind === "MONSTER"
+        ? "Você já fez sua invocação de monstro neste turno."
+        : "Você já usou sua magia neste turno.");
       return false;
     }
     if (!targetZone) return false;
@@ -1217,6 +1231,10 @@
 
       const survivorCard = fusionOutcome.resultCard;
       if (!survivorCard) return rejectInvalidFusion();
+      if (state.monsterPlayedThisTurn) {
+        setEvent("warn", "Você já fez sua invocação de monstro neste turno.");
+        return false;
+      }
 
       state.field[targetZone] = {
         card: { ...survivorCard },
@@ -1240,7 +1258,7 @@
       finishFusionMode();
       state.selectedHand = null;
       state.pendingPlacement = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MONSTER");
 
       const sequenceLabel = fusionEntries.map((entry) => entry.card.Name).join(" → ");
       setEvent(
@@ -1287,7 +1305,7 @@
       state.selectedHand = null;
       state.pendingPlacement = null;
       state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MONSTER");
       return true;
     }
 
@@ -1418,7 +1436,7 @@
       state.selectedHand = null;
       state.pendingPlacement = null;
       state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MAGIC");
       setEvent("field-terrain-change", card.Name + " ativou o novo terreno. A magia foi enviada ao Cemitério.");
       return true;
     }
@@ -1466,7 +1484,7 @@
       state.selectedHand = null;
       state.pendingPlacement = null;
       state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn(kind);
       return true;
     }
 
@@ -1501,7 +1519,7 @@
     finishFusionMode();
     state.selectedHand = null;
     state.pendingPlacement = null;
-    state.playedCardThisTurn = true;
+    markCardPlayedThisTurn(kind);
 
     pushAnimFeedback({ kind: "card-play-out", card, targetZone });
 
@@ -1531,7 +1549,7 @@
       sendToGraveyard("player", card);
       recalculateAllMonsterStats();
       pushAnimFeedback({ kind: "field-terrain-change", terrainId: id, previousTerrainId, card });
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MAGIC");
       setEvent("field-terrain-change", card.Name + " foi ativada do campo e enviada ao Cemitério.");
       return true;
     }
@@ -1541,7 +1559,7 @@
     }
     delete state.field[zone];
     sendToGraveyard("player", card);
-    state.playedCardThisTurn = true;
+    markCardPlayedThisTurn("MAGIC");
     return true;
   }
 
@@ -2314,6 +2332,8 @@
     finishFusionMode();
     state.selectedAttackerZone = null;
     state.playedCardThisTurn = false;
+    state.monsterPlayedThisTurn = false;
+    state.magicPlayedThisTurn = false;
   }
 
   // Passa do turno do oponente (+1) de volta para o turno do jogador (+1)
@@ -2440,6 +2460,8 @@
     finishFusionMode();
     state.selectedAttackerZone = null;
     state.playedCardThisTurn = false;
+    state.monsterPlayedThisTurn = false;
+    state.magicPlayedThisTurn = false;
     state.turn = 1;
     state.activeSide = "player";
     state.duelEnded = false;
