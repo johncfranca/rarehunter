@@ -2704,6 +2704,48 @@
       line-height:1.25 !important;
     }
 
+
+    /* Independent opaque card inspector, detached from HUD/field layers */
+    #cardInspector {
+      position:fixed !important;
+      z-index:99999 !important;
+      isolation:isolate !important;
+      contain:paint !important;
+      background:#020812 !important;
+      background-color:#020812 !important;
+      background-image:none !important;
+      opacity:0 !important;
+      mix-blend-mode:normal !important;
+      backdrop-filter:none !important;
+      -webkit-backdrop-filter:none !important;
+      box-shadow:0 18px 44px rgba(0,0,0,.98) !important;
+    }
+    #cardInspector.open { opacity:1 !important; }
+    #cardInspector,
+    #cardInspector * {
+      mix-blend-mode:normal !important;
+      backdrop-filter:none !important;
+      -webkit-backdrop-filter:none !important;
+    }
+    #cardInspector .inspector-heading,
+    #cardInspector .inspector-chat,
+    #cardInspector .inspector-chat-label,
+    #cardInspector .inspector-chat-content,
+    #cardInspector .inspector-card,
+    #cardInspector .inspector-empty,
+    #cardInspector .inspector-content {
+      background:#020812 !important;
+      background-color:#020812 !important;
+      background-image:none !important;
+      opacity:1 !important;
+    }
+    #cardInspector .inspector-description {
+      background:#07111d !important;
+      background-color:#07111d !important;
+      background-image:none !important;
+      opacity:1 !important;
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -5161,6 +5203,8 @@
       openCardInfo(card, { ...opts, inline: true });
       const panel = document.getElementById("cardInspector");
       if (!panel) return;
+      /* Detach from HUD so no parent backdrop/opacity can tint the panel. */
+      if (panel.parentElement !== document.body) document.body.appendChild(panel);
       /* Inline styles with !important avoid legacy translucent arena CSS. */
       const solid = (node, color = "#020812") => {
         if (!node) return;
@@ -5173,6 +5217,10 @@
       };
       solid(panel);
       solid(panel.querySelector(".inspector-heading"));
+      solid(panel.querySelector(".inspector-chat"));
+      solid(panel.querySelector(".inspector-chat-label"));
+      solid(panel.querySelector(".inspector-chat-content"));
+      solid(panel.querySelector(".inspector-empty"));
       solid(panel.querySelector(".inspector-card"));
       solid(panel.querySelector(".inspector-content"));
       solid(panel.querySelector(".inspector-description"), "#07111d");
