@@ -109334,6 +109334,11 @@
         "_card1": 380,
         "_card2": 364,
         "_result": 761
+      },
+      {
+        "_card1": 1,
+        "_card2": 736,
+        "_result": 380
       }
     ],
     "Ritual": null,
@@ -137689,7 +137694,13 @@
     "Defense": 2500,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 1,
+        "_card2": 1,
+        "_result": 736
+      }
+    ],
     "Ritual": null,
     "Attribute": 0,
     "Published": true
