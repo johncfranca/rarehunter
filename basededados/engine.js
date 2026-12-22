@@ -357,8 +357,8 @@
     return drawnCount;
   }
 
-  function setEvent(type, message) {
-    const event = { type, message, turn: Number(state.turn) || 1, side: state.activeSide || "player" };
+  function setEvent(type, message, side = state.activeSide || "player") {
+    const event = { type, message, turn: Number(state.turn) || 1, side };
     state.lastEvent = event;
     if (!Array.isArray(state.duelLog)) state.duelLog = [];
     state.duelLog.push(event);
@@ -725,7 +725,7 @@
     const next = state.deck.pop() || null;
     if (next) {
       state.hand.push(next);
-      if (!silent) setEvent("draw", `Você comprou: ${next.Name}.`);
+      if (!silent) setEvent("draw", `Comprou: ${next.Name}.`, "player");
     }
     return next;
   }
@@ -1950,6 +1950,7 @@
     const notes = [];
     // Compra no início do turno do NPC e atualiza a interface antes de qualquer jogada.
     const cardsDrawnAtTurnStart = refillEnemyHandUpToMax();
+    if (cardsDrawnAtTurnStart > 0) setEvent("draw", `Comprou ${cardsDrawnAtTurnStart} carta(s).`, "enemy");
     if (cardsDrawnAtTurnStart > 0 && typeof state.onEnemyAction === "function") {
       await state.onEnemyAction({ type: "draw", count: cardsDrawnAtTurnStart });
     }
@@ -1983,6 +1984,7 @@
         if (execution) {
           npcComboSummoned = true;
           notes.push(execution.summary);
+          setEvent("summon", execution.summary + ".", "enemy");
           if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
         }
       }
@@ -2014,7 +2016,9 @@
           summonedTurn: enemyTurnNumber
         };
         updateEnemyDeckDisplay();
-        notes.push(`${profiles.opponent.name} invocou ${picked.Name} em ${shouldDefend ? "DEF" : "ATK"}`);
+        const summonMessage = `Invocou ${picked.Name} em posição de ${shouldDefend ? "defesa" : "ataque"}.`;
+        notes.push(`${profiles.opponent.name} ${summonMessage}`);
+        setEvent("summon", summonMessage, "enemy");
         recalculateMonsterStats(state.field[freeEnemyZone]);
         if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "summon", zone: freeEnemyZone, card: { ...picked }, position: state.field[freeEnemyZone].position });
         if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
@@ -2065,7 +2069,9 @@
         equippedThisTurn.add(zone);
         equipPlays++;
         heishinFieldEquipPlayed = true;
-        notes.push(`${profiles.opponent.name} equipou ${equipCard.Name} em ${updatedMonster.Name} (ATK +${atkBonus})`);
+        const equipMessage = `Equipou ${equipCard.Name} em ${updatedMonster.Name} (ATK +${atkBonus}).`;
+        notes.push(`${profiles.opponent.name} ${equipMessage}`);
+        setEvent("equip-success", equipMessage, "enemy");
         if (typeof state.onEnemyAction === "function") {
           await state.onEnemyAction({ type: "equip", zone, card: { ...equipCard }, monsterCard: { ...unit.card }, atkBonus, defBonus });
         }
@@ -2094,7 +2100,9 @@
         };
         updateEnemyHandDisplay();
         updateEnemyDeckDisplay();
-        notes.push(`${profiles.opponent.name} setou ${setCard.Name || "uma carta"}`);
+        const setMessage = "Setou uma carta de Magia/Armadilha.";
+        notes.push(`${profiles.opponent.name} ${setMessage}`);
+        setEvent("set", setMessage, "enemy");
         fallbackAction = true;
         if (typeof state.onEnemyAction === "function") {
           await state.onEnemyAction({ type: "set-card", zone: freeEnemyStZone, card: { ...setCard } });
@@ -2118,7 +2126,9 @@
           eUnit.attackedThisTurn = true;
           if (typeof state.onEnemyAction === "function") await state.onEnemyAction({ type: "direct-attack", zone: eZone, card: { ...eUnit.card }, damage: atkVal });
           applyLpChange("player", -atkVal);
-          notes.push(`${eUnit.card.Name} atacou diretamente (-${atkVal} LP)`);
+          const attackMessage = `${eUnit.card.Name} atacou diretamente e causou ${atkVal.toLocaleString("pt-BR")} de dano.`;
+          notes.push(attackMessage);
+          setEvent("direct-attack", attackMessage, "enemy");
           checkVictory();
           continue;
         }
@@ -2157,15 +2167,21 @@
             const damage = atkVal - targetValue;
             destroyCardAt(bestTarget);
             applyLpChange("player", -damage);
-            notes.push(`${eUnit.card.Name} destruiu ${targetName} e causou ${damage} de dano`);
+            const battleMessage = `${eUnit.card.Name} destruiu ${targetName} e causou ${damage.toLocaleString("pt-BR")} de dano.`;
+            notes.push(battleMessage);
+            setEvent("battle-win", battleMessage, "enemy");
           } else {
             destroyCardAt(bestTarget);
-            notes.push(`${eUnit.card.Name} rompeu a defesa de ${targetName}`);
+            const battleMessage = `${eUnit.card.Name} rompeu a defesa de ${targetName}.`;
+            notes.push(battleMessage);
+            setEvent("battle-win", battleMessage, "enemy");
           }
         } else {
           eUnit.position = "DEF";
           eUnit.faceDown = false;
-          notes.push(`${eUnit.card.Name} mudou para DEF para evitar uma troca desfavorável`);
+          const positionMessage = `${eUnit.card.Name} mudou para posição de defesa.`;
+          notes.push(positionMessage);
+          setEvent("position", positionMessage, "enemy");
         }
 
         if (checkVictory()) break;
@@ -2231,7 +2247,8 @@
     const summaryPrefix = enemySummary ? `${enemySummary}. ` : "";
     setEvent(
       "turn",
-      `Turno ${state.turn} (Jogador) — ${summaryPrefix}${drawn > 0 ? `Você comprou ${drawn} carta(s).` : "Mão completa."}`
+      `Início do turno de ${profiles.account.name}. ${drawn > 0 ? `Comprou ${drawn} carta(s).` : "A mão já estava completa."}`,
+      "player"
     );
     return true;
   }
