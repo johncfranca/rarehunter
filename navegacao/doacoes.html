@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTERS — Doações & Passe de Relíquias</title>
+    <title>RARE HUNTER — Apoio ao Game</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -224,7 +224,7 @@
             <div class="flex items-center gap-2 sm:gap-3 text-xs">
                 <div id="active-pass-pill" class="bg-obsidian-900/90 border border-gold-500/35 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
                     <i class="fa-solid fa-shield-halved text-gold-400 text-[11px]"></i>
-                    <span class="text-slate-400">Passe:</span>
+                    <span class="text-slate-400">Apoio:</span>
                     <strong id="header-pass-label" class="text-gold-300 font-bold">Nenhum</strong>
                 </div>
                 <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
@@ -293,9 +293,9 @@
                 <div class="bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span>
                         <i class="fa-solid fa-sparkles text-gold-400 mr-1.5"></i>
-                        Todas as cartas dos drops continuam disponíveis com ou sem Passe; o Passe acelera <strong class="text-slate-200">XP, Estrelas e recompensas</strong>.
+                        Todas as cartas dos drops continuam disponíveis com ou sem apoio.
                     </span>
-                    <span class="text-slate-500 shrink-0">Ao subir de nível, você paga apenas a diferença proporcional.</span>
+                    
                 </div>
             </section>
 
@@ -322,7 +322,7 @@
             </section>
 
             <!-- =============================================================== -->
-            <!-- ABA 2: ENVIAR PASSE DE PRESENTE PARA OUTRO DUELISTA            -->
+            <!-- ABA 2: ENVIAR APOIO DE PRESENTE PARA OUTRO DUELISTA            -->
             <!-- =============================================================== -->
             <section id="tab-panel-GIFT" class="hidden relic-card rounded-2xl p-5 max-w-2xl space-y-4 animate-fade">
                 <div>
@@ -333,7 +333,7 @@
                         Presentear um Amigo ou Membro do Clã
                     </h3>
                     <p class="text-xs text-slate-400 mt-0.5">
-                        Escolha o nível e informe o nick do duelista que receberá o Passe na conta.
+                        Informe o nick do duelista que receberá o apoio na conta.
                     </p>
                 </div>
 
@@ -348,14 +348,11 @@
 
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Nível do Passe
+                            Tipo de apoio
                         </label>
                         <select id="gift-tier-select"
                             class="w-full bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none">
-                            <option value="tier_1">Nível 1 — Passe Iniciante</option>
-                            <option value="tier_2" selected>Nível 2 — Passe Mercador (Destaque)</option>
-                            <option value="tier_3">Nível 3 — Passe Faraó</option>
-                            <option value="tier_4">Nível 4 — Passe Soberano</option>
+                            <option value="tier_1" selected>Rare Hunter - Apoiador</option>
                         </select>
                     </div>
                 </div>
@@ -373,7 +370,7 @@
             <section id="tab-panel-HISTORY" class="hidden relic-card rounded-2xl p-5 space-y-3 animate-fade">
                 <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
                     <h3 class="font-display font-bold text-sm sm:text-base text-gold-400">
-                        Histórico de Doações & Passes
+                        Histórico de Apoio
                     </h3>
                     <span class="text-[11px] text-slate-400">Registro local desta sessão/navegador</span>
                 </div>
@@ -640,8 +637,8 @@
                 list.innerHTML = rows.map(item => {
                     const code = String(item.package_code || '');
                     const parts = code.match(/^passe_tier_(\\d+)_(monthly|semiannual|annual)$/i);
-                    const tierNames = { 1: 'Rare Hunter - Apoiador', 2: 'Rare Hunter - Bronze', 3: 'Rare Hunter - Prata', 4: 'Rare Hunter - Ouro' };
-                    const title = parts ? (tierNames[parts[1]] || 'Passe') + ' • ' + ({ monthly: 'Mensal', semiannual: 'Semestral', annual: 'Anual' }[parts[2].toLowerCase()]) : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
+                    const tierNames = { 1: 'Rare Hunter - Apoiador' };
+                    const title = parts ? (tierNames[parts[1]] || 'Apoio') + ' • ' + ({ monthly: 'Mensal', semiannual: 'Semestral', annual: 'Anual' }[parts[2].toLowerCase()]) : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
                     const date = new Date(item.created_at).toLocaleString('pt-BR');
                     const status = statusLabels[item.status] || item.status || 'Status desconhecido';
                     const paid = item.status === 'paid';
@@ -717,7 +714,7 @@
                 if (error) throw error;
                 if (!data?.ok) throw new Error(data?.error || 'Não foi possível confirmar o pagamento.');
                 if (data.status === 'paid') {
-                    showFeedback('success', 'Pagamento confirmado pelo Mercado Pago! O Passe de Apoiador foi ativado por 30 dias e as 1.000 Estrelas foram creditadas.');
+                    showFeedback('success', 'Pagamento confirmado! Seu apoio foi ativado por 30 dias e as 1.000 Estrelas foram creditadas.');
                 } else {
                     showFeedback('error', 'O Mercado Pago ainda informa o pagamento como ' + (data.mercado_pago_status || data.status) + '. Você pode atualizar esta página para consultar novamente.');
                 }
