@@ -3628,7 +3628,6 @@
     }
 
     let cardPreviewHover = null;
-    let cardPreviewPinned = null;
     const DUEL_PREVIEW_MONSTER_TYPES = {0:"DRAGÃO",1:"MAGO",2:"ZUMBI",3:"GUERREIRO",4:"BESTA-GUERREIRA",5:"BESTA",6:"BESTA ALADA",7:"DEMÔNIO",8:"FADA",9:"INSETO",10:"DINOSSAURO",11:"RÉPTIL",12:"PEIXE",13:"SERPENTE MARINHA",14:"MÁQUINA",15:"TROVÃO",16:"AQUÁTICO",17:"PIRO",18:"ROCHA",19:"PLANTA",20:"MAGIA",21:"ARMADILHA",22:"RITUAL",23:"EQUIPAMENTO",24:"BESTA DIVINA"};
     function renderCardPreview(entry) {
       const card = entry?.card ? normalizeCard(entry.card) : null;
@@ -3672,19 +3671,12 @@
       const effect = String(custom?.displayEffect || "").trim();
       el.cardPreviewDesc.textContent = effect ? description + "\n\nEfeito: " + effect : String(custom?.descriptionOverride || description).trim();
     }
-    function showCardPreview(card, isPlayerOwned = true, pin = false) {
-      const entry = card ? { card, isPlayerOwned } : null;
-      if (pin) cardPreviewPinned = entry;
-      cardPreviewHover = entry;
-      renderCardPreview(entry);
+    function showCardPreview(card, isPlayerOwned = true) {
+      cardPreviewHover = card ? { card, isPlayerOwned } : null;
+      renderCardPreview(cardPreviewHover);
     }
     function restoreCardPreview() {
-      if (cardPreviewHover) return;
-      if (cardPreviewPinned) { renderCardPreview(cardPreviewPinned); return; }
-      const handIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
-      if (handIdx !== null && handIdx !== undefined && state.hand[handIdx]) { renderCardPreview({card:state.hand[handIdx],isPlayerOwned:true}); return; }
-      const zone = state.selectedAttackerZone;
-      if (zone && state.field[zone] && !state.field[zone].faceDown) { renderCardPreview({card:state.field[zone].card,isPlayerOwned:zone.startsWith("player-")}); return; }
+      cardPreviewHover = null;
       renderCardPreview(null);
     }
 
@@ -4002,10 +3994,9 @@
         div.appendChild(fb);
         attachCardArtwork(div, card, fb, true);
 
-        div.addEventListener("mouseenter", () => showCardPreview(card, true, false));
+        div.addEventListener("mouseenter", () => showCardPreview(card, true));
         div.addEventListener("mouseleave", () => { cardPreviewHover = null; restoreCardPreview(); });
         div.addEventListener("click", (e) => {
-          showCardPreview(card, true, true);
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
@@ -4396,10 +4387,9 @@
         }
 
         if (!item.faceDown) {
-          pc.addEventListener("mouseenter", () => showCardPreview(fieldCard, z.startsWith("player-"), false));
+          pc.addEventListener("mouseenter", () => showCardPreview(fieldCard, z.startsWith("player-")));
           pc.addEventListener("mouseleave", () => { cardPreviewHover = null; restoreCardPreview(); });
-          pc.addEventListener("click", () => showCardPreview(fieldCard, z.startsWith("player-"), true));
-        }
+          }
         slot.appendChild(pc);
       });
     }
@@ -4423,7 +4413,7 @@
         if (state.selectedAttackerZone) {
           engine.clearAttackSelection(); changed = true;
         }
-        if (changed) { cardPreviewPinned = null; cardPreviewHover = null; renderAll(); }
+        if (changed) { cardPreviewHover = null; renderAll(); }
       }
     });
 
