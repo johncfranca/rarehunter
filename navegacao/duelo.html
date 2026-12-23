@@ -65,7 +65,7 @@
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr) 290px;
+      grid-template-columns: 340px minmax(0, 1fr) 290px;
       gap: 10px;
       padding: 12px 14px;
       position: relative;
@@ -173,7 +173,24 @@
     .duelist-box.shake { animation: panelShake 0.35s ease; }
 
     .left-hud, .right-hud { display: flex; flex-direction: column; gap: 10px; z-index: 1; }
-    .left-hud { justify-content: space-between; }
+    .left-hud { display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; min-height: calc(100dvh - 24px); gap: 9px; }
+    .card-preview-panel { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; max-height: calc(100dvh - 112px); display: flex; flex-direction: column; padding: 10px; overflow: hidden; border: 1px solid rgba(212,175,55,.72); border-radius: 9px; background: linear-gradient(155deg,rgba(8,12,21,.98),rgba(3,6,12,.98)); box-shadow: 0 12px 30px rgba(0,0,0,.58), inset 0 1px 0 rgba(245,208,97,.08); }
+    .card-preview-art-wrap { width: min(100%, 240px); aspect-ratio: 5 / 7.2; max-height: min(39vh, 310px); margin: 0 auto 9px; position: relative; overflow: hidden; display: grid; place-items: center; border: 1px solid rgba(212,175,55,.55); border-radius: 6px; background: radial-gradient(circle at 50% 35%,rgba(212,175,55,.12),rgba(8,12,20,.98) 72%); }
+    .card-preview-art-wrap .card-img-layer { width: 100%; height: 100%; object-fit: contain; }
+    .card-preview-art-fallback { padding: 12px; color: #9da8bb; text-align: center; font: 700 .72rem Cinzel,Georgia,serif; letter-spacing: .08em; }
+    .card-preview-title { color: #f5d061; font: 700 clamp(.8rem,1.1vw,1.05rem) Cinzel,Georgia,serif; line-height: 1.2; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .card-preview-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .card-preview-tag { border: 1px solid rgba(212,175,55,.35); border-radius: 4px; padding: 3px 6px; color: #e4d7b5; background: rgba(212,175,55,.07); font-size: .58rem; font-weight: 800; }
+    .card-preview-level { color: #f0c85c; font-size: .68rem; font-weight: 800; margin-bottom: 6px; }
+    .card-preview-gs { color: #c7d0df; font-size: .61rem; line-height: 1.35; margin-bottom: 8px; }
+    .card-preview-stats { display: flex; gap: 7px; margin-bottom: 9px; }
+    .card-preview-stat { flex: 1; border: 1px solid rgba(212,175,55,.45); border-radius: 5px; padding: 6px; color: #f5d061; font-size: .7rem; font-weight: 800; text-align: center; background: rgba(212,175,55,.08); }
+    .card-preview-stat strong { color: #fff; margin-left: 4px; }
+    .card-preview-desc-wrap { min-height: 0; overflow-y: auto; border-top: 1px solid rgba(212,175,55,.22); padding-top: 8px; scrollbar-width: thin; scrollbar-color: rgba(212,175,55,.5) transparent; }
+    .card-preview-desc-label { color: #f5d061; font: 700 .64rem Cinzel,Georgia,serif; margin-bottom: 4px; }
+    .card-preview-desc { color: #e1e6ef; font-size: .68rem; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .left-controls { grid-column: 1; grid-row: 1; align-self: center; }
+    #playerProfileCard { grid-column: 1 / -1; grid-row: 2; }
     .right-hud { justify-content: flex-start; align-items: stretch; min-height: 0; max-height: calc(100dvh - 24px); overflow: hidden; }
     .right-hud .duelist-box { width: 100%; }
     .right-hud .phase-banner { flex: 1 1 auto; min-height: 0; max-height: 100%; overflow: hidden; display: flex; flex-direction: column; }
@@ -953,6 +970,7 @@
         gap: 5px;
       }
       .right-hud { display: none; }
+      .card-preview-panel { display: none; }
       .phase-banner { grid-column: 1 / -1; order: 1; padding: 8px 10px; }
       .phase-top { font-size: 0.72rem; }
       .phase-sub { margin-top: 2px; }
@@ -1221,6 +1239,15 @@
   <div class="center-lp-popup" id="centerLpPopup" aria-live="polite"></div>
 
   <aside class="left-hud">
+    <section class="card-preview-panel" id="cardPreviewPanel" aria-live="polite" aria-label="Informações da carta">
+      <div class="card-preview-art-wrap" id="cardPreviewArt"><div class="card-preview-art-fallback" id="cardPreviewFallback">PASSE O MOUSE SOBRE UMA CARTA</div></div>
+      <h2 class="card-preview-title" id="cardPreviewTitle">Informações da carta</h2>
+      <div class="card-preview-tags" id="cardPreviewTags"><span class="card-preview-tag">RARE HUNTER</span></div>
+      <div class="card-preview-level" id="cardPreviewLevel"></div>
+      <div class="card-preview-gs" id="cardPreviewGs"></div>
+      <div class="card-preview-stats" id="cardPreviewStats" hidden></div>
+      <div class="card-preview-desc-wrap"><div class="card-preview-desc-label">DESCRIÇÃO / EFEITO</div><div class="card-preview-desc" id="cardPreviewDesc">Passe o mouse sobre uma carta ou selecione-a para consultar seus detalhes.</div></div>
+    </section>
     <div class="phase-banner" id="phaseBanner">
       <div class="phase-top" id="phaseFullText">DUEL PHASE - <span id="turnLabel">TURNO 1</span></div>
       <div class="phase-sub" id="turnOwnerLabel">Turno do Jogador</div>
@@ -1591,6 +1618,14 @@
       cimDesc: $("cimDesc"),
       cimAtkDef: $("cimAtkDef"),
       cimFooterBadges: $("cimFooterBadges"),
+      cardPreviewArt: $("cardPreviewArt"),
+      cardPreviewFallback: $("cardPreviewFallback"),
+      cardPreviewTitle: $("cardPreviewTitle"),
+      cardPreviewTags: $("cardPreviewTags"),
+      cardPreviewLevel: $("cardPreviewLevel"),
+      cardPreviewGs: $("cardPreviewGs"),
+      cardPreviewStats: $("cardPreviewStats"),
+      cardPreviewDesc: $("cardPreviewDesc"),
       victoryScreen: $("victoryScreen"),
       resultHeading: $("resultHeading"),
       resultCardsTitle: $("resultCardsTitle"),
@@ -3592,6 +3627,67 @@
       el.cimBackdrop.classList.add("open");
     }
 
+    let cardPreviewHover = null;
+    let cardPreviewPinned = null;
+    const DUEL_PREVIEW_MONSTER_TYPES = {0:"DRAGÃO",1:"MAGO",2:"ZUMBI",3:"GUERREIRO",4:"BESTA-GUERREIRA",5:"BESTA",6:"BESTA ALADA",7:"DEMÔNIO",8:"FADA",9:"INSETO",10:"DINOSSAURO",11:"RÉPTIL",12:"PEIXE",13:"SERPENTE MARINHA",14:"MÁQUINA",15:"TROVÃO",16:"AQUÁTICO",17:"PIRO",18:"ROCHA",19:"PLANTA",20:"MAGIA",21:"ARMADILHA",22:"RITUAL",23:"EQUIPAMENTO",24:"BESTA DIVINA"};
+    function renderCardPreview(entry) {
+      const card = entry?.card ? normalizeCard(entry.card) : null;
+      if (!card) {
+        el.cardPreviewArt.querySelectorAll("img").forEach(img => img.remove());
+        el.cardPreviewFallback.style.display = "";
+        el.cardPreviewFallback.textContent = "PASSE O MOUSE SOBRE UMA CARTA";
+        el.cardPreviewTitle.textContent = "Informações da carta";
+        el.cardPreviewTags.innerHTML = '<span class="card-preview-tag">RARE HUNTER</span>';
+        el.cardPreviewLevel.textContent = "";
+        el.cardPreviewGs.textContent = "";
+        el.cardPreviewStats.hidden = true;
+        el.cardPreviewStats.innerHTML = "";
+        el.cardPreviewDesc.textContent = "Passe o mouse sobre uma carta ou selecione-a para consultar seus detalhes.";
+        return;
+      }
+      const id = getCardId(card);
+      const kind = readKind(card);
+      const isMonster = kind === "MONSTER";
+      const kindNames = {MONSTER:"MONSTRO",MAGIC:"MÁGICA",TRAP:"ARMADILHA",RITUAL:"RITUAL",EQUIP:"EQUIPAMENTO"};
+      const attrNum = parseNum(card.Attribute ?? card.attribute);
+      const attr = String(card.AttributeName || ATTRIBUTE_NAMES[attrNum] || "").toUpperCase();
+      const typeNum = parseNum(card.Type ?? card.type);
+      const race = String(card.Race || card.MonsterType || card.SubType || (isMonster ? DUEL_PREVIEW_MONSTER_TYPES[typeNum] || "MONSTRO" : kindNames[kind] || "CARTA")).toUpperCase();
+      const level = Math.max(1, Math.min(12, parseNum(card.Level ?? card.Stars ?? card.level) || 4));
+      el.cardPreviewArt.querySelectorAll("img").forEach(img => img.remove());
+      el.cardPreviewFallback.style.display = "";
+      el.cardPreviewFallback.textContent = getCardName(card);
+      attachCardArtwork(el.cardPreviewArt, card, el.cardPreviewFallback, entry.isPlayerOwned === true);
+      el.cardPreviewTitle.textContent = getCardName(card);
+      const tags = [kindNames[kind] || "CARTA", ...(isMonster && attr ? [attr] : []), race];
+      el.cardPreviewTags.innerHTML = "";
+      tags.forEach(tag => { const span = document.createElement("span"); span.className = "card-preview-tag"; span.textContent = tag; el.cardPreviewTags.appendChild(span); });
+      el.cardPreviewLevel.textContent = isMonster ? "★".repeat(level) + "  NÍVEL " + level : "";
+      const gs = [parseNum(card.GuardianStarA),parseNum(card.GuardianStarB)].filter(code => code && GUARDIAN_STAR_INFO[code]).map(code => GUARDIAN_STAR_INFO[code].name);
+      el.cardPreviewGs.textContent = gs.length ? "GUARDIAN STARS: " + gs.join(" / ") : "";
+      el.cardPreviewStats.hidden = !isMonster;
+      el.cardPreviewStats.innerHTML = isMonster ? '<div class="card-preview-stat">ATK <strong>'+readAtk(card)+'</strong></div><div class="card-preview-stat">DEF <strong>'+readDef(card)+'</strong></div>' : "";
+      const custom = ui.cardEffects[String(id)] || null;
+      const description = String(card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível.").replace(/\\r\\n/g,"\\n").trim();
+      const effect = String(custom?.displayEffect || "").trim();
+      el.cardPreviewDesc.textContent = effect ? description + "\\n\\nEfeito: " + effect : String(custom?.descriptionOverride || description).trim();
+    }
+    function showCardPreview(card, isPlayerOwned = true, pin = false) {
+      const entry = card ? { card, isPlayerOwned } : null;
+      if (pin) cardPreviewPinned = entry;
+      cardPreviewHover = entry;
+      renderCardPreview(entry);
+    }
+    function restoreCardPreview() {
+      if (cardPreviewHover) return;
+      if (cardPreviewPinned) { renderCardPreview(cardPreviewPinned); return; }
+      const handIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
+      if (handIdx !== null && handIdx !== undefined && state.hand[handIdx]) { renderCardPreview({card:state.hand[handIdx],isPlayerOwned:true}); return; }
+      const zone = state.selectedAttackerZone;
+      if (zone && state.field[zone] && !state.field[zone].faceDown) { renderCardPreview({card:state.field[zone].card,isPlayerOwned:zone.startsWith("player-")}); return; }
+      renderCardPreview(null);
+    }
+
     function closeCardInfoModal() {
       el.cimBackdrop?.classList.remove("open");
     }
@@ -3906,7 +4002,10 @@
         div.appendChild(fb);
         attachCardArtwork(div, card, fb, true);
 
+        div.addEventListener("mouseenter", () => showCardPreview(card, true, false));
+        div.addEventListener("mouseleave", () => { cardPreviewHover = null; restoreCardPreview(); });
         div.addEventListener("click", (e) => {
+          showCardPreview(card, true, true);
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
@@ -4296,6 +4395,11 @@
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
         }
 
+        if (!item.faceDown) {
+          pc.addEventListener("mouseenter", () => showCardPreview(fieldCard, z.startsWith("player-"), false));
+          pc.addEventListener("mouseleave", () => { cardPreviewHover = null; restoreCardPreview(); });
+          pc.addEventListener("click", () => showCardPreview(fieldCard, z.startsWith("player-"), true));
+        }
         slot.appendChild(pc);
       });
     }
@@ -4304,6 +4408,7 @@
       renderHud();
       renderHand();
       renderField();
+      restoreCardPreview();
       updateAttackArrow();
       verificarFimDeDuelo();
       saveDuelSnapshot();
@@ -4318,7 +4423,7 @@
         if (state.selectedAttackerZone) {
           engine.clearAttackSelection(); changed = true;
         }
-        if (changed) renderAll();
+        if (changed) { cardPreviewPinned = null; cardPreviewHover = null; renderAll(); }
       }
     });
 
