@@ -2,7 +2,7 @@
   const items = [
     {section:"Principal", links:[["home.html","Home","fa-house"],["news.html","News","fa-newspaper"]]},
     {section:"Modos de Duelo",links:[["historia.html","Modo História","fa-monument"],["freeduel.html","Free Duel","fa-gamepad"],["torneios.html","Torneios","fa-trophy"],["rankings.html","Rankings","fa-ranking-star"]]},
-    {section:"Cartas & Coleção",links:[["decks.html","Decks","fa-layer-group"],["catalogo.html","Catálogo","fa-book-open"],["banlist.html","Banlist","fa-ban"],["loja.html","Loja","fa-store"]]},
+    {section:"Cartas & Coleção",links:[["decks.html","Decks","fa-layer-group"],["livraria.html","Livraria","fa-book-open"],["banlist.html","Banlist","fa-ban"],["loja.html","Loja","fa-store"]]},
     {section:"Comunidade & Conta",links:[["perfil.html","Perfil","fa-id-card"],["clan.html","Clan","fa-shield-halved"],["recrutamento.html","Recrutamento","fa-user-plus"],["doacoes.html","Apoio Rare Hunter","fa-gem"],["configuracoes.html","Configurações","fa-gear"],["configuracoes-jogador.html","Configurações","fa-gear"]]}
   ];
   const nav=document.querySelector("#sidebar nav");
