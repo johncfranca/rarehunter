@@ -4795,7 +4795,11 @@
         } catch {}
       }
 
-      await loadDuelAlternateArts();
+      // Artes alternativas são opcionais e não podem bloquear o carregamento
+      // da base principal de cartas (a consulta de autenticação pode demorar).
+      loadDuelAlternateArts().catch(error =>
+        console.warn("[Duelo] Carregamento de artes alternativas adiado:", error)
+      );
       applyProfiles();
       applyDeck([], false);
       ui.displayedPlayerLp = state.playerLp;
