@@ -213,7 +213,7 @@
                 <div>
                     <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
                         <i class="fa-solid fa-gem text-sm"></i>
-                        <span>APOIO & PASSE DE RELÍQUIAS</span>
+                        <span>APOIO RARE HUNTER</span>
                     </h2>
                     <p class="text-[11px] text-slate-400">
                         Contribuição avulsa sem renovação automática • Ativação imediata na sua conta
@@ -640,7 +640,7 @@
                 list.innerHTML = rows.map(item => {
                     const code = String(item.package_code || '');
                     const parts = code.match(/^passe_tier_(\\d+)_(monthly|semiannual|annual)$/i);
-                    const tierNames = { 1: 'Passe Iniciante', 2: 'Passe Mercador', 3: 'Passe Faraó', 4: 'Passe Soberano' };
+                    const tierNames = { 1: 'Rare Hunter - Apoiador', 2: 'Rare Hunter - Bronze', 3: 'Rare Hunter - Prata', 4: 'Rare Hunter - Ouro' };
                     const title = parts ? (tierNames[parts[1]] || 'Passe') + ' • ' + ({ monthly: 'Mensal', semiannual: 'Semestral', annual: 'Anual' }[parts[2].toLowerCase()]) : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
                     const date = new Date(item.created_at).toLocaleString('pt-BR');
                     const status = statusLabels[item.status] || item.status || 'Status desconhecido';
@@ -743,7 +743,7 @@
         })();
     </script>
 
-<script src="../basededados/perfil-global.js?v=apoio-unlock-20261223-v1"></script>
+<script src="../basededados/perfil-global.js?v=apoio-star-sync-20261223-v2"></script>
 <!-- Página de Apoio liberada em homolog para validação administrativa. -->
 <script>
 (()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
