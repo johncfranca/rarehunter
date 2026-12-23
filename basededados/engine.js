@@ -2415,7 +2415,7 @@
   function initDuel() {
     refreshProfiles();
     state.field = {};
-    state.activeTerrainId = toFiniteNumber(profiles.opponent.terrainId) ?? null;
+    state.activeTerrainId = null; // Todo duelo começa no cenário padrão; Magias de Campo alteram o terreno durante a partida.
     state.enemyAttackLockTurns = 0;
     state.hand = [];
     state.playerGy = [];
