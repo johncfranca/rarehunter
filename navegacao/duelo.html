@@ -5244,9 +5244,11 @@
     /* Correção de altura do tabuleiro: ocupar o espaço vertical disponível */
     @media (min-width:901px) {
       body.pvp-duel-active > .arena-center {
-        height:calc(100dvh - 28px) !important;
-        min-height:calc(100dvh - 28px) !important;
-        max-height:calc(100dvh - 28px) !important;
+        height:100% !important;
+        min-height:0 !important;
+        max-height:none !important;
+        align-self:stretch !important;
+        box-sizing:border-box !important;
         display:flex !important;
         flex-direction:column !important;
         justify-content:flex-start !important;
