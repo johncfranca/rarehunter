@@ -5923,6 +5923,119 @@
       }
     }
 
+
+    /* RARE HUNTER — estabiliza altura das zonas e encaixe das cartas (23/12).
+       Corrige a causa do recorte: linhas flex sem altura definida deixavam
+       os slots com altura intrínseca maior que a área disponível. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active>.arena-center>.arena-main-grid {
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr) clamp(58px,5vw,74px)!important;
+        grid-template-rows:minmax(0,1fr)!important;
+        align-items:stretch!important;
+        min-height:0!important;
+        height:0!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes {
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:space-between!important;
+        align-items:stretch!important;
+        gap:clamp(5px,.65vh,9px)!important;
+        min-height:0!important;
+        height:100%!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5 {
+        display:grid!important;
+        grid-template-columns:repeat(5,minmax(0,1fr))!important;
+        grid-template-rows:minmax(0,1fr)!important;
+        flex:1 1 0!important;
+        height:0!important;
+        min-height:0!important;
+        align-items:stretch!important;
+        justify-items:center!important;
+        gap:0 clamp(5px,.55vw,10px)!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5>.slot:not(.pile-slot) {
+        box-sizing:border-box!important;
+        width:min(100%,clamp(66px,4.8vw,88px))!important;
+        height:100%!important;
+        min-height:0!important;
+        max-height:100%!important;
+        aspect-ratio:auto!important;
+        align-self:stretch!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active .slot>.placed-card {
+        position:absolute!important;
+        inset:0!important;
+        width:100%!important;
+        height:100%!important;
+        box-sizing:border-box!important;
+        overflow:hidden!important;
+        border-radius:4px!important;
+        background:#07111d!important;
+      }
+      body.pvp-duel-active .slot>.placed-card>.card-img-layer {
+        position:absolute!important;
+        inset:0!important;
+        display:block!important;
+        width:100%!important;
+        height:100%!important;
+        max-width:none!important;
+        max-height:none!important;
+        object-fit:contain!important;
+        object-position:center center!important;
+        background:#07111d!important;
+      }
+      body.pvp-duel-active .slot>.placed-card>.card-fallback-layer,
+      body.pvp-duel-active .slot>.placed-card>.placed-stats {
+        display:none!important;
+      }
+      body.pvp-duel-active .slot>.placed-card>.field-guardian-star {
+        top:1px!important;
+        left:1px!important;
+        transform:none!important;
+        max-width:calc(100% - 2px)!important;
+        padding:1px 3px!important;
+        font-size:6px!important;
+        z-index:5!important;
+      }
+
+      /* Mantém o divisor entre as duas metades sem invadir os slots. */
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.field-divider {
+        flex:0 0 clamp(42px,5vh,54px)!important;
+        height:clamp(42px,5vh,54px)!important;
+        min-height:clamp(42px,5vh,54px)!important;
+        max-height:clamp(42px,5vh,54px)!important;
+        overflow:visible!important;
+      }
+
+      /* Esconde somente os grupos vazios do inspetor (ex.: Guardian Stars em magia). */
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-content>*:empty {
+        display:none!important;
+        margin:0!important;
+        padding:0!important;
+        border:0!important;
+        min-height:0!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-art {
+        width:clamp(82px,5.3vw,96px)!important;
+        max-width:96px!important;
+        aspect-ratio:5/7!important;
+        height:auto!important;
+        flex:0 0 auto!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-description {
+        overflow-wrap:anywhere!important;
+        word-break:normal!important;
+        line-height:1.22!important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
