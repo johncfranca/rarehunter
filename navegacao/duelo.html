@@ -3350,6 +3350,42 @@
       }
     }
 
+
+/* Ajustes desktop: encaixe da interface inteira e detalhes discretos no canto inferior. */
+@media (min-width: 1024px) {
+  body { zoom: .82; }
+  .cim-backdrop {
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 28px 34px;
+  }
+  .cim-dialog {
+    width: min(860px, 62vw);
+    max-width: 860px;
+  }
+  .cim-body {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px;
+  }
+}
+/* A pena dourada atravessa o campo em escala ampla, como uma varredura. */
+.spell-harpie-bird {
+  left: -34%;
+  top: 34%;
+  width: min(58vw, 760px);
+  height: min(22vw, 250px);
+  transform-origin: 48% 52%;
+  filter: drop-shadow(0 0 12px #f5d061) drop-shadow(0 0 28px #fff4b2);
+  animation: harpieSweep 1.85s cubic-bezier(.2,.72,.22,1) forwards;
+}
+@keyframes harpieSweep {
+  0% { left:-38%; transform:translateY(45px) scale(.72) rotate(-12deg); opacity:0; }
+  12% { opacity:1; }
+  42% { transform:translateY(-12px) scale(1.08) rotate(-3deg); }
+  72% { transform:translateY(12px) scale(1.02) rotate(5deg); opacity:1; }
+  100% { left:118%; transform:translateY(-18px) scale(.88) rotate(12deg); opacity:0; }
+}
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -4951,7 +4987,7 @@
         }
       }
       state.selectedHand = idx;
-      state.pendingPlacement = { handIdx: idx, mode };
+      state.pendingPlacement = { handIdx: idx, mode, guardianStar };
       return true;
     }
 
@@ -5395,7 +5431,7 @@
       engine.__fusionFmWrapped = true;
       const origPlace = engine.placeCard.bind(engine);
 
-      engine.placeCard = function (handIdx, zone, mode = null) {
+      engine.placeCard = function (handIdx, zone, mode = null, preferredGuardianStar = null) {
         if (ui.animatingFm) return false;
         const selectedFusion = getFusionIndices();
         const isFusionAttempt = (Boolean(state.fusionModeActive) || selectedFusion.length >= 2) &&
@@ -5436,7 +5472,8 @@
         const feedbackSeqBefore = state.animFeedback?.seq;
         const playerGyBefore = Array.isArray(state.playerGy) ? state.playerGy.length : 0;
         const effectiveMode = mode ?? state.pendingPlacement?.mode ?? (isEquipPlacement ? "EQUIP" : null);
-        const ok = effectiveMode ? origPlace(handIdx, zone, effectiveMode) : origPlace(handIdx, zone);
+        const selectedGuardianStar = preferredGuardianStar ?? state.pendingPlacement?.guardianStar ?? null;
+        const ok = origPlace(handIdx, zone, effectiveMode, selectedGuardianStar);
         if (!ok) return false;
 
         // Setar magia/armadilha/ritual apenas posiciona a carta virada para baixo.
@@ -6396,7 +6433,7 @@
       } else if (effectId === 672) {
         const bird = document.createElement("div");
         bird.className = "spell-harpie-bird";
-        bird.innerHTML = '<svg viewBox="0 0 140 80" width="100%" height="100%" aria-hidden="true"><path d="M70 42 C44 4 16 7 4 15 C24 18 36 31 47 48 C25 36 14 40 8 48 C34 48 46 59 58 66 L70 54 C82 66 106 48 132 48 C126 40 115 36 93 48 C104 31 116 18 136 15 C124 7 96 4 70 42Z" fill="currentColor" stroke="#fff2b2" stroke-width="2"/><path d="M70 38 L61 70 L70 63 L79 70Z" fill="#fff2b2"/></svg>';
+        bird.innerHTML = '<svg viewBox="0 0 520 180" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="harpieFeatherGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffbd0"/><stop offset=".38" stop-color="#f6d45f"/><stop offset=".72" stop-color="#c58b27"/><stop offset="1" stop-color="#fff1a6"/></linearGradient></defs><path d="M18 146 C115 102 260 34 493 12 C420 76 330 132 120 166 C214 126 342 78 450 34 C286 96 154 145 18 146Z" fill="url(#harpieFeatherGold)" stroke="#fff7c2" stroke-width="5"/><path d="M24 148 C155 113 309 59 481 22 M116 151 L182 100 M178 138 L235 88 M244 119 L290 72 M310 96 L350 56 M374 73 L410 42" fill="none" stroke="#fff9dc" stroke-width="4" stroke-linecap="round"/><path d="M20 147 L4 169" stroke="#fffbdc" stroke-width="8" stroke-linecap="round"/></svg>';
         layer.appendChild(bird);
         clones.forEach(({node}) => { node.style.borderColor="#f5d061"; node.style.boxShadow="0 0 18px #f5d061"; });
         await esperar(620); destroyTargets(); await esperar(480);
