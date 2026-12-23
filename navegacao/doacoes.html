@@ -808,10 +808,45 @@
             window.location.href = '../index.html';
         }
 
+        async function checkPaymentReturn() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('payment_return') !== '1') return;
+            const orderId = params.get('order_id');
+            if (!orderId) {
+                showFeedback('error', 'Não encontramos o identificador do pedido. Consulte o histórico de apoio.');
+                return;
+            }
+            showFeedback('success', 'Pagamento recebido. Confirmando diretamente com o Mercado Pago…');
+            try {
+                const client = window.RH_SUPABASE;
+                if (!client) throw new Error('Cliente Supabase indisponível. Atualize a página.');
+                const { data: sessionData, error: sessionError } = await client.auth.getSession();
+                if (sessionError || !sessionData?.session?.user) throw new Error('Entre novamente na sua conta para confirmar o pagamento.');
+                const { data, error } = await client.functions.invoke('mercadopago-check-order', {
+                    body: { order_id: orderId }
+                });
+                if (error) throw error;
+                if (!data?.ok) throw new Error(data?.error || 'Não foi possível confirmar o pagamento.');
+                if (data.status === 'paid') {
+                    showFeedback('success', 'Pagamento confirmado pelo Mercado Pago! O pedido foi marcado como pago. A ativação do Passe será feita após a validação dos benefícios.');
+                } else {
+                    showFeedback('error', 'O Mercado Pago ainda informa o pagamento como ' + (data.mercado_pago_status || data.status) + '. Você pode atualizar esta página para consultar novamente.');
+                }
+                params.delete('payment_return');
+                params.delete('order_id');
+                const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+                window.history.replaceState({}, '', cleanUrl);
+            } catch (error) {
+                console.error('[RH Mercado Pago confirmação]', error);
+                showFeedback('error', error?.message || 'Falha ao confirmar pagamento. Atualize a página para tentar novamente.');
+            }
+        }
+
         (function bootstrapDonations() {
             loadSessionAndDonations();
             renderTiers();
             renderHistory();
+            checkPaymentReturn();
         })();
     </script>
 
