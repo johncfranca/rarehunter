@@ -3387,100 +3387,243 @@
   100% { left:118%; transform:translateY(-18px) scale(.88) rotate(12deg); opacity:0; }
 }
 
-    /* Desktop — campo mais amplo e ficha de carta lateral no estilo FM */
+    /* RARE HUNTER — redesign desktop inspirado no layout clássico de Forbidden Memories */
     @media (min-width: 901px) {
       body {
-        grid-template-columns: minmax(275px, 300px) minmax(0, 1fr) minmax(118px, 145px) !important;
-        gap: 10px !important;
-        padding: 10px 12px !important;
-        min-height: 100dvh;
-        height: 100dvh;
-        overflow: hidden;
-        align-items: stretch;
+        grid-template-columns: minmax(270px, 300px) minmax(0, 1fr) minmax(112px, 132px) !important;
+        gap: 9px !important;
+        padding: 9px 10px !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        align-items: stretch !important;
+        background-color: #090b12;
       }
-      .left-hud { min-width:0; gap:9px; }
-      .right-hud { min-width:0; gap:9px; }
+      .left-hud {
+        position: relative !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: calc(100dvh - 18px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 9px !important;
+      }
+      .phase-banner {
+        flex: 0 0 auto;
+        padding: 12px 13px;
+        border: 1px solid rgba(213,174,83,.58);
+        border-radius: 9px;
+        background: linear-gradient(180deg,#15130f,#080b12 75%);
+        box-shadow: inset 0 0 18px rgba(190,143,47,.08),0 8px 22px #0008;
+      }
+      .left-controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        padding: 7px;
+        border: 1px solid rgba(205,168,83,.35);
+        border-radius: 8px;
+        background: linear-gradient(180deg,#15130f,#090c13);
+      }
+      .left-controls .action-btn { min-width: 92px; }
+      #playerProfileCard {
+        flex: 0 0 auto;
+        min-height: 66px;
+        border-color: rgba(95,157,226,.5);
+        background: linear-gradient(100deg,#102b4a,#07111f);
+      }
+      #cardInspector {
+        position:relative !important;
+        inset:auto !important;
+        left:auto !important;
+        right:auto !important;
+        top:auto !important;
+        bottom:auto !important;
+        transform:none !important;
+        display:flex !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        max-width:none !important;
+        min-height:230px !important;
+        max-height:none !important;
+        opacity:1 !important;
+        visibility:visible;
+        pointer-events:auto;
+        border:1px solid rgba(212,174,86,.58) !important;
+        border-radius:10px !important;
+        background:linear-gradient(180deg,#17150f,#080c13 65%) !important;
+        box-shadow:inset 0 0 24px rgba(196,147,47,.08),0 12px 30px #0009 !important;
+        overflow:hidden !important;
+      }
+      #cardInspector .inspector-heading {
+        min-height:34px;
+        padding:7px 10px !important;
+        color:#e8c879;
+        background:linear-gradient(90deg,#382b12,#10131a) !important;
+        border-bottom:1px solid rgba(212,174,86,.35);
+      }
+      #cardInspector .inspector-close { color:#e8c879; }
+      #cardInspector .inspector-chat {
+        padding:8px 10px !important;
+        border-bottom:1px solid rgba(212,174,86,.25);
+        background:rgba(0,0,0,.18);
+      }
+      #cardInspector .inspector-chat-label { color:#d1ae60; font-size:.54rem !important; }
+      #cardInspector .inspector-chat-content {
+        max-height:76px !important;
+        color:#d9d4c7;
+        font-size:.65rem !important;
+        line-height:1.45;
+      }
+      #cardInspector .inspector-card {
+        flex:1 1 auto;
+        min-height:0;
+        padding:10px !important;
+        background:transparent !important;
+      }
+      #cardInspector .inspector-empty { min-height:150px; color:#a99c7d; }
+      #cardInspector .inspector-empty strong { color:#e8c879; }
+      #cardInspector .inspector-content {
+        grid-template-columns: minmax(88px, 108px) minmax(0,1fr) !important;
+        gap:8px 10px !important;
+      }
+      #cardInspector .inspector-card-title {
+        color:#f2d78e !important;
+        font-family:Georgia,serif !important;
+        font-size:.88rem !important;
+        text-align:left !important;
+      }
+      #cardInspector .inspector-art {
+        width:100px !important;
+        min-width:100px !important;
+        max-width:100px !important;
+        border:1px solid #9d7835 !important;
+        box-shadow:0 4px 12px #0009;
+      }
+      #cardInspector .inspector-tags .cim-tag {
+        font-size:.48rem !important;
+        padding:3px 5px !important;
+        border-color:#80652e;
+      }
+      #cardInspector .inspector-stars { font-size:.59rem !important; }
+      #cardInspector .inspector-gs { gap:5px !important; }
+      #cardInspector .inspector-gs .cim-gs-pill {
+        padding:4px 5px !important;
+        font-size:.51rem !important;
+        border-color:rgba(211,172,82,.35);
+      }
+      #cardInspector .inspector-atkdef {
+        gap:8px !important;
+        color:#f0d68f !important;
+        font-size:.61rem !important;
+      }
+      #cardInspector .inspector-description {
+        max-height:120px !important;
+        color:#e0dacb !important;
+        font-size:.64rem !important;
+        line-height:1.5 !important;
+        border-top:1px solid rgba(212,174,86,.28) !important;
+      }
       .arena-center {
+        height:calc(100dvh - 18px) !important;
         min-height:0 !important;
-        height:calc(100dvh - 20px);
-        padding:12px 13px 11px !important;
-        gap:10px !important;
-        justify-content:space-between;
+        padding:10px 11px !important;
+        gap:9px !important;
+        border:1px solid rgba(210,172,86,.55);
+        border-radius:11px;
+        background:
+          radial-gradient(ellipse at center,rgba(145,100,36,.13),transparent 68%),
+          linear-gradient(155deg,#111722,#070a10 72%);
+        box-shadow:0 14px 36px #0009,inset 0 0 32px #0008;
+      }
+      .enemy-hand-peek {
+        flex:0 0 32px;
+        min-height:32px !important;
+        border:1px solid rgba(213,174,83,.48) !important;
+        border-radius:5px !important;
+        background:linear-gradient(90deg,#17130c,#090c13 50%,#17130c) !important;
       }
       .arena-main-grid {
         flex:1 1 auto;
-        min-height:0;
-        grid-template-columns:minmax(0,1fr) 72px !important;
-        column-gap:10px !important;
-        row-gap:10px !important;
-        margin:0;
+        min-height:0 !important;
+        grid-template-columns:minmax(0,1fr) 66px !important;
+        column-gap:9px !important;
+        row-gap:8px !important;
+        margin:0 !important;
       }
       .board-lanes {
+        min-height:0 !important;
         height:100%;
-        min-height:0;
         justify-content:space-around;
-        padding:16px 13px !important;
-        row-gap:12px !important;
+        padding:14px 12px !important;
+        row-gap:10px !important;
+        border:2px solid #8d6b2d !important;
+        border-radius:7px !important;
+        background:
+          linear-gradient(180deg,rgba(46,32,13,.28),rgba(10,13,19,.7)),
+          repeating-linear-gradient(90deg,rgba(192,147,57,.045) 0 1px,transparent 1px 20%);
+        box-shadow:inset 0 0 0 3px rgba(15,12,8,.9),inset 0 0 25px #000b,0 5px 18px #0008;
       }
-      .row-5 { column-gap:clamp(8px,.8vw,13px) !important; row-gap:10px !important; }
-      .slot { max-width:74px !important; width:min(100%,74px) !important; }
-      .slot.pile-slot { max-width:62px !important; }
-      .owner-piles-col { gap:12px; }
-      .pile-group { gap:7px; }
-      .hand-bar { min-height:130px !important; padding:28px 12px 10px !important; gap:9px !important; }
-      .hand-card-wrap { flex-basis:clamp(62px,5.2vw,76px) !important; }
-      .enemy-hand-peek { min-height:34px; }
-      .left-hud { position:relative; }
-      #cardInspector {
-        position:fixed !important;
-        left:12px !important;
-        right:auto !important;
-        top:auto !important;
-        bottom:14px !important;
-        transform:translateY(8px) !important;
-        width:min(300px,calc(100vw - 24px)) !important;
-        max-width:300px !important;
-        max-height:min(54dvh,470px) !important;
-        border-radius:10px !important;
-        z-index:120 !important;
+      .board-lanes::before {
+        inset:5px;
+        border:1px solid rgba(222,185,102,.3);
+        border-radius:3px;
       }
-      #cardInspector.open { transform:translateY(0) !important; }
-      #cardInspector .inspector-heading {
-        min-height:32px !important;
-        padding:7px 10px !important;
-        font-size:.62rem !important;
+      .row-5 {
+        column-gap:clamp(7px,.9vw,14px) !important;
+        row-gap:9px !important;
       }
-      #cardInspector .inspector-chat { padding:8px 10px !important; }
-      #cardInspector .inspector-chat-label { font-size:.53rem !important; }
-      #cardInspector .inspector-chat-content {
-        max-height:58px !important;
-        font-size:.64rem !important;
-        line-height:1.45 !important;
+      .field-divider { height:16px !important; }
+      .field-divider::after {
+        left:0;right:0;
+        background:linear-gradient(90deg,transparent,#d2a64d99,#f3d98a,#d2a64d99,transparent);
       }
-      #cardInspector .inspector-card { padding:10px !important; }
-      #cardInspector .inspector-content {
-        grid-template-columns:96px minmax(0,1fr) !important;
-        gap:7px 10px !important;
+      .slot {
+        max-width:78px !important;
+        width:min(100%,78px) !important;
+        border:1px solid rgba(211,174,91,.62) !important;
+        border-radius:5px !important;
+        background:linear-gradient(145deg,rgba(91,65,25,.25),rgba(8,12,18,.9)) !important;
+        box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),0 3px 8px #0008 !important;
       }
-      #cardInspector .inspector-card-title { font-size:.82rem !important; }
-      #cardInspector .inspector-art {
-        width:96px !important;
-        min-width:96px !important;
-        max-width:96px !important;
+      .slot.pile-slot { max-width:60px !important; }
+      .hand-bar {
+        flex:0 0 126px;
+        min-height:126px !important;
+        padding:24px 12px 8px !important;
+        gap:9px !important;
+        border:1px solid rgba(210,172,86,.55) !important;
+        border-radius:7px !important;
+        background:linear-gradient(180deg,#17130d,#080b12 55%) !important;
+        box-shadow:inset 0 0 18px #0009;
       }
-      #cardInspector .inspector-tags .cim-tag { font-size:.47rem !important; padding:3px 5px !important; }
-      #cardInspector .inspector-stars { font-size:.58rem !important; }
-      #cardInspector .inspector-stars .cim-stars { font-size:.6rem !important; }
-      #cardInspector .inspector-gs { gap:4px !important; }
-      #cardInspector .inspector-gs .cim-gs-pill { font-size:.5rem !important; padding:4px 5px !important; }
-      #cardInspector .inspector-gs .cim-gs-label { font-size:.43rem !important; }
-      #cardInspector .inspector-gs .cim-gs-val { font-size:.55rem !important; }
-      #cardInspector .inspector-atkdef { font-size:.6rem !important; gap:8px !important; }
-      #cardInspector .inspector-description {
-        max-height:90px !important;
-        font-size:.62rem !important;
-        line-height:1.45 !important;
+      .hand-card-wrap { flex-basis:clamp(65px,5.3vw,82px) !important; }
+      .right-hud {
+        min-width:0 !important;
+        height:calc(100dvh - 18px) !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:flex-start;
+        gap:9px !important;
       }
+      #enemyProfileCard {
+        min-height:68px;
+        padding:7px;
+        border-color:rgba(196,91,83,.6);
+        background:linear-gradient(110deg,#39151b,#100b12);
+      }
+      .owner-piles-col {
+        flex:1 1 auto;
+        justify-content:space-evenly !important;
+        gap:10px !important;
+        padding:8px 3px;
+        border:1px solid rgba(212,174,86,.4);
+        border-radius:8px;
+        background:linear-gradient(180deg,#15120e,#080b12);
+      }
+      .pile-group { gap:7px !important; }
+      .slot.pile-slot { width:100%; }
     }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
