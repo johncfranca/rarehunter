@@ -4744,8 +4744,17 @@
           state.deck = [];
           state.hand = [];
           state.lastEvent = fromJson
-            ? { type: "error", message: "Não foi possível validar as 40 cartas do deck. Confira se a base de cartas terminou de carregar e tente novamente." }
+            ? { type: "error", message: "DUEL BLOQUEADO: o Free Duel não recebeu um deck válido de 40 cartas. Volte à tela Free Duel, confirme o deck ativo e inicie novamente." }
             : { type: "info", message: "Carregando a base de cartas do duelo..." };
+          console.error("[Rare Hunter] Diagnóstico do deck do jogador:", {
+            matchFound: Boolean(match),
+            matchId: match?.matchId || null,
+            deckId: match?.playerDeck?.id || null,
+            deckName: match?.playerDeck?.name || null,
+            receivedCount: Array.isArray(playerDeckIds) ? playerDeckIds.length : null,
+            validCount: validIds.length,
+            missingIds
+          });
           if (fromJson) {
             duelSnapshotReady = false;
             alert(state.lastEvent.message);
