@@ -167,13 +167,17 @@
     if (!username) { location.replace('../index.html'); return; }
     const displayName = user.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' ? 'John' : (user.displayName || username || 'Duelista');
     const score = Number(user.score ?? profile.totalScore ?? 0);
-    const stars = Number(user.starChips ?? 0);
+    let stars = Number(user.starChips ?? 0);
     const level = Number(user.level ?? profile.level ?? 1);
     let supporterPass = null;
     try {
-      const { data } = await window.RH_SUPABASE.from('player_passes').select('tier,expires_at').eq('user_id', user.id).eq('status', 'active').gt('expires_at', new Date().toISOString()).order('expires_at', { ascending: false }).limit(1).maybeSingle();
-      supporterPass = data || null;
-    } catch (error) { console.warn('[Rare Hunter] Não foi possível carregar o Passe:', error); }
+      const [{ data: passData }, { data: progressData }] = await Promise.all([
+        window.RH_SUPABASE.from('player_passes').select('tier,expires_at').eq('user_id', user.id).eq('status', 'active').gt('expires_at', new Date().toISOString()).order('expires_at', { ascending: false }).limit(1).maybeSingle(),
+        window.RH_SUPABASE.from('player_progress').select('star_chips').eq('user_id', user.id).maybeSingle()
+      ]);
+      supporterPass = passData || null;
+      if (progressData && Number.isFinite(Number(progressData.star_chips))) stars = Number(progressData.star_chips);
+    } catch (error) { console.warn('[Rare Hunter] Não foi possível carregar os dados do apoiador:', error); }
     const bar = document.createElement('header');
     bar.id = 'rh-global-player-bar';
     bar.innerHTML = '<div class="rh-gpb-account"><a class="rh-gpb-profile" href="perfil.html" title="Abrir perfil"><span class="rh-gpb-avatar-wrap' + (supporterPass ? ' rh-supporter-active' : '') + '"><img class="rh-gpb-avatar" src="' + (user.avatarUrl || profile.avatarUrl || DEFAULT_AVATAR) + '" alt="Avatar">' + (supporterPass ? '<span class="rh-supporter-crown" title="Apoiador — Passe ativo"><i class="fa-solid fa-crown"></i></span>' : '') + '</span><span class="rh-gpb-identity"><strong>' + displayName + '</strong><small><span class="rh-gpb-role">' + (user.role || 'Duelista') + '</span></small></span></a>' + '</div><div class="rh-gpb-stats"><span title="Nível"><i class="fa-solid fa-shield-halved"></i> ' + level + '</span><span title="Score"><i class="fa-solid fa-trophy"></i> ' + score.toLocaleString('pt-BR') + '</span><span title="Star Chips"><i class="fa-solid fa-star"></i> ' + stars.toLocaleString('pt-BR') + '</span></div>';
