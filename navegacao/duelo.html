@@ -1340,6 +1340,33 @@
     }
 
   
+    /* Controles desktop: ações principais maiores e controles multimídia entre elas. */
+    @media (min-width: 901px) {
+      .left-controls {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(7px, .8vw, 12px);
+        width: 100%;
+      }
+      .left-controls .icon-btn:not(.action-btn) {
+        width: 48px;
+        height: 46px;
+        flex: 0 0 48px;
+        font-size: 1.2rem;
+        border-radius: 9px;
+      }
+      .left-controls .action-btn {
+        min-width: 124px;
+        height: 46px;
+        min-height: 46px;
+        padding: 0 15px;
+        font-size: .72rem;
+        border-radius: 9px;
+      }
+    }
+
     /* RARE HUNTER — arena ampla, inspirada na leitura espacial de Legacy */
     @media (min-width: 901px) {
       body {
@@ -4542,10 +4569,10 @@
     </div>
 
     <div class="left-controls">
+      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Turn">END TURN</button>
       <button class="icon-btn active" id="musicBtn" title="Música" aria-label="Música">♪</button>
       <button class="icon-btn active" id="sfxBtn" title="Efeitos Sonoros" aria-label="Efeitos Sonoros">🔊</button>
       <button class="icon-btn" id="fsBtn" title="Tela Cheia" aria-label="Tela Cheia">⛶</button>
-      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Turn">END TURN</button>
       <button class="icon-btn action-btn surrender-btn" id="surrenderBtn" title="Render-se" aria-label="Surrender">SURRENDER</button>
     </div>
 
