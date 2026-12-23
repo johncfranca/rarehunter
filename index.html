@@ -457,7 +457,7 @@
 
     <!-- ===================================================================== -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="basededados/supabase-client.js?v=player-mode-20261220s-20261217"></script>
+    <script src="basededados/supabase-client.js?v=auth-init-fix-20261222b"></script>
     <script>
       'use strict';
       const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
@@ -527,6 +527,7 @@
         return message || 'Não foi possível concluir a operação. Tente novamente.';
       }
       async function enterGame(user) {
+        await window.RH_SUPABASE_READY;
         await window.RHAuth.syncLegacySession(user);
         const isPrimaryAdmin = user.id === '0391f922-8bfb-4998-8816-4f66bc99f2a4';
         const hasStarterDeck = Boolean(user.user_metadata?.starter_deck);
@@ -543,7 +544,8 @@
         if (!email.includes('@')) return showFeedback('error', 'Por enquanto, entre usando o e-mail cadastrado.');
         setBusy(formLogin, true, 'Autenticando...');
         try {
-          const { data, error } = await window.RH_SUPABASE.auth.signInWithPassword({ email, password });
+          const supabaseClient = await window.RH_SUPABASE_READY;
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
           await enterGame(data.user);
         } catch (error) {
@@ -564,7 +566,8 @@
         if (password !== confirmation) return showFeedback('error', 'As senhas digitadas não coincidem.');
         setBusy(formRegister, true, 'Criando conta...');
         try {
-          const { data, error } = await window.RH_SUPABASE.auth.signUp({
+          const supabaseClient = await window.RH_SUPABASE_READY;
+          const { data, error } = await supabaseClient.auth.signUp({
             email, password,
             options: { data: { username, display_name: username, referral_code: new URLSearchParams(window.location.search).get('ref') || null }, emailRedirectTo: window.location.origin + '/index.html' }
           });
@@ -599,7 +602,8 @@
         const email = document.getElementById('recovery-email').value.trim();
         if (!email.includes('@')) return showFeedback('error', 'Informe um e-mail válido para recuperação.');
         try {
-          const { error } = await window.RH_SUPABASE.auth.resetPasswordForEmail(email, {
+          const supabaseClient = await window.RH_SUPABASE_READY;
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
             redirectTo: window.location.origin + '/index.html'
           });
           if (error) throw error;
@@ -615,11 +619,12 @@
 
       (async () => {
         try {
-          const { data, error } = await window.RH_SUPABASE.auth.getSession();
+          const supabaseClient = await window.RH_SUPABASE_READY;
+          const { data, error } = await supabaseClient.auth.getSession();
           if (error) throw error;
           if (data.session?.user) await enterGame(data.session.user);
         } catch (error) {
-          showFeedback('error', 'Não foi possível validar sua sessão. Atualize a página e tente novamente.');
+          showFeedback('error', 'Não foi possível conectar ao serviço de login. Verifique sua conexão e atualize a página.');
         }
       })();
     </script>ipt>

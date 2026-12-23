@@ -141,6 +141,36 @@
     return toFiniteNumber(card?.Defense ?? card?.def ?? card?.Def) ?? 0;
   }
 
+  // Guardian Stars do Forbidden Memories: vantagem concede +500 e desvantagem -500 ATK/DEF.
+  const GUARDIAN_STAR_CHAINS = [[2,1,4,3],[5,6,7,8,9,10]];
+  function normalizeGuardianStar(value) {
+    const n = toFiniteNumber(value);
+    return n !== null && n >= 1 && n <= 10 ? n : null;
+  }
+  function chooseGuardianStar(card, preferred = null) {
+    const a = normalizeGuardianStar(card?.GuardianStarA ?? card?.gsA);
+    const b = normalizeGuardianStar(card?.GuardianStarB ?? card?.gsB);
+    const p = normalizeGuardianStar(preferred);
+    return p && (p === a || p === b) ? p : (a || b || null);
+  }
+  function guardianStarRelation(starA, starB) {
+    const a = normalizeGuardianStar(starA), b = normalizeGuardianStar(starB);
+    if (!a || !b || a === b) return 0;
+    const chain = GUARDIAN_STAR_CHAINS.find(list => list.includes(a) && list.includes(b));
+    if (!chain) return 0;
+    const ia = chain.indexOf(a), ib = chain.indexOf(b);
+    return (ia + 1) % chain.length === ib ? 1 : (ib + 1) % chain.length === ia ? -1 : 0;
+  }
+  function getGuardianBattleValues(attacker, defender) {
+    const relation = guardianStarRelation(attacker?.guardianStar, defender?.guardianStar);
+    return {
+      relation,
+      attackerAtk: Math.max(0, getCardAtk(attacker?.card) + relation * 500),
+      defenderAtk: Math.max(0, getCardAtk(defender?.card) - relation * 500),
+      defenderDef: Math.max(0, getCardDef(defender?.card) - relation * 500)
+    };
+  }
+
   function getEquipmentCompatibility(equipCardOrId, monsterCardOrId) {
     const equipId = typeof equipCardOrId === "object"
       ? toFiniteNumber(equipCardOrId?.Id ?? equipCardOrId?.id)
@@ -300,6 +330,8 @@
     fusionStepCount: 0,
     selectedAttackerZone: null,
     playedCardThisTurn: false,
+    monsterPlayedThisTurn: false,
+    magicPlayedThisTurn: false,
     turn: 1,
     activeSide: "player",
     duelEnded: false,
@@ -1084,8 +1116,11 @@
     const card = state.hand[handIdx];
     if (!card) return false;
     const kind = getCardKind(card);
-    if (state.playedCardThisTurn && kind !== "EQUIP") {
-      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
+    if ((kind === "MONSTER" && state.monsterPlayedThisTurn) ||
+        ((kind === "MAGIC" || kind === "RITUAL") && state.magicPlayedThisTurn)) {
+      setEvent("warn", kind === "MONSTER"
+        ? "Você já fez sua invocação de monstro neste turno."
+        : "Você já usou sua magia neste turno.");
       return false;
     }
     if (kind === "TRAP" && mode !== "SET") {
@@ -1127,7 +1162,13 @@
     return true;
   }
 
-  function placeCard(handIdx, targetZone, explicitMode = null) {
+  function markCardPlayedThisTurn(kind) {
+    state.playedCardThisTurn = true;
+    if (kind === "MONSTER") state.monsterPlayedThisTurn = true;
+    if (kind === "MAGIC" || kind === "RITUAL") state.magicPlayedThisTurn = true;
+  }
+
+  function placeCard(handIdx, targetZone, explicitMode = null, preferredGuardianStar = null) {
     if (state.duelEnded) return false;
     if (state.activeSide !== "player") {
       setEvent("warn", "Aguarde o turno do jogador.");
@@ -1135,8 +1176,11 @@
     }
     const pendingCard = state.hand[handIdx];
     const pendingKind = pendingCard ? getCardKind(pendingCard) : null;
-    if (state.playedCardThisTurn && pendingKind !== "EQUIP") {
-      setEvent("warn", "Você só pode fazer uma jogada principal por turno; equipamento é uma aplicação adicional.");
+    if ((pendingKind === "MONSTER" && state.monsterPlayedThisTurn) ||
+        ((pendingKind === "MAGIC" || pendingKind === "RITUAL") && state.magicPlayedThisTurn)) {
+      setEvent("warn", pendingKind === "MONSTER"
+        ? "Você já fez sua invocação de monstro neste turno."
+        : "Você já usou sua magia neste turno.");
       return false;
     }
     if (!targetZone) return false;
@@ -1187,6 +1231,10 @@
 
       const survivorCard = fusionOutcome.resultCard;
       if (!survivorCard) return rejectInvalidFusion();
+      if (state.monsterPlayedThisTurn) {
+        setEvent("warn", "Você já fez sua invocação de monstro neste turno.");
+        return false;
+      }
 
       state.field[targetZone] = {
         card: { ...survivorCard },
@@ -1194,6 +1242,7 @@
         faceDown: false,
         attackedThisTurn: false,
         summonedTurn: state.turn,
+        guardianStar: chooseGuardianStar(survivorCard, preferredGuardianStar),
         summonMethod: "fusion"
       };
       recalculateMonsterStats(state.field[targetZone]);
@@ -1209,7 +1258,7 @@
       finishFusionMode();
       state.selectedHand = null;
       state.pendingPlacement = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MONSTER");
 
       const sequenceLabel = fusionEntries.map((entry) => entry.card.Name).join(" → ");
       setEvent(
@@ -1239,14 +1288,14 @@
       if (fusionResult) {
         sendToGraveyard("player", existingCard);
         sendToGraveyard("player", card);
-        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "fusion" };
+        state.field[targetZone] = { card: { ...fusionResult }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(fusionResult, preferredGuardianStar), summonMethod: "fusion" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-fusion", existingCard, newCard: card, resultCard: fusionResult, targetZone });
         setEvent("fusion-success", existingCard.Name + " + " + card.Name + " = " + fusionResult.Name + ".");
         resolveBossSummon(state.field[targetZone]);
       } else {
         sendToGraveyard("player", existingCard);
-        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, summonMethod: "tribute-replace" };
+        state.field[targetZone] = { card: { ...card }, position: monsterMode, faceDown: false, attackedThisTurn: false, summonedTurn: state.turn, guardianStar: chooseGuardianStar(card, preferredGuardianStar), summonMethod: "tribute-replace" };
         recalculateMonsterStats(state.field[targetZone]);
         pushAnimFeedback({ kind: "field-replace", discardedCard: existingCard, newCard: card, targetZone });
         setEvent("summon-replace", existingCard.Name + " foi enviado ao Cemitério para a entrada de " + card.Name + ".");
@@ -1256,7 +1305,7 @@
       state.selectedHand = null;
       state.pendingPlacement = null;
       state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MONSTER");
       return true;
     }
 
@@ -1350,7 +1399,7 @@
         state.hand.splice(handIdx, 1);
         sendToGraveyard("player", equipCard);
         for (const zone of harpieZones) {
-          state.field[zone] = { card: { ...harpie }, position: "ATK", faceDown: false, attackedThisTurn: false, equipmentIds: [] };
+          state.field[zone] = { card: { ...harpie }, position: "ATK", faceDown: false, attackedThisTurn: false, guardianStar: chooseGuardianStar(harpie), equipmentIds: [] };
         }
         pushAnimFeedback({ kind: "equip-success", equipCard, monsterCard: { ...harpie }, targetZone, bonus: 0, summonedCopies: 2 });
         setEvent("equip-success", "Egotista Elegante invocou duas cópias da Dama Harpia.");
@@ -1387,7 +1436,7 @@
       state.selectedHand = null;
       state.pendingPlacement = null;
       state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MAGIC");
       setEvent("field-terrain-change", card.Name + " ativou o novo terreno. A magia foi enviada ao Cemitério.");
       return true;
     }
@@ -1435,7 +1484,7 @@
       state.selectedHand = null;
       state.pendingPlacement = null;
       state.selectedAttackerZone = null;
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn(kind);
       return true;
     }
 
@@ -1448,6 +1497,7 @@
       faceDown: isFaceDown,
       attackedThisTurn: false,
       summonedTurn: state.turn,
+      ...(kind === "MONSTER" ? { guardianStar: chooseGuardianStar(card) } : {}),
       ...(kind === "MONSTER" ? { summonMethod: isFaceDown ? "set" : "normal" } : {})
     };
     recalculateMonsterStats(state.field[targetZone]);
@@ -1469,7 +1519,7 @@
     finishFusionMode();
     state.selectedHand = null;
     state.pendingPlacement = null;
-    state.playedCardThisTurn = true;
+    markCardPlayedThisTurn(kind);
 
     pushAnimFeedback({ kind: "card-play-out", card, targetZone });
 
@@ -1485,6 +1535,10 @@
 
   function activateSetMagic(zone) {
     if (state.duelEnded || state.activeSide !== "player") return false;
+    if (state.magicPlayedThisTurn) {
+      setEvent("warn", "Você já usou sua magia neste turno.");
+      return false;
+    }
     const unit = state.field[zone];
     if (!zone?.startsWith("player-st-") || !unit?.faceDown || getCardKind(unit.card) !== "MAGIC") {
       setEvent("warn", "Selecione uma magia setada na sua linha M/T.");
@@ -1499,7 +1553,7 @@
       sendToGraveyard("player", card);
       recalculateAllMonsterStats();
       pushAnimFeedback({ kind: "field-terrain-change", terrainId: id, previousTerrainId, card });
-      state.playedCardThisTurn = true;
+      markCardPlayedThisTurn("MAGIC");
       setEvent("field-terrain-change", card.Name + " foi ativada do campo e enviada ao Cemitério.");
       return true;
     }
@@ -1509,7 +1563,7 @@
     }
     delete state.field[zone];
     sendToGraveyard("player", card);
-    state.playedCardThisTurn = true;
+    markCardPlayedThisTurn("MAGIC");
     return true;
   }
 
@@ -1814,13 +1868,18 @@
     const defender = state.field[targetZone];
     if (!defender || !targetZone.startsWith("enemy-m-")) return false;
 
-    const atkVal = getCardAtk(attacker.card);
+    const guardianValues = getGuardianBattleValues(attacker, defender);
+    const atkVal = guardianValues.attackerAtk;
     attacker.attackedThisTurn = true;
     state.selectedAttackerZone = null;
 
     defender.faceDown = false;
-    const defAtk = getCardAtk(defender.card);
-    const defDef = getCardDef(defender.card);
+    const defAtk = guardianValues.defenderAtk;
+    const defDef = guardianValues.defenderDef;
+    if (guardianValues.relation !== 0) {
+      const edge = guardianValues.relation > 0 ? "vantagem" : "desvantagem";
+      setEvent("guardian-star", "Guardian Star: " + edge + " no confronto (+/-500 ATK/DEF).");
+    }
 
     if (defender.position === "ATK") {
       if (atkVal > defAtk) {
@@ -1960,6 +2019,7 @@
       faceDown: false,
       attackedThisTurn: false,
       summonedTurn: enemyTurnNumber,
+      guardianStar: chooseGuardianStar(monster),
       summonMethod: outcome.matched ? "fusion" : "normal",
       equipmentIds
     };
@@ -2015,6 +2075,7 @@
         .map(monster => ({ id: toFiniteNumber(monster?.Id ?? monster?.id), name: monster?.Name || monster?.name }))
     }));
     let npcComboSummoned = false;
+    let playedMonsterThisTurn = false;
     let comboFound = false;
 
     // Todos os NPCs avaliam primeiro combinações de monstros + equipamentos.
@@ -2028,6 +2089,7 @@
         const execution = await executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
         if (execution) {
           npcComboSummoned = true;
+          playedMonsterThisTurn = true;
           notes.push(execution.summary);
           setEvent("summon", execution.summary + ".", "enemy");
           if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
@@ -2053,12 +2115,14 @@
         updateEnemyHandDisplay();
         const shouldDefend = playerMonsters.length > 0 &&
           getCardAtk(picked) < strongestPlayerAtk;
+        playedMonsterThisTurn = true;
         state.field[freeEnemyZone] = {
           card: { ...picked },
           position: shouldDefend ? "DEF" : "ATK",
           faceDown: shouldDefend,
           attackedThisTurn: false,
-          summonedTurn: enemyTurnNumber
+          summonedTurn: enemyTurnNumber,
+          guardianStar: chooseGuardianStar(picked)
         };
         updateEnemyDeckDisplay();
         const summonMessage = `Invocou ${picked.Name} em posição de ${shouldDefend ? "defesa" : "ataque"}.`;
@@ -2123,17 +2187,17 @@
       }
     }
 
-    // Regra geral: se ainda não colocou nenhuma carta no campo neste turno,
-    // baixa uma Magia/Armadilha da mão em uma zona inimiga disponível.
+    // O NPC pode fazer uma jogada de monstro e uma de magia no mesmo turno.
+    // Armadilhas seguem independentes e não consomem a permissão de magia.
     let fallbackAction = false;
-    const playedMonsterThisTurn = notes.some(note => note.includes("invocou"));
-    const playedFieldCardThisTurn = playedMonsterThisTurn || heishinFieldEquipPlayed;
-    if (!playedFieldCardThisTurn && state.enemyHandCards.length > 0) {
+    if (state.enemyHandCards.length > 0) {
       const freeEnemyStZone = ENEMY_ST_ZONES.find(zone => !state.field[zone]);
-      const settableIndex = state.enemyHandCards.findIndex(card => {
+      const magicIndex = state.enemyHandCards.findIndex(card => {
         const kind = getCardKind(card);
-        return kind === "MAGIC" || kind === "TRAP" || kind === "RITUAL";
+        return kind === "MAGIC" || kind === "RITUAL";
       });
+      const trapIndex = state.enemyHandCards.findIndex(card => getCardKind(card) === "TRAP");
+      const settableIndex = magicIndex >= 0 ? magicIndex : trapIndex;
       if (freeEnemyStZone && settableIndex >= 0) {
         const [setCard] = state.enemyHandCards.splice(settableIndex, 1);
         state.field[freeEnemyStZone] = {
@@ -2145,7 +2209,7 @@
         };
         updateEnemyHandDisplay();
         updateEnemyDeckDisplay();
-        const setMessage = "Setou uma carta de Magia/Armadilha.";
+        const setMessage = getCardKind(setCard) === "TRAP" ? "Setou uma Armadilha." : "Setou uma carta de Magia.";
         notes.push(`${profiles.opponent.name} ${setMessage}`);
         setEvent("set", setMessage, "enemy");
         fallbackAction = true;
@@ -2275,6 +2339,8 @@
     finishFusionMode();
     state.selectedAttackerZone = null;
     state.playedCardThisTurn = false;
+    state.monsterPlayedThisTurn = false;
+    state.magicPlayedThisTurn = false;
   }
 
   // Passa do turno do oponente (+1) de volta para o turno do jogador (+1)
@@ -2401,6 +2467,8 @@
     finishFusionMode();
     state.selectedAttackerZone = null;
     state.playedCardThisTurn = false;
+    state.monsterPlayedThisTurn = false;
+    state.magicPlayedThisTurn = false;
     state.turn = 1;
     state.activeSide = "player";
     state.duelEnded = false;
@@ -2426,6 +2494,7 @@
     getCardKind,
     getCardAtk,
     getCardDef,
+    chooseGuardianStar,
     getEquipmentCompatibility,
     setCardEffects,
     isSupportedEquipment,
