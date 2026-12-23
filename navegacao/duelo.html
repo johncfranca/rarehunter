@@ -4144,6 +4144,151 @@
       body > .left-hud > #cardInspector .inspector-description { order:6 !important; width:100% !important; font-size:.86rem !important; line-height:1.65 !important; }
       body > .right-hud .duel-log-box { max-height:150px !important; overflow:auto !important; }
     }
+    /* Final desktop fit: enlarge the play area and give the duel log a proper panel. */
+    @media (min-width:901px) {
+      body {
+        min-height:100dvh !important;
+        height:100dvh !important;
+        grid-template-columns:minmax(330px,360px) minmax(0,1fr) minmax(270px,300px) !important;
+        gap:10px !important;
+        padding:10px !important;
+        align-items:stretch !important;
+        overflow:hidden !important;
+      }
+      body > .left-hud,
+      body > .right-hud,
+      body > .arena-center {
+        height:calc(100dvh - 20px) !important;
+        min-height:0 !important;
+      }
+      body > .left-hud { gap:10px !important; }
+      body > .left-hud > #cardInspector {
+        flex:1 1 auto !important;
+        min-height:0 !important;
+        overflow-y:auto !important;
+        padding:12px !important;
+      }
+      body > .left-hud > #cardInspector .inspector-art {
+        width:min(100%,285px) !important;
+        max-width:285px !important;
+        aspect-ratio:5/7 !important;
+      }
+      body > .left-hud > #playerProfileCard {
+        min-height:72px !important;
+        padding:10px 12px !important;
+      }
+      body > .arena-center {
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:stretch !important;
+        gap:8px !important;
+        min-width:0 !important;
+      }
+      body > .arena-center > .enemy-hand-peek {
+        flex:0 0 34px !important;
+        min-height:34px !important;
+      }
+      body > .arena-center > .arena-main-grid {
+        flex:1 1 auto !important;
+        min-height:0 !important;
+        width:100% !important;
+        margin:0 !important;
+        grid-template-columns:minmax(0,1fr) 78px !important;
+        align-items:stretch !important;
+      }
+      body > .arena-center .board-lanes {
+        min-height:0 !important;
+        height:100% !important;
+        justify-content:space-between !important;
+        row-gap:7px !important;
+      }
+      body > .arena-center .row-5 {
+        flex:1 1 0 !important;
+        min-height:0 !important;
+        align-content:center !important;
+        column-gap:8px !important;
+      }
+      body > .arena-center .slot {
+        width:min(100%,88px) !important;
+        max-width:88px !important;
+        height:auto !important;
+        max-height:calc((100dvh - 270px)/4) !important;
+      }
+      body > .arena-center .field-divider {
+        flex:0 0 54px !important;
+        height:54px !important;
+        min-height:54px !important;
+      }
+      body > .arena-center .owner-piles-col {
+        height:100% !important;
+        justify-content:space-around !important;
+        gap:8px !important;
+      }
+      body > .arena-center > .hand-bar {
+        flex:0 0 112px !important;
+        min-height:112px !important;
+        max-height:112px !important;
+        align-items:center !important;
+        justify-content:center !important;
+        padding:8px 12px !important;
+      }
+      body > .right-hud {
+        height:calc(100dvh - 20px) !important;
+        display:flex !important;
+        flex-direction:column !important;
+        gap:10px !important;
+        overflow:hidden !important;
+      }
+      body > .right-hud > #enemyProfileCard {
+        flex:0 0 auto !important;
+        min-height:112px !important;
+        padding:12px !important;
+      }
+      body > .right-hud > .phase-banner {
+        flex:1 1 auto !important;
+        min-height:0 !important;
+        max-height:none !important;
+        display:flex !important;
+        flex-direction:column !important;
+        overflow:hidden !important;
+        padding:14px !important;
+      }
+      body > .right-hud > .phase-banner .phase-top {
+        font-size:.9rem !important;
+        line-height:1.45 !important;
+      }
+      body > .right-hud > .phase-banner .phase-sub {
+        font-size:.8rem !important;
+        margin:6px 0 8px !important;
+      }
+      body > .right-hud > .phase-banner .duel-log-box {
+        flex:0 0 auto !important;
+        max-height:150px !important;
+        overflow-y:auto !important;
+        font-size:.78rem !important;
+        line-height:1.5 !important;
+        padding:10px 2px !important;
+      }
+      body > .right-hud > .phase-banner .duel-log-toggle {
+        flex:0 0 auto !important;
+        font-size:.7rem !important;
+        padding:10px 12px !important;
+        margin-top:8px !important;
+      }
+      body > .right-hud > .phase-banner .duel-log-history {
+        flex:1 1 auto !important;
+        min-height:90px !important;
+        max-height:none !important;
+        overflow-y:auto !important;
+        padding:10px !important;
+        font-size:.78rem !important;
+      }
+      body > .right-hud > .phase-banner .duel-log-entry {
+        padding:10px 11px !important;
+        margin:7px 0 !important;
+        line-height:1.45 !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
