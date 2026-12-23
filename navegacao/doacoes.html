@@ -753,28 +753,55 @@
             showFeedback('success', `Obrigado pelo apoio de ${formatBRL(val)} via Pix!`);
         }
 
-        function renderHistory() {
-            document.getElementById('history-count-badge').textContent = donationState.history.length;
+        async function renderHistory() {
             const list = document.getElementById('donation-history-list');
-
-            if (!donationState.history.length) {
-                list.innerHTML = `
-                    <div class="bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">
-                        Nenhuma contribuição ou Passe registrado ainda.
-                    </div>
-                `;
+            const client = window.RH_SUPABASE;
+            if (!client) {
+                list.innerHTML = '<div class="bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">Conectando ao histórico de pagamentos…</div>';
                 return;
             }
 
-            list.innerHTML = donationState.history.map(item => `
-                <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
-                    <div>
-                        <strong class="text-xs sm:text-sm text-slate-100 block">${item.title}</strong>
-                        <span class="text-[11px] text-slate-500">${item.date} • Método: ${item.method}</span>
-                    </div>
-                    <span class="font-mono text-xs sm:text-sm font-bold text-gold-300">${formatBRL(item.amount)}</span>
-                </div>
-            `).join('');
+            try {
+                const { data: authData, error: authError } = await client.auth.getUser();
+                if (authError || !authData?.user) throw new Error('Entre novamente para consultar seu histórico.');
+                const { data: orders, error } = await client.from('support_orders')
+                    .select('id, package_code, amount_brl, status, created_at, paid_at')
+                    .eq('user_id', authData.user.id)
+                    .order('created_at', { ascending: false })
+                    .limit(50);
+                if (error) throw error;
+
+                const rows = orders || [];
+                document.getElementById('history-count-badge').textContent = rows.length;
+                if (!rows.length) {
+                    list.innerHTML = '<div class="bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">Nenhum pedido encontrado para esta conta.</div>';
+                    return;
+                }
+
+                const statusLabels = { paid: 'Pagamento aprovado', pending: 'Aguardando pagamento', creating: 'Preparando pagamento', refunded: 'Reembolsado', cancelled: 'Cancelado', expired: 'Expirado', rejected: 'Pagamento recusado', error: 'Falha ao criar pagamento' };
+                list.innerHTML = rows.map(item => {
+                    const code = String(item.package_code || '');
+                    const parts = code.match(/^passe_tier_(\\d+)_(monthly|semiannual|annual)$/i);
+                    const tierNames = { 1: 'Passe Iniciante', 2: 'Passe Mercador', 3: 'Passe Faraó', 4: 'Passe Soberano' };
+                    const title = parts ? (tierNames[parts[1]] || 'Passe') + ' • ' + ({ monthly: 'Mensal', semiannual: 'Semestral', annual: 'Anual' }[parts[2].toLowerCase()]) : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
+                    const date = new Date(item.created_at).toLocaleString('pt-BR');
+                    const status = statusLabels[item.status] || item.status || 'Status desconhecido';
+                    const paid = item.status === 'paid';
+                    return `
+                        <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
+                            <div>
+                                <strong class="text-xs sm:text-sm text-slate-100 block">${title}</strong>
+                                <span class="text-[11px] text-slate-500">${date} • ${status}</span>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm font-bold ${paid ? 'text-emerald-300' : 'text-gold-300'}">${formatBRL(Number(item.amount_brl))}</span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('[RH histórico de pagamentos]', error);
+                document.getElementById('history-count-badge').textContent = '—';
+                list.innerHTML = '<div class="bg-red-950/40 border border-red-500/30 rounded-xl p-6 text-center text-xs text-red-200">Não foi possível carregar o histórico. Atualize a página e tente novamente.</div>';
+            }
         }
 
         function showFeedback(type, message) {
@@ -846,11 +873,15 @@
             }
         }
 
-        (function bootstrapDonations() {
+        (async function bootstrapDonations() {
             loadSessionAndDonations();
             renderTiers();
-            renderHistory();
-            checkPaymentReturn();
+            if (window.RH_SUPABASE_READY) {
+                try { await window.RH_SUPABASE_READY; } catch (error) { console.error('[RH Supabase]', error); }
+            }
+            await renderHistory();
+            await checkPaymentReturn();
+            await renderHistory();
         })();
     </script>
 
