@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Hunter — Laboratório de Pagamentos</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../basededados/supabase-client.js"></script>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#070b14;color:#e5e7eb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#17243a,#070b14 65%);padding:28px 16px}.wrap{max-width:760px;margin:auto}.tag{display:inline-block;border:1px solid #9b792b;color:#f5d061;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.12em}.panel{margin-top:18px;background:#101827;border:1px solid #334155;border-radius:18px;padding:20px;box-shadow:0 20px 50px #0006}h1{font-family:Georgia,serif;color:#f5d061;font-size:clamp(24px,5vw,36px);margin:14px 0 8px}p{color:#aab6c8;line-height:1.55}.warning{border-left:3px solid #d4af37;padding:10px 13px;background:#1b1b19;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}.tier{background:#0b1220;border:1px solid #475569;border-radius:14px;padding:16px}.tier strong{display:block;color:#f5d061;font-size:24px;margin:8px 0 14px}button{width:100%;border:0;border-radius:10px;background:linear-gradient(135deg,#f5d061,#aa8822);color:#101827;font-weight:900;padding:12px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.muted{font-size:12px;color:#94a3b8}.status{white-space:pre-wrap;font-size:13px;margin-top:14px;padding:12px;border-radius:10px;background:#080e19;border:1px solid #334155;min-height:44px}.hide{display:none!important}a{color:#f5d061}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #263244}
+</style>
+</head>
+<body><main class="wrap">
+<span class="tag">AMBIENTE INTERNO • HOMOLOG</span>
+<h1>Laboratório de pagamentos</h1>
+<p>Ferramenta temporária para validar o Checkout do Mercado Pago no ambiente de teste.</p>
+<section id="access" class="panel">Verificando sessão administrativa…</section>
+<section id="lab" class="panel hide">
+<div class="warning"><b>Somente teste.</b> Esta tela não ativa Passe nem entrega vantagens. Os pacotes permanecem inativos para os jogadores. A cobrança usa o token de teste configurado no Supabase.</div>
+<h2>Gerar cobrança de teste</h2>
+<p>Escolha um dos valores cadastrados. A order ficará associada à sua conta administrativa.</p>
+<div class="grid">
+<div class="tier"><span class="muted">PACOTE 1</span><strong>R$ 29,90</strong><button data-code="apoio_2990">Gerar checkout</button></div>
+<div class="tier"><span class="muted">PACOTE 2</span><strong>R$ 49,90</strong><button data-code="apoio_4990">Gerar checkout</button></div>
+<div class="tier"><span class="muted">PACOTE 3</span><strong>R$ 99,90</strong><button data-code="apoio_9990">Gerar checkout</button></div>
+</div>
+<div id="status" class="status" role="status">Aguardando sua escolha.</div>
+<h2>Últimos pedidos</h2><div id="orders" class="muted">Carregando…</div>
+</section>
+</main>
+<script>
+(async()=>{
+ const ADMIN_ID='9ff25bba-6e8d-44f4-9207-6ca80cdb7317';
+ const access=document.getElementById('access'),lab=document.getElementById('lab'),status=document.getElementById('status');
+ const client=window.RH_SUPABASE;
+ if(!client){access.textContent='Não foi possível iniciar o cliente Supabase.';return;}
+ const {data:{session},error}=await client.auth.getSession();
+ if(error||!session){access.textContent='Entre no RARE HUNTER e abra esta página novamente. É necessário estar autenticado.';return;}
+ if(session.user.id!==ADMIN_ID){access.textContent='Acesso restrito à conta administrativa de testes.';return;}
+ access.classList.add('hide');lab.classList.remove('hide');
+ async function loadOrders(){
+  const {data,error}=await client.from('support_orders').select('id,package_code,amount_brl,status,created_at,checkout_url').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(10);
+  const host=document.getElementById('orders');
+  if(error){host.textContent='Não foi possível consultar os pedidos.';return;}
+  if(!data?.length){host.textContent='Nenhum pedido de teste criado.';return;}
+  host.innerHTML='<table><thead><tr><th>Pacote</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>'+data.map(o=>'<tr><td>'+o.package_code+'</td><td>R$ '+Number(o.amount_brl).toFixed(2).replace('.',',')+'</td><td>'+o.status+'</td><td>'+new Date(o.created_at).toLocaleString('pt-BR')+'</td></tr>').join('')+'</tbody></table>';
+ }
+ document.querySelectorAll('button[data-code]').forEach(button=>button.addEventListener('click',async()=>{
+  const code=button.dataset.code;
+  document.querySelectorAll('button[data-code]').forEach(b=>b.disabled=true);
+  status.textContent='Criando cobrança de teste…';
+  try{
+   const {data,error}=await client.functions.invoke('mercadopago-create-order',{body:{package_code:code,test_mode:true}});
+   if(error) throw error;
+   if(!data?.checkout_url) throw new Error(data?.error||'O Mercado Pago não retornou o endereço de checkout.');
+   status.textContent='Checkout criado. Abrindo ambiente de pagamento de teste…';
+   await loadOrders();
+   window.location.href=data.checkout_url;
+  }catch(err){
+   console.error('[RH payment test]',err);
+   status.textContent='Falha ao criar checkout: '+(err?.message||'erro desconhecido')+'. Confira os logs da Edge Function no Supabase.';
+  }finally{document.querySelectorAll('button[data-code]').forEach(b=>b.disabled=false);}
+ }));
+ await loadOrders();
+})();
+</script>
+</body></html>
