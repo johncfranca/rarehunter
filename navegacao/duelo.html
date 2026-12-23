@@ -4018,6 +4018,132 @@
       #cardInspector .inspector-description { order:6 !important; width:100% !important; margin-top:2px !important; padding:11px 12px !important; border:1px solid #80612d !important; border-radius:3px !important; background:#0b0b09 !important; color:#f1e7cf !important; font-size:.84rem !important; line-height:1.6 !important; text-align:left !important; }
       #playerProfileCard { margin-top:0 !important; }
     }
+    /* Desktop composition requested: controls in center divider, duel log under opponent. */
+    @media (min-width:901px) {
+      body {
+        grid-template-columns:minmax(300px, 330px) minmax(0,1fr) minmax(205px,235px) !important;
+        gap:8px !important;
+        padding:9px !important;
+      }
+      body > .left-hud {
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:flex-start !important;
+        gap:9px !important;
+        min-height:0 !important;
+      }
+      body > .left-hud > .phase-banner,
+      body > .left-hud > .left-controls { display:none !important; }
+      body > .left-hud > #cardInspector {
+        order:1 !important;
+        flex:1 1 auto !important;
+        width:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        min-height:0 !important;
+        overflow-y:auto !important;
+        position:relative !important;
+        inset:auto !important;
+        transform:none !important;
+      }
+      body > .left-hud > #playerProfileCard {
+        order:2 !important;
+        flex:0 0 auto !important;
+        width:100% !important;
+        margin:0 !important;
+      }
+      body > .right-hud {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        justify-content:flex-start !important;
+        gap:10px !important;
+        min-width:0 !important;
+      }
+      body > .right-hud > .phase-banner {
+        display:block !important;
+        width:100% !important;
+        min-width:0 !important;
+        max-height:min(42dvh,390px) !important;
+        overflow-y:auto !important;
+        order:2 !important;
+      }
+      body > .right-hud > #enemyProfileCard { order:1 !important; width:100% !important; }
+      body > .arena-center { min-width:0 !important; }
+      body > .arena-center .arena-main-grid { width:100% !important; }
+      body > .arena-center .field-divider {
+        height:48px !important;
+        min-height:48px !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        overflow:visible !important;
+        border-top:1px solid rgba(212,175,55,.55) !important;
+        border-bottom:1px solid rgba(212,175,55,.55) !important;
+        background:linear-gradient(90deg,rgba(10,8,5,.96),rgba(43,30,12,.96),rgba(10,8,5,.96)) !important;
+      }
+      body > .arena-center .field-divider > .left-controls {
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:8px !important;
+        width:auto !important;
+        max-width:100% !important;
+        padding:4px 10px !important;
+        margin:0 !important;
+        border:1px solid rgba(212,175,55,.4) !important;
+        border-radius:7px !important;
+        background:rgba(5,7,10,.9) !important;
+        z-index:5 !important;
+      }
+      body > .arena-center .field-divider .icon-btn {
+        flex:0 0 auto !important;
+        width:38px !important;
+        min-width:38px !important;
+        height:34px !important;
+        padding:0 6px !important;
+      }
+      body > .arena-center .field-divider .action-btn {
+        width:auto !important;
+        min-width:78px !important;
+        font-size:.62rem !important;
+      }
+      body > .left-hud > #cardInspector .inspector-card { padding:12px 14px 16px !important; }
+      body > .left-hud > #cardInspector .inspector-content {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        gap:10px !important;
+        width:100% !important;
+      }
+      body > .left-hud > #cardInspector .inspector-card-title {
+        order:0 !important;
+        width:100% !important;
+        text-align:center !important;
+        font-size:1.12rem !important;
+        line-height:1.25 !important;
+        padding:3px 0 8px !important;
+        border-bottom:1px solid #80612d !important;
+      }
+      body > .left-hud > #cardInspector .inspector-art {
+        order:1 !important;
+        width:min(100%,265px) !important;
+        max-width:265px !important;
+        min-width:0 !important;
+        height:auto !important;
+        aspect-ratio:5/7 !important;
+        margin:3px auto 6px !important;
+        border:2px solid #b18a3d !important;
+        box-shadow:0 5px 18px rgba(0,0,0,.6) !important;
+      }
+      body > .left-hud > #cardInspector .inspector-tags { order:2 !important; width:100% !important; justify-content:center !important; flex-wrap:wrap !important; }
+      body > .left-hud > #cardInspector .inspector-stars { order:3 !important; width:100% !important; text-align:center !important; }
+      body > .left-hud > #cardInspector .inspector-gs { order:4 !important; width:100% !important; }
+      body > .left-hud > #cardInspector .inspector-atkdef { order:5 !important; width:100% !important; }
+      body > .left-hud > #cardInspector .inspector-description { order:6 !important; width:100% !important; font-size:.86rem !important; line-height:1.65 !important; }
+      body > .right-hud .duel-log-box { max-height:150px !important; overflow:auto !important; }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -7814,6 +7940,28 @@
     bootDb();
   </script>
   <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
+
+<script>
+(function arrangeDesktopDuelPanels(){
+  if (window.__rhDesktopPanelsArranged) return;
+  window.__rhDesktopPanelsArranged = true;
+  const arrange = () => {
+    if (window.innerWidth < 901) return;
+    const left = document.querySelector('.left-hud');
+    const right = document.querySelector('.right-hud');
+    const arena = document.querySelector('.arena-center');
+    const phase = left?.querySelector(':scope > .phase-banner');
+    const controls = left?.querySelector(':scope > .left-controls');
+    const enemy = right?.querySelector('#enemyProfileCard');
+    const divider = arena?.querySelector('.board-lanes > .field-divider');
+    if (phase && right && enemy && phase.parentElement !== right) right.insertBefore(phase, enemy.nextSibling);
+    if (controls && divider && controls.parentElement !== divider) divider.appendChild(controls);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrange, {once:true});
+  else arrange();
+  window.addEventListener('resize', arrange, {passive:true});
+})();
+</script>
 </body>
 </html>
 
