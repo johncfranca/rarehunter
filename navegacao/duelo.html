@@ -4781,7 +4781,8 @@
     async function bootDb() {
       // A base principal vem primeiro; recursos opcionais não podem bloqueá-la.
       applyProfiles();
-      applyDeck([], false);
+      // Não inicializar o motor antes da base real: isso criava um duelo vazio
+      // e podia deixar o estado inicial preso enquanto o JSON era carregado.
       ui.displayedPlayerLp = state.playerLp;
       ui.displayedEnemyLp = state.enemyLp;
       renderAll();
@@ -4794,13 +4795,21 @@
           const list = Array.isArray(json) ? json : json?.cards || json?.cartas || [];
           if (!Array.isArray(list) || list.length < 40) throw new Error("Base inválida: " + (list?.length || 0) + " cartas");
           ui.loadedDbPath = path;
-          applyDeck(list, true);
-          ui.displayedPlayerLp = state.playerLp;
-          ui.displayedEnemyLp = state.enemyLp;
-          renderAll();
-          databaseLoaded = true;
-          console.info("[Rare Hunter] Base carregada: " + list.length + " cartas via " + path);
-          break;
+          try {
+            applyDeck(list, true);
+            ui.displayedPlayerLp = state.playerLp;
+            ui.displayedEnemyLp = state.enemyLp;
+            renderAll();
+            databaseLoaded = true;
+            console.info("[Rare Hunter] Base carregada: " + list.length + " cartas via " + path);
+            break;
+          } catch (initError) {
+            const detail = initError?.stack || initError?.message || String(initError);
+            console.error("[Rare Hunter] A base foi baixada, mas a inicialização do duelo falhou:", initError);
+            state.lastEvent = { type: "error", message: "A base de cartas carregou, mas o duelo falhou ao iniciar: " + (initError?.message || initError) };
+            renderAll();
+            return;
+          }
         } catch (error) {
           loadErrors.push(path + ": " + (error?.message || error));
           console.warn("[Rare Hunter] Falha ao carregar base:", path, error);
