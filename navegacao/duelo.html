@@ -3912,6 +3912,20 @@
         align-items:flex-end !important;
       }
     }
+    /* Desktop HUD: horizontal controls and permanent card-information bay. */
+    @media (min-width:901px) {
+      body.pvp-duel-active > .left-hud { display:flex !important; flex-direction:column !important; align-items:stretch !important; gap:9px !important; }
+      body.pvp-duel-active .left-controls { flex:0 0 auto !important; width:100% !important; min-height:48px !important; display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; justify-content:space-between !important; align-items:center !important; gap:6px !important; padding:6px 7px !important; }
+      body.pvp-duel-active .left-controls .icon-btn { flex:0 1 38px !important; width:38px !important; min-width:32px !important; height:36px !important; padding:0 5px !important; }
+      body.pvp-duel-active .left-controls .action-btn { flex:1 1 auto !important; min-width:0 !important; width:auto !important; height:36px !important; padding:0 7px !important; white-space:nowrap !important; font-size:clamp(.48rem,.58vw,.65rem) !important; }
+      body.pvp-duel-active #cardInspector { display:flex !important; flex:1 1 0 !important; width:100% !important; min-height:180px !important; max-height:none !important; opacity:1 !important; visibility:visible !important; pointer-events:auto !important; transform:none !important; position:relative !important; inset:auto !important; margin:0 !important; background:#100e0a !important; }
+      body.pvp-duel-active #cardInspector.open { display:flex !important; flex-direction:column !important; }
+      body.pvp-duel-active #cardInspector .inspector-card { flex:1 1 auto !important; min-height:0 !important; overflow:auto !important; }
+      body.pvp-duel-active #cardInspector .inspector-empty { min-height:100% !important; padding:18px 12px !important; color:#bba779 !important; }
+      body.pvp-duel-active #cardInspector .inspector-empty-icon { color:#d6ad55 !important; }
+      body.pvp-duel-active #cardInspector .inspector-content[hidden], body.pvp-duel-active #cardInspector .inspector-empty[hidden] { display:none !important; }
+      body.pvp-duel-active #playerProfileCard { flex:0 0 auto !important; }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -6505,7 +6519,7 @@
       const playerCard = document.getElementById("playerProfileCard");
       const controls = hud?.querySelector(".left-controls");
       if (hud && panel.parentElement !== hud) {
-        hud.insertBefore(panel, controls || playerCard || null);
+        hud.insertBefore(panel, playerCard || null);
       }
       /* Inline styles with !important avoid legacy translucent arena CSS. */
       const solid = (node, color = "#020812") => {
@@ -6547,7 +6561,12 @@
     }
 
     function hideInlineCard() {
-      document.getElementById("cardInspector")?.classList.remove("open");
+      const panel = document.getElementById("cardInspector");
+      const content = document.getElementById("inspectorContent");
+      const empty = document.getElementById("inspectorEmpty");
+      if (content) content.hidden = true;
+      if (empty) empty.hidden = false;
+      panel?.classList.add("open");
     }
 
     document.getElementById("inspectorClose")?.addEventListener("click", hideInlineCard);
