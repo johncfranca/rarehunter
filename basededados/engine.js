@@ -2075,6 +2075,7 @@
         .map(monster => ({ id: toFiniteNumber(monster?.Id ?? monster?.id), name: monster?.Name || monster?.name }))
     }));
     let npcComboSummoned = false;
+    let playedMonsterThisTurn = false;
     let comboFound = false;
 
     // Todos os NPCs avaliam primeiro combinações de monstros + equipamentos.
@@ -2088,6 +2089,7 @@
         const execution = await executeNpcSummonCombo(freeEnemyZone, bestCombo, enemyTurnNumber);
         if (execution) {
           npcComboSummoned = true;
+          playedMonsterThisTurn = true;
           notes.push(execution.summary);
           setEvent("summon", execution.summary + ".", "enemy");
           if (resolvePlayerTrapOnEnemySummon(freeEnemyZone)) notes.push("Uma armadilha destruiu o monstro recém-invocado.");
@@ -2113,6 +2115,7 @@
         updateEnemyHandDisplay();
         const shouldDefend = playerMonsters.length > 0 &&
           getCardAtk(picked) < strongestPlayerAtk;
+        playedMonsterThisTurn = true;
         state.field[freeEnemyZone] = {
           card: { ...picked },
           position: shouldDefend ? "DEF" : "ATK",
