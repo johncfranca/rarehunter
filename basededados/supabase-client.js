@@ -3,20 +3,42 @@
   'use strict';
   const SUPABASE_URL = 'https://ynjeiwkjdadjbnazwvys.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_P09BYCkMPw90ApSH0zFPlQ_7ev5T8M_';
-  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-    console.error('[Rare Hunter] Supabase JS não foi carregado.');
-    return;
+  function loadFallbackSdk() {
+    if (window.supabase && typeof window.supabase.createClient === 'function') return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';
+      script.async = true;
+      script.onload = () => window.supabase && typeof window.supabase.createClient === 'function'
+        ? resolve()
+        : reject(new Error('A biblioteca Supabase carregou, mas não disponibilizou createClient.'));
+      script.onerror = () => reject(new Error('Não foi possível carregar a biblioteca Supabase pelos provedores disponíveis.'));
+      document.head.appendChild(script);
+    });
   }
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  window.RH_SUPABASE = client;
 
+  let client = null;
+  let syncInFlight = null;
   const SYNC_CACHE_KEY = 'ygo_rh_sync_cache_v1';
   const SYNC_CACHE_TTL = 20000;
-  let syncInFlight = null;
 
-  window.RHAuth = {
+  window.RH_SUPABASE_READY = loadFallbackSdk().then(() => {
+    if (!client) {
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      window.RH_SUPABASE = client;
+      window.RHAuth = createAuthHelpers();
+    }
+    return client;
+  }).catch(error => {
+    console.error('[Rare Hunter] Falha ao inicializar Supabase:', error);
+    throw error;
+  });
+
+  function createAuthHelpers() {  const SYNC_CACHE_KEY = 'ygo_rh_sync_cache_v1';
+  const SYNC_CACHE_TTL = 20000;
+  return {
     async syncLegacySession(authUser, options = {}) {
       if (!authUser) return null;
       if (!options.forceRefresh) {
@@ -78,7 +100,8 @@
       localStorage.setItem('ygo_rh_active_session', JSON.stringify(session));
       try { sessionStorage.setItem(SYNC_CACHE_KEY, JSON.stringify({ userId: authUser.id, savedAt: Date.now(), session })); } catch (_) {}
       return session;
-      })();
+        }
+})();
       syncInFlight = syncTask;
       try { return await syncTask; }
       finally { if (syncInFlight === syncTask) syncInFlight = null; }
