@@ -5144,6 +5144,102 @@
       }
     }
 
+
+    /* Ajuste de proporção: campo mais alto e mão em cartas grandes */
+    @media (min-width:901px) {
+      body.pvp-duel-active > .arena-center {
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:stretch !important;
+        gap:10px !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        flex:0 0 clamp(42px,6vh,58px) !important;
+        min-height:clamp(42px,6vh,58px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        flex:1 1 0 !important;
+        min-height:0 !important;
+        align-items:stretch !important;
+        grid-template-columns:clamp(66px,5.2vw,88px) minmax(0,1fr) clamp(66px,5.2vw,88px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes {
+        height:100% !important;
+        min-height:0 !important;
+        padding:18px 14px !important;
+        row-gap:clamp(9px,1.5vh,17px) !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-around !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        flex:1 1 0 !important;
+        min-height:0 !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        align-items:center !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider {
+        flex:0 0 clamp(28px,4.2vh,42px) !important;
+        height:clamp(28px,4.2vh,42px) !important;
+        min-height:clamp(28px,4.2vh,42px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes .slot:not(.pile-slot) {
+        width:clamp(58px,5.4vw,82px) !important;
+        height:clamp(82px,14vh,112px) !important;
+        max-width:82px !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-col {
+        height:100% !important;
+        justify-content:space-around !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-col .slot.pile-slot {
+        width:clamp(58px,4.6vw,72px) !important;
+        height:clamp(82px,14vh,112px) !important;
+        min-height:0 !important;
+        max-height:112px !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        flex:0 0 clamp(176px,23vh,220px) !important;
+        height:clamp(176px,23vh,220px) !important;
+        min-height:clamp(176px,23vh,220px) !important;
+        max-height:clamp(176px,23vh,220px) !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:clamp(10px,1.15vw,18px) !important;
+        padding:10px 24px !important;
+        overflow-x:auto !important;
+        overflow-y:visible !important;
+        flex-wrap:nowrap !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar .hand-card-wrap {
+        flex:0 0 clamp(88px,8vw,124px) !important;
+        width:clamp(88px,8vw,124px) !important;
+        max-width:124px !important;
+        align-self:center !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar .hand-card {
+        width:100% !important;
+        height:auto !important;
+        aspect-ratio:5/7 !important;
+      }
+      /* Os dois cemitérios ficam agrupados na lateral direita, como na referência. */
+      body.pvp-duel-active > .arena-center .owner-piles-right {
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-around !important;
+        align-items:center !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-right > .pile-group {
+        width:100% !important;
+        align-items:center !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-right #enemyGySlot,
+      body.pvp-duel-active > .arena-center .owner-piles-right #playerGySlot {
+        border-color:#d8b45e !important;
+        box-shadow:0 0 9px rgba(220,183,92,.2),inset 0 0 12px rgba(220,183,92,.08) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
