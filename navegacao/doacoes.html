@@ -221,21 +221,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 text-xs">
-                <div id="active-pass-pill" class="bg-obsidian-900/90 border border-gold-500/35 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved text-gold-400 text-[11px]"></i>
-                    <span class="text-slate-400">Apoio:</span>
-                    <strong id="header-pass-label" class="text-gold-300 font-bold">Nenhum</strong>
-                </div>
-                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
-                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
-                </div>
-                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
-                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
-                </div>
-            </div>
+
         </header>
 
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
@@ -637,8 +623,8 @@
                 list.innerHTML = rows.map(item => {
                     const code = String(item.package_code || '');
                     const parts = code.match(/^passe_tier_(\\d+)_(monthly|semiannual|annual)$/i);
-                    const tierNames = { 1: 'Rare Hunter - Apoiador' };
-                    const title = parts ? (tierNames[parts[1]] || 'Apoio') + ' • ' + ({ monthly: 'Mensal', semiannual: 'Semestral', annual: 'Anual' }[parts[2].toLowerCase()]) : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
+                    const tierNames = { 1: 'Rare Hunter - Apoiador', 2: 'Rare Hunter - Bronze', 3: 'Rare Hunter - Prata', 4: 'Rare Hunter - Ouro' };
+                    const title = parts ? (tierNames[parts[1]] || 'Apoio') : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
                     const date = new Date(item.created_at).toLocaleString('pt-BR');
                     const status = statusLabels[item.status] || item.status || 'Status desconhecido';
                     const paid = item.status === 'paid';
