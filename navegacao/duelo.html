@@ -3958,6 +3958,26 @@
       body.pvp-duel-active #cardInspector .inspector-desc-heading { display:block !important; margin-bottom:5px !important; color:#e2c16c !important; font-size:.68rem !important; }
       body.pvp-duel-active #cardInspector .inspector-empty { font-size:.75rem !important; }
     }
+    /* Reference-inspired inspector: large card first, complete data underneath. */
+    @media (min-width:901px) {
+      body.pvp-duel-active > .left-hud { display:flex !important; flex-direction:column !important; }
+      body.pvp-duel-active #cardInspector { order:2 !important; flex:1 1 auto !important; min-height:0 !important; max-height:none !important; width:100% !important; max-width:none !important; overflow-y:auto !important; }
+      body.pvp-duel-active #playerProfileCard { order:3 !important; flex:0 0 auto !important; width:100% !important; min-height:68px !important; margin-top:0 !important; }
+      body.pvp-duel-active #cardInspector .inspector-card { padding:12px 14px 14px !important; }
+      body.pvp-duel-active #cardInspector .inspector-content { display:flex !important; flex-direction:column !important; align-items:center !important; gap:8px !important; width:100% !important; }
+      body.pvp-duel-active #cardInspector .inspector-card-title { order:0 !important; width:100% !important; text-align:center !important; font-size:clamp(1rem,1.15vw,1.3rem) !important; line-height:1.25 !important; padding:2px 0 5px !important; border-bottom:1px solid #80612d !important; }
+      body.pvp-duel-active #cardInspector .inspector-art { order:1 !important; width:min(100%,205px) !important; min-width:0 !important; max-width:205px !important; height:auto !important; aspect-ratio:5/7 !important; margin:2px auto 4px !important; border:2px solid #b18a3d !important; border-radius:3px !important; box-shadow:0 5px 16px rgba(0,0,0,.55) !important; }
+      body.pvp-duel-active #cardInspector .inspector-tags { order:2 !important; width:100% !important; justify-content:center !important; gap:5px !important; }
+      body.pvp-duel-active #cardInspector .inspector-tags .cim-tag { font-size:.65rem !important; padding:4px 7px !important; }
+      body.pvp-duel-active #cardInspector .inspector-stars { order:3 !important; width:100% !important; text-align:center !important; font-size:.8rem !important; }
+      body.pvp-duel-active #cardInspector .inspector-gs { order:4 !important; width:100% !important; padding:8px 10px !important; border:1px solid #80612d !important; background:#0b0b09 !important; }
+      body.pvp-duel-active #cardInspector .inspector-gs-heading { text-align:center !important; color:#e7c66e !important; font-size:.68rem !important; }
+      body.pvp-duel-active #cardInspector .inspector-gs-values { display:flex !important; flex-direction:column !important; align-items:center !important; gap:4px !important; }
+      body.pvp-duel-active #cardInspector .inspector-gs-item { font-size:.8rem !important; }
+      body.pvp-duel-active #cardInspector .inspector-atkdef { order:5 !important; width:100% !important; justify-content:space-around !important; padding:8px !important; font-size:.78rem !important; border-color:#80612d !important; }
+      body.pvp-duel-active #cardInspector .inspector-description { order:6 !important; width:100% !important; margin-top:2px !important; padding:10px 12px !important; border:1px solid #80612d !important; border-radius:3px !important; background:#0b0b09 !important; color:#f1e7cf !important; font-size:.8rem !important; line-height:1.55 !important; text-align:left !important; }
+      body.pvp-duel-active #cardInspector .inspector-desc-heading { display:block !important; margin-bottom:5px !important; color:#e7c66e !important; font-size:.7rem !important; }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
