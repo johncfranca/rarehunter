@@ -3582,6 +3582,168 @@
         .hand-bar .hand-card-wrap { height:auto !important; align-self:flex-end !important; }
         .hand-bar .hand-card-wrap img { max-height:calc(19vh - 20px) !important; object-fit:contain !important; }
       }
+
+      /* Desktop stabilization pass: prevent implicit grid rows and slot collisions. */
+      @media (min-width:901px) {
+        body > .attack-arrow-layer,
+        body > .fm-fx-layer,
+        body > .center-lp-popup,
+        body > .cim-backdrop,
+        body > .victory-screen {
+          position:fixed !important;
+          inset:0 !important;
+          z-index:2000 !important;
+          pointer-events:none;
+        }
+        body > .cim-backdrop.open,
+        body > .victory-screen.open { pointer-events:auto; }
+        .left-hud {
+          width:100% !important;
+          min-width:0 !important;
+          display:flex !important;
+          flex-direction:column !important;
+          justify-content:flex-start !important;
+          gap:10px !important;
+          padding:12px !important;
+        }
+        #cardInspector {
+          box-sizing:border-box !important;
+          width:100% !important;
+          min-width:0 !important;
+          max-width:100% !important;
+          margin:0 !important;
+          flex:1 1 0 !important;
+          align-self:stretch !important;
+          overflow:hidden !important;
+        }
+        #cardInspector.open {
+          display:flex !important;
+          flex-direction:column !important;
+        }
+        #cardInspector .inspector-card {
+          width:100% !important;
+          min-width:0 !important;
+          box-sizing:border-box !important;
+          overflow-y:auto !important;
+          overflow-x:hidden !important;
+        }
+        #cardInspector .inspector-content {
+          width:100% !important;
+          min-width:0 !important;
+          box-sizing:border-box !important;
+        }
+        .arena-center {
+          min-width:0 !important;
+          width:100% !important;
+          display:flex !important;
+          flex-direction:column !important;
+          justify-content:stretch !important;
+        }
+        .arena-main-grid {
+          width:100% !important;
+          min-width:0 !important;
+          grid-template-columns:minmax(0,1fr) 76px !important;
+          grid-template-rows:minmax(0,1fr) !important;
+          align-items:stretch !important;
+        }
+        .board-lanes {
+          width:100% !important;
+          min-width:0 !important;
+          display:grid !important;
+          grid-template-columns:minmax(0,1fr) !important;
+          grid-template-rows:repeat(2,minmax(0,1fr)) 42px repeat(2,minmax(0,1fr)) !important;
+          gap:5px !important;
+          align-content:stretch !important;
+          justify-content:stretch !important;
+          padding:10px 12px !important;
+        }
+        .board-lanes > .row-5 {
+          width:100% !important;
+          height:100% !important;
+          min-height:0 !important;
+          flex:none !important;
+          display:grid !important;
+          grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+          align-items:center !important;
+          justify-items:center !important;
+          gap:0 !important;
+        }
+        .board-lanes > .field-divider {
+          width:calc(100% + 24px) !important;
+          height:42px !important;
+          min-height:42px !important;
+          margin:0 -12px !important;
+          align-self:stretch !important;
+        }
+        .board-lanes .slot:not(.pile-slot) {
+          width:clamp(48px,5.2vw,76px) !important;
+          height:clamp(68px,12.5vh,94px) !important;
+          max-width:76px !important;
+          aspect-ratio:auto !important;
+          flex:none !important;
+          box-sizing:border-box !important;
+          overflow:hidden !important;
+        }
+        .owner-piles-col {
+          width:76px !important;
+          min-width:76px !important;
+          height:100% !important;
+          min-height:0 !important;
+          display:flex !important;
+          flex-direction:column !important;
+          justify-content:space-around !important;
+          align-items:center !important;
+          gap:8px !important;
+          overflow:hidden !important;
+        }
+        .owner-piles-col > .field-divider { display:none !important; }
+        .owner-piles-col .pile-group {
+          width:100% !important;
+          display:flex !important;
+          flex-direction:column !important;
+          align-items:center !important;
+          gap:8px !important;
+        }
+        .owner-piles-col .slot.pile-slot {
+          width:64px !important;
+          height:88px !important;
+          max-width:64px !important;
+          aspect-ratio:auto !important;
+          flex:none !important;
+        }
+        .hand-bar {
+          flex:0 0 142px !important;
+          height:142px !important;
+          min-height:142px !important;
+          max-height:142px !important;
+          box-sizing:border-box !important;
+          display:flex !important;
+          align-items:flex-end !important;
+          justify-content:center !important;
+          gap:8px !important;
+          padding:8px 10px 7px !important;
+          overflow-x:auto !important;
+          overflow-y:hidden !important;
+        }
+        .hand-bar .hand-card-wrap {
+          flex:0 0 clamp(58px,6.1vw,84px) !important;
+          width:clamp(58px,6.1vw,84px) !important;
+          height:auto !important;
+          min-height:0 !important;
+          align-self:flex-end !important;
+        }
+        .hand-bar .hand-card {
+          width:100% !important;
+          height:auto !important;
+          aspect-ratio:var(--card-ratio) !important;
+        }
+        .hand-bar .hand-card img { width:100% !important; height:100% !important; object-fit:cover !important; }
+        .right-hud {
+          width:100% !important;
+          min-width:0 !important;
+          align-items:stretch !important;
+        }
+      }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
