@@ -36,9 +36,8 @@
     throw error;
   });
 
-  function createAuthHelpers() {  const SYNC_CACHE_KEY = 'ygo_rh_sync_cache_v1';
-  const SYNC_CACHE_TTL = 20000;
-  return {
+  function createAuthHelpers() {
+    return {
     async syncLegacySession(authUser, options = {}) {
       if (!authUser) return null;
       if (!options.forceRefresh) {
