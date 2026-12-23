@@ -5549,6 +5549,43 @@
       }
     }
 
+  
+    /* Correção de ocupação horizontal: usar toda a viewport, sem faixa vazia à direita. */
+    @media (min-width: 1200px) {
+      html {
+        width:100% !important;
+        min-width:100% !important;
+        max-width:none !important;
+        overflow-x:hidden !important;
+      }
+      body.pvp-duel-active {
+        position:relative !important;
+        left:0 !important;
+        width:100vw !important;
+        min-width:100vw !important;
+        max-width:100vw !important;
+        margin:0 !important;
+        grid-template-columns:minmax(300px,20vw) minmax(0,1fr) minmax(280px,18vw) !important;
+        gap:12px !important;
+        padding:10px 12px !important;
+      }
+      body.pvp-duel-active > .arena-center {
+        min-width:0 !important;
+        width:100% !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) clamp(82px,5.8vw,104px) !important;
+      }
+      body.pvp-duel-active > .arena-center .row-5 .slot:not(.pile-slot) {
+        width:clamp(88px,6.8vw,126px) !important;
+        max-width:126px !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card-wrap,
+      body.pvp-duel-active > .arena-center .hand-card {
+        max-width:clamp(132px,8.2vw,158px) !important;
+      }
+    }
+
   </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
