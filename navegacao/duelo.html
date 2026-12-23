@@ -208,6 +208,31 @@
     .duel-log-turn-divider::after { content:""; flex:1; height:1px; background:rgba(212,175,55,.22); }
 
     .left-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: auto 0; }
+    /* Controles laterais escuros para contraste com o cenário egípcio. */
+    .left-controls .icon-btn,
+    .left-controls .action-btn {
+      background: rgba(5, 8, 14, .94);
+      border: 1px solid rgba(170, 145, 83, .48);
+      color: #e5d7ad;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .left-controls .icon-btn:hover,
+    .left-controls .icon-btn.active,
+    .left-controls .action-btn:hover {
+      background: rgba(10, 14, 22, .98);
+      border-color: rgba(212, 175, 55, .85);
+      color: #f5d061;
+    }
+    .left-controls .surrender-btn {
+      background: rgba(18, 5, 9, .96);
+      border-color: rgba(170, 55, 65, .72);
+      color: #e58a91;
+    }
+    .left-controls .surrender-btn:hover {
+      background: rgba(45, 8, 15, .98);
+      border-color: #d85b68;
+      color: #ffdadd;
+    }
 
     .icon-btn {
       appearance: none;
