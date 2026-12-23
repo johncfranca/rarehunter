@@ -818,8 +818,11 @@
             }
             showFeedback('success', 'Pagamento recebido. Confirmando diretamente com o Mercado Pago…');
             try {
+                if (window.RH_SUPABASE_READY) {
+                    await window.RH_SUPABASE_READY;
+                }
                 const client = window.RH_SUPABASE;
-                if (!client) throw new Error('Cliente Supabase indisponível. Atualize a página.');
+                if (!client) throw new Error('Não foi possível inicializar o Supabase. Tente novamente em instantes.');
                 const { data: sessionData, error: sessionError } = await client.auth.getSession();
                 if (sessionError || !sessionData?.session?.user) throw new Error('Entre novamente na sua conta para confirmar o pagamento.');
                 const { data, error } = await client.functions.invoke('mercadopago-check-order', {
