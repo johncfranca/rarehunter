@@ -5240,6 +5240,58 @@
       }
     }
 
+
+    /* Correção de altura do tabuleiro: ocupar o espaço vertical disponível */
+    @media (min-width:901px) {
+      body.pvp-duel-active > .arena-center {
+        height:calc(100dvh - 28px) !important;
+        min-height:calc(100dvh - 28px) !important;
+        max-height:calc(100dvh - 28px) !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:flex-start !important;
+        align-items:stretch !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        flex:0 0 48px !important;
+        height:48px !important;
+        min-height:48px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        display:grid !important;
+        flex:1 1 0 !important;
+        height:0 !important;
+        min-height:0 !important;
+        align-self:stretch !important;
+        align-items:stretch !important;
+        grid-template-columns:clamp(66px,5.2vw,88px) minmax(0,1fr) clamp(66px,5.2vw,88px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        height:100% !important;
+        min-height:0 !important;
+        align-self:stretch !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        padding-top:16px !important;
+        padding-bottom:16px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        flex:1 1 0 !important;
+        min-height:0 !important;
+        align-items:center !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        flex:0 0 170px !important;
+        height:170px !important;
+        min-height:170px !important;
+        max-height:170px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
