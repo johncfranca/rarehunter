@@ -651,56 +651,53 @@
                             </ul>
                         </div>
 
-                        <!-- Ações em ordem própria: Pix / Stripe / Mercado Pago -->
+                        <!-- Checkout Mercado Pago — homologação administrativa -->
                         <div class="pt-4 mt-4 border-t border-slate-800/80 space-y-2">
-                            <button onclick="processDonation('${tier.id}', 'Pix Instantâneo')"
+                            <button onclick="processDonation('${tier.id}')"
                                 class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
-                                Apoiar via Pix
+                                <i class="fa-solid fa-lock mr-1"></i> Testar checkout Mercado Pago
                             </button>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button onclick="processDonation('${tier.id}', 'Stripe')"
-                                    class="py-1.5 px-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-[11px] font-semibold text-slate-300 transition">
-                                    Stripe
-                                </button>
-                                <button onclick="processDonation('${tier.id}', 'Mercado Pago')"
-                                    class="py-1.5 px-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-[11px] font-semibold text-slate-300 transition">
-                                    Mercado Pago
-                                </button>
-                            </div>
+                            <p class="text-[10px] text-center text-slate-500">Checkout em homologação. Nenhum Passe é ativado antes da confirmação do pagamento.</p>
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
-        function processDonation(tierId, method) {
+        async function processDonation(tierId) {
             const tier = PASS_TIERS.find(t => t.id === tierId);
             if (!tier) return;
 
             const cfg = DURATION_CONFIG[selectedDuration];
-            const amount = computeTierPrice(tier.monthlyPrice);
+            const packageCode = 'passe_' + tier.id + '_' + selectedDuration.toLowerCase();
+            const buttons = document.querySelectorAll('#tiers-grid button');
+            buttons.forEach(button => button.disabled = true);
+            showFeedback('success', 'Preparando checkout seguro do Mercado Pago…');
 
-            donationState.activePass = {
-                id: tier.id,
-                name: `${tier.code} • ${cfg.label}`,
-                expiresDays: cfg.days
-            };
+            try {
+                const client = window.RH_SUPABASE;
+                if (!client) throw new Error('Cliente de pagamento ainda não carregou. Atualize a página e tente novamente.');
+                const { data: sessionData, error: sessionError } = await client.auth.getSession();
+                if (sessionError || !sessionData?.session?.user) throw new Error('Sua sessão expirou. Entre novamente no Rare Hunter.');
 
-            donationState.history.unshift({
-                id: 'd_' + Date.now(),
-                title: `${tier.name} (${cfg.label})`,
-                method,
-                amount,
-                date: new Date().toLocaleDateString('pt-BR')
-            });
+                const { data, error } = await client.functions.invoke('mercadopago-create-order', {
+                    body: { package_code: packageCode, test_mode: true }
+                });
+                if (error) throw error;
+                if (!data?.checkout_url) throw new Error(data?.error || 'O Mercado Pago não retornou o checkout.');
 
-            updateHeaderPassBadge();
-            saveDonations();
-            renderHistory();
-            showFeedback('success', `${tier.name} (${cfg.label}) ativado via ${method} — ${formatBRL(amount)} (sem renovação automática).`);
+                showFeedback('success', 'Checkout criado. Abrindo o ambiente de pagamento de teste…');
+                window.location.assign(data.checkout_url);
+            } catch (error) {
+                console.error('[RH Mercado Pago checkout]', error);
+                showFeedback('error', error?.message || 'Não foi possível iniciar o checkout.');
+                buttons.forEach(button => button.disabled = false);
+            }
         }
 
         function sendGiftPass() {
+            showFeedback('error', 'O envio de Passe-presente será liberado depois que o checkout e a confirmação de pagamento forem validados.');
+            return;
             const recipient = document.getElementById('gift-recipient-input').value.trim();
             const tierId = document.getElementById('gift-tier-select').value;
             const tier = PASS_TIERS.find(t => t.id === tierId) || PASS_TIERS[1];
@@ -735,6 +732,8 @@
         }
 
         function confirmCustomPix() {
+            showFeedback('error', 'A contribuição avulsa via Pix será integrada em uma próxima etapa. Nenhum pagamento foi registrado.');
+            return;
             const val = Number(document.getElementById('custom-pix-amount').value);
             if (!val || val < 1) {
                 showFeedback('error', 'Digite um valor válido para contribuição.');
