@@ -750,9 +750,11 @@
       if (!silent) setEvent("warn", `Limite máximo de ${MAX_HAND_SIZE} cartas na mão atingido.`);
       return null;
     }
+    // O deck do jogador é finito: nunca recriar cartas usando a base mestre.
+    // Um deck vazio deve permanecer vazio e ser tratado pelas regras de derrota por deck-out.
     if (!state.deck.length) {
-      const pool = state.cards.length ? state.cards : FALLBACK_CARDS;
-      state.deck = [...pool].sort(() => Math.random() - 0.5);
+      if (!silent) setEvent("warn", "Seu deck acabou. Não há mais cartas para comprar.");
+      return null;
     }
     const next = state.deck.pop() || null;
     if (next) {
