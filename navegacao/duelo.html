@@ -5296,39 +5296,40 @@
 
 
     /* RARE HUNTER — altura integral da arena desktop.
-       Mantém os painéis alinhados ao viewport e distribui o espaço extra
-       no campo, sem alterar dimensões das cartas ou regras do duelo. */
+       Corrige também o zoom global legado (.82), que reduzia a arena inteira
+       e impedia o campo de aproveitar a altura física disponível no viewport.
+       Mantém a estrutura atual, as cartas e as regras do duelo. */
     @media (min-width: 901px) {
-      body {
-        height: 100dvh;
-        min-height: 100dvh;
-        grid-template-rows: minmax(0, 1fr);
-        overflow-y: hidden;
+      body.pvp-duel-active {
+        zoom: 1 !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+        overflow: hidden !important;
       }
-      .left-hud,
-      .right-hud {
-        height: 100%;
-        min-height: 0;
+      body.pvp-duel-active > .left-hud,
+      body.pvp-duel-active > .right-hud {
+        min-height: 0 !important;
+        align-self: stretch !important;
       }
-      .arena-center {
-        height: 100%;
-        min-height: 0;
-        min-width: 0;
+      body.pvp-duel-active > .arena-center {
+        min-height: 0 !important;
+        min-width: 0 !important;
+        align-self: stretch !important;
       }
-      .arena-main-grid {
-        flex: 1 1 auto;
-        min-height: 0;
-        margin: 0;
-        align-items: stretch;
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        align-items: stretch !important;
       }
-      .board-lanes {
-        height: 100%;
-        min-height: 0;
-        justify-content: space-between;
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        min-height: 0 !important;
+        align-self: stretch !important;
       }
-      .owner-piles-col {
-        height: 100%;
-        min-height: 0;
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        justify-content: space-evenly !important;
       }
     }
 </style>
