@@ -5494,6 +5494,223 @@
       }
     }
 
+
+    /* RARE HUNTER — acabamento visual final guiado pela referência enviada.
+       Ajusta apenas apresentação desktop: cartas inteiras, mão sem corte e ficha sem rolagem. */
+    @media (min-width:1100px) {
+      /* A arte da carta deve mostrar o frame completo, tanto na mão quanto no campo. */
+      body.pvp-duel-active .placed-card,
+      body.pvp-duel-active .hand-card {
+        overflow:hidden!important;
+        border-radius:6px!important;
+      }
+      body.pvp-duel-active .placed-card>.card-img-layer,
+      body.pvp-duel-active .hand-card>.card-img-layer {
+        inset:0!important;
+        width:100%!important;
+        height:100%!important;
+        object-fit:contain!important;
+        object-position:center!important;
+        background:rgba(4,8,16,.9)!important;
+      }
+      body.pvp-duel-active .placed-card>.card-fallback-layer,
+      body.pvp-duel-active .hand-card>.hand-card-fallback {
+        background:transparent!important;
+      }
+      body.pvp-duel-active .placed-card {
+        inset:0!important;
+        width:100%!important;
+        height:100%!important;
+        max-width:none!important;
+        max-height:none!important;
+      }
+
+      /* Mão: cartas inteiras e centralizadas verticalmente dentro da moldura. */
+      body.pvp-duel-active>.arena-center>.hand-bar {
+        flex:0 0 145px!important;
+        height:145px!important;
+        min-height:145px!important;
+        max-height:145px!important;
+        width:min(100%,720px)!important;
+        align-self:center!important;
+        display:flex!important;
+        flex-direction:row!important;
+        flex-wrap:nowrap!important;
+        align-items:center!important;
+        justify-content:center!important;
+        gap:clamp(8px,.8vw,13px)!important;
+        padding:8px 14px 10px!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar>.hand-card-wrap {
+        flex:0 0 clamp(78px,5.6vw,88px)!important;
+        width:clamp(78px,5.6vw,88px)!important;
+        max-width:88px!important;
+        height:123px!important;
+        min-height:0!important;
+        align-self:center!important;
+        display:flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar .hand-card {
+        display:block!important;
+        flex:0 0 auto!important;
+        width:100%!important;
+        height:auto!important;
+        max-width:88px!important;
+        max-height:123px!important;
+        aspect-ratio:5/7.2!important;
+        object-fit:contain!important;
+        object-position:center!important;
+        transform:none!important;
+      }
+
+      /* Campo: preservar a proporção de carta completa e a inclinação discreta. */
+      body.pvp-duel-active>.arena-center .board-lanes {
+        transform:perspective(1500px) rotateX(2.2deg)!important;
+        transform-origin:center center!important;
+      }
+      body.pvp-duel-active>.arena-center .board-lanes>.row-5 .slot:not(.pile-slot) {
+        width:min(100%,clamp(66px,5.2vw,100px))!important;
+        height:auto!important;
+        aspect-ratio:5/7.2!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center .board-lanes>.row-5 .slot:not(.pile-slot)>.placed-card {
+        position:absolute!important;
+        inset:0!important;
+        width:100%!important;
+        height:100%!important;
+        aspect-ratio:5/7.2!important;
+        transform-origin:center center!important;
+      }
+
+      /* Ficha: arte menor e informações organizadas, tudo visível sem scrollbar. */
+      body.pvp-duel-active>.left-hud>#cardInspector {
+        flex:1 1 0!important;
+        min-height:0!important;
+        max-height:none!important;
+        height:auto!important;
+        overflow:hidden!important;
+        padding:7px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-heading {
+        flex:0 0 18px!important;
+        min-height:18px!important;
+        height:18px!important;
+        padding:0 3px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-card {
+        flex:1 1 0!important;
+        min-height:0!important;
+        padding:5px 3px 3px!important;
+        overflow:hidden!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-content {
+        display:flex!important;
+        flex-direction:column!important;
+        align-items:stretch!important;
+        justify-content:flex-start!important;
+        gap:4px!important;
+        width:100%!important;
+        max-height:none!important;
+        min-height:0!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-content[hidden] {
+        display:none!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-card-title {
+        order:0!important;
+        width:100%!important;
+        margin:0!important;
+        padding:1px 0 4px!important;
+        font-size:clamp(.78rem,.82vw,.94rem)!important;
+        line-height:1.16!important;
+        text-align:center!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-art {
+        order:1!important;
+        flex:0 0 auto!important;
+        align-self:center!important;
+        width:clamp(104px,7.1vw,126px)!important;
+        max-width:126px!important;
+        height:auto!important;
+        aspect-ratio:5/7.2!important;
+        margin:1px auto 3px!important;
+        overflow:hidden!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-art img {
+        display:block!important;
+        width:100%!important;
+        height:100%!important;
+        object-fit:contain!important;
+        object-position:center!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-tags {
+        order:2!important;
+        display:flex!important;
+        flex-wrap:wrap!important;
+        justify-content:center!important;
+        gap:4px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-tags .cim-tag {
+        font-size:.59rem!important;
+        line-height:1.1!important;
+        padding:3px 6px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-stars {
+        order:3!important;
+        display:flex!important;
+        flex-wrap:wrap!important;
+        align-items:center!important;
+        justify-content:center!important;
+        gap:4px!important;
+        width:100%!important;
+        font-size:.66rem!important;
+        line-height:1.2!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-gs {
+        order:4!important;
+        display:flex!important;
+        flex-direction:row!important;
+        flex-wrap:wrap!important;
+        justify-content:center!important;
+        gap:4px!important;
+        width:100%!important;
+        padding:4px!important;
+        font-size:.58rem!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-atkdef {
+        order:5!important;
+        display:flex!important;
+        flex-wrap:nowrap!important;
+        justify-content:space-around!important;
+        gap:5px!important;
+        width:100%!important;
+        padding:6px 4px!important;
+        font-size:.68rem!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-description {
+        order:6!important;
+        flex:0 1 auto!important;
+        width:100%!important;
+        max-height:none!important;
+        min-height:0!important;
+        margin:0!important;
+        padding:6px 7px!important;
+        overflow:visible!important;
+        font-size:clamp(.62rem,.62vw,.7rem)!important;
+        line-height:1.32!important;
+        overflow-wrap:anywhere!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-chat {
+        display:none!important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
