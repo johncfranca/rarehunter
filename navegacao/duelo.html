@@ -7866,7 +7866,7 @@
       const id = getCardId(card);
       const code = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
       const edition = String(card?.editionCode || "ORIGINAL");
-      const validAlt = edition.startsWith(String(id) + "-ALT") && /^\\d+$/.test(edition.slice((String(id) + "-ALT").length));
+      const validAlt = edition.startsWith(String(id) + "-ALT") && /^\d+$/.test(edition.slice((String(id) + "-ALT").length));
       const paths = validAlt ? [`../imagens/cartas/alternativas/${edition}.jpg`] :
         (window.RHCardArt ? window.RHCardArt.candidates(id, code) :
           (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []));
@@ -7893,7 +7893,7 @@
         stars.textContent = el.cimStarsRow.querySelector(".cim-stars")?.textContent || "";
         const level = document.createElement("span");
         level.className = "inspector-level-label";
-        level.textContent = el.cimStarsRow.textContent.match(/Nível\\s*\\d+/i)?.[0] || "";
+        level.textContent = el.cimStarsRow.textContent.match(/Nível\s*\d+/i)?.[0] || "";
         starsTarget.append(stars, level);
         starsTarget.hidden = false;
       } else {
