@@ -3387,243 +3387,194 @@
   100% { left:118%; transform:translateY(-18px) scale(.88) rotate(12deg); opacity:0; }
 }
 
-    /* RARE HUNTER — redesign desktop inspirado no layout clássico de Forbidden Memories */
+    /* RARE HUNTER — desktop layout balance: fixed columns, aligned board and hand */
     @media (min-width: 901px) {
       body {
-        grid-template-columns: minmax(270px, 300px) minmax(0, 1fr) minmax(112px, 132px) !important;
-        gap: 9px !important;
-        padding: 9px 10px !important;
-        height: 100dvh !important;
-        min-height: 0 !important;
-        overflow: hidden !important;
-        align-items: stretch !important;
-        background-color: #090b12;
+        display:grid !important;
+        grid-template-columns:minmax(245px,270px) minmax(0,1fr) minmax(126px,150px) !important;
+        gap:10px !important;
+        padding:10px !important;
+        height:100dvh !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+        align-items:stretch !important;
       }
       .left-hud {
-        position: relative !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        height: calc(100dvh - 18px) !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 9px !important;
-      }
-      .phase-banner {
-        flex: 0 0 auto;
-        padding: 12px 13px;
-        border: 1px solid rgba(213,174,83,.58);
-        border-radius: 9px;
-        background: linear-gradient(180deg,#15130f,#080b12 75%);
-        box-shadow: inset 0 0 18px rgba(190,143,47,.08),0 8px 22px #0008;
-      }
-      .left-controls {
-        flex: 0 0 auto;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-        padding: 7px;
-        border: 1px solid rgba(205,168,83,.35);
-        border-radius: 8px;
-        background: linear-gradient(180deg,#15130f,#090c13);
-      }
-      .left-controls .action-btn { min-width: 92px; }
-      #playerProfileCard {
-        flex: 0 0 auto;
-        min-height: 66px;
-        border-color: rgba(95,157,226,.5);
-        background: linear-gradient(100deg,#102b4a,#07111f);
-      }
-      #cardInspector {
-        position:relative !important;
-        inset:auto !important;
-        left:auto !important;
-        right:auto !important;
-        top:auto !important;
-        bottom:auto !important;
-        transform:none !important;
+        height:calc(100dvh - 20px) !important;
+        min-height:0 !important;
         display:flex !important;
-        flex:1 1 0 !important;
-        width:100% !important;
-        max-width:none !important;
-        min-height:230px !important;
-        max-height:none !important;
-        opacity:1 !important;
-        visibility:visible;
-        pointer-events:auto;
-        border:1px solid rgba(212,174,86,.58) !important;
-        border-radius:10px !important;
-        background:linear-gradient(180deg,#17150f,#080c13 65%) !important;
-        box-shadow:inset 0 0 24px rgba(196,147,47,.08),0 12px 30px #0009 !important;
+        flex-direction:column !important;
+        gap:9px !important;
         overflow:hidden !important;
       }
+      .phase-banner {
+        flex:0 0 auto !important;
+        padding:11px 12px !important;
+        border:1px solid rgba(211,174,91,.48) !important;
+        border-radius:9px !important;
+        background:linear-gradient(180deg,#17150f,#090c13) !important;
+      }
+      #cardInspector {
+        display:none !important;
+        position:relative !important;
+        inset:auto !important;
+        flex:1 1 auto !important;
+        min-height:190px !important;
+        width:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        margin:0 !important;
+        transform:none !important;
+        opacity:1 !important;
+        border:1px solid rgba(211,174,91,.48) !important;
+        border-radius:9px !important;
+        background:linear-gradient(180deg,#17150f,#080c13) !important;
+        box-shadow:inset 0 0 20px rgba(190,143,47,.07),0 8px 20px #0008 !important;
+        overflow:hidden !important;
+      }
+      #cardInspector.open { display:flex !important; flex-direction:column !important; }
       #cardInspector .inspector-heading {
-        min-height:34px;
+        flex:0 0 34px;
         padding:7px 10px !important;
-        color:#e8c879;
+        color:#e8c879 !important;
         background:linear-gradient(90deg,#382b12,#10131a) !important;
-        border-bottom:1px solid rgba(212,174,86,.35);
+        border-bottom:1px solid rgba(212,174,86,.3) !important;
       }
-      #cardInspector .inspector-close { color:#e8c879; }
       #cardInspector .inspector-chat {
-        padding:8px 10px !important;
-        border-bottom:1px solid rgba(212,174,86,.25);
-        background:rgba(0,0,0,.18);
+        flex:0 0 auto;
+        padding:7px 9px !important;
+        border-bottom:1px solid rgba(212,174,86,.2) !important;
       }
-      #cardInspector .inspector-chat-label { color:#d1ae60; font-size:.54rem !important; }
-      #cardInspector .inspector-chat-content {
-        max-height:76px !important;
-        color:#d9d4c7;
-        font-size:.65rem !important;
-        line-height:1.45;
-      }
+      #cardInspector .inspector-chat-content { max-height:58px !important; font-size:.61rem !important; }
       #cardInspector .inspector-card {
-        flex:1 1 auto;
-        min-height:0;
-        padding:10px !important;
+        flex:1 1 auto !important;
+        min-height:0 !important;
+        padding:9px !important;
+        overflow:auto !important;
         background:transparent !important;
       }
-      #cardInspector .inspector-empty { min-height:150px; color:#a99c7d; }
-      #cardInspector .inspector-empty strong { color:#e8c879; }
       #cardInspector .inspector-content {
-        grid-template-columns: minmax(88px, 108px) minmax(0,1fr) !important;
-        gap:8px 10px !important;
+        grid-template-columns:86px minmax(0,1fr) !important;
+        gap:7px 9px !important;
       }
       #cardInspector .inspector-card-title {
         color:#f2d78e !important;
         font-family:Georgia,serif !important;
-        font-size:.88rem !important;
-        text-align:left !important;
+        font-size:.82rem !important;
       }
       #cardInspector .inspector-art {
-        width:100px !important;
-        min-width:100px !important;
-        max-width:100px !important;
+        width:82px !important;
+        min-width:82px !important;
+        max-width:82px !important;
         border:1px solid #9d7835 !important;
-        box-shadow:0 4px 12px #0009;
-      }
-      #cardInspector .inspector-tags .cim-tag {
-        font-size:.48rem !important;
-        padding:3px 5px !important;
-        border-color:#80652e;
-      }
-      #cardInspector .inspector-stars { font-size:.59rem !important; }
-      #cardInspector .inspector-gs { gap:5px !important; }
-      #cardInspector .inspector-gs .cim-gs-pill {
-        padding:4px 5px !important;
-        font-size:.51rem !important;
-        border-color:rgba(211,172,82,.35);
-      }
-      #cardInspector .inspector-atkdef {
-        gap:8px !important;
-        color:#f0d68f !important;
-        font-size:.61rem !important;
       }
       #cardInspector .inspector-description {
-        max-height:120px !important;
-        color:#e0dacb !important;
-        font-size:.64rem !important;
-        line-height:1.5 !important;
-        border-top:1px solid rgba(212,174,86,.28) !important;
+        max-height:110px !important;
+        font-size:.61rem !important;
+        line-height:1.45 !important;
+      }
+      .left-controls {
+        flex:0 0 auto !important;
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:wrap !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        gap:6px !important;
+        padding:7px !important;
+        border:1px solid rgba(211,174,91,.32) !important;
+        border-radius:8px !important;
+        background:linear-gradient(180deg,#15130f,#090c13) !important;
+      }
+      .left-controls .icon-btn { width:34px !important; height:34px !important; }
+      .left-controls .action-btn { min-width:88px !important; height:34px !important; }
+      #playerProfileCard {
+        flex:0 0 auto !important;
+        min-height:66px !important;
+        border-color:rgba(95,157,226,.5) !important;
+        background:linear-gradient(100deg,#102b4a,#07111f) !important;
       }
       .arena-center {
-        height:calc(100dvh - 18px) !important;
+        height:calc(100dvh - 20px) !important;
         min-height:0 !important;
-        padding:10px 11px !important;
-        gap:9px !important;
-        border:1px solid rgba(210,172,86,.55);
-        border-radius:11px;
-        background:
-          radial-gradient(ellipse at center,rgba(145,100,36,.13),transparent 68%),
-          linear-gradient(155deg,#111722,#070a10 72%);
-        box-shadow:0 14px 36px #0009,inset 0 0 32px #0008;
+        display:flex !important;
+        flex-direction:column !important;
+        padding:9px !important;
+        gap:8px !important;
+        border:1px solid rgba(210,172,86,.5) !important;
+        border-radius:10px !important;
+        background:radial-gradient(ellipse at center,rgba(145,100,36,.1),transparent 68%),linear-gradient(155deg,#111722,#070a10 72%) !important;
+        box-shadow:0 12px 30px #0008,inset 0 0 26px #0008 !important;
       }
       .enemy-hand-peek {
-        flex:0 0 32px;
-        min-height:32px !important;
-        border:1px solid rgba(213,174,83,.48) !important;
+        flex:0 0 28px !important;
+        min-height:28px !important;
+        border:1px solid rgba(213,174,83,.4) !important;
         border-radius:5px !important;
         background:linear-gradient(90deg,#17130c,#090c13 50%,#17130c) !important;
       }
       .arena-main-grid {
-        flex:1 1 auto;
+        flex:1 1 auto !important;
         min-height:0 !important;
-        grid-template-columns:minmax(0,1fr) 66px !important;
-        column-gap:9px !important;
-        row-gap:8px !important;
+        grid-template-columns:minmax(0,1fr) 58px !important;
+        gap:7px !important;
         margin:0 !important;
       }
       .board-lanes {
+        height:100% !important;
         min-height:0 !important;
-        height:100%;
-        justify-content:space-around;
-        padding:14px 12px !important;
-        row-gap:10px !important;
+        padding:12px 10px !important;
+        justify-content:space-evenly !important;
+        row-gap:8px !important;
         border:2px solid #8d6b2d !important;
         border-radius:7px !important;
-        background:
-          linear-gradient(180deg,rgba(46,32,13,.28),rgba(10,13,19,.7)),
-          repeating-linear-gradient(90deg,rgba(192,147,57,.045) 0 1px,transparent 1px 20%);
-        box-shadow:inset 0 0 0 3px rgba(15,12,8,.9),inset 0 0 25px #000b,0 5px 18px #0008;
+        background:linear-gradient(180deg,rgba(46,32,13,.2),rgba(10,13,19,.68)),repeating-linear-gradient(90deg,rgba(192,147,57,.04) 0 1px,transparent 1px 20%) !important;
+        box-shadow:inset 0 0 0 3px rgba(15,12,8,.9),inset 0 0 25px #000b !important;
       }
-      .board-lanes::before {
-        inset:5px;
-        border:1px solid rgba(222,185,102,.3);
-        border-radius:3px;
-      }
-      .row-5 {
-        column-gap:clamp(7px,.9vw,14px) !important;
-        row-gap:9px !important;
-      }
-      .field-divider { height:16px !important; }
-      .field-divider::after {
-        left:0;right:0;
-        background:linear-gradient(90deg,transparent,#d2a64d99,#f3d98a,#d2a64d99,transparent);
-      }
+      .row-5 { column-gap:clamp(7px,.75vw,12px) !important; row-gap:7px !important; }
+      .field-divider { height:12px !important; }
       .slot {
-        max-width:78px !important;
-        width:min(100%,78px) !important;
+        max-width:72px !important;
+        width:min(100%,72px) !important;
         border:1px solid rgba(211,174,91,.62) !important;
         border-radius:5px !important;
-        background:linear-gradient(145deg,rgba(91,65,25,.25),rgba(8,12,18,.9)) !important;
+        background:linear-gradient(145deg,rgba(91,65,25,.2),rgba(8,12,18,.9)) !important;
         box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),0 3px 8px #0008 !important;
       }
-      .slot.pile-slot { max-width:60px !important; }
+      .slot.pile-slot { max-width:54px !important; }
       .hand-bar {
-        flex:0 0 126px;
-        min-height:126px !important;
-        padding:24px 12px 8px !important;
-        gap:9px !important;
-        border:1px solid rgba(210,172,86,.55) !important;
+        flex:0 0 116px !important;
+        min-height:116px !important;
+        padding:22px 10px 7px !important;
+        gap:8px !important;
+        border:1px solid rgba(210,172,86,.48) !important;
         border-radius:7px !important;
         background:linear-gradient(180deg,#17130d,#080b12 55%) !important;
-        box-shadow:inset 0 0 18px #0009;
       }
-      .hand-card-wrap { flex-basis:clamp(65px,5.3vw,82px) !important; }
+      .hand-card-wrap { flex-basis:clamp(60px,4.8vw,74px) !important; }
       .right-hud {
+        height:calc(100dvh - 20px) !important;
         min-width:0 !important;
-        height:calc(100dvh - 18px) !important;
         display:flex !important;
         flex-direction:column !important;
-        justify-content:flex-start;
         gap:9px !important;
       }
       #enemyProfileCard {
-        min-height:68px;
-        padding:7px;
-        border-color:rgba(196,91,83,.6);
-        background:linear-gradient(110deg,#39151b,#100b12);
+        flex:0 0 auto !important;
+        min-height:66px !important;
+        padding:7px !important;
+        border-color:rgba(196,91,83,.6) !important;
+        background:linear-gradient(110deg,#39151b,#100b12) !important;
       }
       .owner-piles-col {
-        flex:1 1 auto;
+        flex:1 1 auto !important;
         justify-content:space-evenly !important;
-        gap:10px !important;
-        padding:8px 3px;
-        border:1px solid rgba(212,174,86,.4);
-        border-radius:8px;
-        background:linear-gradient(180deg,#15120e,#080b12);
+        gap:9px !important;
+        padding:8px 3px !important;
+        border:1px solid rgba(212,174,86,.4) !important;
+        border-radius:8px !important;
+        background:linear-gradient(180deg,#15120e,#080b12) !important;
       }
-      .pile-group { gap:7px !important; }
-      .slot.pile-slot { width:100%; }
     }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
@@ -6213,8 +6164,12 @@
       openCardInfo(card, { ...opts, inline: true });
       const panel = document.getElementById("cardInspector");
       if (!panel) return;
-      /* Detach from HUD so no parent backdrop/opacity can tint the panel. */
-      if (panel.parentElement !== document.body) document.body.appendChild(panel);
+      /* Keep the inspector in the left HUD so it never floats over the opponent or piles. */
+      const hud = document.querySelector(".left-hud");
+      const playerCard = document.getElementById("playerProfileCard");
+      if (hud && panel.parentElement !== hud) {
+        hud.insertBefore(panel, playerCard || null);
+      }
       /* Inline styles with !important avoid legacy translucent arena CSS. */
       const solid = (node, color = "#020812") => {
         if (!node) return;
@@ -6234,16 +6189,21 @@
       solid(panel.querySelector(".inspector-card"));
       solid(panel.querySelector(".inspector-content"));
       solid(panel.querySelector(".inspector-description"), "#07111d");
-      panel.style.setProperty("position", "fixed", "important");
-      panel.style.setProperty("left", "auto", "important");
-      panel.style.setProperty("right", "8px", "important");
-      panel.style.setProperty("top", "10px", "important");
-      panel.style.setProperty("bottom", "auto", "important");
-      panel.style.setProperty("transform", "none", "important");
-      panel.style.setProperty("width", "min(232px, calc(100vw - 32px))", "important");
-      panel.style.setProperty("max-width", "232px", "important");
-      panel.style.setProperty("max-height", "min(520px, 68dvh)", "important");
-      panel.style.setProperty("z-index", "999", "important");
+      panel.style.removeProperty("position");
+      panel.style.removeProperty("left");
+      panel.style.removeProperty("right");
+      panel.style.removeProperty("top");
+      panel.style.removeProperty("bottom");
+      panel.style.removeProperty("transform");
+      panel.style.removeProperty("width");
+      panel.style.removeProperty("max-width");
+      panel.style.removeProperty("max-height");
+      panel.style.removeProperty("z-index");
+      panel.style.setProperty("position", "relative", "important");
+      panel.style.setProperty("width", "100%", "important");
+      panel.style.setProperty("max-width", "none", "important");
+      panel.style.setProperty("max-height", "none", "important");
+      panel.style.setProperty("z-index", "2", "important");
       panel.style.setProperty("border", "1px solid #76508f", "important");
       panel.style.setProperty("box-shadow", "0 14px 40px rgba(0,0,0,.98)", "important");
       panel.classList.add("open");
