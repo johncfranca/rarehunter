@@ -1867,7 +1867,7 @@
     }
 
     // Persistência local da partida: permite retomar após atualizar ou reabrir a página.
-    const DUEL_SNAPSHOT_VERSION = 1;
+    const DUEL_SNAPSHOT_VERSION = 2;
     let duelSnapshotReady = false;
     function getDuelSnapshotKey() {
       const matchData = readSavedMatch() || {};
