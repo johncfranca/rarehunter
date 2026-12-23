@@ -3496,10 +3496,13 @@
       }
       .arena-main-grid {
         flex:1 1 auto !important; min-height:0 !important;
-        display:grid !important; grid-template-columns:minmax(0,1fr) !important;
-        gap:0 !important; overflow:hidden !important;
+        display:grid !important; grid-template-columns:minmax(0,1fr) 82px !important;
+        grid-template-rows:minmax(0,1fr) !important; align-items:stretch !important;
+        gap:8px !important; overflow:hidden !important;
       }
       .board-lanes {
+        grid-column:1 !important; grid-row:1 !important;
+        width:100% !important; min-width:0 !important;
         height:100% !important; min-height:0 !important;
         padding:12px 2.5% !important; box-sizing:border-box !important;
         display:flex !important; flex-direction:column !important;
@@ -3535,9 +3538,10 @@
       }
       .slot.pile-slot { width:min(100%,76px) !important; max-width:76px !important; }
       .hand-bar {
-        flex:0 0 clamp(108px,17vh,150px) !important;
-        min-height:108px !important; max-height:150px !important;
-        padding:18px 8px 6px !important; gap:clamp(5px,.7vw,11px) !important;
+        flex:0 0 clamp(132px,19vh,164px) !important;
+        min-height:132px !important; max-height:164px !important;
+        padding:10px 8px 6px !important; gap:clamp(5px,.7vw,11px) !important;
+        overflow:visible !important; align-items:flex-end !important;
         border:2px solid #a77a2c !important; border-radius:5px !important;
         background:linear-gradient(180deg,#261a0b,#090a09 70%) !important;
       }
@@ -3557,7 +3561,10 @@
         background:linear-gradient(135deg,#3b1a16,#100b09) !important;
       }
       .owner-piles-col {
-        flex:1 1 auto !important; min-height:0 !important;
+        grid-column:2 !important; grid-row:1 !important;
+        width:82px !important; min-width:0 !important;
+        height:100% !important; min-height:0 !important;
+        flex:1 1 auto !important;
         display:flex !important; flex-direction:column !important;
         justify-content:space-evenly !important; gap:8px !important;
         padding:6px 2px !important; border:1px solid #8e692b !important;
@@ -3565,6 +3572,16 @@
       }
       .pile-group { display:flex !important; flex-direction:column !important; align-items:center !important; gap:8px !important; }
     }
+
+      /* Desktop corrections: keep piles in their own right rail and reveal full hand cards. */
+      @media (min-width:901px) {
+        .left-controls { height:auto !important; min-height:0 !important; flex:0 0 auto !important; }
+        .owner-piles-col .pile-group { width:100% !important; }
+        .owner-piles-col .pile-slot { width:68px !important; max-width:68px !important; }
+        .owner-piles-col .field-divider { display:none !important; }
+        .hand-bar .hand-card-wrap { height:auto !important; align-self:flex-end !important; }
+        .hand-bar .hand-card-wrap img { max-height:calc(19vh - 20px) !important; object-fit:contain !important; }
+      }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
