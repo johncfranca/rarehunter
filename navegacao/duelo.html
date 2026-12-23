@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YGO FM — Temple Duel Arena</title>
+  <title>YGO Rare Hunter — Temple Duel Arena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -1041,6 +1041,10 @@
   .slot.pile-slot { max-width: 58px; }
   .hand-card-wrap { flex-basis: 60px; }
   .hand-bar { min-height: 120px; gap: 5px; }
+  /* Ajustes visuais do campo: mão maior, zonas mais próximas e leve perspectiva. */
+  .board-lanes { width: 88%; margin-inline: auto; transform: perspective(1400px) rotateX(3deg); transform-origin: center center; }
+  .hand-card-wrap { flex-basis: 70px; }
+  .hand-bar { min-height: 138px; gap: 6px; }
   .reward-card-item { width: 100px; }
   .gy-thumb { max-width: 58px; }
   .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
