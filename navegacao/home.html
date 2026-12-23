@@ -155,17 +155,17 @@
                 <span>Rankings</span>
             </a>
 
-            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Livraria</div>
 
             <a href="decks.html" 
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
                 <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
                 <span>Decks</span>
             </a>
-<a href="catalogo.html" 
+<a href="livraria.html?v=20261222-unlock" 
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
                 <i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i>
-                <span>Catálogo</span>
+                <span>Livraria</span>
             </a>
 
             <a href="banlist.html" 
@@ -321,7 +321,7 @@
                             <div class="border-l-2 border-mystic-500 pl-3 py-0.5">
                                 <span class="text-[11px] font-semibold text-blue-400">Base de Dados Completa</span>
                                 <p class="text-slate-300 mt-0.5 leading-snug">
-                                    Todas as 722 cartas e matrizes de fusão estão disponíveis para consulta no Catálogo.
+                                    Todas as cartas, coleções e receitas estão disponíveis na Livraria.
                                 </p>
                             </div>
                             <div class="border-l-2 border-slate-600 pl-3 py-0.5">
@@ -395,5 +395,7 @@
 <script>
 (()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
+<script src="menu-global.js?v=20261223"></script>
+<script src="menu-global.js?v=20261223"></script>
 </body>
 </html>
