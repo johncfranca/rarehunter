@@ -1880,12 +1880,17 @@
       const mode = getMatchModeInfo().mode;
       // Cada partida recebe seu próprio snapshot. Nunca reutilizar o estado de
       // uma partida anterior contra o mesmo oponente.
-      const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "legacy");
+      const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "").trim();
+      // Sem identidade única não existe forma segura de distinguir uma partida
+      // nova de um snapshot antigo. Nesse caso, desativa apenas a retomada local.
+      if (!matchIdentity) return null;
       return "rh_duel_snapshot_v2:" + [userId, mode, opponentId, matchIdentity].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
     }
     function saveDuelSnapshot() {
       if (!duelSnapshotReady || !state || !Array.isArray(state.hand) || state.duelSaveBusy) return;
       try {
+        const snapshotKey = getDuelSnapshotKey();
+        if (!snapshotKey) return;
         const savedState = { ...state };
         delete savedState.onEnemyAction;
         const payload = {
@@ -1900,7 +1905,7 @@
             endSoundPlayed: ui.endSoundPlayed
           }
         };
-        localStorage.setItem(getDuelSnapshotKey(), JSON.stringify(payload));
+        localStorage.setItem(snapshotKey, JSON.stringify(payload));
       } catch (error) {
         console.warn("[Rare Hunter] Não foi possível salvar o estado local do duelo:", error);
       }
@@ -1908,6 +1913,7 @@
     function restoreDuelSnapshot() {
       try {
         const key = getDuelSnapshotKey();
+        if (!key) return false;
         const raw = localStorage.getItem(key);
         if (!raw) return false;
         const snapshot = JSON.parse(raw);
@@ -1962,7 +1968,10 @@
       }
     }
     function clearDuelSnapshot() {
-      try { localStorage.removeItem(getDuelSnapshotKey()); } catch {}
+      try {
+        const key = getDuelSnapshotKey();
+        if (key) localStorage.removeItem(key);
+      } catch {}
       duelSnapshotReady = false;
     }
 
