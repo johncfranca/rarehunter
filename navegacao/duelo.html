@@ -1462,6 +1462,7 @@
   <script src="../basededados/supabase-client.js?v=player-mode-20261220s-20261217"></script>
   <script>
     const DB_CANDIDATES = [
+      "/basededados/cartamestre.json",
       "../basededados/cartamestre.json",
       "../../basededados/cartamestre.json",
       "./basededados/cartamestre.json"
@@ -4767,63 +4768,78 @@
     syncDuelistProfilesLayout();
     mobileDuelLayout.addEventListener("change", syncDuelistProfilesLayout);
 
+    async function fetchJsonWithTimeout(path, timeoutMs = 12000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(path, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("HTTP " + response.status + " em " + path);
+        return await response.json();
+      } finally { clearTimeout(timer); }
+    }
+
     async function bootDb() {
-      for (const path of EFFECTS_CANDIDATES) {
-        try {
-          const effectsResponse = await fetch(path, { cache: "default" });
-          if (!effectsResponse.ok) continue;
-          const effectsJson = await effectsResponse.json();
-          if (effectsJson && typeof effectsJson === "object" && !Array.isArray(effectsJson)) {
-            ui.cardEffects = effectsJson;
-            engine.setCardEffects?.(effectsJson);
-            break;
-          }
-        } catch {}
-      }
-
-      for (const path of EQUIPS_CANDIDATES) {
-        try {
-          const equipsResponse = await fetch(path, { cache: "default" });
-          if (!equipsResponse.ok) continue;
-          const equipsJson = await equipsResponse.json();
-          const equipmentRules = equipsJson?.equipamentos;
-          if (equipmentRules && typeof equipmentRules === "object" && !Array.isArray(equipmentRules)) {
-            ui.cardEffects = { ...ui.cardEffects, ...equipmentRules };
-            engine.setCardEffects?.(ui.cardEffects);
-            break;
-          }
-        } catch {}
-      }
-
-      // Artes alternativas são opcionais e não podem bloquear o carregamento
-      // da base principal de cartas (a consulta de autenticação pode demorar).
-      loadDuelAlternateArts().catch(error =>
-        console.warn("[Duelo] Carregamento de artes alternativas adiado:", error)
-      );
+      // A base principal vem primeiro; recursos opcionais não podem bloqueá-la.
       applyProfiles();
       applyDeck([], false);
       ui.displayedPlayerLp = state.playerLp;
       ui.displayedEnemyLp = state.enemyLp;
       renderAll();
 
+      let databaseLoaded = false;
+      const loadErrors = [];
       for (const path of DB_CANDIDATES) {
         try {
-          const res = await fetch(path, { cache: "default" });
-          if (!res.ok) continue;
-          const json = await res.json();
+          const json = await fetchJsonWithTimeout(path, 15000);
           const list = Array.isArray(json) ? json : json?.cards || json?.cartas || [];
-          if (list.length) {
-            ui.loadedDbPath = path;
-            applyDeck(list, true);
-            ui.displayedPlayerLp = state.playerLp;
-            ui.displayedEnemyLp = state.enemyLp;
-            renderAll();
-            break;
-          }
-        } catch {}
+          if (!Array.isArray(list) || list.length < 40) throw new Error("Base inválida: " + (list?.length || 0) + " cartas");
+          ui.loadedDbPath = path;
+          applyDeck(list, true);
+          ui.displayedPlayerLp = state.playerLp;
+          ui.displayedEnemyLp = state.enemyLp;
+          renderAll();
+          databaseLoaded = true;
+          console.info("[Rare Hunter] Base carregada: " + list.length + " cartas via " + path);
+          break;
+        } catch (error) {
+          loadErrors.push(path + ": " + (error?.message || error));
+          console.warn("[Rare Hunter] Falha ao carregar base:", path, error);
+        }
       }
-    }
 
+      if (!databaseLoaded) {
+        state.lastEvent = { type: "error", message: "Não foi possível carregar a base de cartas. Atualize a página e tente novamente." };
+        renderAll();
+        console.error("[Rare Hunter] Nenhuma fonte da base respondeu:", loadErrors);
+        return;
+      }
+
+      // Recursos secundários são opcionais e carregam em segundo plano.
+      (async () => {
+        for (const path of EFFECTS_CANDIDATES) {
+          try {
+            const effectsJson = await fetchJsonWithTimeout(path, 6000);
+            if (effectsJson && typeof effectsJson === "object" && !Array.isArray(effectsJson)) {
+              ui.cardEffects = effectsJson;
+              engine.setCardEffects?.(effectsJson);
+              break;
+            }
+          } catch (error) { console.warn("[Rare Hunter] Efeitos opcionais indisponíveis:", path, error); }
+        }
+        for (const path of EQUIPS_CANDIDATES) {
+          try {
+            const equipsJson = await fetchJsonWithTimeout(path, 6000);
+            const equipmentRules = equipsJson?.equipamentos;
+            if (equipmentRules && typeof equipmentRules === "object" && !Array.isArray(equipmentRules)) {
+              ui.cardEffects = { ...ui.cardEffects, ...equipmentRules };
+              engine.setCardEffects?.(ui.cardEffects);
+              break;
+            }
+          } catch (error) { console.warn("[Rare Hunter] Regras de equipamentos opcionais indisponíveis:", path, error); }
+        }
+      })();
+      loadDuelAlternateArts().catch(error => console.warn("[Duelo] Carregamento de artes alternativas adiado:", error));
+    }
     window.addEventListener("pagehide", saveDuelSnapshot);
     window.addEventListener("beforeunload", saveDuelSnapshot);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveDuelSnapshot(); });
