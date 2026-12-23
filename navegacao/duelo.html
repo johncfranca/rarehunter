@@ -1920,6 +1920,32 @@
           return false;
         }
         const callback = state.onEnemyAction;
+        // Reidrata as cartas do campo usando os registros completos da base
+        // carregada antes de restaurar o snapshot. Isso também migra snapshots
+        // em que a zona guardou somente o ID ou o registro cru da carta.
+        if (saved.field && typeof saved.field === "object") {
+          const hydratedField = {};
+          for (const [zone, savedItem] of Object.entries(saved.field)) {
+            if (!savedItem) continue;
+            const rawCard = savedItem.card ?? savedItem.cardData ?? savedItem;
+            const rawId = getCardId(rawCard) ?? savedItem.cardId ?? savedItem.card_id ?? savedItem.id;
+            const idNum = parseNum(rawId);
+            const master = idNum === null ? null : (ui.byIdMap.get(idNum)
+              || ui.allCards.find((candidate) => parseNum(getCardId(candidate)) === idNum)
+              || null);
+            if (master) {
+              hydratedField[zone] = {
+                ...(savedItem.card || savedItem.cardData ? savedItem : {}),
+                card: { ...master, ...(rawCard && typeof rawCard === "object" ? rawCard : {}) }
+              };
+              if (!hydratedField[zone].position) hydratedField[zone].position = "ATK";
+              if (hydratedField[zone].faceDown === undefined) hydratedField[zone].faceDown = false;
+            } else {
+              hydratedField[zone] = savedItem;
+            }
+          }
+          saved.field = hydratedField;
+        }
         Object.assign(state, saved);
         state.onEnemyAction = callback;
         ui.turnCounter = Number(snapshot.ui?.turnCounter || state.turn || 1);
@@ -3546,14 +3572,21 @@
       if (!cardOrId) return;
 
       let resolved = cardOrId;
+      const resolveMasterCard = (rawId) => {
+        const idNum = parseNum(rawId);
+        if (idNum === null) return null;
+        return ui.byIdMap.get(idNum)
+          || ui.allCards.find((candidate) => parseNum(getCardId(candidate)) === idNum)
+          || (Array.isArray(state.cards) ? state.cards.find((candidate) => parseNum(getCardId(candidate)) === idNum) : null)
+          || null;
+      };
       if (typeof cardOrId === "number" || typeof cardOrId === "string") {
         const idNum = parseNum(cardOrId);
-        resolved = ui.byIdMap.get(idNum) || { Id: idNum, Name: `Carta ${idNum}` };
+        resolved = resolveMasterCard(idNum) || { Id: idNum, Name: `Carta ${idNum}` };
       } else {
         const idNum = parseNum(getCardId(cardOrId));
-        if (idNum !== null && ui.byIdMap.has(idNum)) {
-          resolved = { ...ui.byIdMap.get(idNum), ...cardOrId };
-        }
+        const masterCard = resolveMasterCard(idNum);
+        if (masterCard) resolved = { ...masterCard, ...cardOrId };
       }
 
       const n = normalizeCard(resolved);
@@ -4227,7 +4260,23 @@
         if (canDrop) slot.classList.add("valid-drop");
         if (!item) return;
 
-        const fieldCard = normalizeCard(item.card);
+        // Snapshots antigos e estados restaurados podem guardar a carta como
+        // objeto direto ou apenas como ID. Resolver sempre contra a base-mestre
+        // evita slots ocupados que ficam visualmente vazios e painéis sem ATK/DEF.
+        const rawFieldCard = item.card ?? item.cardData ?? item;
+        const rawFieldCardId = getCardId(rawFieldCard) ?? item.cardId ?? item.card_id ?? item.id;
+        const numericFieldCardId = parseNum(rawFieldCardId);
+        const masterFieldCard = numericFieldCardId === null ? null
+          : (ui.byIdMap.get(numericFieldCardId)
+            || ui.allCards.find((candidate) => parseNum(getCardId(candidate)) === numericFieldCardId)
+            || null);
+        const fieldCard = normalizeCard(masterFieldCard && rawFieldCard && typeof rawFieldCard === "object"
+          ? { ...masterFieldCard, ...rawFieldCard }
+          : (masterFieldCard || rawFieldCard));
+        if (!fieldCard || getCardId(fieldCard) === null) {
+          console.warn("[Rare Hunter] Slot ocupado sem carta resolvível:", z, item);
+          return;
+        }
         const frameAccent = getCardFrameAccent(item);
         if (frameAccent) {
           slot.style.setProperty("--slot-card-accent", frameAccent);
