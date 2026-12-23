@@ -3668,9 +3668,9 @@
       el.cardPreviewStats.hidden = !isMonster;
       el.cardPreviewStats.innerHTML = isMonster ? '<div class="card-preview-stat">ATK <strong>'+readAtk(card)+'</strong></div><div class="card-preview-stat">DEF <strong>'+readDef(card)+'</strong></div>' : "";
       const custom = ui.cardEffects[String(id)] || null;
-      const description = String(card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível.").replace(/\\r\\n/g,"\\n").trim();
+      const description = String(card.DescriptionPt || card.Descricao || card.Description || card.description || "Sem descrição disponível.").replace(/\r\n/g,"\n").trim();
       const effect = String(custom?.displayEffect || "").trim();
-      el.cardPreviewDesc.textContent = effect ? description + "\\n\\nEfeito: " + effect : String(custom?.descriptionOverride || description).trim();
+      el.cardPreviewDesc.textContent = effect ? description + "\n\nEfeito: " + effect : String(custom?.descriptionOverride || description).trim();
     }
     function showCardPreview(card, isPlayerOwned = true, pin = false) {
       const entry = card ? { card, isPlayerOwned } : null;
