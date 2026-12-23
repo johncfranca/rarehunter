@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../basededados/supabase-client.js"></script>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#070b14;color:#e5e7eb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#17243a,#070b14 65%);padding:28px 16px}.wrap{max-width:760px;margin:auto}.tag{display:inline-block;border:1px solid #9b792b;color:#f5d061;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.12em}.panel{margin-top:18px;background:#101827;border:1px solid #334155;border-radius:18px;padding:20px;box-shadow:0 20px 50px #0006}h1{font-family:Georgia,serif;color:#f5d061;font-size:clamp(24px,5vw,36px);margin:14px 0 8px}p{color:#aab6c8;line-height:1.55}.warning{border-left:3px solid #d4af37;padding:10px 13px;background:#1b1b19;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}.tier{background:#0b1220;border:1px solid #475569;border-radius:14px;padding:16px}.tier strong{display:block;color:#f5d061;font-size:24px;margin:8px 0 14px}button{width:100%;border:0;border-radius:10px;background:linear-gradient(135deg,#f5d061,#aa8822);color:#101827;font-weight:900;padding:12px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.muted{font-size:12px;color:#94a3b8}.status{white-space:pre-wrap;font-size:13px;margin-top:14px;padding:12px;border-radius:10px;background:#080e19;border:1px solid #334155;min-height:44px}.hide{display:none!important}a{color:#f5d061}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #263244}
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#070b14;color:#e5e7eb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#17243a,#070b14 65%);padding:28px 16px}.wrap{max-width:760px;margin:auto}.tag{display:inline-block;border:1px solid #9b792b;color:#f5d061;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.12em}.panel{margin-top:18px;background:#101827;border:1px solid #334155;border-radius:18px;padding:20px;box-shadow:0 20px 50px #0006}h1{font-family:Georgia,serif;color:#f5d061;font-size:clamp(24px,5vw,36px);margin:14px 0 8px}p{color:#aab6c8;line-height:1.55}.warning{border-left:3px solid #d4af37;padding:10px 13px;background:#1b1b19;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}.tier{background:#0b1220;border:1px solid #475569;border-radius:14px;padding:16px}.tier strong{display:block;color:#f5d061;font-size:24px;margin:8px 0 14px}button{width:100%;border:0;border-radius:10px;background:linear-gradient(135deg,#f5d061,#aa8822);color:#101827;font-weight:900;padding:12px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.muted{font-size:12px;color:#94a3b8}.status{white-space:pre-wrap;font-size:13px;margin-top:14px;padding:12px;border-radius:10px;background:#080e19;border:1px solid #334155;min-height:44px}.hide{display:none!important}a{color:#f5d061}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #263244}td button{width:auto;padding:7px 10px;font-size:11px;margin-top:4px}
 </style>
 </head>
 <body><main class="wrap">
@@ -43,8 +43,25 @@
   const host=document.getElementById('orders');
   if(error){host.textContent='Não foi possível consultar os pedidos.';return;}
   if(!data?.length){host.textContent='Nenhum pedido de teste criado.';return;}
-  host.innerHTML='<table><thead><tr><th>Pacote</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>'+data.map(o=>'<tr><td>'+o.package_code+'</td><td>R$ '+Number(o.amount_brl).toFixed(2).replace('.',',')+'</td><td>'+o.status+'</td><td>'+new Date(o.created_at).toLocaleString('pt-BR')+'</td></tr>').join('')+'</tbody></table>';
+  host.innerHTML='<table><thead><tr><th>Pacote</th><th>Valor</th><th>Status</th><th>Data / Ação</th></tr></thead><tbody>'+data.map(o=>'<tr><td>'+o.package_code+'</td><td>R$ '+Number(o.amount_brl).toFixed(2).replace('.',',')+'</td><td>'+o.status+'</td><td>'+new Date(o.created_at).toLocaleString('pt-BR')+(o.status==='pending'?' <button class=\"verify-order\" data-id=\"'+o.id+'\">Verificar pagamento</button>':'')+'</td></tr>').join('')+'</tbody></table>';
  }
+ document.getElementById('orders').addEventListener('click',async(event)=>{
+  const button=event.target.closest('button.verify-order');
+  if(!button)return;
+  button.disabled=true;
+  status.textContent='Consultando o pagamento diretamente no Mercado Pago…';
+  try{
+   const {data,error}=await client.functions.invoke('mercadopago-check-order',{body:{order_id:button.dataset.id}});
+   if(error) throw error;
+   if(!data?.ok) throw new Error(data?.error||'Não foi possível verificar o pedido.');
+   status.textContent='Consulta concluída. Status Mercado Pago: '+data.mercado_pago_status+'. Status no Rare Hunter: '+data.status+'.';
+   await loadOrders();
+  }catch(err){
+   console.error('[RH payment check]',err);
+   status.textContent='Falha na consulta: '+(err?.message||'erro desconhecido');
+   button.disabled=false;
+  }
+ });
  document.querySelectorAll('button[data-code]').forEach(button=>button.addEventListener('click',async()=>{
   const code=button.dataset.code;
   document.querySelectorAll('button[data-code]').forEach(b=>b.disabled=true);
