@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RARE HUNTERS — Doações & Passe de Relíquias</title>
+    <title>RARE HUNTER — Apoio ao Game</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -99,6 +99,7 @@
     </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
+    <script src="../basededados/supabase-client.js?v=apoio-mp-client-20261223"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -154,7 +155,7 @@
                 <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
                 <span>Decks</span>
             </a>
-<a href="catalogo.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Catálogo</span></a>
+<a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Livraria</span></a>
 <a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open-reader w-4 text-center text-slate-400"></i><span>Livraria</span></a>
 
 
@@ -212,7 +213,7 @@
                 <div>
                     <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
                         <i class="fa-solid fa-gem text-sm"></i>
-                        <span>APOIO & PASSE DE RELÍQUIAS</span>
+                        <span>APOIO RARE HUNTER</span>
                     </h2>
                     <p class="text-[11px] text-slate-400">
                         Contribuição avulsa sem renovação automática • Ativação imediata na sua conta
@@ -220,21 +221,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 text-xs">
-                <div id="active-pass-pill" class="bg-obsidian-900/90 border border-gold-500/35 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved text-gold-400 text-[11px]"></i>
-                    <span class="text-slate-400">Passe:</span>
-                    <strong id="header-pass-label" class="text-gold-300 font-bold">Nenhum</strong>
-                </div>
-                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-crown text-gold-400 text-[11px]"></i>
-                    <strong id="player-score" class="text-gold-400 font-bold">9.999</strong>
-                </div>
-                <div class="bg-obsidian-900/90 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
-                    <strong id="player-stars" class="text-amber-300 font-mono font-bold">500</strong>
-                </div>
-            </div>
+
         </header>
 
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
@@ -257,7 +244,7 @@
                         <button onclick="setMainTab('TIERS')" id="main-tab-TIERS"
                             class="px-3.5 py-2 rounded-xl bg-obsidian-800 border border-gold-500/40 text-xs font-bold text-gold-300 transition flex items-center gap-1.5">
                             <i class="fa-solid fa-layer-group"></i>
-                            <span>Níveis de Apoio</span>
+                            <span>Planos de Apoio</span>
                         </button>
                         <button onclick="setMainTab('GIFT')" id="main-tab-GIFT"
                             class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-xs font-bold text-slate-300 transition flex items-center gap-1.5">
@@ -283,43 +270,18 @@
                     </div>
                 </div>
 
-                <!-- Seletor de Duração (Em linha compacta, diferente da referência) -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-100">
-                            Escolha o Ciclo do Passe
-                        </h3>
-                        <p class="text-xs text-slate-400">
-                            A duração ajusta o prazo de vigência e as entregas periódicas de Estrelas. Os bônus de duelo mantêm sua base.
-                        </p>
-                    </div>
-
-                    <div id="duration-selector" class="grid grid-cols-3 gap-2 shrink-0">
-                        <button onclick="selectDuration('MONTHLY')" id="dur-MONTHLY"
-                            class="px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-500 text-left transition">
-                            <span class="text-xs font-bold text-gold-300 block">Mensal</span>
-                            <span class="text-[10px] text-slate-400">30 dias • 1x</span>
-                        </button>
-                        <button onclick="selectDuration('SEMIANNUAL')" id="dur-SEMIANNUAL"
-                            class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-left transition">
-                            <span class="text-xs font-bold text-slate-200 block">Semestral</span>
-                            <span class="text-[10px] text-slate-400">180 dias • -10%</span>
-                        </button>
-                        <button onclick="selectDuration('ANNUAL')" id="dur-ANNUAL"
-                            class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-left transition">
-                            <span class="text-xs font-bold text-slate-200 block">Anual</span>
-                            <span class="text-[10px] text-slate-400">365 dias • -20%</span>
-                        </button>
-                    </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div><h3 class="font-display font-bold text-sm sm:text-base text-slate-100">Apoio mensal</h3><p class="text-xs text-slate-400">Plano com duração de 30 dias, sem renovação automática.</p></div>
+                    <span class="px-3 py-2 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-bold">30 dias • Mensal</span>
                 </div>
 
                 <!-- Aviso técnico compacto sobre drops e upgrade -->
                 <div class="bg-obsidian-950/85 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span>
                         <i class="fa-solid fa-sparkles text-gold-400 mr-1.5"></i>
-                        Todas as cartas dos drops continuam disponíveis com ou sem Passe; o Passe acelera <strong class="text-slate-200">XP, Estrelas e recompensas</strong>.
+                        Todas as cartas dos drops continuam disponíveis com ou sem apoio.
                     </span>
-                    <span class="text-slate-500 shrink-0">Ao subir de nível, você paga apenas a diferença proporcional.</span>
+                    
                 </div>
             </section>
 
@@ -339,14 +301,14 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-3 py-1 rounded-lg bg-obsidian-950 border border-slate-800 font-semibold text-slate-200">Pix Instantâneo</span>
-                        <span class="px-3 py-1 rounded-lg bg-obsidian-950 border border-slate-800 font-semibold text-slate-200">Cartão / Stripe</span>
+                        <span class="px-3 py-1 rounded-lg bg-obsidian-950 border border-slate-800 font-semibold text-slate-200">Cartão de crédito</span>
                         <span class="px-3 py-1 rounded-lg bg-obsidian-950 border border-slate-800 font-semibold text-slate-200">Mercado Pago</span>
                     </div>
                 </div>
             </section>
 
             <!-- =============================================================== -->
-            <!-- ABA 2: ENVIAR PASSE DE PRESENTE PARA OUTRO DUELISTA            -->
+            <!-- ABA 2: ENVIAR APOIO DE PRESENTE PARA OUTRO DUELISTA            -->
             <!-- =============================================================== -->
             <section id="tab-panel-GIFT" class="hidden relic-card rounded-2xl p-5 max-w-2xl space-y-4 animate-fade">
                 <div>
@@ -357,7 +319,7 @@
                         Presentear um Amigo ou Membro do Clã
                     </h3>
                     <p class="text-xs text-slate-400 mt-0.5">
-                        Escolha o nível e informe o nick do duelista que receberá o Passe na conta.
+                        Informe o nick do duelista que receberá o apoio na conta.
                     </p>
                 </div>
 
@@ -372,14 +334,11 @@
 
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Nível do Passe
+                            Tipo de apoio
                         </label>
                         <select id="gift-tier-select"
                             class="w-full bg-obsidian-950 border border-slate-800 focus:border-gold-500/60 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none">
-                            <option value="tier_1">Nível 1 — Passe Iniciante</option>
-                            <option value="tier_2" selected>Nível 2 — Passe Mercador (Destaque)</option>
-                            <option value="tier_3">Nível 3 — Passe Faraó</option>
-                            <option value="tier_4">Nível 4 — Passe Soberano</option>
+                            <option value="tier_1" selected>Rare Hunter - Apoiador</option>
                         </select>
                     </div>
                 </div>
@@ -397,7 +356,7 @@
             <section id="tab-panel-HISTORY" class="hidden relic-card rounded-2xl p-5 space-y-3 animate-fade">
                 <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
                     <h3 class="font-display font-bold text-sm sm:text-base text-gold-400">
-                        Histórico de Doações & Passes
+                        Histórico de Apoio
                     </h3>
                     <span class="text-[11px] text-slate-400">Registro local desta sessão/navegador</span>
                 </div>
@@ -445,81 +404,12 @@
         const DONATION_STORAGE_PREFIX = 'ygo_rh_donations_v1_';
 
         const PASS_TIERS = [
-            {
-                id: 'tier_1',
-                code: 'NÍVEL 1',
-                name: 'PASSE INICIANTE',
-                monthlyPrice: 29.99,
-                popular: false,
-                highlightTag: null,
-                starsCycle: 600,
-                xpBonus: '+15% XP',
-                starsBonus: '+20% Estrelas',
-                perks: [
-                    '12% de comissão nas vendas por Estrelas',
-                    'Até 3 cartas por duelo premiado',
-                    'Cartas extras por ciclo de 30 dias: até 3',
-                    '600 Estrelas a cada 30 dias (1 entrega)'
-                ]
-            },
-            {
-                id: 'tier_2',
-                code: 'NÍVEL 2',
-                name: 'PASSE MERCADOR',
-                monthlyPrice: 49.99,
-                popular: true,
-                highlightTag: 'Mais Escolhido',
-                starsCycle: 1500,
-                xpBonus: '+25% XP',
-                starsBonus: '+25% Estrelas',
-                perks: [
-                    'Marketplace: +1 anúncio ativo no limite',
-                    '15% de comissão nas vendas por Estrelas',
-                    'Até 5 cartas por duelo premiado',
-                    '1.500 Estrelas a cada 30 dias (1 entrega)'
-                ]
-            },
-            {
-                id: 'tier_3',
-                code: 'NÍVEL 3',
-                name: 'PASSE FARAÓ',
-                monthlyPrice: 99.00,
-                popular: false,
-                highlightTag: 'Cosméticos',
-                starsCycle: 3000,
-                xpBonus: '+35% XP',
-                starsBonus: '+30% Estrelas',
-                perks: [
-                    'Cosméticos exclusivos (Versos no Duelo Mádico)',
-                    'Marketplace: +2 no limite de anúncios',
-                    '18% de comissão nas vendas por Estrelas',
-                    '3.000 Estrelas a cada 30 dias (1 entrega)'
-                ]
-            },
-            {
-                id: 'tier_4',
-                code: 'NÍVEL 4',
-                name: 'PASSE SOBERANO',
-                monthlyPrice: 199.00,
-                popular: false,
-                highlightTag: 'Máximo',
-                starsCycle: 5000,
-                xpBonus: '+50% XP',
-                starsBonus: '+35% Estrelas',
-                perks: [
-                    'Cosméticos exclusivos + Marketplace: +4 no limite',
-                    '20% de comissão nas vendas por Estrelas',
-                    'Até 15 cartas por duelo premiado',
-                    '5.000 Estrelas a cada 30 dias (1 entrega)'
-                ]
-            }
+            { id: 'tier_1', code: 'APOIADOR', name: 'RARE HUNTER - APOIADOR', monthlyPrice: 9.99, available: true },
+            { id: 'tier_2', code: 'BRONZE', name: 'RARE HUNTER - BRONZE', available: false },
+            { id: 'tier_3', code: 'PRATA', name: 'RARE HUNTER - PRATA', available: false },
+            { id: 'tier_4', code: 'OURO', name: 'RARE HUNTER - OURO', available: false }
         ];
-
-        const DURATION_CONFIG = {
-            MONTHLY: { label: 'Mensal', days: 30, multiplier: 1, discount: 1.0 },
-            SEMIANNUAL: { label: 'Semestral', days: 180, multiplier: 6, discount: 0.90 },
-            ANNUAL: { label: 'Anual', days: 365, multiplier: 12, discount: 0.80 }
-        };
+        const DURATION_CONFIG = { MONTHLY: { label: 'Mensal', days: 30, multiplier: 1, discount: 1.0 } };
 
         let currentUser = { username: 'admin', score: 9999, starChips: 500 };
         let selectedDuration = 'MONTHLY';
@@ -585,122 +475,71 @@
             });
         }
 
-        function selectDuration(dur) {
-            selectedDuration = dur;
-            ['MONTHLY', 'SEMIANNUAL', 'ANNUAL'].forEach(d => {
-                const btn = document.getElementById('dur-' + d);
-                if (d === dur) {
-                    btn.className = 'px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-500 text-left transition';
-                    btn.querySelector('span:first-child').className = 'text-xs font-bold text-gold-300 block';
-                } else {
-                    btn.className = 'px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-left transition';
-                    btn.querySelector('span:first-child').className = 'text-xs font-bold text-slate-200 block';
-                }
-            });
-            renderTiers();
-        }
+        function selectDuration(dur) { selectedDuration = 'MONTHLY'; renderTiers(); }
 
         function renderTiers() {
-            const cfg = DURATION_CONFIG[selectedDuration];
             const grid = document.getElementById('tiers-grid');
-
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4';
             grid.innerHTML = PASS_TIERS.map(tier => {
-                const totalPrice = computeTierPrice(tier.monthlyPrice);
-                const borderStyle = tier.popular
-                    ? 'border-gold-500/60 ring-1 ring-gold-500/25'
-                    : 'border-slate-800/90 hover:border-gold-500/35';
-
+                if (!tier.available) return `
+                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between border border-slate-800/90 opacity-80 animate-fade">
+                        <div class="space-y-3"><span class="px-2 py-0.5 rounded bg-obsidian-950 border border-slate-700 text-[10px] font-mono font-bold text-slate-400">${tier.code}</span>
+                        <h4 class="font-display font-bold text-sm text-slate-100">${tier.name}</h4><div class="text-sm font-bold text-slate-400">Indisponível</div></div>
+                        <button disabled class="mt-5 w-full py-2.5 px-3 rounded-xl bg-obsidian-950 border border-slate-700 text-slate-500 font-bold text-xs uppercase cursor-not-allowed">Indisponível</button>
+                    </article>`;
                 return `
-                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between ${borderStyle} animate-fade">
+                    <article class="relic-card rounded-2xl p-4 flex flex-col justify-between border border-gold-500/60 ring-1 ring-gold-500/25 animate-fade">
                         <div class="space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="px-2 py-0.5 rounded bg-obsidian-950 border border-slate-700 text-[10px] font-mono font-bold text-gold-400">
-                                    ${tier.code}
-                                </span>
-                                ${tier.highlightTag ? `
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                        tier.popular
-                                            ? 'bg-gold-500 text-obsidian-950'
-                                            : 'bg-mystic-500/15 text-blue-300 border border-mystic-500/30'
-                                    }">
-                                        ${tier.highlightTag}
-                                    </span>
-                                ` : ''}
-                            </div>
-
-                            <div>
-                                <h4 class="font-display font-bold text-sm text-slate-100">${tier.name}</h4>
-                                <div class="flex items-baseline gap-1.5 mt-1">
-                                    <strong class="font-display text-2xl font-bold text-gold-300">${formatBRL(totalPrice)}</strong>
-                                    <span class="text-[11px] text-slate-400">/ ${cfg.days} dias</span>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
-                                <span class="px-2 py-0.5 rounded bg-obsidian-950 border border-slate-800 text-emerald-300">${tier.xpBonus}</span>
-                                <span class="px-2 py-0.5 rounded bg-obsidian-950 border border-slate-800 text-amber-300">${tier.starsBonus}</span>
-                            </div>
-
-                            <ul class="space-y-1.5 pt-2 border-t border-slate-800/80 text-xs text-slate-300">
-                                ${tier.perks.map(p => `
-                                    <li class="flex items-start gap-2">
-                                        <i class="fa-solid fa-check text-gold-400 text-[11px] mt-1 shrink-0"></i>
-                                        <span class="leading-snug">${p}</span>
-                                    </li>
-                                `).join('')}
+                            <div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded bg-obsidian-950 border border-gold-500/40 text-[10px] font-mono font-bold text-gold-300">APOIADOR</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500 text-obsidian-950">Ativo</span></div>
+                            <h4 class="font-display font-bold text-sm text-slate-100">RARE HUNTER - APOIADOR</h4>
+                            <div class="flex items-baseline gap-1.5 mt-1"><strong class="font-display text-2xl font-bold text-gold-300">R$ 9,99</strong><span class="text-[11px] text-slate-400">/ 30 dias</span></div>
+                            <ul class="space-y-2 pt-3 border-t border-slate-800/80 text-xs text-slate-300">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-crown text-gold-400 mt-1"></i><span>Coroa de apoiador no perfil durante 30 dias.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star text-amber-400 mt-1"></i><span><strong class="text-amber-300">+1.000 Estrelas</strong> como gratificação.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-calendar-check text-gold-400 mt-1"></i><span>Plano mensal, sem renovação automática.</span></li>
                             </ul>
                         </div>
-
-                        <!-- Ações em ordem própria: Pix / Stripe / Mercado Pago -->
                         <div class="pt-4 mt-4 border-t border-slate-800/80 space-y-2">
-                            <button onclick="processDonation('${tier.id}', 'Pix Instantâneo')"
-                                class="btn-gold w-full py-2 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase">
-                                Apoiar via Pix
-                            </button>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button onclick="processDonation('${tier.id}', 'Stripe')"
-                                    class="py-1.5 px-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-[11px] font-semibold text-slate-300 transition">
-                                    Stripe
-                                </button>
-                                <button onclick="processDonation('${tier.id}', 'Mercado Pago')"
-                                    class="py-1.5 px-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-[11px] font-semibold text-slate-300 transition">
-                                    Mercado Pago
-                                </button>
-                            </div>
+                            <button onclick="processDonation('tier_1')" class="btn-gold w-full py-2.5 px-3 rounded-xl text-obsidian-950 font-bold text-xs uppercase"><i class="fa-solid fa-lock mr-1"></i> Apoiar por R$ 9,99</button>
+                            <p class="text-[10px] text-center text-slate-500">Pagamento seguro pelo Mercado Pago. Pix ou cartão de crédito.</p>
                         </div>
-                    </article>
-                `;
+                    </article>`;
             }).join('');
         }
 
-        function processDonation(tierId, method) {
+        async function processDonation(tierId) {
             const tier = PASS_TIERS.find(t => t.id === tierId);
             if (!tier) return;
 
-            const cfg = DURATION_CONFIG[selectedDuration];
-            const amount = computeTierPrice(tier.monthlyPrice);
+            const packageCode = 'passe_tier_1_monthly';
+            const buttons = document.querySelectorAll('#tiers-grid button');
+            buttons.forEach(button => button.disabled = true);
+            showFeedback('success', 'Preparando checkout seguro do Mercado Pago…');
 
-            donationState.activePass = {
-                id: tier.id,
-                name: `${tier.code} • ${cfg.label}`,
-                expiresDays: cfg.days
-            };
+            try {
+                const client = window.RH_SUPABASE;
+                if (!client) throw new Error('Cliente de pagamento ainda não carregou. Atualize a página e tente novamente.');
+                const { data: sessionData, error: sessionError } = await client.auth.getSession();
+                if (sessionError || !sessionData?.session?.user) throw new Error('Sua sessão expirou. Entre novamente no Rare Hunter.');
 
-            donationState.history.unshift({
-                id: 'd_' + Date.now(),
-                title: `${tier.name} (${cfg.label})`,
-                method,
-                amount,
-                date: new Date().toLocaleDateString('pt-BR')
-            });
+                const { data, error } = await client.functions.invoke('mercadopago-create-order', {
+                    body: { package_code: packageCode, test_mode: true }
+                });
+                if (error) throw error;
+                if (!data?.checkout_url) throw new Error(data?.error || 'O Mercado Pago não retornou o checkout.');
 
-            updateHeaderPassBadge();
-            saveDonations();
-            renderHistory();
-            showFeedback('success', `${tier.name} (${cfg.label}) ativado via ${method} — ${formatBRL(amount)} (sem renovação automática).`);
+                showFeedback('success', 'Checkout criado. Abrindo o ambiente de pagamento de teste…');
+                window.location.assign(data.checkout_url);
+            } catch (error) {
+                console.error('[RH Mercado Pago checkout]', error);
+                showFeedback('error', error?.message || 'Não foi possível iniciar o checkout.');
+                buttons.forEach(button => button.disabled = false);
+            }
         }
 
         function sendGiftPass() {
+            showFeedback('error', 'O envio de apoio de presente será liberado depois que o checkout e a confirmação de pagamento forem validados.');
+            return;
             const recipient = document.getElementById('gift-recipient-input').value.trim();
             const tierId = document.getElementById('gift-tier-select').value;
             const tier = PASS_TIERS.find(t => t.id === tierId) || PASS_TIERS[1];
@@ -735,6 +574,8 @@
         }
 
         function confirmCustomPix() {
+            showFeedback('error', 'A contribuição avulsa via Pix será integrada em uma próxima etapa. Nenhum pagamento foi registrado.');
+            return;
             const val = Number(document.getElementById('custom-pix-amount').value);
             if (!val || val < 1) {
                 showFeedback('error', 'Digite um valor válido para contribuição.');
@@ -753,28 +594,55 @@
             showFeedback('success', `Obrigado pelo apoio de ${formatBRL(val)} via Pix!`);
         }
 
-        function renderHistory() {
-            document.getElementById('history-count-badge').textContent = donationState.history.length;
+        async function renderHistory() {
             const list = document.getElementById('donation-history-list');
-
-            if (!donationState.history.length) {
-                list.innerHTML = `
-                    <div class="bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">
-                        Nenhuma contribuição ou Passe registrado ainda.
-                    </div>
-                `;
+            const client = window.RH_SUPABASE;
+            if (!client) {
+                list.innerHTML = '<div class="bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">Conectando ao histórico de pagamentos…</div>';
                 return;
             }
 
-            list.innerHTML = donationState.history.map(item => `
-                <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
-                    <div>
-                        <strong class="text-xs sm:text-sm text-slate-100 block">${item.title}</strong>
-                        <span class="text-[11px] text-slate-500">${item.date} • Método: ${item.method}</span>
-                    </div>
-                    <span class="font-mono text-xs sm:text-sm font-bold text-gold-300">${formatBRL(item.amount)}</span>
-                </div>
-            `).join('');
+            try {
+                const { data: authData, error: authError } = await client.auth.getUser();
+                if (authError || !authData?.user) throw new Error('Entre novamente para consultar seu histórico.');
+                const { data: orders, error } = await client.from('support_orders')
+                    .select('id, package_code, amount_brl, status, created_at, paid_at')
+                    .eq('user_id', authData.user.id)
+                    .order('created_at', { ascending: false })
+                    .limit(50);
+                if (error) throw error;
+
+                const rows = orders || [];
+                document.getElementById('history-count-badge').textContent = rows.length;
+                if (!rows.length) {
+                    list.innerHTML = '<div class="bg-obsidian-950/80 border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">Nenhum pedido encontrado para esta conta.</div>';
+                    return;
+                }
+
+                const statusLabels = { paid: 'Pagamento aprovado', pending: 'Aguardando pagamento', creating: 'Preparando pagamento', refunded: 'Reembolsado', cancelled: 'Cancelado', expired: 'Expirado', rejected: 'Pagamento recusado', error: 'Falha ao criar pagamento' };
+                list.innerHTML = rows.map(item => {
+                    const code = String(item.package_code || '');
+                    const parts = code.match(/^passe_tier_(\\d+)_(monthly|semiannual|annual)$/i);
+                    const tierNames = { 1: 'Rare Hunter - Apoiador', 2: 'Rare Hunter - Bronze', 3: 'Rare Hunter - Prata', 4: 'Rare Hunter - Ouro' };
+                    const title = parts ? (tierNames[parts[1]] || 'Apoio') : (code.startsWith('apoio_') ? 'Apoio à comunidade' : code.replace(/_/g, ' '));
+                    const date = new Date(item.created_at).toLocaleString('pt-BR');
+                    const status = statusLabels[item.status] || item.status || 'Status desconhecido';
+                    const paid = item.status === 'paid';
+                    return `
+                        <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade">
+                            <div>
+                                <strong class="text-xs sm:text-sm text-slate-100 block">${title}</strong>
+                                <span class="text-[11px] text-slate-500">${date} • ${status}</span>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm font-bold ${paid ? 'text-emerald-300' : 'text-gold-300'}">${formatBRL(Number(item.amount_brl))}</span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('[RH histórico de pagamentos]', error);
+                document.getElementById('history-count-badge').textContent = '—';
+                list.innerHTML = '<div class="bg-red-950/40 border border-red-500/30 rounded-xl p-6 text-center text-xs text-red-200">Não foi possível carregar o histórico. Atualize a página e tente novamente.</div>';
+            }
         }
 
         function showFeedback(type, message) {
@@ -809,17 +677,60 @@
             window.location.href = '../index.html';
         }
 
-        (function bootstrapDonations() {
+        async function checkPaymentReturn() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('payment_return') !== '1') return;
+            const orderId = params.get('order_id');
+            if (!orderId) {
+                showFeedback('error', 'Não encontramos o identificador do pedido. Consulte o histórico de apoio.');
+                return;
+            }
+            showFeedback('success', 'Pagamento recebido. Confirmando diretamente com o Mercado Pago…');
+            try {
+                if (window.RH_SUPABASE_READY) {
+                    await window.RH_SUPABASE_READY;
+                }
+                const client = window.RH_SUPABASE;
+                if (!client) throw new Error('Não foi possível inicializar o Supabase. Tente novamente em instantes.');
+                const { data: sessionData, error: sessionError } = await client.auth.getSession();
+                if (sessionError || !sessionData?.session?.user) throw new Error('Entre novamente na sua conta para confirmar o pagamento.');
+                const { data, error } = await client.functions.invoke('mercadopago-check-order', {
+                    body: { order_id: orderId }
+                });
+                if (error) throw error;
+                if (!data?.ok) throw new Error(data?.error || 'Não foi possível confirmar o pagamento.');
+                if (data.status === 'paid') {
+                    showFeedback('success', 'Pagamento confirmado! Seu apoio foi ativado por 30 dias e as 1.000 Estrelas foram creditadas.');
+                } else {
+                    showFeedback('error', 'O Mercado Pago ainda informa o pagamento como ' + (data.mercado_pago_status || data.status) + '. Você pode atualizar esta página para consultar novamente.');
+                }
+                params.delete('payment_return');
+                params.delete('order_id');
+                const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+                window.history.replaceState({}, '', cleanUrl);
+            } catch (error) {
+                console.error('[RH Mercado Pago confirmação]', error);
+                showFeedback('error', error?.message || 'Falha ao confirmar pagamento. Atualize a página para tentar novamente.');
+            }
+        }
+
+        (async function bootstrapDonations() {
             loadSessionAndDonations();
             renderTiers();
-            renderHistory();
+            if (window.RH_SUPABASE_READY) {
+                try { await window.RH_SUPABASE_READY; } catch (error) { console.error('[RH Supabase]', error); }
+            }
+            await renderHistory();
+            await checkPaymentReturn();
+            await renderHistory();
         })();
     </script>
 
-<script src="../basededados/perfil-global.js?v=responsive-bars-20261220-v7"></script>
-<script src="aviso-desenvolvimento.js?v=20261217-1"></script>
+<script src="../basededados/perfil-global.js?v=apoio-star-sync-20261223-v2"></script>
+<!-- Página de Apoio liberada em homolog para validação administrativa. -->
 <script>
 (()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
+<script src="menu-global.js?v=20261223"></script>
 </body>
 </html>
