@@ -10,7 +10,7 @@
   const current=location.pathname.split("/").pop().split("?")[0] || "home.html";
   const esc=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
   nav.innerHTML=items.map(group=>{
-    const links=group.links.filter(([href])=>href!=="configuracoes-jogador.html" || current===href);
+    const links=group.links.filter(([href])=>href==="configuracoes.html" || href==="configuracoes-jogador.html" ? href===current : true);
     return '<div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">'+group.section+'</div>'+
       links.map(([href,label,ico])=>'<a href="'+href+'" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium border transition '+(current===href?'bg-obsidian-800 text-gold-400 border-gold-500/30':'text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border-transparent')+'"><i class="fa-solid '+ico+' w-4 text-center '+(current===href?'':'text-slate-400')+'"></i><span>'+label+'</span></a>').join("");
   }).join("");
