@@ -6036,6 +6036,101 @@
       }
     }
 
+
+    /* RARE HUNTER — restaura grade de três colunas do campo (23/12).
+       A arena tem três filhos diretos: board-lanes, piles-left e piles-right.
+       A grade anterior tinha só duas colunas e empurrava o terceiro filho
+       para uma linha implícita, deixando o tabuleiro aparentemente vazio. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active>.arena-center>.arena-main-grid {
+        display:grid!important;
+        grid-template-columns:clamp(58px,5vw,74px) minmax(0,1fr) clamp(58px,5vw,74px)!important;
+        grid-template-rows:minmax(0,1fr)!important;
+        grid-template-areas:"piles-left board piles-right"!important;
+        column-gap:clamp(7px,.7vw,12px)!important;
+        row-gap:0!important;
+        align-items:stretch!important;
+        justify-items:stretch!important;
+        flex:1 1 0!important;
+        width:100%!important;
+        height:0!important;
+        min-height:0!important;
+        margin:0!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes {
+        grid-area:board!important;
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:space-between!important;
+        align-items:stretch!important;
+        width:100%!important;
+        height:100%!important;
+        min-width:0!important;
+        min-height:0!important;
+        gap:clamp(4px,.5vh,7px)!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-left {
+        grid-area:piles-left!important;
+        width:100%!important;
+        height:100%!important;
+        min-width:0!important;
+        min-height:0!important;
+        display:flex!important;
+        flex-direction:column!important;
+        align-items:center!important;
+        justify-content:flex-start!important;
+        padding-top:clamp(4px,.5vh,8px)!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-right {
+        grid-area:piles-right!important;
+        width:100%!important;
+        height:100%!important;
+        min-width:0!important;
+        min-height:0!important;
+        display:flex!important;
+        flex-direction:column!important;
+        align-items:center!important;
+        justify-content:space-between!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5 {
+        flex:1 1 0!important;
+        height:auto!important;
+        min-height:0!important;
+        display:grid!important;
+        grid-template-columns:repeat(5,minmax(0,1fr))!important;
+        grid-template-rows:minmax(0,1fr)!important;
+        align-items:stretch!important;
+        justify-items:center!important;
+        gap:0 clamp(5px,.55vw,10px)!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5>.slot:not(.pile-slot) {
+        box-sizing:border-box!important;
+        width:min(100%,clamp(66px,4.8vw,88px))!important;
+        height:100%!important;
+        min-height:0!important;
+        max-height:100%!important;
+        aspect-ratio:auto!important;
+        align-self:stretch!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.field-divider {
+        flex:0 0 clamp(42px,5vh,54px)!important;
+        height:clamp(42px,5vh,54px)!important;
+        min-height:clamp(42px,5vh,54px)!important;
+        max-height:clamp(42px,5vh,54px)!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col .slot.pile-slot {
+        width:min(100%,clamp(52px,4vw,68px))!important;
+        height:auto!important;
+        aspect-ratio:5/7.2!important;
+        max-width:68px!important;
+        flex:0 0 auto!important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
