@@ -301,8 +301,6 @@
     .hp-pill strong { font-size: 0.88rem; color: #fff; }
 
     .arena-center { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; z-index: 1; }
-    .arena-main-grid { position: relative; isolation: isolate; padding: 18px 8px; border: 1px solid rgba(212,175,55,.22); border-radius: 10px; background: linear-gradient(180deg, rgba(8,17,29,.18), rgba(8,17,29,.34)); }
-    .arena-main-grid::before { content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; z-index: -1; background: radial-gradient(ellipse at 8% 18%, rgba(255,166,62,.32), transparent 7%), radial-gradient(ellipse at 92% 18%, rgba(255,166,62,.32), transparent 7%), radial-gradient(ellipse at 8% 82%, rgba(255,166,62,.26), transparent 7%), radial-gradient(ellipse at 92% 82%, rgba(255,166,62,.26), transparent 7%), linear-gradient(90deg, transparent 0 5%, rgba(12,23,38,.7) 5.2% 6.4%, transparent 6.6% 93.4%, rgba(12,23,38,.7) 93.6% 94.8%, transparent 95%), repeating-linear-gradient(0deg, rgba(169,185,204,.08) 0 1px, transparent 1px 48px), repeating-linear-gradient(90deg, rgba(169,185,204,.07) 0 1px, transparent 1px 48px), linear-gradient(135deg, #26384b, #17283a 52%, #26384b); }
     .board-lanes, .owner-piles-col { position: relative; z-index: 1; }
 
     .enemy-hand-peek {
@@ -1045,14 +1043,14 @@
     }
 /* Cartas menores no tabuleiro e nas áreas de duelo — apenas desktop. */
 @media (min-width: 1024px) {
-  .slot { max-width: 74px; }
-  .slot.pile-slot { max-width: 70px; }
+  .slot { max-width: 66px; }
+  .slot.pile-slot { max-width: 63px; }
   .hand-card-wrap { flex-basis: 60px; }
   .hand-bar { min-height: 120px; gap: 5px; }
   /* Ajustes visuais do campo: mão maior, zonas mais próximas e leve perspectiva. */
   .board-lanes { width: 96%; margin-inline: 0; }
   /* Perspectiva inclinada do tabuleiro completo, incluindo deck e cemitérios. */
-  .arena-main-grid { grid-template-columns: minmax(0, 1fr) 74px; column-gap: 2px; transform: perspective(1200px) rotateX(9deg) scaleY(.97); transform-origin: center center; }
+  .arena-main-grid { grid-template-columns: minmax(0, 1fr) 68px; column-gap: 2px; transform: perspective(1200px) rotateX(9deg) scale(.9,.9); transform-origin: center center; }
   .hand-card-wrap { flex-basis: 90px; }
   .hand-bar { min-height: 158px; gap: 7px; }
   .reward-card-item { width: 100px; }
