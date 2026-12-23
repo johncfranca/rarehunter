@@ -6131,6 +6131,166 @@
       }
     }
 
+
+    /* RARE HUNTER — restaura campo original da main (23/12).
+       Retoma as proporções e a estrutura visual estáveis da main.
+       Mantém o código de duelo mais recente da homolog; restaura apenas a arena/HUD desktop. */
+    @media (min-width:901px) {
+      body.pvp-duel-active {
+        display:grid!important;
+        grid-template-columns:220px minmax(0,1fr) 210px!important;
+        grid-template-rows:auto!important;
+        gap:10px!important;
+        padding:12px 14px!important;
+        height:auto!important;
+        min-height:100dvh!important;
+        overflow-x:hidden!important;
+        overflow-y:auto!important;
+        align-items:stretch!important;
+      }
+      body.pvp-duel-active>.left-hud,
+      body.pvp-duel-active>.right-hud {
+        display:flex!important;
+        flex-direction:column!important;
+        gap:10px!important;
+        min-width:0!important;
+        min-height:0!important;
+      }
+      body.pvp-duel-active>.left-hud {
+        grid-column:auto!important;
+        grid-row:auto!important;
+        justify-content:space-between!important;
+        align-items:stretch!important;
+      }
+      body.pvp-duel-active>.right-hud {
+        grid-column:auto!important;
+        grid-row:auto!important;
+        justify-content:flex-start!important;
+        align-items:flex-end!important;
+      }
+      body.pvp-duel-active>.left-hud>.left-controls {
+        display:flex!important;
+        flex-direction:column!important;
+        align-items:flex-start!important;
+        gap:7px!important;
+        margin:auto 0!important;
+      }
+      body.pvp-duel-active>.arena-center {
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:space-between!important;
+        gap:8px!important;
+        min-width:0!important;
+        min-height:0!important;
+        height:auto!important;
+        overflow:visible!important;
+        grid-column:auto!important;
+        grid-row:auto!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid {
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr) 74px!important;
+        grid-template-rows:auto!important;
+        grid-template-areas:none!important;
+        column-gap:6px!important;
+        row-gap:9px!important;
+        align-items:center!important;
+        justify-items:stretch!important;
+        flex:initial!important;
+        width:100%!important;
+        height:auto!important;
+        min-height:0!important;
+        margin:auto 0!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes {
+        grid-area:auto!important;
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:initial!important;
+        align-items:stretch!important;
+        width:auto!important;
+        height:auto!important;
+        min-height:0!important;
+        gap:9px!important;
+        overflow:visible!important;
+        transform:none!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5 {
+        display:grid!important;
+        grid-template-columns:repeat(5,minmax(0,1fr))!important;
+        grid-template-rows:auto!important;
+        flex:initial!important;
+        width:auto!important;
+        height:auto!important;
+        min-height:0!important;
+        align-items:initial!important;
+        justify-items:center!important;
+        column-gap:4px!important;
+        row-gap:9px!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5>.slot:not(.pile-slot) {
+        width:100%!important;
+        max-width:74px!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        aspect-ratio:var(--card-ratio)!important;
+        align-self:auto!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.field-divider {
+        flex:initial!important;
+        width:auto!important;
+        height:10px!important;
+        min-height:10px!important;
+        max-height:none!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col {
+        grid-area:auto!important;
+        display:flex!important;
+        flex-direction:column!important;
+        justify-content:space-between!important;
+        align-items:stretch!important;
+        width:auto!important;
+        height:auto!important;
+        min-height:0!important;
+        gap:14px!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col .pile-group {
+        display:flex!important;
+        flex-direction:column!important;
+        align-items:center!important;
+        gap:8px!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col .slot.pile-slot {
+        width:100%!important;
+        max-width:68px!important;
+        height:auto!important;
+        aspect-ratio:var(--card-ratio)!important;
+        flex:initial!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar {
+        position:relative!important;
+        display:flex!important;
+        align-items:flex-end!important;
+        justify-content:center!important;
+        gap:6px!important;
+        min-height:136px!important;
+        height:auto!important;
+        max-height:none!important;
+        width:100%!important;
+        padding:30px 6px 6px!important;
+        overflow-x:auto!important;
+        overflow-y:visible!important;
+        flex:initial!important;
+      }
+      body.pvp-duel-active .placed-card>.card-img-layer {
+        object-fit:cover!important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -6289,14 +6449,9 @@
         </div>
       </div>
 
-      <div class="owner-piles-col owner-piles-left">
+      <div class="owner-piles-col">
         <div class="pile-group">
           <div class="slot pile-slot" data-zone="enemy-deck"><span class="pile-count" id="enemyDeckCount">30</span><span class="pile-sub">DECK</span></div>
-        </div>
-      </div>
-
-      <div class="owner-piles-col owner-piles-right">
-        <div class="pile-group">
           <div class="slot pile-slot grave-slot" id="enemyGySlot" data-zone="enemy-gy"><span class="grave-icon" aria-hidden="true">🪦</span><span class="pile-count" id="enemyGyCount">0</span><span class="pile-sub">CEMITÉRIO</span></div>
         </div>
         <div class="field-divider"></div>
@@ -9918,27 +10073,6 @@
   </script>
   <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
 
-<script>
-(function arrangeDesktopDuelPanels(){
-  if (window.__rhDesktopPanelsArranged) return;
-  window.__rhDesktopPanelsArranged = true;
-  const arrange = () => {
-    if (window.innerWidth < 901) return;
-    const left = document.querySelector('.left-hud');
-    const right = document.querySelector('.right-hud');
-    const arena = document.querySelector('.arena-center');
-    const phase = left?.querySelector(':scope > .phase-banner');
-    const controls = left?.querySelector(':scope > .left-controls');
-    const enemy = right?.querySelector('#enemyProfileCard');
-    const divider = arena?.querySelector('.board-lanes > .field-divider');
-    if (phase && right && enemy && phase.parentElement !== right) right.insertBefore(phase, enemy.nextSibling);
-    if (controls && divider && controls.parentElement !== divider) divider.appendChild(controls);
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrange, {once:true});
-  else arrange();
-  window.addEventListener('resize', arrange, {passive:true});
-})();
-</script>
 </body>
 </html>
 
