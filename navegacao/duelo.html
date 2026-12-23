@@ -1045,7 +1045,9 @@
   .hand-card-wrap { flex-basis: 60px; }
   .hand-bar { min-height: 120px; gap: 5px; }
   /* Ajustes visuais do campo: mão maior, zonas mais próximas e leve perspectiva. */
-  .board-lanes { width: 82%; margin-inline: auto; transform: perspective(1400px) rotateX(3deg); transform-origin: center center; }
+  .board-lanes { width: 82%; margin-inline: auto; }
+  /* Perspectiva inclinada do tabuleiro completo, incluindo deck e cemitérios. */
+  .arena-main-grid { transform: perspective(1200px) rotateX(9deg) scaleY(.97); transform-origin: center center; }
   .hand-card-wrap { flex-basis: 90px; }
   .hand-bar { min-height: 158px; gap: 7px; }
   .reward-card-item { width: 100px; }
