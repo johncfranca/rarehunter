@@ -5265,7 +5265,110 @@
       }
     }
 
-  </style>
+  
+    /* Layout desktop definitivo: ficha ampla, arena central e histórico lateral. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active {
+        min-height:100dvh !important;
+        height:100dvh !important;
+        grid-template-columns:minmax(300px,20vw) minmax(0,1fr) minmax(270px,19vw) !important;
+        gap:12px !important;
+        padding:10px !important;
+        overflow:hidden !important;
+        align-items:stretch !important;
+      }
+      body.pvp-duel-active > .left-hud,
+      body.pvp-duel-active > .arena-center,
+      body.pvp-duel-active > .right-hud {
+        min-width:0 !important;
+        min-height:0 !important;
+        height:calc(100dvh - 20px) !important;
+      }
+      body.pvp-duel-active > .left-hud {
+        display:flex !important;
+        flex-direction:column !important;
+        gap:10px !important;
+        justify-content:stretch !important;
+        align-items:stretch !important;
+      }
+      body.pvp-duel-active > .left-hud > #cardInspector {
+        display:flex !important;
+        flex:1 1 auto !important;
+        min-height:0 !important;
+        width:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        margin:0 !important;
+        border:2px solid rgba(226,183,83,.88) !important;
+        border-radius:13px !important;
+        background:#030914 !important;
+        box-shadow:0 12px 34px rgba(0,0,0,.72),inset 0 0 20px rgba(22,55,91,.14) !important;
+      }
+      #cardInspector .inspector-heading { flex:0 0 28px !important; background:#030914 !important; }
+      #cardInspector .inspector-card {
+        flex:1 1 auto !important;
+        min-height:0 !important;
+        overflow-y:auto !important;
+        padding:12px !important;
+        background:#030914 !important;
+      }
+      #cardInspector .inspector-content {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:9px !important;
+        width:100% !important;
+      }
+      #cardInspector .inspector-card-title {
+        order:0 !important;
+        color:#f5d477 !important;
+        font:800 clamp(1rem,1.15vw,1.3rem)/1.25 "Cinzel",Georgia,serif !important;
+        text-align:center !important;
+        padding:2px 0 8px !important;
+        border-bottom:1px solid rgba(212,175,55,.35) !important;
+      }
+      #cardInspector .inspector-art {
+        order:1 !important;
+        width:min(100%,230px) !important;
+        max-width:230px !important;
+        min-width:0 !important;
+        aspect-ratio:5/7 !important;
+        margin:0 auto !important;
+        border:2px solid #c99a3e !important;
+        border-radius:7px !important;
+        background:#050914 !important;
+        box-shadow:0 7px 20px rgba(0,0,0,.6) !important;
+      }
+      #cardInspector .inspector-art img { width:100% !important; height:100% !important; object-fit:contain !important; }
+      #cardInspector .inspector-tags { order:2 !important; justify-content:center !important; gap:5px !important; }
+      #cardInspector .inspector-tags .cim-tag { font-size:.62rem !important; padding:4px 7px !important; }
+      #cardInspector .inspector-stars { order:3 !important; display:flex !important; justify-content:center !important; gap:8px !important; color:#f5d477 !important; font-size:.72rem !important; }
+      #cardInspector .inspector-level-stars { letter-spacing:1px !important; }
+      #cardInspector .inspector-gs { order:4 !important; display:flex !important; flex-direction:column !important; gap:5px !important; padding:8px !important; border:1px solid rgba(212,175,55,.3) !important; border-radius:7px !important; background:#080e19 !important; }
+      #cardInspector .inspector-gs-heading { color:#e8c66a !important; font:700 .62rem "Cinzel",Georgia,serif !important; text-align:center !important; }
+      #cardInspector .inspector-gs-values { display:flex !important; justify-content:space-around !important; flex-wrap:wrap !important; gap:7px !important; }
+      #cardInspector .inspector-gs-item { display:flex !important; align-items:center !important; gap:5px !important; color:#e7edf7 !important; font-size:.7rem !important; }
+      #cardInspector .inspector-atkdef { order:5 !important; display:flex !important; justify-content:space-around !important; padding:9px !important; border:1px solid rgba(212,175,55,.42) !important; border-radius:7px !important; background:#0a1422 !important; color:#f2d47c !important; font-size:.78rem !important; }
+      #cardInspector .inspector-atkdef strong { color:#fff !important; font-size:.9rem !important; }
+      #cardInspector .inspector-description { order:6 !important; max-height:none !important; overflow:visible !important; margin:0 !important; padding:10px !important; border:1px solid rgba(212,175,55,.26) !important; border-radius:7px !important; background:#07111d !important; color:#e3edf6 !important; font-size:.78rem !important; line-height:1.55 !important; }
+      #cardInspector .inspector-desc-heading { display:block !important; margin-bottom:5px !important; color:#f2d47c !important; font:800 .7rem "Cinzel",Georgia,serif !important; }
+      body.pvp-duel-active > .arena-center { min-height:0 !important; gap:9px !important; }
+      body.pvp-duel-active > .arena-center > .arena-main-grid { min-height:0 !important; grid-template-columns:minmax(0,1fr) clamp(68px,5.2vw,88px) !important; }
+      body.pvp-duel-active > .arena-center .row-5 .slot:not(.pile-slot) {
+        width:clamp(78px,6.4vw,118px) !important;
+        max-width:118px !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card {
+        max-width:clamp(118px,9.2vw,154px) !important;
+        max-height:calc(25vh - 12px) !important;
+      }
+      body.pvp-duel-active > .right-hud { min-height:0 !important; }
+      body.pvp-duel-active > .right-hud > .phase-banner { min-height:0 !important; }
+      body.pvp-duel-active > .right-hud > .phase-banner .duel-log-history { max-height:none !important; height:calc(100dvh - 290px) !important; }
+      body.pvp-duel-active > .right-hud > .phase-banner .duel-log-entry { padding:9px 10px !important; margin:0 0 7px !important; font-size:.72rem !important; line-height:1.4 !important; }
+      body.pvp-duel-active > .right-hud > .phase-banner .duel-log-entry-message { font-size:.72rem !important; }
+    }
+</style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
 <body class="pvp-duel-active">
@@ -7759,10 +7862,11 @@
       panel.hidden = false;
       title.textContent = el.cimTitle.textContent || cardName;
       art.replaceChildren();
+
       const id = getCardId(card);
       const code = parseNum(card?.CardCode ?? card?.Password ?? card?.passcode ?? null);
       const edition = String(card?.editionCode || "ORIGINAL");
-      const validAlt = edition.startsWith(String(id) + "-ALT") && /^\d+$/.test(edition.slice((String(id) + "-ALT").length));
+      const validAlt = edition.startsWith(String(id) + "-ALT") && /^\\d+$/.test(edition.slice((String(id) + "-ALT").length));
       const paths = validAlt ? [`../imagens/cartas/alternativas/${edition}.jpg`] :
         (window.RHCardArt ? window.RHCardArt.candidates(id, code) :
           (id ? IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)) : []));
@@ -7778,74 +7882,58 @@
         art.appendChild(img);
         tryNext();
       }
-      document.getElementById("inspectorTags").innerHTML = el.cimTags.innerHTML;
-      const contentLayout = document.getElementById("inspectorContent");
-      const artLayout = document.getElementById("inspectorArt");
-      const tagsLayout = document.getElementById("inspectorTags");
-      const gsLayout = document.getElementById("inspectorGs");
-      const descLayout = document.getElementById("inspectorDesc");
-      const important = (node, props) => {
-        if (!node) return;
-        Object.entries(props).forEach(([key, value]) => node.style.setProperty(key, value, "important"));
-      };
-      important(contentLayout, {
-        display:"grid", "grid-template-columns":"64px minmax(0,1fr)",
-        "grid-template-rows":"auto auto auto", "align-items":"start",
-        gap:"5px 7px", width:"100%"
-      });
-      important(artLayout, {"grid-column":"1", "grid-row":"2 / span 3", width:"64px", "min-width":"64px", "max-width":"64px", margin:"0"});
-      important(tagsLayout, {"grid-column":"2", "grid-row":"2", display:"flex", "flex-wrap":"wrap", "align-content":"start", gap:"3px"});
-      important(gsLayout, {"grid-column":"2", "grid-row":"3", display:"flex", "flex-direction":"column", gap:"3px", width:"100%"});
-      important(descLayout, {"grid-column":"2", "grid-row":"4", width:"100%", "max-height":"none", overflow:"visible"});
+
+      const tags = document.getElementById("inspectorTags");
+      tags.innerHTML = el.cimTags.innerHTML;
       const starsTarget = document.getElementById("inspectorStars");
-      if (starsTarget) {
-        const levelText = el.cimStarsRow.textContent.match(/Nível\s*\d+/i)?.[0] || "";
-        starsTarget.replaceChildren();
+      starsTarget.replaceChildren();
+      if (el.cimStarsRow.style.display !== "none") {
+        const stars = document.createElement("span");
+        stars.className = "inspector-level-stars";
+        stars.textContent = el.cimStarsRow.querySelector(".cim-stars")?.textContent || "";
+        const level = document.createElement("span");
+        level.className = "inspector-level-label";
+        level.textContent = el.cimStarsRow.textContent.match(/Nível\\s*\\d+/i)?.[0] || "";
+        starsTarget.append(stars, level);
+        starsTarget.hidden = false;
+      } else {
         starsTarget.hidden = true;
-        if (levelText && tagsLayout) {
-          const level = document.createElement("span");
-          level.className = "cim-tag inspector-level";
-          level.textContent = levelText.toUpperCase();
-          tagsLayout.appendChild(level);
-        }
       }
+
       const gsTarget = document.getElementById("inspectorGs");
-      if (gsTarget) {
-        const gsPills = el.cimGsRow.style.display === "none" ? [] : [...el.cimGsRow.querySelectorAll(".cim-gs-pill")];
-        gsTarget.replaceChildren();
-        if (gsPills.length) {
-          const heading = document.createElement("div");
-          heading.className = "inspector-gs-heading";
-          heading.textContent = "GUARDIAN STARS";
-          gsTarget.appendChild(heading);
-          const values = document.createElement("div");
-          values.className = "inspector-gs-values";
-          gsPills.slice(0, 2).forEach((pill) => {
-            const item = document.createElement("div");
-            item.className = "inspector-gs-item";
-            const symbol = document.createElement("span");
-            symbol.className = "inspector-gs-symbol";
-            symbol.textContent = pill.querySelector(".cim-gs-icon")?.textContent?.trim() || "✦";
-            const name = document.createElement("strong");
-            name.textContent = pill.querySelector(".cim-gs-val")?.textContent?.trim() || "";
-            item.append(symbol, name);
-            values.appendChild(item);
-          });
-          gsTarget.appendChild(values);
-        }
+      gsTarget.replaceChildren();
+      const gsPills = el.cimGsRow.style.display === "none" ? [] : [...el.cimGsRow.querySelectorAll(".cim-gs-pill")];
+      if (gsPills.length) {
+        const heading = document.createElement("div");
+        heading.className = "inspector-gs-heading";
+        heading.textContent = "GUARDIAN STARS";
+        const values = document.createElement("div");
+        values.className = "inspector-gs-values";
+        gsPills.slice(0, 2).forEach((pill) => {
+          const item = document.createElement("div");
+          item.className = "inspector-gs-item";
+          const symbol = document.createElement("span");
+          symbol.className = "inspector-gs-symbol";
+          symbol.textContent = pill.querySelector(".cim-gs-icon")?.textContent?.trim() || "✦";
+          const name = document.createElement("strong");
+          name.textContent = pill.querySelector(".cim-gs-val")?.textContent?.trim() || "";
+          item.append(symbol, name);
+          values.appendChild(item);
+        });
+        gsTarget.append(heading, values);
       }
-      document.getElementById("inspectorAtkDef").innerHTML = el.cimAtkDef.style.display === "none" ? "" : el.cimAtkDef.innerHTML;
+
+      const atkDef = document.getElementById("inspectorAtkDef");
+      atkDef.innerHTML = el.cimAtkDef.style.display === "none" ? "" : el.cimAtkDef.innerHTML;
       const descTarget = document.getElementById("inspectorDesc");
-      if (descTarget) {
-        descTarget.replaceChildren();
-        const label = document.createElement("strong");
-        label.className = "inspector-desc-heading";
-        label.textContent = "DESCRIÇÃO";
-        const body = document.createElement("div");
-        body.className = "inspector-desc-text";
-        body.textContent = el.cimDesc.textContent;
-        descTarget.append(label, body);
-      }
+      descTarget.replaceChildren();
+      const label = document.createElement("strong");
+      label.className = "inspector-desc-heading";
+      label.textContent = "DESCRIÇÃO";
+      const body = document.createElement("div");
+      body.className = "inspector-desc-text";
+      body.textContent = el.cimDesc.textContent;
+      descTarget.append(label, body);
     }
 
     function showInlineCard(card, opts = {}) {
