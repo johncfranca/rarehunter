@@ -3386,6 +3386,102 @@
   72% { transform:translateY(12px) scale(1.02) rotate(5deg); opacity:1; }
   100% { left:118%; transform:translateY(-18px) scale(.88) rotate(12deg); opacity:0; }
 }
+
+    /* Desktop — campo mais amplo e ficha de carta lateral no estilo FM */
+    @media (min-width: 901px) {
+      body {
+        grid-template-columns: minmax(275px, 300px) minmax(0, 1fr) minmax(118px, 145px) !important;
+        gap: 10px !important;
+        padding: 10px 12px !important;
+        min-height: 100dvh;
+        height: 100dvh;
+        overflow: hidden;
+        align-items: stretch;
+      }
+      .left-hud { min-width:0; gap:9px; }
+      .right-hud { min-width:0; gap:9px; }
+      .arena-center {
+        min-height:0 !important;
+        height:calc(100dvh - 20px);
+        padding:12px 13px 11px !important;
+        gap:10px !important;
+        justify-content:space-between;
+      }
+      .arena-main-grid {
+        flex:1 1 auto;
+        min-height:0;
+        grid-template-columns:minmax(0,1fr) 72px !important;
+        column-gap:10px !important;
+        row-gap:10px !important;
+        margin:0;
+      }
+      .board-lanes {
+        height:100%;
+        min-height:0;
+        justify-content:space-around;
+        padding:16px 13px !important;
+        row-gap:12px !important;
+      }
+      .row-5 { column-gap:clamp(8px,.8vw,13px) !important; row-gap:10px !important; }
+      .slot { max-width:74px !important; width:min(100%,74px) !important; }
+      .slot.pile-slot { max-width:62px !important; }
+      .owner-piles-col { gap:12px; }
+      .pile-group { gap:7px; }
+      .hand-bar { min-height:130px !important; padding:28px 12px 10px !important; gap:9px !important; }
+      .hand-card-wrap { flex-basis:clamp(62px,5.2vw,76px) !important; }
+      .enemy-hand-peek { min-height:34px; }
+      .left-hud { position:relative; }
+      #cardInspector {
+        position:fixed !important;
+        left:12px !important;
+        right:auto !important;
+        top:auto !important;
+        bottom:14px !important;
+        transform:translateY(8px) !important;
+        width:min(300px,calc(100vw - 24px)) !important;
+        max-width:300px !important;
+        max-height:min(54dvh,470px) !important;
+        border-radius:10px !important;
+        z-index:120 !important;
+      }
+      #cardInspector.open { transform:translateY(0) !important; }
+      #cardInspector .inspector-heading {
+        min-height:32px !important;
+        padding:7px 10px !important;
+        font-size:.62rem !important;
+      }
+      #cardInspector .inspector-chat { padding:8px 10px !important; }
+      #cardInspector .inspector-chat-label { font-size:.53rem !important; }
+      #cardInspector .inspector-chat-content {
+        max-height:58px !important;
+        font-size:.64rem !important;
+        line-height:1.45 !important;
+      }
+      #cardInspector .inspector-card { padding:10px !important; }
+      #cardInspector .inspector-content {
+        grid-template-columns:96px minmax(0,1fr) !important;
+        gap:7px 10px !important;
+      }
+      #cardInspector .inspector-card-title { font-size:.82rem !important; }
+      #cardInspector .inspector-art {
+        width:96px !important;
+        min-width:96px !important;
+        max-width:96px !important;
+      }
+      #cardInspector .inspector-tags .cim-tag { font-size:.47rem !important; padding:3px 5px !important; }
+      #cardInspector .inspector-stars { font-size:.58rem !important; }
+      #cardInspector .inspector-stars .cim-stars { font-size:.6rem !important; }
+      #cardInspector .inspector-gs { gap:4px !important; }
+      #cardInspector .inspector-gs .cim-gs-pill { font-size:.5rem !important; padding:4px 5px !important; }
+      #cardInspector .inspector-gs .cim-gs-label { font-size:.43rem !important; }
+      #cardInspector .inspector-gs .cim-gs-val { font-size:.55rem !important; }
+      #cardInspector .inspector-atkdef { font-size:.6rem !important; gap:8px !important; }
+      #cardInspector .inspector-description {
+        max-height:90px !important;
+        font-size:.62rem !important;
+        line-height:1.45 !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
