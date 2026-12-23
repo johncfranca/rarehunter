@@ -5079,6 +5079,71 @@
       }
       body.pvp-duel-active > .arena-center .hand-card { max-height:calc(19vh - 14px) !important; }
     }
+
+    /* RARE HUNTER — campo neon inclinado, inspirado na referência visual */
+    @media (min-width:901px) {
+      body.pvp-duel-active > .arena-center .arena-main-grid {
+        grid-template-columns:clamp(66px,5.2vw,88px) minmax(0,1fr) clamp(66px,5.2vw,88px) !important;
+        column-gap:10px !important;
+        perspective:1400px;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes {
+        transform:perspective(1400px) rotateX(2.1deg) rotateY(-1deg);
+        transform-origin:center center;
+        border:2px solid rgba(220,183,92,.9) !important;
+        border-radius:15px !important;
+        background:
+          radial-gradient(ellipse at 50% 48%,rgba(22,52,93,.28),transparent 67%),
+          linear-gradient(180deg,rgba(10,12,27,.98),rgba(5,10,24,.99)) !important;
+        box-shadow:0 12px 30px rgba(0,0,0,.48), inset 0 0 32px rgba(0,0,0,.78), 0 0 13px rgba(220,183,92,.14) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5:nth-of-type(2) .slot:not(.pile-slot),
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5:nth-of-type(3) .slot:not(.pile-slot) {
+        border:2px solid #ff4266 !important;
+        border-radius:9px !important;
+        background:linear-gradient(145deg,rgba(65,8,27,.72),rgba(18,5,17,.94)) !important;
+        box-shadow:inset 0 0 16px rgba(255,35,85,.17),0 0 5px rgba(255,47,91,.75),0 0 13px rgba(255,47,91,.38) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5:nth-of-type(5) .slot:not(.pile-slot),
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5:nth-of-type(6) .slot:not(.pile-slot) {
+        border:2px solid #3b9dff !important;
+        border-radius:9px !important;
+        background:linear-gradient(145deg,rgba(5,35,75,.78),rgba(4,12,31,.96)) !important;
+        box-shadow:inset 0 0 16px rgba(31,133,255,.2),0 0 5px rgba(43,147,255,.82),0 0 14px rgba(43,147,255,.42) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 .slot:not(.pile-slot)::before {
+        border:1px solid rgba(255,255,255,.08) !important;
+        border-radius:6px !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider {
+        height:28px !important;
+        min-height:28px !important;
+        background:linear-gradient(90deg,transparent,rgba(211,174,91,.22),transparent) !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-left {
+        justify-content:flex-start !important;
+        padding-top:10px !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-left .pile-group {
+        justify-content:flex-start !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-right {
+        justify-content:space-between !important;
+        padding:8px 0 !important;
+      }
+      body.pvp-duel-active > .arena-center .owner-piles-col .slot.pile-slot {
+        border:2px solid rgba(220,183,92,.88) !important;
+        border-radius:8px !important;
+        box-shadow:0 0 8px rgba(220,183,92,.22),inset 0 0 12px rgba(220,183,92,.08) !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        border:2px solid rgba(220,183,92,.78) !important;
+        border-radius:13px !important;
+        background:linear-gradient(180deg,rgba(7,14,28,.94),rgba(3,8,18,.98)) !important;
+        box-shadow:0 0 18px rgba(0,0,0,.42),inset 0 0 20px rgba(45,112,183,.1) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
