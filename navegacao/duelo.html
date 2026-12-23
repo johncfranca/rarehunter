@@ -4805,11 +4805,11 @@
         resultNode.style.opacity = "0";
         resultNode.style.transform = "translate(-50%,-50%) scale(.42) rotate(-8deg)";
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        resultNode.style.transition = "opacity 260ms ease, transform 480ms cubic-bezier(.18,.8,.25,1)";
+        resultNode.style.transition = "opacity 380ms ease, transform 680ms cubic-bezier(.18,.8,.25,1)";
         resultNode.style.opacity = "1";
         resultNode.style.transform = "translate(-50%,-50%) scale(.84) rotate(0deg)";
         tocarSfx("summon");
-        await esperar(220);
+        await esperar(340);
         limparCamadaFm();
         return;
       }
@@ -4819,12 +4819,12 @@
       node.style.opacity = "0";
       node.style.transform = "translate(-50%,-50%) scale(.68)";
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      node.style.transition = "opacity 300ms ease, transform 420ms cubic-bezier(.18,.8,.25,1)";
+      node.style.transition = "opacity 420ms ease, transform 600ms cubic-bezier(.18,.8,.25,1)";
       node.style.opacity = "1";
       node.style.transform = "translate(-50%,-50%) scale(1)";
       tocarSfx("summon");
-      await esperar(260);
-      node.style.transition = "left 300ms cubic-bezier(.2,.72,.25,1), top 300ms cubic-bezier(.2,.72,.25,1), transform 300ms ease, opacity 120ms ease";
+      await esperar(360);
+      node.style.transition = "left 460ms cubic-bezier(.2,.72,.25,1), top 460ms cubic-bezier(.2,.72,.25,1), transform 460ms ease, opacity 180ms ease";
       node.style.left = `${target.x}px`;
       node.style.top = `${target.y}px`;
       node.style.transform = "translate(-50%,-50%) scale(.82)";
