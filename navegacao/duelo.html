@@ -66,7 +66,7 @@
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr) 210px;
+      grid-template-columns: 220px minmax(0, 1fr) 290px;
       gap: 10px;
       padding: 12px 14px;
       position: relative;
@@ -175,7 +175,7 @@
 
     .left-hud, .right-hud { display: flex; flex-direction: column; gap: 10px; z-index: 1; }
     .left-hud { justify-content: space-between; }
-    .right-hud { justify-content: flex-start; align-items: flex-end; }
+    .right-hud { justify-content: flex-start; align-items: stretch; min-height: 0; }
     .right-hud .duelist-box { width: 100%; }
 
     .phase-banner {
@@ -193,7 +193,7 @@
     .duel-log-toggle:active { background:rgba(212,175,55,.13); }
     .duel-log-chevron { font:700 1rem Inter,sans-serif; transition:transform .18s ease; }
     .duel-log-toggle[aria-expanded="true"] .duel-log-chevron { transform:rotate(180deg); }
-    .duel-log-history { max-height:min(42vh,340px); overflow-y:auto; overscroll-behavior:contain; margin-top:7px; padding:7px; border:1px solid rgba(212,175,55,.2); border-radius:5px; background:rgba(4,7,13,.94); scrollbar-width:thin; scrollbar-color:rgba(212,175,55,.55) transparent; }
+    .duel-log-history { max-height:min(66vh,680px); overflow-y:auto; overscroll-behavior:contain; margin-top:7px; padding:9px; border:1px solid rgba(212,175,55,.2); border-radius:5px; background:rgba(4,7,13,.94); scrollbar-width:thin; scrollbar-color:rgba(212,175,55,.55) transparent; }
     .duel-log-history[hidden] { display:none !important; }
     .duel-log-entry { margin:7px 0; padding:9px 10px; border:1px solid rgba(80,145,225,.28); border-left:4px solid #398cff; border-radius:7px; background:linear-gradient(110deg,rgba(19,54,94,.82),rgba(8,19,37,.88)); }
     .duel-log-entry.enemy { border-color:rgba(220,75,94,.3); border-left-color:#ed5265; background:linear-gradient(110deg,rgba(91,30,43,.82),rgba(34,12,22,.9)); }
@@ -985,7 +985,8 @@
       #enemyProfileCard .hp-pill span { font-size: .52rem; }
       #playerProfileCard .hp-pill strong,
       #enemyProfileCard .hp-pill strong { font-size: clamp(.68rem, 3vw, .82rem); }
-      .arena-center { grid-column: 1 / -1; order: 4; justify-content: flex-start; gap: 4px; }
+      .phase-banner { order: 4; }
+      .arena-center { grid-column: 1 / -1; order: 5; justify-content: flex-start; gap: 4px; }
       .peek-card { width: 30px; height: 22px; }
       .enemy-hand-peek { min-height: 25px; padding: 2px 8px; gap: 5px; }
       .arena-main-grid { grid-template-columns: minmax(0, 1fr) 52px; column-gap: 4px; row-gap: 5px; margin: 0; }
@@ -1043,8 +1044,8 @@
   .hand-bar { min-height: 120px; gap: 5px; }
   /* Ajustes visuais do campo: mão maior, zonas mais próximas e leve perspectiva. */
   .board-lanes { width: 82%; margin-inline: auto; transform: perspective(1400px) rotateX(3deg); transform-origin: center center; }
-  .hand-card-wrap { flex-basis: 100px; }
-  .hand-bar { min-height: 168px; gap: 7px; }
+  .hand-card-wrap { flex-basis: 150px; }
+  .hand-bar { min-height: 208px; gap: 8px; }
   .reward-card-item { width: 100px; }
   .gy-thumb { max-width: 58px; }
   .cim-body { grid-template-columns: 190px minmax(0, 1fr); gap: 18px; }
@@ -1189,7 +1190,7 @@
   <div class="center-lp-popup" id="centerLpPopup" aria-live="polite"></div>
 
   <aside class="left-hud">
-    <div class="phase-banner">
+    <div class="phase-banner" id="phaseBanner">
       <div class="phase-top" id="phaseFullText">DUEL PHASE - <span id="turnLabel">TURNO 1</span></div>
       <div class="phase-sub" id="turnOwnerLabel">Turno do Jogador</div>
       <div class="duel-log-box" id="duelLog"></div>
@@ -4598,15 +4599,15 @@
     // Reposiciona o perfil do oponente junto ao perfil do jogador em telas pequenas.
     const mobileDuelLayout = window.matchMedia("(max-width: 900px)");
     function syncDuelistProfilesLayout() {
+      const leftHud = document.querySelector(".left-hud");
+      const rightHud = document.querySelector(".right-hud");
+      const phaseBanner = document.getElementById("phaseBanner");
       if (mobileDuelLayout.matches) {
-        if (el.enemyProfileCard.parentElement !== document.querySelector(".left-hud")) {
-          document.querySelector(".left-hud").appendChild(el.enemyProfileCard);
-        }
+        if (leftHud && el.enemyProfileCard.parentElement !== leftHud) leftHud.appendChild(el.enemyProfileCard);
+        if (leftHud && phaseBanner?.parentElement !== leftHud) leftHud.appendChild(phaseBanner);
       } else {
-        const rightHud = document.querySelector(".right-hud");
-        if (rightHud && el.enemyProfileCard.parentElement !== rightHud) {
-          rightHud.appendChild(el.enemyProfileCard);
-        }
+        if (rightHud && el.enemyProfileCard.parentElement !== rightHud) rightHud.appendChild(el.enemyProfileCard);
+        if (rightHud && phaseBanner?.parentElement !== rightHud) rightHud.appendChild(phaseBanner);
       }
     }
     syncDuelistProfilesLayout();
