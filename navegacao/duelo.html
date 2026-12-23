@@ -60,9 +60,8 @@
     body {
       min-height: 100dvh;
       background:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 92px),
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 92px),
-        radial-gradient(circle at 50% 48%, rgba(212, 175, 55, 0.09), rgba(6, 9, 15, 0.98) 74%);
+        linear-gradient(rgba(4, 8, 16, .16), rgba(4, 8, 16, .22)),
+        url("../imagens/campos/egyptian-duel-arena.webp") center center / cover fixed no-repeat;
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       display: grid;
@@ -1048,9 +1047,9 @@
   .hand-card-wrap { flex-basis: 60px; }
   .hand-bar { min-height: 120px; gap: 5px; }
   /* Ajustes visuais do campo: mão maior, zonas mais próximas e leve perspectiva. */
-  .board-lanes { width: 78%; margin-inline: auto; }
+  .board-lanes { width: 68%; margin-inline: auto; }
   /* Perspectiva inclinada do tabuleiro completo, incluindo deck e cemitérios. */
-  .arena-main-grid { grid-template-columns: minmax(0, 1fr) 68px; column-gap: 2px; transform: perspective(1200px) rotateX(9deg) scale(.9,.9); transform-origin: center center; }
+  .arena-main-grid { grid-template-columns: minmax(0, 1fr) 68px; column-gap: 2px; transform: perspective(1400px) rotateX(4deg) scale(.9,.9); transform-origin: center center; }
   .hand-card-wrap { flex-basis: 90px; }
   .hand-bar { min-height: 158px; gap: 7px; }
   .reward-card-item { width: 100px; }
