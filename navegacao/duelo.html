@@ -5711,6 +5711,218 @@
       }
     }
 
+
+    /* RARE HUNTER — correção de recortes e alinhamento desktop (captura 23/12).
+       Preserva lógica e handlers; altera somente a apresentação em desktop. */
+    @media (min-width:1100px) {
+      /* O centro deve caber no viewport; a altura mínima anterior forçava
+         compressão vertical e recortes na divisória e na mão. */
+      body.pvp-duel-active>.arena-center {
+        min-height:0!important;
+        height:100%!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid {
+        flex:1 1 0!important;
+        height:0!important;
+        min-height:0!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center .board-lanes {
+        min-height:0!important;
+        overflow:visible!important;
+        justify-content:space-between!important;
+        gap:5px!important;
+        transform:perspective(1500px) rotateX(2deg)!important;
+        transform-origin:center center!important;
+      }
+      body.pvp-duel-active>.arena-center .board-lanes>.row-5 {
+        flex:1 1 0!important;
+        min-height:0!important;
+        align-items:center!important;
+        justify-items:center!important;
+        gap:clamp(4px,.45vw,8px)!important;
+      }
+      body.pvp-duel-active>.arena-center .board-lanes>.row-5 .slot:not(.pile-slot) {
+        width:min(100%,clamp(66px,4.8vw,88px))!important;
+        height:auto!important;
+        max-height:100%!important;
+        aspect-ratio:5/7.2!important;
+        overflow:visible!important;
+      }
+
+      /* Mostrar a carta completa no campo, sem a camada de nome/estatísticas
+         reduzindo a área visível da face. Os comandos de posição continuam ativos. */
+      body.pvp-duel-active .placed-card {
+        inset:0!important;
+        width:100%!important;
+        height:100%!important;
+        border:1px solid rgba(226,190,105,.78)!important;
+        border-radius:5px!important;
+        overflow:hidden!important;
+        background:#07111d!important;
+      }
+      body.pvp-duel-active .placed-card>.card-img-layer {
+        position:absolute!important;
+        inset:0!important;
+        width:100%!important;
+        height:100%!important;
+        object-fit:contain!important;
+        object-position:center!important;
+        background:#07111d!important;
+      }
+      body.pvp-duel-active .placed-card>.card-fallback-layer,
+      body.pvp-duel-active .placed-card>.placed-stats {
+        display:none!important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star {
+        z-index:4!important;
+        top:2px!important;
+        left:2px!important;
+        max-width:calc(100% - 4px)!important;
+        font-size:6px!important;
+      }
+
+      /* Divisória independente das linhas de cartas; botões sem invadir zonas. */
+      body.pvp-duel-active>.arena-center .field-divider {
+        flex:0 0 54px!important;
+        height:54px!important;
+        min-height:54px!important;
+        display:flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        position:relative!important;
+        z-index:5!important;
+      }
+      body.pvp-duel-active>.arena-center .field-divider .left-controls {
+        position:relative!important;
+        z-index:6!important;
+        gap:8px!important;
+        padding:4px 7px!important;
+      }
+      body.pvp-duel-active>.arena-center .field-divider .icon-btn {
+        flex:0 0 40px!important;
+        width:40px!important;
+        min-width:40px!important;
+        height:40px!important;
+      }
+      body.pvp-duel-active>.arena-center .field-divider #endTurnBtn,
+      body.pvp-duel-active>.arena-center .field-divider #surrenderBtn {
+        min-width:104px!important;
+        height:40px!important;
+        padding:0 10px!important;
+      }
+
+      /* Mão: espaço real para a carta e para os comandos flutuantes. */
+      body.pvp-duel-active>.arena-center>.hand-bar {
+        position:relative!important;
+        z-index:8!important;
+        flex:0 0 142px!important;
+        height:142px!important;
+        min-height:142px!important;
+        max-height:142px!important;
+        padding:8px 14px 7px!important;
+        overflow:visible!important;
+        align-items:center!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar>.hand-card-wrap {
+        position:relative!important;
+        z-index:9!important;
+        flex:0 0 clamp(76px,5.2vw,84px)!important;
+        width:clamp(76px,5.2vw,84px)!important;
+        max-width:84px!important;
+        height:121px!important;
+        min-height:121px!important;
+        align-self:center!important;
+        overflow:visible!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar .hand-card {
+        display:block!important;
+        width:100%!important;
+        height:100%!important;
+        max-width:84px!important;
+        max-height:121px!important;
+        aspect-ratio:5/7.2!important;
+        object-fit:contain!important;
+        object-position:center!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar .card-action-popover {
+        z-index:30!important;
+        bottom:calc(100% + 5px)!important;
+      }
+
+      /* Ficha compacta: carta menor e todos os dados visíveis no mesmo painel. */
+      body.pvp-duel-active>.left-hud>#cardInspector {
+        min-height:0!important;
+        max-height:none!important;
+        overflow:hidden!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-card {
+        min-height:0!important;
+        overflow:hidden!important;
+        padding:4px 3px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-content {
+        display:flex!important;
+        flex-direction:column!important;
+        align-items:stretch!important;
+        gap:3px!important;
+        min-height:0!important;
+        overflow:hidden!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-card-title {
+        flex:0 0 auto!important;
+        font-size:clamp(.74rem,.76vw,.88rem)!important;
+        line-height:1.12!important;
+        padding:1px 0 3px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-art {
+        flex:0 0 auto!important;
+        width:clamp(88px,5.8vw,104px)!important;
+        max-width:104px!important;
+        height:auto!important;
+        aspect-ratio:5/7.2!important;
+        margin:1px auto 2px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-tags {
+        flex:0 0 auto!important;
+        gap:3px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-tags .cim-tag {
+        font-size:.54rem!important;
+        line-height:1.05!important;
+        padding:2px 5px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-stars {
+        flex:0 0 auto!important;
+        font-size:.59rem!important;
+        line-height:1.15!important;
+        gap:3px!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-gs {
+        flex:0 0 auto!important;
+        gap:3px!important;
+        padding:3px!important;
+        font-size:.53rem!important;
+        line-height:1.12!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-atkdef {
+        flex:0 0 auto!important;
+        padding:4px!important;
+        font-size:.61rem!important;
+        line-height:1.1!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-description {
+        flex:0 1 auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        padding:4px 5px!important;
+        font-size:clamp(.56rem,.56vw,.64rem)!important;
+        line-height:1.2!important;
+        overflow:hidden!important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
