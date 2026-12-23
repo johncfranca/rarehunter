@@ -1836,12 +1836,32 @@
     }
 
     function readSavedMatch() {
-      try {
-        const raw = sessionStorage.getItem("ygo_rh_current_match") || localStorage.getItem("ygo_rh_current_match");
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
+      const key = "ygo_rh_current_match";
+      const candidates = [];
+      for (const storage of [sessionStorage, localStorage]) {
+        try {
+          const raw = storage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") candidates.push(parsed);
+        } catch (error) {
+          console.warn("[Rare Hunter] Dados de partida inválidos em um armazenamento:", error);
+        }
       }
+      if (!candidates.length) return null;
+
+      // SessionStorage pode conservar uma partida antiga ao abrir outra aba.
+      // Prefira o payload mais recente que realmente contenha as 40 cartas do deck.
+      const validDeckMatches = candidates.filter(match =>
+        Array.isArray(match?.playerDeck?.cards) && match.playerDeck.cards.length === 40
+      );
+      const pool = validDeckMatches.length ? validDeckMatches : candidates;
+      pool.sort((a, b) => {
+        const timeA = Date.parse(a?.startedAt || 0) || 0;
+        const timeB = Date.parse(b?.startedAt || 0) || 0;
+        return timeB - timeA;
+      });
+      return pool[0];
     }
 
     // Persistência local da partida: permite retomar após atualizar ou reabrir a página.
@@ -4651,15 +4671,21 @@
           ? playerDeckIds.filter(id => Number.isInteger(id) && ui.byIdMap.has(id))
           : [];
         if (!Array.isArray(playerDeckIds) || playerDeckIds.length !== 40 || validIds.length !== 40) {
+          const missingIds = Array.isArray(playerDeckIds)
+            ? playerDeckIds.filter(id => !Number.isInteger(id) || !ui.byIdMap.has(id))
+            : [];
           console.error("[Rare Hunter] Free Duel bloqueado: deck recebido inválido.", {
             matchId: match?.matchId || null,
             deckId: match?.playerDeck?.id || null,
             received: playerDeckIds?.length || 0,
-            validCards: validIds.length
+            validCards: validIds.length,
+            missingIds
           });
           state.deck = [];
           state.hand = [];
-          state.lastEvent = { type: "error", message: "Deck ativo inválido: o duelo exige as 40 cartas atuais. Volte à tela Decks, salve e ative o deck novamente." };
+          state.lastEvent = fromJson
+            ? { type: "error", message: "Não foi possível validar as 40 cartas do deck. Confira se a base de cartas terminou de carregar e tente novamente." }
+            : { type: "info", message: "Carregando a base de cartas do duelo..." };
           if (fromJson) {
             duelSnapshotReady = false;
             alert(state.lastEvent.message);
