@@ -1348,18 +1348,18 @@
         padding: 14px clamp(12px, 1.8vw, 26px);
         align-items: stretch;
       }
-      .arena-center { min-height: calc(100dvh - 28px); gap: 12px; padding: 14px; }
-      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 82px; column-gap: 12px; row-gap: 14px; }
-      .board-lanes { padding: 18px 16px; row-gap: 14px; }
-      .row-5 { column-gap: clamp(8px, 1.1vw, 16px); row-gap: 12px; }
-      .slot { max-width: 96px; width: min(100%, 96px); }
-      .slot.pile-slot { max-width: 76px; }
-      .field-divider { height: 18px; }
-      .hand-bar { min-height: 156px; padding: 34px 14px 12px; gap: 12px; }
-      .hand-card-wrap { flex-basis: clamp(68px, 6.2vw, 88px); }
-      .enemy-hand-peek { min-height: 42px; gap: 10px; }
-      .peek-card { width: 44px; height: 31px; }
-      .left-hud, .right-hud { gap: 14px; }
+      .arena-center { min-height: calc(100dvh - 28px); gap: 9px; padding: 10px; }
+      .arena-main-grid { grid-template-columns: minmax(0, 1fr) 66px; column-gap: 8px; row-gap: 9px; }
+      .board-lanes { padding: 12px 10px; row-gap: 9px; }
+      .row-5 { column-gap: clamp(5px, .7vw, 10px); row-gap: 8px; }
+      .slot { max-width: 78px; width: min(100%, 78px); }
+      .slot.pile-slot { max-width: 62px; }
+      .field-divider { height: 12px; }
+      .hand-bar { min-height: 126px; padding: 27px 10px 9px; gap: 8px; }
+      .hand-card-wrap { flex-basis: clamp(58px, 5vw, 72px); }
+      .enemy-hand-peek { min-height: 34px; gap: 7px; }
+      .peek-card { width: 38px; height: 27px; }
+      .left-hud, .right-hud { gap: 10px; }
     }
 
     @media (max-width: 900px) {
@@ -5199,6 +5199,16 @@
       if (!outcome?.resultCard || !Array.isArray(outcome.steps)) return false;
 
       const resultKind = readKind(outcome.resultCard);
+      if (resultKind === "MONSTER" && state.monsterPlayedThisTurn) {
+        state.lastEvent = { message: "Você já fez sua invocação de monstro neste turno." };
+        renderAll();
+        return false;
+      }
+      if ((resultKind === "MAGIC" || resultKind === "RITUAL") && state.magicPlayedThisTurn) {
+        state.lastEvent = { message: "Você já usou sua magia neste turno." };
+        renderAll();
+        return false;
+      }
       let fusionTargetZone = zone;
       let fusionPlacementMode = "ATK";
       const isSpellOrTrapResult = resultKind === "MAGIC" || resultKind === "TRAP" || resultKind === "RITUAL";
@@ -5251,6 +5261,7 @@
 
       const finalCard = normalizeCard(outcome.resultCard);
       if (isSpellOrTrapResult) {
+        if (resultKind === "MAGIC" || resultKind === "RITUAL") state.magicPlayedThisTurn = true;
         state.fusionModeActive = false;
         state.fusionSelection = [];
         const resultHandIndex = state.hand.push(finalCard) - 1;
@@ -5269,14 +5280,17 @@
         }
       } else {
         state.playedCardThisTurn = true;
+        state.monsterPlayedThisTurn = true;
         state.field[fusionTargetZone] = {
           card: finalCard,
           position: "ATK",
           faceDown: false,
           attackedThisTurn: false,
           summonedTurn: ui.turnCounter,
-          guardianStar: fusionGuardianStar
+          guardianStar: engine.chooseGuardianStar(finalCard, fusionGuardianStar),
+          summonMethod: "fusion"
         };
+        engine.resolveSummonEffects?.(state.field[fusionTargetZone]);
       }
 
       const fusionSteps = outcome.steps.filter((step) => step.kind === "fusion");
