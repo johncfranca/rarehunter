@@ -7018,6 +7018,31 @@
         drop-shadow(0 0 22px rgba(105,255,95,.9)) !important;
     }
 
+    /* Mobile interaction and board proportions. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .field-pos-icons { display:none !important; }
+      body.pvp-duel-active .field-pos-icons.field-actions-selected { display:flex !important; }
+      body.pvp-duel-active .field-pos-icons .info-btn { display:none !important; }
+      body.pvp-duel-active .slot:not(.pile-slot) { aspect-ratio:6 / 7.1 !important; }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        transform:scaleY(.94);
+        transform-origin:center center;
+        gap:3px !important;
+        padding-top:3px !important;
+        padding-bottom:3px !important;
+      }
+      body.pvp-duel-active .field-guardian-star {
+        top:-5px !important;
+        transform:translate(-50%,-35%) !important;
+      }
+    }
+    @media (min-width:901px) {
+      body.pvp-duel-active .field-pos-icons { display:flex !important; }
+      body.pvp-duel-active .field-pos-icons .info-btn { display:inline-flex !important; }
+    }
+    body.pvp-duel-active .placed-card,
+    body.pvp-duel-active .hand-card { touch-action:pan-y; }
+
     /* Ajustes mobile: campo ligeiramente mais compacto e faixa de pontos abaixo da carta. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
@@ -10014,11 +10039,10 @@
         div.appendChild(fb);
         attachCardArtwork(div, card, fb, true);
 
-        div.addEventListener("mouseenter", () => showInlineCard(card, { isPlayerOwned: true }));
-        div.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
-        div.addEventListener("focus", () => showInlineCard(card, { isPlayerOwned: true }));
+        div.addEventListener("mouseenter", () => { if (window.matchMedia("(hover: hover) and (min-width: 901px)").matches) showInlineCard(card, { isPlayerOwned: true }); });
+        div.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover) and (min-width: 901px)").matches) hideInlineCard(); });
+        div.addEventListener("focus", () => { if (window.matchMedia("(min-width: 901px)").matches) showInlineCard(card, { isPlayerOwned: true }); });
         div.addEventListener("click", (e) => {
-          showInlineCard(card, { isPlayerOwned: true });
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
@@ -10347,7 +10371,7 @@
 
         if (z.startsWith("player-m-")) {
           const bar = document.createElement("div");
-          bar.className = "field-pos-icons";
+          bar.className = "field-pos-icons" + (state.selectedAttackerZone === z ? " field-actions-selected" : "");
 
           const atkBtn = Object.assign(document.createElement("button"), {
             type: "button",
@@ -10463,6 +10487,52 @@
       ui.pointerPos = { x: e.clientX, y: e.clientY };
       if (state.selectedAttackerZone || ui.dragAttackFrom) updateAttackArrow({ x: e.clientX, y: e.clientY });
     });
+
+    // Mobile: abrir detalhes somente por pressão prolongada; toque simples mantém as ações do duelo.
+    let cardHoldTimer = null;
+    let cardHoldTarget = null;
+    let cardHoldOpened = false;
+    document.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch" || window.innerWidth >= 901) return;
+      const cardNode = event.target.closest(".placed-card, .hand-card");
+      if (!cardNode) return;
+      cardHoldTarget = cardNode;
+      cardHoldOpened = false;
+      clearTimeout(cardHoldTimer);
+      cardHoldTimer = setTimeout(() => {
+        if (!cardHoldTarget || !cardHoldTarget.isConnected) return;
+        let card = null;
+        let owned = false;
+        if (cardHoldTarget.classList.contains("hand-card")) {
+          const index = Number(cardHoldTarget.dataset.handIndex);
+          card = Number.isInteger(index) ? state.hand[index] : null;
+          owned = true;
+        } else {
+          const zone = cardHoldTarget.closest(".slot")?.dataset.zone;
+          const item = zone ? state.field[zone] : null;
+          card = item?.card || item || null;
+          owned = Boolean(zone?.startsWith("player-"));
+        }
+        if (card) {
+          cardHoldOpened = true;
+          tocarSfx("click");
+          openCardInfo(card, { isPlayerOwned: owned });
+        }
+      }, 520);
+    }, { passive: true });
+    const cancelCardHold = () => {
+      clearTimeout(cardHoldTimer);
+      cardHoldTimer = null;
+      cardHoldTarget = null;
+    };
+    document.addEventListener("pointerup", cancelCardHold, { passive: true });
+    document.addEventListener("pointercancel", cancelCardHold, { passive: true });
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch" && cardHoldTimer && cardHoldTarget) {
+        clearTimeout(cardHoldTimer);
+        cardHoldTimer = null;
+      }
+    }, { passive: true });
 
     el.slots.forEach((slot) => {
       const z = slot.dataset.zone;
