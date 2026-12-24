@@ -1940,6 +1940,35 @@
           localStorage.removeItem(key);
           return false;
         }
+
+        // Um snapshot de Free Duel precisa representar o estado real das 40
+        // cartas recebidas no início. Snapshots incompletos (por exemplo,
+        // mão com 5 cartas e deck vazio) não podem substituir a partida nova.
+        const matchForSnapshot = readSavedMatch();
+        if (getMatchModeInfo().mode === "freeduel") {
+          const expectedIds = Array.isArray(matchForSnapshot?.playerDeck?.cards)
+            ? matchForSnapshot.playerDeck.cards : [];
+          const playerFieldCount = Object.values(saved.field).filter(item => {
+            if (!item) return false;
+            const owner = String(item.owner || item.side || item.controller || "").toLowerCase();
+            return owner === "player" || owner === "jogador" ||
+              String(item.zone || "").toLowerCase().startsWith("player");
+          }).length;
+          const representedCards = saved.deck.length + saved.hand.length +
+            saved.playerGy.length + playerFieldCount;
+          if (expectedIds.length !== 40 || representedCards < 5 || representedCards > 40) {
+            console.warn("[Rare Hunter] Snapshot Free Duel descartado: estado incompatível com o deck inicial.", {
+              expectedDeck: expectedIds.length,
+              savedDeck: saved.deck.length,
+              savedHand: saved.hand.length,
+              savedGraveyard: saved.playerGy.length,
+              savedField: playerFieldCount
+            });
+            localStorage.removeItem(key);
+            return false;
+          }
+        }
+
         const callback = state.onEnemyAction;
         // Reidrata as cartas do campo usando os registros completos da base
         // carregada antes de restaurar o snapshot. Isso também migra snapshots
