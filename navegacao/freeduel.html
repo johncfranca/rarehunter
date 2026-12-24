@@ -421,14 +421,13 @@
                 console.warn('[Rare Hunters] Falha ao confirmar sessão; usando caches locais disponíveis.', e);
             }
 
-            // Decks pode gravar o cache pelo UUID autenticado ou, sem sessão,
-            // pelo username. Consultar ambas as chaves evita perder um deck válido.
-            const localAccountIds = [
-                authenticatedUserId,
-                currentUser?.id,
-                currentUser?.userId,
-                String(currentUser?.username || '').trim().toLowerCase()
-            ].map(value => String(value || '').trim()).filter(Boolean);
+            // Usa exatamente a mesma chave canônica de Decks:
+            // UUID Supabase quando autenticado; username somente sem sessão.
+            // Não misturar caches de IDs alternativos, pois podem apontar para
+            // outro estado da conta e selecionar um deck antigo.
+            const canonicalAccountId = authenticatedUserId ||
+                String(currentUser?.username || 'admin').trim().toLowerCase();
+            const localAccountIds = [canonicalAccountId].filter(Boolean);
             const localKeys = [...new Set(localAccountIds)].map(id => STORAGE_ACCOUNT_DATA_PREFIX + id);
             const localCandidates = [];
             for (const key of localKeys) {
