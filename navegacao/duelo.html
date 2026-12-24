@@ -8339,6 +8339,51 @@
       }
     }
 
+
+    /* Fine alignment pass: larger active stat, tighter to card; Guardian badge
+       sits closer to the card; artwork crop focuses on the monster illustration. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .field-stats-below {
+        top:calc(100% + 1px) !important;
+        min-height:19px !important;
+        height:19px !important;
+        font-size:9.5px !important;
+        font-weight:700 !important;
+        padding:1px 3px !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below .stat-line span {
+        font-size:8px !important;
+        font-weight:700 !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below .stat-line strong {
+        font-size:10px !important;
+        font-weight:800 !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-fit:cover !important;
+        object-position:50% 57% !important;
+        transform:scale(1.34) translateY(4px) !important;
+        transform-origin:50% 57% !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-16px !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .field-stats-below {
+        top:calc(100% + 1px) !important;
+        min-height:18px !important;
+        height:18px !important;
+        font-size:9px !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below .stat-line strong {
+        font-size:9.5px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-15px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
