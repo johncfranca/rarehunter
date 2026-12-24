@@ -8073,6 +8073,97 @@
       }
     }
 
+
+    /* Mobile board refinement: larger field cards, consistent mirrored sizing,
+       Guardian Stars close to the card, and player controls in a separate row. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(54px,15.2vw,64px)) !important;
+        max-width:64px !important;
+      }
+      body.pvp-duel-active .slot .placed-card {
+        left:0 !important;
+        right:0 !important;
+        width:100% !important;
+        border-radius:6px !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-fit:cover !important;
+        object-position:50% 38% !important;
+        transform:scale(1.12) !important;
+        transform-origin:50% 38% !important;
+      }
+      /* Guardian label is a slot-level sibling: center it just above its card. */
+      body.pvp-duel-active .slot .field-guardian-star {
+        position:absolute !important;
+        top:-21px !important;
+        left:50% !important;
+        right:auto !important;
+        bottom:auto !important;
+        transform:translateX(-50%) !important;
+        display:inline-flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:max-content !important;
+        max-width:calc(100% + 12px) !important;
+        min-height:17px !important;
+        padding:3px 6px !important;
+        gap:3px !important;
+        border-radius:6px !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
+        font-size:7px !important;
+        line-height:1 !important;
+        z-index:36 !important;
+        box-shadow:0 2px 6px rgba(0,0,0,.72) !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star-icon {
+        font-size:10px !important;
+        line-height:1 !important;
+      }
+      /* Player-only ATK/DEF controls sit above the Guardian label, never over art. */
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-47px !important;
+        left:50% !important;
+        right:auto !important;
+        bottom:auto !important;
+        transform:translateX(-50%) !important;
+        gap:3px !important;
+        z-index:37 !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        flex:0 0 21px !important;
+        width:21px !important;
+        min-width:21px !important;
+        max-width:21px !important;
+        height:21px !important;
+        min-height:21px !important;
+        max-height:21px !important;
+        font-size:10px !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below {
+        left:1px !important;
+        right:1px !important;
+        min-height:17px !important;
+        padding:2px 3px !important;
+        font-size:8px !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(52px,14.8vw,60px)) !important;
+        max-width:60px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-20px !important;
+        padding:3px 5px !important;
+        font-size:6.5px !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-44px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
