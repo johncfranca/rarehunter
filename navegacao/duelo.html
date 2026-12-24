@@ -120,7 +120,7 @@
     .fm-fusion-flash { position:fixed; width:24px; height:24px; left:0; top:0; z-index:9; pointer-events:none; border-radius:50%; opacity:0; background:radial-gradient(circle,#fff 0 12%,#fff5bd 28%,rgba(255,190,55,.7) 48%,transparent 72%); }
     .fm-fusion-flash.ativo { animation:fmFusionFlash .5s ease-out forwards; }
     .fm-fusion-particle { position:fixed; width:5px; height:5px; left:0; top:0; z-index:10; pointer-events:none; border-radius:50%; background:#ffe9a3; box-shadow:0 0 9px #fff; animation:fmFusionParticle .68s ease-out forwards; }
-    @keyframes fmFusionRing { 0%{opacity:0;transform:translate(-50%,-50%) scale(.72)} 30%{opacity:.9} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)} }\n    @keyframes fmCardHover { 0%,100%{margin-top:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))} 50%{margin-top:-13px;filter:drop-shadow(0 22px 16px rgba(0,0,0,.55))} }\n    .fm-carta.fm-flutuando { animation:fmCardHover 1.15s ease-in-out infinite; }\n    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1.18);filter:brightness(1.8)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
+    @keyframes fmFusionRing { 0%{opacity:0;transform:translate(-50%,-50%) scale(.72)} 30%{opacity:.9} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)} }\n    @keyframes fmCardHover { 0%,100%{margin-top:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))} 50%{margin-top:-13px;filter:drop-shadow(0 22px 16px rgba(0,0,0,.55))} }\n    .fm-carta.fm-flutuando { animation:fmCardHover 1.15s ease-in-out infinite; }\n    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1.35)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
     @keyframes fmFusionBurn { 0%{opacity:1;filter:brightness(2.5)} 35%{filter:brightness(3) grayscale(.8);transform:translate(-50%,-50%) scale(.85)} 100%{opacity:0;filter:brightness(0) grayscale(1);transform:translate(-50%,-50%) scale(.08) rotate(24deg)} }
     @keyframes fmFusionSpin { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)} 25%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(230deg)} }
     @keyframes fmFusionFlash { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 22%{opacity:1;transform:translate(-50%,-50%) scale(9)} 100%{opacity:0;transform:translate(-50%,-50%) scale(13)} }
@@ -133,7 +133,7 @@
       opacity: 0;
       z-index: 5;
     }
-    .fm-carta.resultado.revelada { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    .fm-carta.resultado.revelada { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 
     .fm-efeito-fusao {
       position: fixed;
@@ -7709,11 +7709,13 @@
       try {
         session = JSON.parse(sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY) || "{}");
       } catch {}
-      const userId = String(window.RH_CURRENT_USER?.id || session.id || session.userId || session.username || "guest");
+      // A sessão persistida é a identidade estável do snapshot. RH_CURRENT_USER
+      // pode ser preenchido assincronamente pelo perfil global após o boot do duelo;
+      // priorizá-lo fazia a chave mudar entre salvamento e atualização da página.
+      const userId = String(session.id || session.userId || session.username || window.RH_CURRENT_USER?.id || "guest");
       const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
       const mode = getMatchModeInfo().mode;
-      // Cada partida recebe seu próprio snapshot. Nunca reutilizar o estado de
-      // uma partida anterior contra o mesmo oponente.
+      // Cada partida recebe seu próprio snapshot, vinculado ao matchId persistido.
       const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "legacy");
       return "rh_duel_snapshot_v2:" + [userId, mode, opponentId, matchIdentity].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
     }
@@ -7750,7 +7752,9 @@
             !Array.isArray(saved.hand) || !Array.isArray(saved.deck) ||
             !saved.field || typeof saved.field !== "object" ||
             !Array.isArray(saved.playerGy) || !Array.isArray(saved.enemyGy)) {
-          localStorage.removeItem(key);
+          // Não apagar o snapshot automaticamente: uma incompatibilidade transitória
+          // não deve destruir a última cópia da partida do jogador.
+          console.warn("[Rare Hunter] Snapshot incompatível; preservando o salvamento para diagnóstico.", { key, version: snapshot?.version });
           return false;
         }
         const callback = state.onEnemyAction;
