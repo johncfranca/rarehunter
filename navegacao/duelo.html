@@ -2024,6 +2024,26 @@
       duelSnapshotReady = false;
     }
 
+    function markCurrentMatchCompleted(result = "loss") {
+      const key = "ygo_rh_current_match";
+      const match = readSavedMatch();
+      if (!match) return false;
+      const completed = { ...match, completedAt: new Date().toISOString(), result };
+      for (const storage of [sessionStorage, localStorage]) {
+        try { storage.setItem(key, JSON.stringify(completed)); } catch {}
+      }
+      clearDuelSnapshot();
+      return true;
+    }
+
+    function clearCurrentMatch() {
+      const key = "ygo_rh_current_match";
+      for (const storage of [sessionStorage, localStorage]) {
+        try { storage.removeItem(key); } catch {}
+      }
+      clearDuelSnapshot();
+    }
+
     function readStoryContext() {
       try {
         const raw = sessionStorage.getItem("ygo_rh_story_duel_context");
@@ -4685,7 +4705,15 @@
     });
     el.surrenderBtn.addEventListener("click", () => { if (!state.duelEnded) { tocarSfx("click"); el.surrenderModal.classList.add("open"); } });
     el.cancelSurrenderBtn.addEventListener("click", () => { tocarSfx("click"); el.surrenderModal.classList.remove("open"); });
-    el.confirmSurrenderBtn.addEventListener("click", () => { el.surrenderModal.classList.remove("open"); if (engine.surrender()) renderAll(); });
+    el.confirmSurrenderBtn.addEventListener("click", () => {
+      el.surrenderModal.classList.remove("open");
+      if (!engine.surrender()) return;
+      renderAll();
+      // A rendição encerra definitivamente esta partida. O resultado é salvo
+      // antes de marcar o payload como concluído para evitar retomada após refresh.
+      markCurrentMatchCompleted("loss");
+      console.info("[Rare Hunter] Rendição finalizada; snapshot removido e partida marcada como concluída.");
+    });
 
     el.duelAgainBtn.addEventListener("click", () => {
       tocarSfx("click");
@@ -4694,8 +4722,8 @@
 
     el.backToModeBtn.addEventListener("click", () => {
       tocarSfx("click");
-      clearDuelSnapshot();
-      window.location.href = getBackUrlForResult(true);
+      clearCurrentMatch();
+      window.location.href = getBackUrlForResult(false);
     });
 
     el.musicBtn.addEventListener("click", () => {
@@ -4900,6 +4928,15 @@
     }
 
     function restartDuelMatch() {
+      const match = readSavedMatch();
+      if (match?.completedAt) {
+        const restarted = { ...match };
+        delete restarted.completedAt;
+        delete restarted.result;
+        for (const storage of [sessionStorage, localStorage]) {
+          try { storage.setItem("ygo_rh_current_match", JSON.stringify(restarted)); } catch {}
+        }
+      }
       clearDuelSnapshot();
       applyProfiles();
       applyDeck(ui.allCards, ui.allCards.length > 0);
@@ -4936,6 +4973,14 @@
     }
 
     async function bootDb() {
+      // Partidas concluídas não podem ser retomadas por refresh ou link antigo.
+      const existingMatch = readSavedMatch();
+      if (existingMatch?.completedAt) {
+        clearDuelSnapshot();
+        console.info("[Rare Hunter] Partida já concluída; retornando ao Free Duel.");
+        window.location.replace(getLossRedirectUrl());
+        return;
+      }
       // A base principal vem primeiro; recursos opcionais não podem bloqueá-la.
       applyProfiles();
       // Não inicializar o motor antes da base real: isso criava um duelo vazio
