@@ -6296,11 +6296,11 @@
     @media (max-width: 900px) {
       body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
         inset: auto !important;
-        left: 4% !important;
+        left: 3% !important;
         top: 5% !important;
-        width: 92% !important;
-        height: 90% !important;
-        aspect-ratio: 0.92 / 1 !important;
+        width: 94% !important;
+        height: 78% !important;
+        aspect-ratio: 1.08 / 1 !important;
         transform: none !important;
         transform-origin: center center !important;
         overflow: hidden !important;
@@ -6314,7 +6314,7 @@
         inset: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        object-fit: cover !important;
+        object-fit: contain !important;
         object-position: 50% 0% !important;
         transform: none !important;
         transform-origin: 50% 0% !important;
@@ -6324,7 +6324,7 @@
       }
       /* A rotação precisa prevalecer sobre o posicionamento padrão da arte. */
       body.pvp-duel-active .slot .placed-card.def-rotated:not(.face-down-card) {
-        left: 4% !important;
+        left: 3% !important;
         top: 5% !important;
         transform: rotate(90deg) scale(0.82) !important;
       }
@@ -6334,9 +6334,9 @@
     }
     @media (max-width: 420px) {
       body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
-        width: 92% !important;
-        height: 90% !important;
-        left: 4% !important;
+        width: 94% !important;
+        height: 78% !important;
+        left: 3% !important;
         top: 5% !important;
       }
       body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
