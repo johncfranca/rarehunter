@@ -8553,9 +8553,9 @@
         border:0 !important;
         border-radius:0 !important;
       }
-      /* DEF rotates the complete card; stats and Guardian badge stay horizontal. */
-      body.pvp-duel-active .slot .placed-card.def-rotated {
-        transform:translateY(-50%) rotate(90deg) scale(.76) !important;
+      /* Keep the crop window identical in ATK and DEF; rotate only the artwork. */
+      body.pvp-duel-active .slot .placed-card.field-artwork-crop.def-rotated {
+        transform:translateY(-50%) !important;
         transform-origin:center center !important;
       }
       body.pvp-duel-active .slot .placed-card.face-down-card {
@@ -8604,14 +8604,18 @@
         max-width:none !important;
         object-fit:fill !important;
         object-position:center top !important;
-        transform:scale(1.06) !important;
+        transform:scale(1.10) !important;
         transform-origin:center top !important;
         border:0 !important;
         border-radius:0 !important;
       }
-      /* Em DEF, manter a janela da arte deitada como a carta original. */
-      body.pvp-duel-active .slot .placed-card.field-artwork-crop.def-rotated {
-        transform:translateY(-50%) rotate(90deg) scale(.76) !important;
+      /* Em DEF, gira apenas a imagem dentro da mesma janela, sem redimensionar o slot. */
+      body.pvp-duel-active .slot .placed-card.field-artwork-crop.def-rotated > .card-img-layer {
+        top:50% !important;
+        left:50% !important;
+        width:100% !important;
+        height:auto !important;
+        transform:translate(-50%,-50%) rotate(90deg) scale(1.10) !important;
         transform-origin:center center !important;
       }
     }
