@@ -1956,7 +1956,12 @@
           }).length;
           const representedCards = saved.deck.length + saved.hand.length +
             saved.playerGy.length + playerFieldCount;
-          if (expectedIds.length !== 40 || representedCards < 5 || representedCards > 40) {
+          const isUntouchedOpeningState = Number(saved.turn || 1) === 1 &&
+            saved.playerGy.length === 0 && Object.keys(saved.field).length === 0;
+          const openingDeckIsComplete = !isUntouchedOpeningState ||
+            saved.deck.length + saved.hand.length === 40;
+          if (expectedIds.length !== 40 || representedCards < 5 ||
+              representedCards > 40 || !openingDeckIsComplete) {
             console.warn("[Rare Hunter] Snapshot Free Duel descartado: estado incompatível com o deck inicial.", {
               expectedDeck: expectedIds.length,
               savedDeck: saved.deck.length,
