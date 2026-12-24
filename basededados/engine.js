@@ -171,6 +171,21 @@
     };
   }
 
+  function getGuardianBattlePreview(attackerZone, defenderZone) {
+    const attacker = state.field[attackerZone];
+    const defender = state.field[defenderZone];
+    if (!attacker?.card || !defender?.card) return null;
+    const values = getGuardianBattleValues(attacker, defender);
+    return {
+      ...values,
+      attackerName: attacker.card.Name || "Monstro atacante",
+      defenderName: defender.card.Name || "Monstro defensor",
+      attackerStar: attacker.guardianStar ?? null,
+      defenderStar: defender.guardianStar ?? null,
+      defenderPosition: defender.position || "ATK"
+    };
+  }
+
   function getEquipmentCompatibility(equipCardOrId, monsterCardOrId) {
     const equipId = typeof equipCardOrId === "object"
       ? toFiniteNumber(equipCardOrId?.Id ?? equipCardOrId?.id)
@@ -2495,6 +2510,7 @@
     getCardAtk,
     getCardDef,
     chooseGuardianStar,
+    getGuardianBattlePreview,
     getEquipmentCompatibility,
     setCardEffects,
     isSupportedEquipment,
