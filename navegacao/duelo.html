@@ -7195,6 +7195,25 @@
         overflow: visible !important;
       }
     }
+    /* DEF mobile: a carta gira dentro do slot estreito; reduzir a escala evita
+       que os cantos da carta horizontal sejam cortados pelo limite da zona. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) {
+        overflow: visible !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card.def-rotated {
+        width: 100% !important;
+        height: 100% !important;
+        overflow: visible !important;
+        transform: rotate(90deg) scale(.66) !important;
+        transform-origin: center center !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card.def-rotated > .card-img-layer {
+        object-fit: contain !important;
+        object-position: center center !important;
+        overflow: visible !important;
+      }
+    }
     /* Campo mobile: zonas um pouco mais quadradas e sem qualquer moldura visível. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
