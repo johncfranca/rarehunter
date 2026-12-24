@@ -10457,7 +10457,21 @@
         document.body.style.setProperty("background-repeat", "no-repeat", "important");
         document.body.style.setProperty("background-attachment", "fixed", "important");
       } else {
-        terrainBackgroundProps.forEach((prop) => document.body.style.removeProperty(prop));
+        // Campo base egípcio inspirado em Forbidden Memories:
+        // usa composição vertical no celular e horizontal em telas maiores.
+        const isMobileField = window.matchMedia("(max-width: 700px)").matches;
+        const baseFieldImage = isMobileField
+          ? "../imagens/campos/vertical.png"
+          : "../imagens/campos/horizontal.png";
+        document.body.style.setProperty(
+          "background-image",
+          "linear-gradient(rgba(4, 8, 16, .04), rgba(4, 8, 16, .08)), url('" + baseFieldImage + "')",
+          "important"
+        );
+        document.body.style.setProperty("background-size", "cover", "important");
+        document.body.style.setProperty("background-position", "center", "important");
+        document.body.style.setProperty("background-repeat", "no-repeat", "important");
+        document.body.style.setProperty("background-attachment", "fixed", "important");
       }
       const fusionList = getFusionIndices();
       const hasFusionSelection = fusionList.length > 0 && !state.pendingPlacement;
