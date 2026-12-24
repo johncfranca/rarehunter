@@ -7124,6 +7124,21 @@
         color: #f8fafc !important;
       }
     }
+    /* Guardian Star ancorada ao slot: nunca acompanha a rotação da carta. */
+    body.pvp-duel-active .slot > .field-guardian-star {
+      position: absolute !important;
+      z-index: 12 !important;
+      top: 2px !important;
+      left: 50% !important;
+      bottom: auto !important;
+      transform: translateX(-50%) !important;
+      pointer-events: none !important;
+    }
+    /* Remove ornamentos aplicados ao redor de cartas ocupadas; mantém a zona neutra. */
+    body.pvp-duel-active .slot.has-card-accent {
+      border-color: rgba(212,175,55,.3) !important;
+      box-shadow: none !important;
+    }
     /* Refinamento mobile: reduzir mais as zonas e deixar os números sem moldura. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
@@ -10572,7 +10587,8 @@
               starBadge.className = "field-guardian-star";
               starBadge.title = "Guardian Star ativa: " + starInfo.name;
               starBadge.innerHTML = '<span class="field-guardian-star-icon">' + starInfo.icon + '</span><span>' + starInfo.name.toUpperCase() + '</span>';
-              pc.appendChild(starBadge);
+              // A Guardian Star fica no slot, fora da carta que gira em DEF.
+              slot.appendChild(starBadge);
             }
           }
         }
