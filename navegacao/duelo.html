@@ -7109,6 +7109,85 @@
       }
     }
 
+
+    /* Mobile field polish: smaller slots and fully visible guardian/stat controls. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(42px,13vw,53px)) !important;
+        max-width:53px !important;
+      }
+
+      /* Guardian Star stays inside the card frame instead of being clipped above it. */
+      body.pvp-duel-active .placed-card .field-guardian-star {
+        top:3px !important;
+        left:3px !important;
+        right:auto !important;
+        transform:none !important;
+        max-width:calc(100% - 6px) !important;
+        min-height:14px !important;
+        padding:2px 4px !important;
+        gap:2px !important;
+        border-radius:5px !important;
+        font-size:6px !important;
+        line-height:1 !important;
+        letter-spacing:0 !important;
+        z-index:5 !important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star-icon {
+        font-size:8px !important;
+        line-height:1 !important;
+      }
+
+      /* ATK / DEF / info icons move into the card's upper-right safe area. */
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:3px !important;
+        right:3px !important;
+        left:auto !important;
+        transform:none !important;
+        display:flex !important;
+        gap:2px !important;
+        z-index:10 !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        width:15px !important;
+        min-width:15px !important;
+        height:16px !important;
+        padding:0 !important;
+        border-radius:3px !important;
+        font-size:8px !important;
+        line-height:1 !important;
+      }
+
+      /* Keep the stat strip legible after reducing the field cards. */
+      body.pvp-duel-active .placed-card .placed-stats {
+        gap:1px !important;
+        padding:2px 3px !important;
+        font-size:clamp(6px,1.55vw,7px) !important;
+        line-height:1.12 !important;
+      }
+      body.pvp-duel-active .placed-card .stat-line {
+        gap:2px !important;
+        white-space:nowrap !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(41px,12.8vw,50px)) !important;
+        max-width:50px !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        width:14px !important;
+        min-width:14px !important;
+        height:15px !important;
+        font-size:7px !important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star {
+        max-width:calc(100% - 4px) !important;
+        left:2px !important;
+        padding:2px 3px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
