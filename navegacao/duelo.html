@@ -7252,6 +7252,21 @@
       }
     }
 
+
+    .guardian-attack-preview {
+      position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom,0px));
+      transform:translateX(-50%); z-index:1800; width:min(340px,calc(100vw - 24px));
+      display:none; padding:11px 12px; border:1px solid rgba(212,175,55,.85);
+      border-radius:11px; background:rgba(5,12,21,.97); color:#eef6fb;
+      box-shadow:0 10px 30px rgba(0,0,0,.72); font-family:Inter,system-ui,sans-serif;
+    }
+    .guardian-attack-preview.open { display:block; }
+    .guardian-attack-preview .gap-title { font-size:.72rem; font-weight:900; letter-spacing:.06em; margin-bottom:5px; }
+    .guardian-attack-preview .gap-detail { font-size:.65rem; line-height:1.35; color:#c7d6df; }
+    .guardian-attack-preview .gap-actions { display:flex; gap:8px; margin-top:9px; }
+    .guardian-attack-preview button { flex:1; min-height:34px; border-radius:7px; font-weight:800; border:1px solid #527080; color:#eaf6fb; background:#142637; }
+    .guardian-attack-preview .gap-confirm { background:#08bfd0; color:#06131a; border-color:#08bfd0; }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -7596,7 +7611,8 @@
       turnCounter: 1,
       victoryAwarded: false,
       duelSaveId: createDuelSaveUuid(),
-      lastVictoryDrops: []
+      lastVictoryDrops: [],
+      pendingGuardianAttack: null
     };
     state.selectedSetEquipZone = null;
 
@@ -8439,6 +8455,39 @@
       el.duelMomentBanner.classList.add("show");
       clearTimeout(ui.duelBannerTimer);
       ui.duelBannerTimer = setTimeout(() => el.duelMomentBanner?.classList.remove("show"), 500);
+    }
+
+    function closeGuardianAttackPreview() {
+      const panel = document.getElementById("guardianAttackPreview");
+      panel?.classList.remove("open");
+      ui.pendingGuardianAttack = null;
+    }
+
+    function showGuardianAttackPreview(targetZone, preview) {
+      let panel = document.getElementById("guardianAttackPreview");
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "guardianAttackPreview";
+        panel.className = "guardian-attack-preview";
+        panel.innerHTML = '<div class="gap-title"></div><div class="gap-detail"></div><div class="gap-actions"><button type="button" class="gap-cancel">CANCELAR</button><button type="button" class="gap-confirm">ATACAR</button></div>';
+        document.body.appendChild(panel);
+        panel.querySelector(".gap-cancel").addEventListener("click", closeGuardianAttackPreview);
+        panel.querySelector(".gap-confirm").addEventListener("click", () => {
+          const pending = ui.pendingGuardianAttack;
+          closeGuardianAttackPreview();
+          if (pending && state.selectedAttackerZone) animatePlayerAttack(pending);
+        });
+      }
+      ui.pendingGuardianAttack = targetZone;
+      const advantage = preview.relation > 0;
+      panel.querySelector(".gap-title").textContent = advantage ? "⭐ GUARDIAN STAR — VANTAGEM" : "⚠️ GUARDIAN STAR — DESVANTAGEM";
+      const sign = advantage ? "+" : "−";
+      const defenderValue = preview.defenderPosition === "DEF" ? preview.defenderDef : preview.defenderAtk;
+      panel.querySelector(".gap-detail").textContent =
+        preview.attackerName + ": " + preview.attackerAtk + " ATK (" + sign + "500). " +
+        preview.defenderName + ": " + defenderValue + (preview.defenderPosition === "DEF" ? " DEF" : " ATK") +
+        " (" + (advantage ? "−500" : "+500") + "). Confirme para iniciar o ataque.";
+      panel.classList.add("open");
     }
 
     async function animatePlayerAttack(targetZone, attackerZone = state.selectedAttackerZone) {
@@ -10683,7 +10732,12 @@
         }
 
         if (state.selectedAttackerZone && z.startsWith("enemy-m-")) {
-          animatePlayerAttack(z);
+          const preview = engine.getGuardianBattlePreview?.(state.selectedAttackerZone, z);
+          if (preview && preview.relation !== 0) {
+            showGuardianAttackPreview(z, preview);
+          } else {
+            animatePlayerAttack(z);
+          }
           return;
         }
 
