@@ -12779,18 +12779,18 @@
 
 
   <style id="field-stat-final-alignment">
-    /* Keep the live stat badge fitted to the visible card artwork, not the full slot. */
+    /* ATK strip: slightly wider, centered, and kept on the lower card-data band. */
     @media (max-width: 900px) {
       body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below {
         left:50% !important;
         right:auto !important;
         top:82% !important;
         bottom:auto !important;
-        width:calc(100% - 4px) !important;
+        width:110% !important;
         min-width:0 !important;
-        max-width:calc(100% - 4px) !important;
-        height:18px !important;
-        min-height:18px !important;
+        max-width:110% !important;
+        height:20px !important;
+        min-height:20px !important;
         padding:0 3px !important;
         transform:translate(-50%,-50%) !important;
         box-sizing:border-box !important;
@@ -12799,17 +12799,17 @@
         outline:0 !important;
         box-shadow:none !important;
       }
-      /* DEF badge is compact and follows the card's rotated left edge. */
+      /* DEF strip follows the rotated card edge and covers its printed stars/ATK/DEF band. */
       body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
         left:39% !important;
         right:auto !important;
         top:50% !important;
         bottom:auto !important;
-        width:36px !important;
-        min-width:36px !important;
-        max-width:36px !important;
-        height:14px !important;
-        min-height:14px !important;
+        width:62px !important;
+        min-width:62px !important;
+        max-width:62px !important;
+        height:16px !important;
+        min-height:16px !important;
         padding:0 2px !important;
         transform:translate(-50%,-50%) rotate(90deg) !important;
         transform-origin:center center !important;
