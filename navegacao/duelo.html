@@ -7999,6 +7999,49 @@
       }
     }
 
+
+    /* Field art, active stat strip and hand/field long-press behavior. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .placed-card {
+        bottom:20px !important;
+        height:calc(100% - 20px) !important;
+      }
+      body.pvp-duel-active .slot .placed-card > .card-img-layer {
+        object-position:50% 31% !important;
+        transform:scale(1.24) !important;
+        transform-origin:50% 32% !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below {
+        position:absolute !important;
+        left:3px !important;
+        right:3px !important;
+        bottom:2px !important;
+        z-index:14 !important;
+        display:flex !important;
+        flex-direction:row !important;
+        justify-content:center !important;
+        align-items:center !important;
+        min-height:17px !important;
+        padding:2px 5px !important;
+        border:1px solid rgba(190,151,65,.75) !important;
+        border-radius:3px !important;
+        background:rgba(7,12,20,.96) !important;
+        color:#f1d47c !important;
+        font-size:clamp(8px,2.2vw,10px) !important;
+        line-height:1.1 !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line {
+        justify-content:center !important;
+        gap:5px !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line span {
+        color:#cbb77d !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line strong {
+        color:#fff0b4 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -9438,6 +9481,34 @@
       limparCamadaFm();
     }
 
+    async function animarVersoParaCampoFm(targetZone, sourcePoint = null) {
+      if (!el.fmFxLayer) return;
+      limparCamadaFm();
+      el.fmFxLayer.classList.add("ativo");
+      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
+      const center = { x: innerWidth * .5, y: innerHeight * .46 };
+      const node = document.createElement("div");
+      node.className = "fm-carta fusao-centro";
+      node.style.left = `${center.x}px`;
+      node.style.top = `${center.y}px`;
+      attachBackImage(node);
+      el.fmFxLayer.appendChild(node);
+      const start = sourcePoint || getDefaultHandCenter();
+      node.style.left = `${start.x}px`;
+      node.style.top = `${start.y}px`;
+      node.style.opacity = "0";
+      node.style.transform = "translate(-50%,-50%) scale(.68)";
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      node.style.transition = "left 460ms cubic-bezier(.2,.72,.25,1), top 460ms cubic-bezier(.2,.72,.25,1), transform 460ms ease, opacity 220ms ease";
+      node.style.opacity = "1";
+      node.style.left = `${target.x}px`;
+      node.style.top = `${target.y}px`;
+      node.style.transform = "translate(-50%,-50%) scale(.82)";
+      tocarSfx("summon");
+      await esperar(520);
+      limparCamadaFm();
+    }
+
     async function animarCartaParaCampoFm(card, targetZone, sourcePoint = null, fromFusion = false) {
       if (!el.fmFxLayer || !card) return;
 
@@ -10127,6 +10198,20 @@
         // A animação de ativação fica reservada para quando a carta for revelada e ativada.
         if (effectiveMode === "SET" && ["MAGIC", "TRAP", "RITUAL"].includes(cardKind)) {
           renderAll();
+          return true;
+        }
+        if (effectiveMode === "SET" && cardKind === "MONSTER") {
+          ui.animatingFm = true;
+          ui.animatingResultZone = zone;
+          renderAll();
+          enfileirarAnimacaoFm("setar monstro", () => animarVersoParaCampoFm(zone, sourcePoint))
+            .catch(error => console.error("Erro na animação de set:", error))
+            .finally(() => {
+              limparCamadaFm();
+              ui.animatingResultZone = null;
+              ui.animatingFm = false;
+              renderAll();
+            });
           return true;
         }
 
@@ -10998,6 +11083,28 @@
         div.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
         div.addEventListener("focus", () => showInlineCard(card, { isPlayerOwned: true }));
 
+        // Mobile: long-press opens the same full card information as the removed INFO action.
+        let handInfoTimer = null;
+        let handInfoLongPressed = false;
+        const cancelHandInfoTimer = () => {
+          clearTimeout(handInfoTimer);
+          handInfoTimer = null;
+        };
+        div.addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "touch" || state.duelEnded || ui.animatingFm) return;
+          handInfoLongPressed = false;
+          cancelHandInfoTimer();
+          handInfoTimer = setTimeout(() => {
+            handInfoLongPressed = true;
+            event.preventDefault();
+            tocarSfx("click");
+            openCardInfo(card, { isPlayerOwned: true });
+          }, 520);
+        });
+        div.addEventListener("pointerup", cancelHandInfoTimer);
+        div.addEventListener("pointercancel", cancelHandInfoTimer);
+        div.addEventListener("pointerleave", cancelHandInfoTimer);
+
         div.addEventListener("contextmenu", (event) => {
           if (window.matchMedia("(max-width: 900px)").matches) return;
           event.preventDefault();
@@ -11005,6 +11112,12 @@
           showInlineCard(card, { isPlayerOwned: true });
         });
         div.addEventListener("click", (e) => {
+          if (handInfoLongPressed) {
+            handInfoLongPressed = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           showInlineCard(card, { isPlayerOwned: true });
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
@@ -11239,6 +11352,28 @@
         pc.addEventListener("mouseenter", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
         pc.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
         pc.addEventListener("focus", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
+        // Mobile: long-press a face-up field card to inspect it without triggering a duel action.
+        let fieldInfoTimer = null;
+        let fieldInfoLongPressed = false;
+        const cancelFieldInfoTimer = () => {
+          clearTimeout(fieldInfoTimer);
+          fieldInfoTimer = null;
+        };
+        pc.addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "touch" || item.faceDown || state.duelEnded || ui.animatingFm) return;
+          fieldInfoLongPressed = false;
+          cancelFieldInfoTimer();
+          fieldInfoTimer = setTimeout(() => {
+            fieldInfoLongPressed = true;
+            event.preventDefault();
+            event.stopPropagation();
+            tocarSfx("click");
+            openCardInfo(fieldCard, { isPlayerOwned: z.startsWith("player-") });
+          }, 520);
+        });
+        pc.addEventListener("pointerup", cancelFieldInfoTimer);
+        pc.addEventListener("pointercancel", cancelFieldInfoTimer);
+        pc.addEventListener("pointerleave", cancelFieldInfoTimer);
         pc.addEventListener("dragstart", (e) => {
           if (!pc.draggable) return;
           clearFusionSelection();
@@ -11255,6 +11390,12 @@
         });
 
         pc.addEventListener("click", (event) => {
+          if (fieldInfoLongPressed) {
+            fieldInfoLongPressed = false;
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
           if (state.duelEnded || ui.animatingFm) return;
           event.preventDefault();
           event.stopPropagation();
@@ -11389,12 +11530,12 @@
           // equipamentos e rituais não devem receber painel de atributos.
           if (readKind(fieldCard) === "MONSTER") {
             const stats = document.createElement("div");
-            stats.className = "placed-stats";
+            stats.className = "placed-stats field-stats-below";
             const activeStat = item.position === "DEF"
               ? `<div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`
               : `<div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>`;
             stats.innerHTML = activeStat;
-            pc.appendChild(stats);
+            slot.appendChild(stats);
           }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
           if (readKind(fieldCard) === "MONSTER" && item.guardianStar) {
