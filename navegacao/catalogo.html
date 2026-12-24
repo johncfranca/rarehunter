@@ -290,7 +290,7 @@ function findFusionRecipes(cardId){
   const materials=Array.isArray(rule.materials)?rule.materials:[];
   const ids=materials.map(m=>Number(m.cardId)).filter(id=>id>0);
   if(ids.length!==2)return;
-  const key='special-'+Number(rule.resultId)+'-'+ids.join('-');
+  const key=ids.slice().sort((a,b)=>a-b).join('-');
   if(seen.has(key))return;
   const materialCards=ids.map(id=>allCards.find(x=>Number(x.Id)===id));
   if(materialCards.some(x=>!x))return;
