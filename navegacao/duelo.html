@@ -7124,6 +7124,31 @@
         color: #f8fafc !important;
       }
     }
+    /* Espaçamento vertical real entre as linhas M/T e MON dos dois duelistas. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .board-lanes > .row-5:has([data-zone="enemy-st-1"]) {
+        margin-bottom: 22px !important;
+      }
+      body.pvp-duel-active .board-lanes > .row-5:has([data-zone="enemy-m-1"]) {
+        margin-bottom: 18px !important;
+      }
+      body.pvp-duel-active .board-lanes > .row-5:has([data-zone="player-m-1"]) {
+        margin-bottom: 18px !important;
+      }
+      body.pvp-duel-active .board-lanes > .row-5:has([data-zone="player-st-1"]) {
+        margin-top: 0 !important;
+      }
+      /* Campo limpo: remove as molduras dos espaços vazios e ocupados. */
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) {
+        border-color: transparent !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).has-card-accent {
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+    }
     /* Mais respiro vertical entre as zonas de Magia/Armadilha e Monstros. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5:first-child {
