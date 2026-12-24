@@ -1,0 +1,32 @@
+{
+  "fusions": [
+    {
+      "order": 2,
+      "title": "Dragão LIGHT + Dragão DARK",
+      "materials": [
+        {
+          "label": "Dragão · Atributo LIGHT"
+        },
+        {
+          "label": "Dragão · Atributo DARK"
+        }
+      ],
+      "resultId": 741
+    },
+    {
+      "order": 1,
+      "title": "Blackland Fire Dragon + Blackland Fire Dragon",
+      "materials": [
+        {
+          "cardId": 10,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 10,
+          "caption": "Material 2"
+        }
+      ],
+      "resultId": 746
+    }
+  ]
+}
