@@ -8224,6 +8224,40 @@
       }
     }
 
+
+    /* Final mobile polish: lower the action row and artwork crop, and compact
+       Guardian Star badges so the monster illustration remains unobstructed. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-fit:cover !important;
+        object-position:50% 58% !important;
+        transform:scale(1.16) translateY(3px) !important;
+        transform-origin:50% 58% !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-14px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        font-size:6px !important;
+        min-height:14px !important;
+        padding:2px 4px !important;
+        gap:2px !important;
+        letter-spacing:-.1px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star-icon {
+        font-size:8px !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-12px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        font-size:5.8px !important;
+        padding:2px 3px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
