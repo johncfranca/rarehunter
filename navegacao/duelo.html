@@ -12574,6 +12574,33 @@
   </script>
   <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
 
+
+  <style id="def-stat-orientation-sync">
+    /* In DEF, rotate the active stat badge with the horizontal monster artwork.
+       Keep it attached to the same slot and preserve the existing ATK layout. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
+        left: 50% !important;
+        right: auto !important;
+        top: calc(100% - 1px) !important;
+        bottom: auto !important;
+        width: 48px !important;
+        min-width: 48px !important;
+        height: 17px !important;
+        min-height: 17px !important;
+        transform: translateX(-50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+        z-index: 35 !important;
+      }
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below .stat-line {
+        width: 100% !important;
+        height: 100% !important;
+        justify-content: center !important;
+        gap: 3px !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
 
