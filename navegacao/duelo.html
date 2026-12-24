@@ -12879,3 +12879,13 @@
       }
     }
   </style>
+
+
+  <style id="field-atk-badge-raised-final">
+    /* Raise only the ATK strip to cover the printed stars; DEF styling remains untouched. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below {
+        top:84% !important;
+      }
+    }
+  </style>
