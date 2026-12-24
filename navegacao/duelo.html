@@ -7596,6 +7596,61 @@
       }
     }
 
+
+    /* Hand action layout inspired by the reference: ATK above, DEF / INFO / SET below. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .hand-card-wrap .card-action-popover {
+        display:grid !important;
+        grid-template-columns:repeat(3,28px) !important;
+        grid-template-rows:28px 28px !important;
+        grid-auto-flow:row !important;
+        gap:3px !important;
+        width:max-content !important;
+        padding:4px !important;
+        left:50% !important;
+        bottom:calc(100% + 5px) !important;
+        transform:translateX(-50%) !important;
+        align-items:center !important;
+        justify-items:center !important;
+        border-radius:9px !important;
+        background:rgba(12,17,27,.97) !important;
+        box-shadow:0 4px 14px rgba(0,0,0,.7) !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn {
+        box-sizing:border-box !important;
+        width:27px !important;
+        min-width:27px !important;
+        max-width:27px !important;
+        height:27px !important;
+        min-height:27px !important;
+        padding:0 !important;
+        display:inline-flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        border-radius:50% !important;
+        font-size:12px !important;
+        line-height:1 !important;
+      }
+      /* First action (ATK / activate) sits above on the right, matching the reference. */
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:first-child {
+        grid-column:3 !important;
+        grid-row:1 !important;
+      }
+      /* Following actions occupy the lower row; INFO replaces the old close/X position. */
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:nth-child(2) {
+        grid-column:1 !important;
+        grid-row:2 !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:nth-child(3) {
+        grid-column:2 !important;
+        grid-row:2 !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:nth-child(4) {
+        grid-column:3 !important;
+        grid-row:2 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -10528,6 +10583,9 @@
         addBtn("🛡", "Invocar em DEF", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "DEF", () => {
           selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
         });
+        addBtn("i", "Informações", false, () => {
+          tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
+        }, "info-btn");
         addBtn("⬇", "Setar em DEF (virado para baixo)", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
@@ -10553,10 +10611,12 @@
       }
 
       // A seleção para fusão já acontece ao tocar na carta da mão.
-      // Não é necessário um botão extra de fusão no menu.
-      addBtn("i", "Informações", false, () => {
-        tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
-      }, "info-btn");
+      // O botão de informações é inserido no conjunto de ações do tipo de carta.
+      if (kind !== "MONSTER") {
+        addBtn("i", "Informações", false, () => {
+          tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
+        }, "info-btn");
+      }
       return pop;
     }
 
