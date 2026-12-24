@@ -8502,6 +8502,76 @@
       }
     }
 
+
+    /* Mobile clean pass — reset card dimensions, remove decorative board rails,
+       and preserve the horizontal DEF orientation despite earlier transforms. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .board-lanes {
+        border:0 !important;
+        outline:0 !important;
+        box-shadow:none !important;
+        background:transparent !important;
+      }
+      body.pvp-duel-active .board-lanes::before,
+      body.pvp-duel-active .board-lanes::after,
+      body.pvp-duel-active .field-divider::before,
+      body.pvp-duel-active .field-divider::after {
+        display:none !important;
+        content:none !important;
+      }
+      body.pvp-duel-active .slot:not(.pile-slot) {
+        border:1px solid rgba(190,222,237,.22) !important;
+        box-shadow:none !important;
+      }
+      /* Restore the original card proportions and remove the accumulated zoom. */
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
+        position:absolute !important;
+        left:0 !important;
+        right:0 !important;
+        top:50% !important;
+        bottom:auto !important;
+        width:100% !important;
+        height:auto !important;
+        aspect-ratio:5 / 7.2 !important;
+        transform:translateY(-50%) !important;
+        transform-origin:center center !important;
+        overflow:hidden !important;
+        border:0 !important;
+        border-radius:3px !important;
+        box-shadow:none !important;
+        background:transparent !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        position:absolute !important;
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        object-fit:contain !important;
+        object-position:center top !important;
+        transform:none !important;
+        transform-origin:center top !important;
+        border:0 !important;
+        border-radius:0 !important;
+      }
+      /* DEF rotates the complete card; stats and Guardian badge stay horizontal. */
+      body.pvp-duel-active .slot .placed-card.def-rotated {
+        transform:translateY(-50%) rotate(90deg) scale(.76) !important;
+        transform-origin:center center !important;
+      }
+      body.pvp-duel-active .slot .placed-card.face-down-card {
+        transform:none !important;
+      }
+      body.pvp-duel-active .slot .placed-card.face-down-card.def-rotated {
+        transform:rotate(90deg) scale(.76) !important;
+        transform-origin:center center !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
+        aspect-ratio:5 / 7.2 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
