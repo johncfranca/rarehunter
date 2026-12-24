@@ -8615,6 +8615,9 @@
         left:50% !important;
         width:100% !important;
         height:auto !important;
+        /* Corta a faixa inferior original (estrelas/ATK/DEF) antes de girar,
+           preservando a parte superior da ilustração na posição DEF. */
+        clip-path:inset(0 0 23% 0) !important;
         transform:translate(-50%,-50%) rotate(90deg) scale(1.10) !important;
         transform-origin:center center !important;
       }
