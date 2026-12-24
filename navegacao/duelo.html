@@ -7173,6 +7173,36 @@
       border-color: rgba(212,175,55,.3) !important;
       box-shadow: none !important;
     }
+    /* Alinhamento fino mobile: badge acima, textos compactos e cartas um pouco mais largas. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, clamp(40px, 11.2vw, 48px)) !important;
+        max-width: 48px !important;
+      }
+      body.pvp-duel-active .slot > .field-guardian-star {
+        top: -15px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        max-width: 100% !important;
+        padding: 1px 4px !important;
+        font-size: 6px !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+      }
+      body.pvp-duel-active .slot > .field-guardian-star .field-guardian-star-icon {
+        font-size: 7px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        bottom: -9px !important;
+        font-size: 6px !important;
+        line-height: 1 !important;
+        gap: 2px !important;
+      }
+    }
     /* Refinamento mobile: reduzir mais as zonas e deixar os números sem moldura. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
