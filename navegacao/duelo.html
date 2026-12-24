@@ -1960,14 +1960,39 @@
             saved.playerGy.length === 0 && Object.keys(saved.field).length === 0;
           const openingDeckIsComplete = !isUntouchedOpeningState ||
             saved.deck.length + saved.hand.length === 40;
+
+          // No estado inicial, a soma das quantidades por ID precisa ser
+          // exatamente igual ao deck enviado pelo Free Duel. Validar apenas
+          // a quantidade total permitia restaurar uma mão com cartas de outro
+          // deck, mesmo quando o snapshot tinha 40 cartas no total.
+          const expectedOpeningCounts = new Map();
+          expectedIds.forEach(rawId => {
+            const id = Number(rawId);
+            expectedOpeningCounts.set(id, (expectedOpeningCounts.get(id) || 0) + 1);
+          });
+          const actualOpeningCounts = new Map();
+          if (isUntouchedOpeningState) {
+            [...saved.deck, ...saved.hand].forEach(item => {
+              const rawId = getCardId(item) ?? item?.cardId ?? item?.card_id ?? item?.id;
+              const id = Number(rawId);
+              if (Number.isInteger(id) && id > 0) {
+                actualOpeningCounts.set(id, (actualOpeningCounts.get(id) || 0) + 1);
+              }
+            });
+          }
+          const openingDeckIdsMatch = !isUntouchedOpeningState ||
+            (actualOpeningCounts.size === expectedOpeningCounts.size &&
+             [...expectedOpeningCounts].every(([id, quantity]) => actualOpeningCounts.get(id) === quantity));
+
           if (expectedIds.length !== 40 || representedCards < 5 ||
-              representedCards > 40 || !openingDeckIsComplete) {
+              representedCards > 40 || !openingDeckIsComplete || !openingDeckIdsMatch) {
             console.warn("[Rare Hunter] Snapshot Free Duel descartado: estado incompatível com o deck inicial.", {
               expectedDeck: expectedIds.length,
               savedDeck: saved.deck.length,
               savedHand: saved.hand.length,
               savedGraveyard: saved.playerGy.length,
-              savedField: playerFieldCount
+              savedField: playerFieldCount,
+              openingDeckIdsMatch
             });
             localStorage.removeItem(key);
             return false;
