@@ -7162,6 +7162,18 @@
         box-shadow: none !important;
       }
     }
+    /* Mobile: nenhum atalho ou gesto abre a janela de detalhes das cartas. */
+    @media (max-width:900px), (hover:none) and (pointer:coarse) {
+      body.pvp-duel-active .info-btn {
+        display: none !important;
+        pointer-events: none !important;
+      }
+    }
+    /* Campo usa a carta padrão inteira, sem recortar suas bordas. */
+    body.pvp-duel-active .board-lanes .placed-card > .card-img-layer {
+      object-fit: contain !important;
+      object-position: center center !important;
+    }
     /* Mobile: esconder apenas o atalho de informações; manter controles de posição. */
     @media (max-width:900px) {
       body.pvp-duel-active .field-pos-icons .info-btn {
@@ -8428,17 +8440,12 @@
       const editionCode = cardOrId && typeof cardOrId === "object" ? String(cardOrId.editionCode || "ORIGINAL") : "ORIGINAL";
       const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
       const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
-      // Artes full são exclusivas das cartas já posicionadas no campo.
-      // A mão mantém a arte alternativa equipada (se houver) e a arte padrão.
-      const fullArtId = String(id).padStart(4, "0");
-      const fullArtExtensions = ["webp", "jpg", "jpeg", "png"];
-      const fullArtPaths = fullArtExtensions.map(ext => `../imagens/cartas/full/${fullArtId}.${ext}`);
+      // Usa somente a arte normal (ou a alternativa equipada pelo jogador).
+      // O diretório de artes full não participa do carregamento do duelo.
       const standardPaths = window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
-      const isFieldCard = container?.classList?.contains("placed-card");
-      // No campo: full > alternativa equipada > padrão. Na mão: alternativa > padrão.
-      const paths = [...(isFieldCard ? fullArtPaths : []), ...(exclusivePath ? [exclusivePath] : []), ...standardPaths];
+      const paths = [...(exclusivePath ? [exclusivePath] : []), ...standardPaths];
 
       let idx = 0;
       let currentPath = "";
@@ -8453,7 +8460,6 @@
       };
 
       img.addEventListener("load", () => {
-        img.classList.toggle("field-full-art", currentPath.includes("/cartas/full/"));
         if (fallbackNode) fallbackNode.style.display = "none";
       });
       img.addEventListener("error", next);
@@ -10716,51 +10722,7 @@
       if (state.selectedAttackerZone || ui.dragAttackFrom) updateAttackArrow({ x: e.clientX, y: e.clientY });
     });
 
-    // Mobile: abrir detalhes somente por pressão prolongada; toque simples mantém as ações do duelo.
-    let cardHoldTimer = null;
-    let cardHoldTarget = null;
-    let cardHoldOpened = false;
-    document.addEventListener("pointerdown", (event) => {
-      if (event.pointerType !== "touch" || window.innerWidth >= 901) return;
-      const cardNode = event.target.closest(".placed-card, .hand-card");
-      if (!cardNode) return;
-      cardHoldTarget = cardNode;
-      cardHoldOpened = false;
-      clearTimeout(cardHoldTimer);
-      cardHoldTimer = setTimeout(() => {
-        if (!cardHoldTarget || !cardHoldTarget.isConnected) return;
-        let card = null;
-        let owned = false;
-        if (cardHoldTarget.classList.contains("hand-card")) {
-          const index = Number(cardHoldTarget.dataset.handIndex);
-          card = Number.isInteger(index) ? state.hand[index] : null;
-          owned = true;
-        } else {
-          const zone = cardHoldTarget.closest(".slot")?.dataset.zone;
-          const item = zone ? state.field[zone] : null;
-          card = item?.card || item || null;
-          owned = Boolean(zone?.startsWith("player-"));
-        }
-        if (card) {
-          cardHoldOpened = true;
-          tocarSfx("click");
-          openCardInfo(card, { isPlayerOwned: owned });
-        }
-      }, 520);
-    }, { passive: true });
-    const cancelCardHold = () => {
-      clearTimeout(cardHoldTimer);
-      cardHoldTimer = null;
-      cardHoldTarget = null;
-    };
-    document.addEventListener("pointerup", cancelCardHold, { passive: true });
-    document.addEventListener("pointercancel", cancelCardHold, { passive: true });
-    document.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch" && cardHoldTimer && cardHoldTarget) {
-        clearTimeout(cardHoldTimer);
-        cardHoldTimer = null;
-      }
-    }, { passive: true });
+    // Detalhes por clique/hover ficam disponíveis apenas em telas grandes (PC).
 
     el.slots.forEach((slot) => {
       const z = slot.dataset.zone;
