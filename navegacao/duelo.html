@@ -7565,6 +7565,22 @@
         flex-basis:19% !important;
       }
     }
+
+    /* Cinco espadas alinhadas aos cinco espaços reais da fileira de Spell/Trap. */
+    .revealing-swords-overlay .light-sword {
+      position: absolute !important;
+      top: 0 !important;
+      left: 50% !important;
+      flex: none !important;
+      margin: 0 !important;
+    }
+    .revealing-swords-overlay.entering .light-sword {
+      animation-duration: 1.45s, 2.5s !important;
+    }
+    .revealing-swords-overlay.entering .light-sword:nth-of-type(2) { animation-delay: .28s,1.73s !important; }
+    .revealing-swords-overlay.entering .light-sword:nth-of-type(3) { animation-delay: .56s,2.01s !important; }
+    .revealing-swords-overlay.entering .light-sword:nth-of-type(4) { animation-delay: .84s,2.29s !important; }
+    .revealing-swords-overlay.entering .light-sword:nth-of-type(5) { animation-delay: 1.12s,2.57s !important; }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -10610,14 +10626,13 @@
       spellNode.style.opacity = "1";
       spellNode.style.transform = "translate(-50%,-50%) scale(.62)";
       await new Promise(resolve => requestAnimationFrame(resolve));
-      spellNode.style.transition = "left 480ms cubic-bezier(.2,.72,.25,1),top 480ms cubic-bezier(.2,.72,.25,1),transform 480ms ease";
+      spellNode.style.transition = "left 1050ms cubic-bezier(.18,.78,.2,1),top 1050ms cubic-bezier(.18,.78,.2,1),transform 1050ms cubic-bezier(.18,.78,.2,1)";
       spellNode.style.left = center.x + "px";
       spellNode.style.top = center.y + "px";
       spellNode.style.transform = "translate(-50%,-50%) scale(.9)";
       tocarSfx("summon");
-      await esperar(500);
-      spellNode.style.opacity = "0";
-      await esperar(140);
+      await esperar(1120);
+      await esperar(420);
       spellNode.remove();
       const clones = targets.map((target) => {
         const pos = getCenter(getSlotByZone(target.zone));
@@ -10708,6 +10723,16 @@
       const wasActive = overlay.dataset.swordsActive === "true";
       overlay.classList.toggle("active", active);
       overlay.setAttribute("aria-hidden", active ? "false" : "true");
+      if (active) {
+        const overlayRect = overlay.getBoundingClientRect();
+        const swordNodes = overlay.querySelectorAll(".light-sword");
+        for (let i = 1; i <= 5; i++) {
+          const slot = getSlotByZone("enemy-st-" + i);
+          const center = slot ? getCenter(slot) : null;
+          const sword = swordNodes[i - 1];
+          if (center && sword) sword.style.left = (center.x - overlayRect.left) + "px";
+        }
+      }
       if (active && !wasActive) {
         overlay.classList.remove("entering");
         void overlay.offsetWidth;
