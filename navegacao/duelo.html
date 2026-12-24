@@ -8099,9 +8099,13 @@
       const editionCode = cardOrId && typeof cardOrId === "object" ? String(cardOrId.editionCode || "ORIGINAL") : "ORIGINAL";
       const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
       const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
-      // Artes full do campo ficam em imagens/cartas/full/{id}.{webp|jpg|png|jpeg}.
-      // Quando ainda não existir arte full, mantém o carregamento tradicional.
-      const fullArtPaths = IMG_EXTS.map(ext => `../imagens/cartas/full/${id}.${ext}`);
+      // Artes full do campo: ID sempre com quatro dígitos (0001 a 9999).
+      // Formatos aceitos: WEBP, JPG, JPEG e PNG.
+      // Pasta: imagens/cartas/full/ — ex.: 0001.webp, 0050.jpg, 0100.png.
+      // Se não houver arte full, usa a arte tradicional da carta como fallback.
+      const fullArtId = String(id).padStart(4, "0");
+      const fullArtExtensions = ["webp", "jpg", "jpeg", "png"];
+      const fullArtPaths = fullArtExtensions.map(ext => `../imagens/cartas/full/${fullArtId}.${ext}`);
       const standardPaths = window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
