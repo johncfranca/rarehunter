@@ -1852,8 +1852,23 @@
       }
       if (!candidates.length) return null;
 
-      // SessionStorage pode conservar uma partida antiga ao abrir outra aba.
-      // Prefira o payload mais recente que realmente contenha as 40 cartas do deck.
+      // O Free Duel passa o ID exclusivo da partida na URL. Exigir a mesma
+      // identidade impede que outra aba injete um deck antigo no duelo atual.
+      const expectedMatchId = new URLSearchParams(window.location.search).get("matchId");
+      if (expectedMatchId) {
+        const exactMatch = candidates.filter(match =>
+          String(match?.matchId || "") === expectedMatchId &&
+          String(match?.mode || "").toLowerCase() === "freeduel"
+        );
+        if (!exactMatch.length) {
+          console.error("[Rare Hunter] Partida não encontrada no armazenamento para o matchId recebido:", expectedMatchId);
+          return null;
+        }
+        exactMatch.sort((a, b) => (Date.parse(b?.startedAt || 0) || 0) - (Date.parse(a?.startedAt || 0) || 0));
+        return exactMatch[0];
+      }
+
+      // Compatibilidade com partidas antigas abertas sem matchId na URL.
       const validDeckMatches = candidates.filter(match =>
         Array.isArray(match?.playerDeck?.cards) && match.playerDeck.cards.length === 40
       );
