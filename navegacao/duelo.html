@@ -7173,6 +7173,33 @@
       border-color: rgba(212,175,55,.3) !important;
       box-shadow: none !important;
     }
+    /* Mobile: esconder apenas o atalho de informações; manter controles de posição. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .field-pos-icons .info-btn {
+        display: none !important;
+      }
+      /* Campo limpo: sem rótulos, bordas, fundos ou realces nos slots. */
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot),
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot):hover,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).occupied,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).valid-drop,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).drag-over,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attacker-selected,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attack-target,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).has-card-accent {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .slot-hint {
+        display: none !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card {
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+    }
     /* Alinhamento fino mobile: badge acima, textos compactos e cartas um pouco mais largas. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
