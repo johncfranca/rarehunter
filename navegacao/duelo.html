@@ -8170,6 +8170,60 @@
       }
     }
 
+
+    /* Keep field position controls out of the opponent's lane until needed.
+       Desktop hover and selected attacker reveal; touch selection reveals too. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-position:50% 48% !important;
+        transform:scale(1.12) !important;
+        transform-origin:50% 48% !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-23px !important;
+        left:50% !important;
+        right:auto !important;
+        bottom:auto !important;
+        transform:translateX(-50%) translateY(5px) !important;
+        opacity:0 !important;
+        visibility:hidden !important;
+        pointer-events:none !important;
+        transition:opacity .14s ease, transform .14s ease, visibility .14s ease !important;
+        z-index:38 !important;
+      }
+      body.pvp-duel-active .slot:hover .field-pos-icons,
+      body.pvp-duel-active .slot.attacker-selected .field-pos-icons,
+      body.pvp-duel-active .slot .field-pos-icons.is-interactive-visible {
+        opacity:1 !important;
+        visibility:visible !important;
+        pointer-events:auto !important;
+        transform:translateX(-50%) translateY(0) !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:1px !important;
+        left:50% !important;
+        right:auto !important;
+        bottom:auto !important;
+        transform:translateX(-50%) !important;
+        z-index:35 !important;
+      }
+    }
+    @media (hover:hover) and (min-width:901px) {
+      body.pvp-duel-active .slot .field-pos-icons {
+        opacity:0 !important;
+        visibility:hidden !important;
+        pointer-events:none !important;
+        transition:opacity .14s ease, visibility .14s ease !important;
+      }
+      body.pvp-duel-active .slot:hover .field-pos-icons,
+      body.pvp-duel-active .slot.attacker-selected .field-pos-icons,
+      body.pvp-duel-active .slot .field-pos-icons.is-interactive-visible {
+        opacity:1 !important;
+        visibility:visible !important;
+        pointer-events:auto !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -11603,7 +11657,7 @@
 
         if (z.startsWith("player-m-")) {
           const bar = document.createElement("div");
-          bar.className = "field-pos-icons";
+          bar.className = "field-pos-icons" + (state.selectedAttackerZone === z ? " is-interactive-visible" : "");
 
           const atkBtn = Object.assign(document.createElement("button"), {
             type: "button",
