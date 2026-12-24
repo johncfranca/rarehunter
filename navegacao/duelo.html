@@ -12777,6 +12777,51 @@
     }
   </style>
 
+
+  <style id="field-stat-final-alignment">
+    /* Keep the live stat badge fitted to the visible card artwork, not the full slot. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below {
+        left:50% !important;
+        right:auto !important;
+        top:88% !important;
+        bottom:auto !important;
+        width:calc(100% - 12px) !important;
+        min-width:0 !important;
+        max-width:calc(100% - 12px) !important;
+        height:18px !important;
+        min-height:18px !important;
+        padding:0 3px !important;
+        transform:translate(-50%,-50%) !important;
+        box-sizing:border-box !important;
+        border-radius:4px !important;
+      }
+      /* In DEF the badge rotates with the card and sits flush to its left edge. */
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
+        left:8% !important;
+        right:auto !important;
+        top:50% !important;
+        bottom:auto !important;
+        width:42px !important;
+        min-width:42px !important;
+        max-width:42px !important;
+        height:16px !important;
+        min-height:16px !important;
+        padding:0 2px !important;
+        transform:translate(-50%,-50%) rotate(90deg) !important;
+        transform-origin:center center !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active .slot > .field-stats-below .stat-line {
+        width:100% !important;
+        height:100% !important;
+        justify-content:center !important;
+        align-items:center !important;
+        gap:3px !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
 
