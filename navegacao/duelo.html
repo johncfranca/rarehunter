@@ -7523,6 +7523,79 @@
       }
     }
 
+
+    /* Mobile: Guardian Star gets its own row above the square action buttons. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .arena-main-grid .board-lanes .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(39px,12.2vw,49px)) !important;
+        max-width:49px !important;
+      }
+      body.pvp-duel-active .arena-main-grid .board-lanes .row-5 > .slot {
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        position:absolute !important;
+        top:-19px !important;
+        left:50% !important;
+        right:auto !important;
+        transform:translateX(-50%) !important;
+        display:inline-flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:max-content !important;
+        max-width:calc(100% - 2px) !important;
+        min-height:15px !important;
+        padding:2px 4px !important;
+        gap:2px !important;
+        border-radius:5px !important;
+        white-space:nowrap !important;
+        overflow:hidden !important;
+        font-size:6px !important;
+        line-height:1 !important;
+        z-index:35 !important;
+        box-shadow:0 2px 5px rgba(0,0,0,.75) !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star-icon {
+        font-size:9px !important;
+        flex:0 0 auto !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:1px !important;
+        left:50% !important;
+        right:auto !important;
+        transform:translateX(-50%) !important;
+        gap:2px !important;
+        z-index:30 !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        flex:0 0 20px !important;
+        width:20px !important;
+        min-width:20px !important;
+        max-width:20px !important;
+        height:20px !important;
+        min-height:20px !important;
+        max-height:20px !important;
+        border-radius:5px !important;
+        font-size:10px !important;
+      }
+    }
+    @media (max-width:380px) {
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-18px !important;
+        padding:2px 3px !important;
+        font-size:5.5px !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        flex-basis:19px !important;
+        width:19px !important;
+        min-width:19px !important;
+        max-width:19px !important;
+        height:19px !important;
+        min-height:19px !important;
+        max-height:19px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -10932,7 +11005,7 @@
               starBadge.className = "field-guardian-star";
               starBadge.title = "Guardian Star ativa: " + starInfo.name;
               starBadge.innerHTML = '<span class="field-guardian-star-icon">' + starInfo.icon + '</span><span>' + starInfo.name.toUpperCase() + '</span>';
-              pc.appendChild(starBadge);
+              slot.appendChild(starBadge);
             }
           }
         }
