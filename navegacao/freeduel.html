@@ -152,6 +152,9 @@
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
+    <!-- Supabase deve estar inicializado antes de ler o deck ativo. -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../basededados/supabase-client.js?v=deck-auth-ready-20261223-v1"></script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
@@ -412,13 +415,18 @@
             let authenticatedUserId = '';
             let sessionReady = false;
             try {
-                if (window.RH_SUPABASE?.auth?.getSession) {
-                    const sessionResult = await window.RH_SUPABASE.auth.getSession();
-                    authenticatedUserId = String(sessionResult?.data?.session?.user?.id || '');
-                    sessionReady = Boolean(authenticatedUserId);
+                if (window.RH_SUPABASE_READY) await window.RH_SUPABASE_READY;
+                const authResult = await window.RH_SUPABASE?.auth?.getUser();
+                const authUser = authResult?.data?.user || null;
+                authenticatedUserId = String(authUser?.id || '');
+                sessionReady = Boolean(authenticatedUserId);
+                if (authUser) {
+                    const syncedUser = await window.RHAuth?.syncLegacySession(authUser, { forceRefresh: true });
+                    if (syncedUser) currentUser = { ...currentUser, ...syncedUser };
+                    currentUser.id = authenticatedUserId;
                 }
             } catch (e) {
-                console.warn('[Rare Hunters] Falha ao confirmar sessão; usando caches locais disponíveis.', e);
+                console.error('[Rare Hunters] Não foi possível confirmar a sessão Supabase antes de ler o deck.', e);
             }
 
             // Usa exatamente a mesma chave canônica de Decks:
@@ -1142,6 +1150,20 @@
 
         (async function bootstrap() {
             loadSession();
+            // O cliente Supabase inicializa de forma assíncrona. Nunca consultar
+            // a chave da conta ou o deck antes de a sessão real estar disponível.
+            try {
+                if (window.RH_SUPABASE_READY) await window.RH_SUPABASE_READY;
+                const authResult = await window.RH_SUPABASE?.auth?.getUser();
+                const authUser = authResult?.data?.user || null;
+                if (authUser?.id) {
+                    const syncedUser = await window.RHAuth?.syncLegacySession(authUser, { forceRefresh: true });
+                    if (syncedUser) currentUser = { ...currentUser, ...syncedUser };
+                    currentUser.id = authUser.id;
+                }
+            } catch (error) {
+                console.error('[Rare Hunter] Não foi possível inicializar a conta antes de carregar o deck:', error);
+            }
             // A validação do deck depende da base-mestre já estar disponível.
             await loadMasterCards();
             await checkPlayerActiveDeck();
