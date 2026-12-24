@@ -12709,6 +12709,33 @@
     }
   </style>
 
+
+  <style id="atk-stat-centered-single">
+    /* ATK uses one centered badge wide enough to hide both printed card values. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below {
+        left:50% !important;
+        right:auto !important;
+        top:96% !important;
+        bottom:auto !important;
+        width:100% !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        height:20px !important;
+        min-height:20px !important;
+        transform:translate(-50%,-50%) !important;
+        transform-origin:center center !important;
+        z-index:42 !important;
+        border-radius:4px !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below .stat-line {
+        justify-content:center !important;
+        gap:4px !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
 
