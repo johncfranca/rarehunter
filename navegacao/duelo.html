@@ -7173,6 +7173,28 @@
       border-color: rgba(212,175,55,.3) !important;
       box-shadow: none !important;
     }
+    /* Mobile: mostrar a carta de campo inteira, sem recorte da arte ou do frame. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) {
+        aspect-ratio: 5 / 7.2 !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card {
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: visible !important;
+        background: transparent !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card > .card-img-layer {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        overflow: visible !important;
+      }
+    }
     /* Campo mobile: zonas um pouco mais quadradas e sem qualquer moldura visível. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
