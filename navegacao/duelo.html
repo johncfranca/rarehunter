@@ -337,8 +337,8 @@
       width: 100%;
       max-width: 74px;
       aspect-ratio: var(--card-ratio);
-      background: var(--bg-slot);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: transparent;
+      border: 1px solid rgba(150, 165, 180, 0.16);
       border-radius: 5px;
       display: flex;
       align-items: center;
@@ -402,7 +402,7 @@
     }
     .grave-slot.has-gy-cards .grave-icon { display: none; }
     .slot.pile-slot.has-gy-cards { border-color: #667386; box-shadow: inset 0 0 14px rgba(0,0,0,.8), 0 0 7px rgba(91,105,126,.2); }
-    .slot:hover { border-color: var(--gold); background: rgba(20, 28, 44, 0.8); }
+    .slot:not(.pile-slot):hover { border-color: rgba(170, 184, 198, 0.24); background: transparent; }
     .slot.drag-over, .slot.valid-drop { border-color: var(--gold); background: rgba(212, 175, 55, 0.22); box-shadow: 0 0 0 1.5px var(--gold); }
     .slot.attacker-selected { border-color: #4ea8ff; box-shadow: 0 0 0 2px #4ea8ff; }
     .slot.attack-target { border-color: #ff5454; box-shadow: 0 0 0 2px #ff5454; }
