@@ -33,13 +33,18 @@
 <script>
 const TYPES={0:'Dragão',1:'Mago',2:'Zumbi',3:'Guerreiro',4:'Besta-Guerreira',5:'Besta',6:'Besta Alada',7:'Demônio',8:'Fada',9:'Inseto',10:'Dinossauro',11:'Réptil',12:'Peixe',13:'Serpente Marinha',14:'Máquina',15:'Trovão',16:'Aquático',17:'Piro',18:'Rocha',19:'Planta',24:'Besta Divina'};
 const ATTR={0:'LUZ',1:'TREVAS',2:'TERRA',3:'ÁGUA',4:'FOGO',5:'VENTO',6:'DIVINO'};
-let cards=[],equipDB={},items=[],kind='fusion',page=1;const PAGE_SIZE=24;
+let cards=[],equipDB={},items=[],recentFusionItems=[],fusionHistory=[],kind='fusion',page=1;const PAGE_SIZE=24;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const name=id=>cards.find(c=>Number(c.Id)===Number(id))?.Name||('Carta #'+id);
 function art(id){return window.RHCardArt?.candidates?window.RHCardArt.candidates(id,'')[0]:'../imagens/cartas/'+String(id).padStart(4,'0')+'.jpg'}
 function chip(id,caption=''){const card=cards.find(c=>Number(c.Id)===Number(id))||{};return '<div class="card-chip"><img class="card-chip-art" loading="lazy" data-card-id="'+Number(id)+'" data-card-code="'+esc(card.CardCode||'')+'" alt="'+esc(name(id))+'"><span><b>'+esc(name(id))+'</b>'+(caption?'<br><small>'+esc(caption)+'</small>':'')+'</span></div>'}
 function build(){
-items=[];
+items=[];recentFusionItems=[];
+fusionHistory.slice().sort((a,b)=>Number(b.order||0)-Number(a.order||0)).forEach(rule=>{
+const materialHtml=(rule.materials||[]).map((m,i)=>(i?'<span class="symbol">+</span>':'')+(m.cardId?chip(m.cardId,m.caption||'Material '+(i+1)):'<div class="card-chip"><div class="card-chip-art flex items-center justify-center text-amber-200 text-center text-xs font-bold p-2">'+esc(m.label||'Material')+'</div><span>'+esc(m.label||'Material')+'</span></div>')).join('');
+const resultId=Number(rule.resultId);
+recentFusionItems.push({kind:'fusion',title:name(resultId),search:[rule.title||'',...(rule.materials||[]).map(m=>m.label||name(m.cardId)),name(resultId)].join(' '),html:'<div class="entry border-amber-400/40"><div class="flex justify-between items-center gap-2 mb-2"><b class="text-sm text-amber-200">FUSÃO RECENTE</b><span class="pill">NOVA RECEITA</span></div><div class="recipe">'+materialHtml+'<span class="symbol">=</span>'+chip(resultId,'Resultado')+'</div></div>'});
+});
 const seen=new Set();
 cards.forEach(source=>(Array.isArray(source.Fusions)?source.Fusions:[]).forEach(f=>{
 const a=Number(f._card1),b=Number(f._card2),result=Number(f._result);if(!a||!b||!result)return;
@@ -63,7 +68,8 @@ items.push({kind:'equip',title:card.Name,search:[card.Name,eq.descriptionOverrid
 }
 function render(){
 const q=document.getElementById('search').value.trim().toLocaleLowerCase('pt-BR');
-const shown=items.filter(x=>x.kind===kind&&(!q||(x.title+' '+x.search).toLocaleLowerCase('pt-BR').includes(q)));
+const sourceItems=kind==='fusion'?[...recentFusionItems,...items.filter(x=>x.kind==='fusion')]:items;
+const shown=sourceItems.filter(x=>x.kind===kind&&(!q||(x.title+' '+x.search).toLocaleLowerCase('pt-BR').includes(q)));
 const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));page=Math.min(page,pages);
 const start=(page-1)*PAGE_SIZE,visible=shown.slice(start,start+PAGE_SIZE);
 document.getElementById('count').textContent=shown.length.toLocaleString('pt-BR')+' registros encontrados · exibindo '+(shown.length?start+1:0)+'–'+Math.min(start+PAGE_SIZE,shown.length);
@@ -77,5 +83,5 @@ document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',
 document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;page=1;render()}));
 document.getElementById('prev').addEventListener('click',()=>{page=Math.max(1,page-1);render()});document.getElementById('next').addEventListener('click',()=>{page++;render()});
 document.getElementById('search').addEventListener('input',()=>{page=1;render()});
-(async()=>{try{const [a,b]=await Promise.all([fetch('../basededados/cartamestre.json').then(r=>{if(!r.ok)throw Error('cartamestre');return r.json()}),fetch('../basededados/equipsmestre.json').then(r=>{if(!r.ok)throw Error('equipamentos');return r.json()})]);cards=a;equipDB=b.equipamentos||{};build();render()}catch(e){document.getElementById('count').textContent='Falha ao carregar os dados: '+(e?.message||e);document.getElementById('results').innerHTML='<div class="entry text-sm text-amber-200">Confira a conexão e tente atualizar a página.</div>';console.error('[Livraria/Receitas] Erro ao carregar JSON:',e)}})();
+(async()=>{try{const [a,b,c]=await Promise.all([fetch('../basededados/cartamestre.json').then(r=>{if(!r.ok)throw Error('cartamestre');return r.json()}),fetch('../basededados/equipsmestre.json').then(r=>{if(!r.ok)throw Error('equipamentos');return r.json()}),fetch('../basededados/fusoes-recentes.json').then(r=>{if(!r.ok)throw Error('fusoes-recentes');return r.json()})]);cards=a;equipDB=b.equipamentos||{};fusionHistory=Array.isArray(c.fusions)?c.fusions:[];build();render()}catch(e){document.getElementById('count').textContent='Falha ao carregar os dados: '+(e?.message||e);document.getElementById('results').innerHTML='<div class="entry text-sm text-amber-200">Confira a conexão e tente atualizar a página.</div>';console.error('[Livraria/Receitas] Erro ao carregar JSON:',e)}})();
 </script></body></html>
