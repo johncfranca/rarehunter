@@ -4820,6 +4820,22 @@
       rebuildLocalFusionIndex(ui.allCards);
 
       const match = readSavedMatch();
+      const deckDebug = new URLSearchParams(window.location.search).get("debugDeck") === "1";
+      if (deckDebug) {
+        console.group("[Rare Hunter][DEBUG DECK] Payload recebido pelo duelo");
+        console.log({
+          urlMatchId: new URLSearchParams(window.location.search).get("matchId"),
+          payloadMatchId: match?.matchId || null,
+          mode: match?.mode || null,
+          activeDeckId: match?.activeDeckId || null,
+          deckId: match?.playerDeck?.id || null,
+          deckName: match?.playerDeck?.name || null,
+          cardCount: match?.playerDeck?.cards?.length || 0,
+          cardIds: Array.isArray(match?.playerDeck?.cards) ? [...match.playerDeck.cards] : [],
+          signature: match?.activeDeckSignature || null
+        });
+        console.groupEnd();
+      }
       const configuredEnemyIds = Array.isArray(match?.opponent?.deck) ? match.opponent.deck : [];
       const configuredEnemyCards = configuredEnemyIds.map(id => ui.byIdMap.get(Number(id))).filter(Boolean);
       engine.setEnemyDeck?.(configuredEnemyCards);
@@ -4942,6 +4958,18 @@
         // O snapshot só pode pertencer ao matchId/startedAt desta partida.
         // Chave v2 impede que salvamentos antigos por usuário/oponente contaminem novo duelo.
         const restored = restoreDuelSnapshot();
+        if (deckDebug) {
+          console.info("[Rare Hunter][DEBUG DECK] Estado após aplicar/restaurar partida", {
+            restoredSnapshot: restored,
+            handIds: state.hand.map(card => Number(card?.Id ?? card?.id)),
+            remainingDeckIds: state.deck.map(card => Number(card?.Id ?? card?.id)),
+            playerGyIds: state.playerGy.map(card => Number(card?.Id ?? card?.id)),
+            field: Object.entries(state.field || {}).map(([zone, item]) => ({
+              zone,
+              id: Number(item?.card?.Id ?? item?.card?.id ?? item?.Id ?? item?.id)
+            }))
+          });
+        }
         duelSnapshotReady = true;
         if (restored) {
           state.lastEvent = { type: "resume", message: state.duelEnded ? "Duelo encerrado. Resultado restaurado." : "Partida restaurada do salvamento automático." };
