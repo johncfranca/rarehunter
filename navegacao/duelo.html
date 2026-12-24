@@ -7424,6 +7424,53 @@
       display: none !important;
       visibility: hidden !important;
     }
+
+    /* Arena limpa: zonas invisíveis até existir uma ação que precise de alvos. */
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot),
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot):hover,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).occupied,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).has-card-accent {
+      border: 2px solid transparent !important;
+      outline: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).valid-drop,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).drag-over {
+      border: 2px solid rgba(108,218,245,.82) !important;
+      background: rgba(62,178,211,.12) !important;
+      box-shadow: 0 0 10px rgba(72,197,232,.18), inset 0 0 8px rgba(72,197,232,.08) !important;
+    }
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attacker-selected {
+      border: 2px solid rgba(91,174,255,.9) !important;
+      background: rgba(54,135,218,.10) !important;
+      box-shadow: 0 0 10px rgba(54,135,218,.2) !important;
+    }
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attack-target {
+      border: 2px solid rgba(255,92,105,.9) !important;
+      background: rgba(220,55,70,.12) !important;
+      box-shadow: 0 0 10px rgba(255,75,90,.2) !important;
+    }
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .slot-hint {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    body.pvp-duel-active .board-lanes .field-divider::after {
+      display: none !important;
+      content: none !important;
+    }
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        transform: perspective(900px) rotateX(11deg) scaleY(.95) !important;
+        transform-origin: center center !important;
+      }
+    }
+    @media (min-width:901px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        transform: perspective(1200px) rotateX(7deg) rotateY(-.6deg) !important;
+        transform-origin: center center !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
