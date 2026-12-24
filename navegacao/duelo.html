@@ -7124,6 +7124,15 @@
         color: #f8fafc !important;
       }
     }
+    /* Mais respiro vertical entre as zonas de Magia/Armadilha e Monstros. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5:first-child {
+        margin-bottom: 9px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5:last-child {
+        margin-top: 9px !important;
+      }
+    }
     /* Guardian Star ancorada ao slot: nunca acompanha a rotação da carta. */
     body.pvp-duel-active .slot > .field-guardian-star {
       position: absolute !important;
