@@ -12601,6 +12601,32 @@
     }
   </style>
 
+
+  <style id="def-stat-follow-artwork">
+    /* DEF stat badge follows the rotated artwork edge, not the bottom of the slot. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
+        left: 50% !important;
+        right: auto !important;
+        top: 87.5% !important;
+        bottom: auto !important;
+        width: 48px !important;
+        min-width: 48px !important;
+        height: 17px !important;
+        min-height: 17px !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+        z-index: 36 !important;
+      }
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below .stat-line {
+        width: 100% !important;
+        height: 100% !important;
+        justify-content: center !important;
+        gap: 3px !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
 
