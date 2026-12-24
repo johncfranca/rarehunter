@@ -12697,7 +12697,7 @@
       /* DEF artwork rotates sideways: move and rotate its stat badge to the
          corresponding side edge, matching the card's printed ATK/DEF strip. */
       body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
-        left:8% !important;
+        left:18% !important;
         right:auto !important;
         top:50% !important;
         bottom:auto !important;
@@ -12784,17 +12784,20 @@
       body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below {
         left:50% !important;
         right:auto !important;
-        top:88% !important;
+        top:81% !important;
         bottom:auto !important;
-        width:calc(100% - 12px) !important;
+        width:calc(100% - 2px) !important;
         min-width:0 !important;
-        max-width:calc(100% - 12px) !important;
+        max-width:calc(100% - 2px) !important;
         height:18px !important;
         min-height:18px !important;
         padding:0 3px !important;
         transform:translate(-50%,-50%) !important;
         box-sizing:border-box !important;
-        border-radius:4px !important;
+        border-radius:0 !important;
+        border:0 !important;
+        outline:0 !important;
+        box-shadow:none !important;
       }
       /* In DEF the badge rotates with the card and sits flush to its left edge. */
       body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
