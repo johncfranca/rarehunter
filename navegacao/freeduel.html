@@ -421,14 +421,13 @@
                 console.warn('[Rare Hunters] Falha ao confirmar sessão; usando caches locais disponíveis.', e);
             }
 
-            // Decks pode gravar o cache pelo UUID autenticado ou, sem sessão,
-            // pelo username. Consultar ambas as chaves evita perder um deck válido.
-            const localAccountIds = [
-                authenticatedUserId,
-                currentUser?.id,
-                currentUser?.userId,
-                String(currentUser?.username || '').trim().toLowerCase()
-            ].map(value => String(value || '').trim()).filter(Boolean);
+            // Usa exatamente a mesma chave canônica de Decks:
+            // UUID Supabase quando autenticado; username somente sem sessão.
+            // Não misturar caches de IDs alternativos, pois podem apontar para
+            // outro estado da conta e selecionar um deck antigo.
+            const canonicalAccountId = authenticatedUserId ||
+                String(currentUser?.username || 'admin').trim().toLowerCase();
+            const localAccountIds = [canonicalAccountId].filter(Boolean);
             const localKeys = [...new Set(localAccountIds)].map(id => STORAGE_ACCOUNT_DATA_PREFIX + id);
             const localCandidates = [];
             for (const key of localKeys) {
@@ -497,8 +496,10 @@
                 }
                 playerActiveDeck = {
                     ...active,
+                    id: String(active.id),
                     cards,
-                    cardEditions: cards.map((id, index) => String(active.cardEditions?.[index] || 'ORIGINAL'))
+                    cardEditions: cards.map((id, index) => String(active.cardEditions?.[index] || 'ORIGINAL')),
+                    __accountSourceKey: data.__sourceKey || (cloudAccountData === data ? 'supabase' : 'local')
                 };
                 break;
             }
@@ -1058,8 +1059,15 @@
             }
             const deckObj = {
                 ...playerActiveDeck,
-                cards: [...playerActiveDeck.cards]
+                id: String(playerActiveDeck.id),
+                cards: [...playerActiveDeck.cards],
+                cardEditions: [...(playerActiveDeck.cardEditions || [])]
             };
+            if (!deckObj.id || deckObj.cards.length !== 40 || deckObj.cards.some(id => !Number.isInteger(Number(id)))) {
+                alert('O deck ativo não passou na validação final. O duelo foi cancelado para não usar outro baralho.');
+                return;
+            }
+            const deckSignature = deckObj.cards.map(Number).join(',');
 
             const finalOpponent = opp.mirror_player_deck
                 ? {
@@ -1096,6 +1104,8 @@
             const matchPayload = JSON.stringify({
                 mode: 'freeduel',
                 matchId,
+                activeDeckId: deckObj.id,
+                activeDeckSignature: deckSignature,
                 opponent: finalOpponent,
                 playerDeck: deckObj,
                 startedAt
