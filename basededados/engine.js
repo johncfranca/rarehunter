@@ -2408,7 +2408,7 @@
   function surrender() {
     if (state.duelEnded) return false;
     state.duelEnded = true;
-    state.winner = "opponent";
+    state.winner = "enemy";
     state.playerLp = 0;
     setEvent("surrender", "Você se rendeu! Retornando ao Home...");
     return true;
