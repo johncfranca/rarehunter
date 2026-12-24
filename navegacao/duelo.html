@@ -4774,12 +4774,19 @@
       const playerDeckIds = Array.isArray(match?.playerDeck?.cards)
         ? match.playerDeck.cards.map(Number)
         : null;
+      const isFreeDuel = getMatchModeInfo().mode === 'freeduel';
+      const activeDeckId = String(match?.activeDeckId || '');
+      const payloadDeckId = String(match?.playerDeck?.id || '');
+      const expectedSignature = String(match?.activeDeckSignature || '');
+      const receivedSignature = Array.isArray(playerDeckIds) ? playerDeckIds.join(',') : '';
 
       if (getMatchModeInfo().mode === "freeduel") {
         const validIds = Array.isArray(playerDeckIds)
           ? playerDeckIds.filter(id => Number.isInteger(id) && ui.byIdMap.has(id))
           : [];
-        if (!Array.isArray(playerDeckIds) || playerDeckIds.length !== 40 || validIds.length !== 40) {
+        if (!Array.isArray(playerDeckIds) || playerDeckIds.length !== 40 || validIds.length !== 40 ||
+            !activeDeckId || activeDeckId !== payloadDeckId ||
+            !expectedSignature || expectedSignature !== receivedSignature) {
           const missingIds = Array.isArray(playerDeckIds)
             ? playerDeckIds.filter(id => !Number.isInteger(id) || !ui.byIdMap.has(id))
             : [];
@@ -4787,6 +4794,9 @@
             matchId: match?.matchId || null,
             deckId: match?.playerDeck?.id || null,
             received: playerDeckIds?.length || 0,
+            activeDeckId,
+            payloadDeckId,
+            signatureMatches: Boolean(expectedSignature && expectedSignature === receivedSignature),
             validCards: validIds.length,
             missingIds
           });
@@ -4824,6 +4834,13 @@
           .filter(Boolean)
           .sort(() => Math.random() - 0.5);
       } else {
+        if (isFreeDuel) {
+          state.deck = [];
+          state.hand = [];
+          state.lastEvent = { type: 'error', message: 'DUEL BLOQUEADO: não foi possível confirmar o deck ativo. Volte ao Free Duel e inicie novamente.' };
+          console.error('[Rare Hunter] Free Duel bloqueado: fallback de deck alternativo proibido.');
+          return;
+        }
         const pool = buildDragonThunderPool(ui.allCards);
         state.deck = Array.from({ length: 30 }, (_, i) => normalizeCard({ ...pool[i % pool.length] }));
       }
@@ -4837,6 +4854,29 @@
       state.selectedAttackerZone = null;
 
       for (let i = 0; i < 5 && state.deck.length > 0; i++) state.hand.push(state.deck.pop());
+      if (isFreeDuel) {
+        const expected = new Map();
+        playerDeckIds.forEach(id => expected.set(Number(id), (expected.get(Number(id)) || 0) + 1));
+        const actual = new Map();
+        [...state.deck, ...state.hand].forEach(card => {
+          const id = Number(card?.Id ?? card?.id);
+          actual.set(id, (actual.get(id) || 0) + 1);
+        });
+        const deckIntegrityOk = state.deck.length === 35 && state.hand.length === 5 &&
+          expected.size === actual.size && [...expected].every(([id, qty]) => actual.get(id) === qty);
+        console.info('[Rare Hunter] Validação do deck ativo no motor:', {
+          activeDeckId, cardsExpected: playerDeckIds.length, cardsInHand: state.hand.length,
+          cardsInDeck: state.deck.length, deckIntegrityOk
+        });
+        if (!deckIntegrityOk) {
+          state.deck = [];
+          state.hand = [];
+          state.lastEvent = { type: 'error', message: 'DUEL BLOQUEADO: as 40 cartas do deck ativo não chegaram corretamente ao motor. Nenhum deck alternativo foi utilizado.' };
+          console.error('[Rare Hunter] Integridade do deck falhou; partida cancelada.');
+          if (fromJson) alert(state.lastEvent.message);
+          return;
+        }
+      }
 
       state.lastEvent = {
         message: match?.opponent
