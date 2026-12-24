@@ -6367,6 +6367,45 @@
       }
     }
 
+
+    /* Mobile HUD: fase e histórico compactos; ficha de carta sempre dentro da tela. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active > .left-hud > .phase-banner {
+        display:flex !important; flex-wrap:wrap !important; align-items:center !important;
+        justify-content:space-between !important; gap:5px 8px !important;
+        padding:6px 8px !important; min-height:38px !important;
+      }
+      body.pvp-duel-active > .left-hud > .phase-banner .phase-top {
+        display:flex !important; align-items:center !important; gap:5px !important;
+        margin:0 !important; font-size:.62rem !important; line-height:1.2 !important;
+        white-space:nowrap !important; padding:7px 10px !important;
+        border:1px solid rgba(126,207,226,.35) !important; border-radius:7px !important;
+        background:rgba(12,39,55,.9) !important;
+      }
+      body.pvp-duel-active > .left-hud > .phase-banner .phase-sub,
+      body.pvp-duel-active > .left-hud > .phase-banner .duel-log-box { display:none !important; }
+      body.pvp-duel-active > .left-hud > .phase-banner .duel-log-toggle {
+        display:flex !important; width:auto !important; min-height:31px !important;
+        margin:0 !important; padding:6px 9px !important; font-size:.52rem !important;
+        line-height:1.1 !important; border-radius:7px !important; white-space:nowrap !important;
+      }
+      body.pvp-duel-active > .left-hud > .phase-banner .duel-log-history {
+        flex:1 0 100% !important; width:100% !important; max-height:30vh !important; margin-top:2px !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls {
+        display:flex !important; flex-direction:row !important; flex-wrap:wrap !important;
+        align-items:center !important; justify-content:center !important; gap:6px !important; margin:0 !important;
+      }
+      body.pvp-duel-active #cardInspector {
+        position:fixed !important; left:8px !important; right:8px !important;
+        top:calc(env(safe-area-inset-top, 0px) + 8px) !important; bottom:auto !important;
+        width:auto !important; max-width:none !important; max-height:min(42dvh,340px) !important;
+        overflow-y:auto !important; z-index:1200 !important; border-radius:10px !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-chat { display:none !important; }
+      body.pvp-duel-active #cardInspector .inspector-description { max-height:90px !important; overflow-y:auto !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -8976,11 +9015,17 @@
       panel.style.removeProperty("max-width");
       panel.style.removeProperty("max-height");
       panel.style.removeProperty("z-index");
-      panel.style.setProperty("position", "relative", "important");
-      panel.style.setProperty("width", "100%", "important");
+      const mobile = window.matchMedia("(max-width: 900px)").matches;
+      panel.style.setProperty("position", mobile ? "fixed" : "relative", "important");
+      panel.style.setProperty("left", mobile ? "8px" : "auto", "important");
+      panel.style.setProperty("right", mobile ? "8px" : "auto", "important");
+      panel.style.setProperty("top", mobile ? "calc(env(safe-area-inset-top, 0px) + 8px)" : "auto", "important");
+      panel.style.setProperty("bottom", "auto", "important");
+      panel.style.setProperty("width", mobile ? "auto" : "100%", "important");
       panel.style.setProperty("max-width", "none", "important");
-      panel.style.setProperty("max-height", "none", "important");
-      panel.style.setProperty("z-index", "2", "important");
+      panel.style.setProperty("max-height", mobile ? "min(42dvh,340px)" : "none", "important");
+      panel.style.setProperty("overflow-y", "auto", "important");
+      panel.style.setProperty("z-index", mobile ? "1200" : "2", "important");
       panel.style.setProperty("border", "1px solid #76508f", "important");
       panel.style.setProperty("box-shadow", "0 14px 40px rgba(0,0,0,.98)", "important");
       panel.classList.add("open");
@@ -8992,7 +9037,7 @@
       const empty = document.getElementById("inspectorEmpty");
       if (content) content.hidden = true;
       if (empty) empty.hidden = false;
-      panel?.classList.add("open");
+      panel?.classList.remove("open");
     }
 
     document.getElementById("inspectorClose")?.addEventListener("click", hideInlineCard);
