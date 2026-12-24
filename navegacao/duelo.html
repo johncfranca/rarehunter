@@ -12667,6 +12667,48 @@
     }
   </style>
 
+
+  <style id="active-stat-over-card-art">
+    /* Place the active ATK/DEF badge over the printed stat strip of the full card. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot > .field-stats-below {
+        left:50% !important;
+        right:auto !important;
+        top:92% !important;
+        bottom:auto !important;
+        width:calc(100% - 8px) !important;
+        min-width:0 !important;
+        height:19px !important;
+        min-height:19px !important;
+        padding:1px 3px !important;
+        transform:translate(-50%,-50%) !important;
+        transform-origin:center center !important;
+        z-index:38 !important;
+      }
+      /* DEF artwork rotates sideways: move and rotate its stat badge to the
+         corresponding side edge, matching the card's printed ATK/DEF strip. */
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
+        left:8% !important;
+        right:auto !important;
+        top:50% !important;
+        bottom:auto !important;
+        width:48px !important;
+        min-width:48px !important;
+        height:19px !important;
+        min-height:19px !important;
+        transform:translate(-50%,-50%) rotate(90deg) !important;
+        transform-origin:center center !important;
+      }
+      body.pvp-duel-active .slot > .field-stats-below .stat-line {
+        width:100% !important;
+        height:100% !important;
+        justify-content:center !important;
+        align-items:center !important;
+        gap:3px !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
 
