@@ -11719,10 +11719,18 @@
     }
 
     function getCardFrameAccent(fieldItem) {
-      if (!fieldItem || !fieldItem.card) return null;
-      if (fieldItem.summonMethod === "fusion") return "#a879c8";
-      if (fieldItem.summonMethod === "ritual") return "#4b9fd8";
-      return null;
+      if (!fieldItem || !fieldItem.card || readKind(fieldItem.card) !== "MONSTER") return null;
+      // Match the original monster-frame family: Fusion = purple, effect = gold,
+      // and ordinary monsters = blue. Effect metadata is loaded from effects.json.
+      if (String(fieldItem.summonMethod || "").toLowerCase() === "fusion") return "#9560bd";
+      const cardId = String(getCardId(fieldItem.card));
+      const effectData = ui.cardEffects?.[cardId];
+      const hasMonsterEffect = Boolean(effectData && (
+        effectData.displayEffect ||
+        effectData.descriptionOverride ||
+        (Array.isArray(effectData.effects) && effectData.effects.length > 0)
+      ));
+      return hasMonsterEffect ? "#b88a2d" : "#347eaf";
     }
 
 
@@ -12117,6 +12125,7 @@
               ? `<div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`
               : `<div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>`;
             fieldStats.innerHTML = activeStat;
+            if (frameAccent) fieldStats.style.setProperty("--field-stat-accent", frameAccent);
           }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
           if (readKind(fieldCard) === "MONSTER" && item.guardianStar) {
@@ -12732,6 +12741,38 @@
       body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below .stat-line {
         justify-content:center !important;
         gap:4px !important;
+      }
+    }
+  </style>
+
+
+  <style id="frame-colored-compact-field-stats">
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot > .field-stats-below {
+        width:calc(100% - 12px) !important;
+        min-width:0 !important;
+        max-width:calc(100% - 12px) !important;
+        height:18px !important;
+        min-height:18px !important;
+        padding:0 3px !important;
+        background:linear-gradient(180deg,
+          color-mix(in srgb, var(--field-stat-accent, #347eaf) 88%, white 12%),
+          var(--field-stat-accent, #347eaf) 72%,
+          color-mix(in srgb, var(--field-stat-accent, #347eaf) 78%, black 22%)) !important;
+        border:1px solid color-mix(in srgb, var(--field-stat-accent, #347eaf) 78%, white 22%) !important;
+        box-shadow:0 1px 4px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.22) !important;
+      }
+      body.pvp-duel-active .slot > .field-stats-below .stat-line {
+        font-size:10px !important;
+        line-height:16px !important;
+        text-shadow:0 1px 2px rgba(0,0,0,.9) !important;
+      }
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
+        width:46px !important;
+        min-width:46px !important;
+        max-width:46px !important;
+        height:18px !important;
+        min-height:18px !important;
       }
     }
   </style>
