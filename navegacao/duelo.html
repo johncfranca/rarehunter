@@ -6889,6 +6889,86 @@
       }
     }
 
+
+    /* RARE HUNTER — acabamento FM para artes full e atributos no campo. */
+    body.pvp-duel-active .placed-card {
+      overflow: visible !important;
+      background: transparent !important;
+      border-color: rgba(226,190,105,.72) !important;
+    }
+    body.pvp-duel-active .placed-card > .card-img-layer.field-full-art {
+      object-fit: cover !important;
+      object-position: center center !important;
+      background: transparent !important;
+    }
+    body.pvp-duel-active .placed-card > .placed-stats {
+      position: absolute !important;
+      z-index: 7 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: stretch !important;
+      justify-content: stretch !important;
+      gap: 1px !important;
+      padding: 2px !important;
+      border: 1px solid rgba(6,12,24,.9) !important;
+      border-radius: 0 0 3px 3px !important;
+      background: rgba(5,10,20,.94) !important;
+      color: #fff !important;
+      font-size: clamp(8px,1.35vw,11px) !important;
+      line-height: 1.05 !important;
+      box-shadow: 0 0 5px rgba(0,0,0,.65) !important;
+    }
+    body.pvp-duel-active .placed-card > .placed-stats .stat-line {
+      flex: 1 1 50% !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 2px !important;
+      white-space: nowrap !important;
+    }
+    body.pvp-duel-active .placed-card > .placed-stats .stat-line span {
+      display: none !important;
+    }
+    body.pvp-duel-active .placed-card > .placed-stats .stat-atk strong {
+      color: #38c9ff !important;
+      font-weight: 900 !important;
+    }
+    body.pvp-duel-active .placed-card > .placed-stats .stat-def strong {
+      color: #c7a0ff !important;
+      font-weight: 900 !important;
+    }
+    /* A arte de uma carta em DEF continua deitada; a faixa acompanha a lateral
+       sem alterar os valores nem a orientação da imagem. */
+    body.pvp-duel-active .placed-card.def-rotated > .placed-stats {
+      transform: rotate(-90deg) !important;
+      transform-origin: left bottom !important;
+      left: 0 !important;
+      bottom: 50% !important;
+      width: 100% !important;
+      right: auto !important;
+    }
+    /* As três lâminas centrais reproduzem a composição clássica da referência. */
+    body.pvp-duel-active .revealing-swords-overlay .light-sword:first-child,
+    body.pvp-duel-active .revealing-swords-overlay .light-sword:last-child {
+      display: none !important;
+    }
+    body.pvp-duel-active .revealing-swords-overlay {
+      justify-content: space-evenly !important;
+      padding-left: 12% !important;
+      padding-right: 12% !important;
+    }
+    body.pvp-duel-active .revealing-swords-overlay .light-sword {
+      filter: brightness(1.9) saturate(1.8) hue-rotate(58deg)
+        drop-shadow(0 0 4px #f4fff0)
+        drop-shadow(0 0 10px rgba(180,255,160,.98))
+        drop-shadow(0 0 22px rgba(105,255,95,.9)) !important;
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -8019,21 +8099,28 @@
       const editionCode = cardOrId && typeof cardOrId === "object" ? String(cardOrId.editionCode || "ORIGINAL") : "ORIGINAL";
       const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
       const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
-      const paths = exclusivePath ? [exclusivePath] : (window.RHCardArt
+      // Artes full do campo ficam em imagens/cartas/full/{id}.{webp|jpg|png|jpeg}.
+      // Quando ainda não existir arte full, mantém o carregamento tradicional.
+      const fullArtPaths = IMG_EXTS.map(ext => `../imagens/cartas/full/${id}.${ext}`);
+      const standardPaths = window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
-        : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`)));
+        : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
+      const paths = exclusivePath ? [exclusivePath] : [...fullArtPaths, ...standardPaths];
 
       let idx = 0;
+      let currentPath = "";
       const next = () => {
         if (idx >= paths.length) {
           img.remove();
           if (fallbackNode) fallbackNode.style.display = "";
           return;
         }
-        img.src = paths[idx++];
+        currentPath = paths[idx++];
+        img.src = currentPath;
       };
 
       img.addEventListener("load", () => {
+        img.classList.toggle("field-full-art", currentPath.includes("/cartas/full/"));
         if (fallbackNode) fallbackNode.style.display = "none";
       });
       img.addEventListener("error", next);
@@ -10245,9 +10332,10 @@
           if (readKind(fieldCard) === "MONSTER") {
             const stats = document.createElement("div");
             stats.className = "placed-stats";
+            stats.setAttribute("aria-label", `ATK ${readAtk(fieldCard)} / DEF ${readDef(fieldCard)}`);
             stats.innerHTML = `
-              <div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
-              <div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
+              <div class="stat-line stat-atk" title="ATK"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
+              <div class="stat-line stat-def" title="DEF"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
             pc.appendChild(stats);
           }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
