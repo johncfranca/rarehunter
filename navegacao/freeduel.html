@@ -1133,6 +1133,9 @@
                 enemyAvatar,
                 matchId
             });
+            if (new URLSearchParams(window.location.search).get('debugDeck') === '1') {
+                params.set('debugDeck', '1');
+            }
 
             window.location.href = `duelo.html?${params.toString()}`;
         }

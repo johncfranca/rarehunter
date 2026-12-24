@@ -1893,6 +1893,47 @@
 
     // Persistência local da partida: permite retomar após atualizar ou reabrir a página.
     const DUEL_SNAPSHOT_VERSION = 2;
+
+    // Diagnóstico visual temporário: ativado somente com ?debugDeck=1.
+    function showFreeDuelDeckDiagnostics(match, playerDeckIds, stage = "partida recebida") {
+      if (new URLSearchParams(window.location.search).get("debugDeck") !== "1") return;
+      let panel = document.getElementById("rh-free-duel-debug");
+      if (!panel) {
+        panel = document.createElement("details");
+        panel.id = "rh-free-duel-debug";
+        panel.open = true;
+        panel.style.cssText = "position:fixed;z-index:99999;left:8px;right:8px;bottom:8px;max-height:48vh;overflow:auto;background:#080d18;color:#e5e7eb;border:2px solid #d4af37;border-radius:10px;padding:9px;font:11px/1.45 monospace;box-shadow:0 4px 24px #000";
+        const summary = document.createElement("summary");
+        summary.textContent = "DIAGNÓSTICO FREE DUEL — toque para recolher";
+        summary.style.cssText = "color:#f5d061;font-weight:bold;cursor:pointer;margin-bottom:6px";
+        const pre = document.createElement("pre");
+        pre.id = "rh-free-duel-debug-content";
+        pre.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:0";
+        panel.append(summary, pre);
+        document.body.appendChild(panel);
+      }
+      const ids = Array.isArray(playerDeckIds) ? playerDeckIds.map(Number) : [];
+      const payloadIds = Array.isArray(match?.playerDeck?.cards) ? match.playerDeck.cards.map(Number) : [];
+      const handIds = Array.isArray(state?.hand) ? state.hand.map(card => Number(card?.Id ?? card?.id)) : [];
+      const remainingIds = Array.isArray(state?.deck) ? state.deck.map(card => Number(card?.Id ?? card?.id)) : [];
+      const signature = ids.join(",");
+      const expectedSignature = String(match?.activeDeckSignature || "");
+      const report = [
+        "Etapa: " + stage,
+        "URL matchId: " + (new URLSearchParams(location.search).get("matchId") || "(ausente)"),
+        "Partida armazenada: " + String(match?.matchId || "(não encontrada)"),
+        "Modo: " + String(match?.mode || "(ausente)"),
+        "Deck ID ativo: " + String(match?.activeDeckId || "(ausente)"),
+        "Deck ID recebido: " + String(match?.playerDeck?.id || "(ausente)"),
+        "Assinatura confere: " + String(Boolean(expectedSignature && expectedSignature === signature)),
+        "Quantidade recebida: " + ids.length,
+        "Mão (" + handIds.length + "): " + handIds.join(", "),
+        "Deck restante (" + remainingIds.length + "): " + remainingIds.join(", "),
+        "IDs do payload (" + payloadIds.length + "): " + payloadIds.join(", ")
+      ];
+      const content = document.getElementById("rh-free-duel-debug-content");
+      if (content) content.textContent = report.join("\n");
+    }
     let duelSnapshotReady = false;
     function getDuelSnapshotKey() {
       const matchData = readSavedMatch() || {};
@@ -4842,6 +4883,7 @@
       const payloadDeckId = String(match?.playerDeck?.id || '');
       const expectedSignature = String(match?.activeDeckSignature || '');
       const receivedSignature = Array.isArray(playerDeckIds) ? playerDeckIds.join(',') : '';
+      showFreeDuelDeckDiagnostics(match, playerDeckIds, 'payload recebido antes da validação');
 
       if (getMatchModeInfo().mode === "freeduel") {
         const validIds = Array.isArray(playerDeckIds)
@@ -4917,6 +4959,7 @@
       state.selectedAttackerZone = null;
 
       for (let i = 0; i < 5 && state.deck.length > 0; i++) state.hand.push(state.deck.pop());
+      showFreeDuelDeckDiagnostics(match, playerDeckIds, 'mão inicial distribuída');
       if (isFreeDuel) {
         const expected = new Map();
         playerDeckIds.forEach(id => expected.set(Number(id), (expected.get(Number(id)) || 0) + 1));
