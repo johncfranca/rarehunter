@@ -7124,6 +7124,38 @@
         color: #f8fafc !important;
       }
     }
+    /* Refinamento mobile: reduzir mais as zonas e deixar os números sem moldura. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, clamp(35px, 10.2vw, 43px)) !important;
+        max-width: 43px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        gap: 2px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        transform: perspective(900px) rotateX(9deg) scaleY(.95) !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        bottom: -9px !important;
+        gap: 3px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #f8fafc !important;
+        font-size: clamp(7px, 1.7vw, 9px) !important;
+        text-shadow: 0 1px 3px #000, 0 0 4px #000 !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line span {
+        display: none !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-separator {
+        display: inline !important;
+        color: #fff !important;
+      }
+    }
     @media (min-width:901px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
         transform: perspective(1200px) rotateX(5deg) rotateY(-.6deg) !important;
@@ -10553,9 +10585,9 @@
           stats.className = "placed-stats field-slot-stats";
           stats.setAttribute("aria-label", `ATK ${readAtk(fieldCard)} / DEF ${readDef(fieldCard)}`);
           stats.innerHTML = `
-            <div class="stat-line stat-atk" title="ATK"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
+            <div class="stat-line stat-atk" title="ATK"><strong>${readAtk(fieldCard)}</strong></div>
             <span class="stat-separator">/</span>
-            <div class="stat-line stat-def" title="DEF"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
+            <div class="stat-line stat-def" title="DEF"><strong>${readDef(fieldCard)}</strong></div>`;
           slot.appendChild(stats);
         }
       });
