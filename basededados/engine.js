@@ -814,10 +814,10 @@
     } else if ((idA === 82 && typeB === 3 && atkB < 2799) ||
                (idB === 82 && typeA === 3 && atkA < 2799)) {
       specialResultId = 751;
-    // Dragão de Luz + Dragão de Água com menos de 2799 ATK -> Light and Darkness Dragon.
+    // Dragão LIGHT + Dragão DARK -> Light and Darkness Dragon.
     } else if (typeA === 0 && typeB === 0 &&
-               ((attrA === 0 && attrB === 3 && atkB < 2799) ||
-                (attrB === 0 && attrA === 3 && atkA < 2799))) {
+               ((attrA === 0 && attrB === 1) ||
+                (attrB === 0 && attrA === 1))) {
       specialResultId = 741;
     // Dois Dragões, ambos com menos de 2399 ATK -> King Dragun.
     } else if (typeA === 0 && typeB === 0 && atkA < 2399 && atkB < 2399) {
