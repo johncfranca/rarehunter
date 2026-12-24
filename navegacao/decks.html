@@ -1985,8 +1985,15 @@
         (async function bootstrap() {
             loadSession();
             try {
+                // supabase-client.js cria RH_SUPABASE dentro de uma Promise;
+                // aguardar aqui evita gravar o deck pela chave username por corrida.
+                if (window.RH_SUPABASE_READY) await window.RH_SUPABASE_READY;
                 const auth = await window.RH_SUPABASE.auth.getUser();
                 authenticatedUserId = auth?.data?.user?.id || null;
+                if (auth?.data?.user && window.RHAuth?.syncLegacySession) {
+                    const syncedUser = await window.RHAuth.syncLegacySession(auth.data.user, { forceRefresh: true });
+                    if (syncedUser) currentUser = { ...currentUser, ...syncedUser };
+                }
                 activeStarterDeckKey = auth?.data?.user?.user_metadata?.starter_deck || '';
                 if (activeStarterDeckKey) accountData.starterDeckKey = activeStarterDeckKey;
                 if (authenticatedUserId) {
