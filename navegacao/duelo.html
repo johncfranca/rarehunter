@@ -7703,21 +7703,26 @@
     // Persistência local da partida: permite retomar após atualizar ou reabrir a página.
     const DUEL_SNAPSHOT_VERSION = 1;
     let duelSnapshotReady = false;
-    function getDuelSnapshotKey() {
+    function getDuelSnapshotIdentity() {
       const matchData = readSavedMatch() || {};
       let session = {};
       try {
         session = JSON.parse(sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY) || "{}");
       } catch {}
-      // A sessão persistida é a identidade estável do snapshot. RH_CURRENT_USER
-      // pode ser preenchido assincronamente pelo perfil global após o boot do duelo;
-      // priorizá-lo fazia a chave mudar entre salvamento e atualização da página.
       const userId = String(session.id || session.userId || session.username || window.RH_CURRENT_USER?.id || "guest");
       const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
       const mode = getMatchModeInfo().mode;
-      // Cada partida recebe seu próprio snapshot, vinculado ao matchId persistido.
-      const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "legacy");
-      return "rh_duel_snapshot_v2:" + [userId, mode, opponentId, matchIdentity].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
+      const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "");
+      const encode = value => encodeURIComponent(String(value).toLowerCase());
+      const base = [userId, mode, opponentId].map(encode).join(":");
+      return {
+        primary: "rh_duel_snapshot_v3:" + base + ":" + encode(matchIdentity || "legacy"),
+        fallback: "rh_duel_snapshot_v3:" + base,
+        matchIdentity
+      };
+    }
+    function getDuelSnapshotKey() {
+      return getDuelSnapshotIdentity().primary;
     }
     function saveDuelSnapshot() {
       if (!duelSnapshotReady || !state || !Array.isArray(state.hand) || state.duelSaveBusy) return;
@@ -7726,6 +7731,7 @@
         delete savedState.onEnemyAction;
         const payload = {
           version: DUEL_SNAPSHOT_VERSION,
+          matchIdentity: getDuelSnapshotIdentity().matchIdentity,
           savedAt: Date.now(),
           state: savedState,
           ui: {
@@ -7736,36 +7742,37 @@
             endSoundPlayed: ui.endSoundPlayed
           }
         };
-        localStorage.setItem(getDuelSnapshotKey(), JSON.stringify(payload));
+        const identity = getDuelSnapshotIdentity();
+        const serialized = JSON.stringify(payload);
+        // Grava a chave específica e uma chave estável de recuperação. A segunda
+        // cobre sessões em que matchId/startedAt não volta a ser disponibilizado
+        // pelo fluxo de navegação após um refresh.
+        localStorage.setItem(identity.primary, serialized);
+        localStorage.setItem(identity.fallback, serialized);
       } catch (error) {
         console.warn("[Rare Hunter] Não foi possível salvar o estado local do duelo:", error);
       }
     }
     function restoreDuelSnapshot() {
       try {
-        const matchData = readSavedMatch() || {};
-        let session = {};
-        try {
-          session = JSON.parse(sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY) || "{}");
-        } catch {}
-        const mode = getMatchModeInfo().mode;
-        const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
-        const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "legacy");
-        const suffix = [mode, opponentId, matchIdentity].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
-        // Compatibilidade com snapshots gravados antes da correção, quando o
-        // perfil global podia vencer a identidade persistida da sessão.
-        const userCandidates = [
-          session.id, session.userId, session.username,
-          window.RH_CURRENT_USER?.id, "guest"
-        ].filter(Boolean).map(v => String(v));
-        const keys = [...new Set([getDuelSnapshotKey(), ...userCandidates.map(userId =>
-          "rh_duel_snapshot_v2:" + encodeURIComponent(userId.toLowerCase()) + ":" + suffix
-        )])];
+        const identity = getDuelSnapshotIdentity();
+        const keys = [identity.primary, identity.fallback];
         let key = keys[0];
         let raw = null;
         for (const candidate of keys) {
           const candidateRaw = localStorage.getItem(candidate);
-          if (candidateRaw) { key = candidate; raw = candidateRaw; break; }
+          if (candidateRaw) {
+            try {
+              const parsed = JSON.parse(candidateRaw);
+              // Nunca reaproveita a partida de outro match quando ambos os IDs
+              // existem; aceita ausência transitória do ID após atualização.
+              if (identity.matchIdentity && parsed?.matchIdentity &&
+                  String(identity.matchIdentity) !== String(parsed.matchIdentity)) continue;
+              key = candidate;
+              raw = candidateRaw;
+              break;
+            } catch {}
+          }
         }
         if (!raw) return false;
         const snapshot = JSON.parse(raw);
@@ -10930,6 +10937,11 @@
       }
     }
 
+    // Salvamento periódico protege contra ações/efeitos que atualizam o estado
+    // sem passar imediatamente por renderAll(), inclusive durante animações.
+    const duelAutosaveTimer = setInterval(() => {
+      if (duelSnapshotReady && !state.duelEnded) saveDuelSnapshot();
+    }, 1000);
     window.addEventListener("pagehide", saveDuelSnapshot);
     window.addEventListener("beforeunload", saveDuelSnapshot);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveDuelSnapshot(); });
