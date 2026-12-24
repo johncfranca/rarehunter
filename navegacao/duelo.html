@@ -8604,10 +8604,15 @@
         max-width:none !important;
         object-fit:fill !important;
         object-position:center top !important;
-        transform:none !important;
+        transform:scale(1.06) !important;
         transform-origin:center top !important;
         border:0 !important;
         border-radius:0 !important;
+      }
+      /* Em DEF, manter a janela da arte deitada como a carta original. */
+      body.pvp-duel-active .slot .placed-card.field-artwork-crop.def-rotated {
+        transform:translateY(-50%) rotate(90deg) scale(.76) !important;
+        transform-origin:center center !important;
       }
     }
 </style>
