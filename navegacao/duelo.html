@@ -6291,6 +6291,82 @@
       }
     }
 
+
+    
+    /* RARE HUNTER — campo mobile ampliado e pilhas alinhadas ao tabuleiro */
+    @media (max-width: 900px) {
+      body.pvp-duel-active > .arena-center {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns: minmax(0, 1fr) clamp(48px, 13vw, 56px) !important;
+        column-gap: 5px !important;
+        width: 100% !important;
+        align-items: stretch !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        min-width: 0 !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        row-gap: 6px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        column-gap: clamp(2px, .8vw, 4px) !important;
+        row-gap: 6px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, clamp(46px, 12.2vw, 54px)) !important;
+        max-width: 54px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        width: 100% !important;
+        min-width: 0 !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 8px !important;
+        padding: 2px 0 !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .pile-group {
+        width: 100% !important;
+        align-items: center !important;
+        gap: 4px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        width: clamp(44px, 11.5vw, 50px) !important;
+        max-width: 50px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .pile-sub {
+        font-size: .42rem !important;
+        white-space: nowrap !important;
+      }
+    }
+    @media (max-width: 420px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns: minmax(0, 1fr) 48px !important;
+        column-gap: 4px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, 48px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        width: 44px !important;
+      }
+    }
+    @media (min-width: 901px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns: minmax(0, 1fr) 78px !important;
+        column-gap: 8px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        max-width: 82px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        max-width: 68px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
