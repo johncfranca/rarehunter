@@ -132,7 +132,7 @@
 <button id="detail-next" aria-label="Próxima carta">Próxima<i class="fa-solid fa-chevron-right ml-2"></i></button>
 </div></div></div>
 <script>
-let allCards=[],visibleCards=[],page=1,selectedIndex=-1,cardEffects={},showOnlyEffectMonsters=false,showOnlyFavorites=false;
+let allCards=[],visibleCards=[],page=1,selectedIndex=-1,cardEffects={},recentFusionRules=[],showOnlyEffectMonsters=false,showOnlyFavorites=false;
 const FAVORITES_STORAGE_KEY='rare-hunter-catalog-favorites-v1';
 let favoriteCardIds=new Set();
 try{favoriteCardIds=new Set((JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)||'[]')||[]).map(Number).filter(Number.isFinite));}catch(error){favoriteCardIds=new Set();}
@@ -284,8 +284,19 @@ function findFusionRecipes(cardId){
   const key=[id1,id2].sort((a,b)=>a-b).join('-');
   if(seen.has(key))return;
   const a=allCards.find(x=>Number(x.Id)===id1),b=allCards.find(x=>Number(x.Id)===id2);
-  if(a&&b){seen.add(key);found.push({key,ids:[id1,id2],names:[a.Name||('Carta '+id1),b.Name||('Carta '+id2)]});}
+  if(a&&b){seen.add(key);found.push({key,ids:[id1,id2],names:[a.Name||('Carta '+id1),b.Name||('Carta '+id2)],special:false});}
  }));
+ recentFusionRules.filter(rule=>Number(rule.resultId)===Number(cardId)).forEach(rule=>{
+  const materials=Array.isArray(rule.materials)?rule.materials:[];
+  const ids=materials.map(m=>Number(m.cardId)).filter(id=>id>0);
+  if(ids.length!==2)return;
+  const key='special-'+Number(rule.resultId)+'-'+ids.join('-');
+  if(seen.has(key))return;
+  const materialCards=ids.map(id=>allCards.find(x=>Number(x.Id)===id));
+  if(materialCards.some(x=>!x))return;
+  seen.add(key);
+  found.push({key,ids,names:materialCards.map(x=>x.Name||('Carta '+x.Id)),captions:materials.map(m=>m.caption||''),special:true,title:rule.title||'Fusão especial'});
+ });
  return found;
 }
 function findRitualRecipes(monsterId){
@@ -342,7 +353,7 @@ function renderCardDetails(c,index){
 
  const recipeButton=(id,name,caption='')=>'<button type="button" class="recipe-card recipe-card-button" data-open-card-id="'+Number(id)+'" aria-label="Abrir detalhes de '+esc(name)+'"><img class="recipe-thumb" data-card-id="'+Number(id)+'" alt="'+esc(name)+'"><strong>'+esc(name)+'</strong>'+(caption?'<small class="recipe-caption">'+esc(caption)+'</small>':'')+'</button>';
  if(hasFusionRecipes){
-  content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>'<div class="recipe-row">'+recipeButton(r.ids[0],r.names[0])+'<span class="recipe-symbol">+</span>'+recipeButton(r.ids[1],r.names[1])+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+'</div>').join('')+'</div><p class="recipe-caption">Combine os dois materiais indicados durante o duelo para criar esta carta.</p></div></details></section>';
+  content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>'<div class="recipe-row">'+recipeButton(r.ids[0],r.names[0],r.captions?.[0]||'')+'<span class="recipe-symbol">+</span>'+recipeButton(r.ids[1],r.names[1],r.captions?.[1]||'')+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+(r.special?'<p class="recipe-caption">'+esc(r.title)+' · Receita especial</p>':'')+'</div>').join('')+'</div><p class="recipe-caption">Combine os dois materiais indicados durante o duelo para criar esta carta.</p></div></details></section>';
  }
  if(!isSpellTrap){
   const monsterRituals=findRitualRecipes(c.Id);
@@ -442,6 +453,11 @@ async function init(){
    const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');
    allCards=data.filter(c=>Number(c.Id)>=1);
+   try{
+    const fusionResponse=await fetch('../basededados/fusoes-recentes.json',{cache:'no-cache'});
+    if(fusionResponse.ok){const fusionData=await fusionResponse.json();recentFusionRules=Array.isArray(fusionData.fusions)?fusionData.fusions:[];}
+    else recentFusionRules=[];
+   }catch(fusionError){recentFusionRules=[];console.warn('[Catálogo] Não foi possível carregar fusoes-recentes.json:',fusionError);}
    await loadCardEffects();
    render();
    const requestedCardId=Number(new URLSearchParams(location.search).get('card'));
