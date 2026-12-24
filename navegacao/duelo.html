@@ -7072,6 +7072,68 @@
       color:#c7a0ff !important;
     }
 
+
+    /* Ajuste final: campo compacto, cartas menores e perspectiva mais evidente. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        transform: perspective(900px) rotateX(8deg) scaleY(.97) !important;
+        transform-origin: center center !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, clamp(40px, 11.8vw, 50px)) !important;
+        max-width: 50px !important;
+        aspect-ratio: 5 / 7.2 !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        left: 50% !important;
+        bottom: -11px !important;
+        transform: translateX(-50%) !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        width: max-content !important;
+        max-width: 125% !important;
+        padding: 2px 4px !important;
+        border: 1px solid rgba(212,175,55,.72) !important;
+        border-radius: 3px !important;
+        background: rgba(4,9,18,.97) !important;
+        color: #f8fafc !important;
+        font-size: clamp(6px,1.65vw,8px) !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 2px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line span {
+        display: inline !important;
+        width: auto !important;
+        color: #cbd5e1 !important;
+        font-size: inherit !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-atk strong { color: #5de0a0 !important; }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-def strong { color: #c7a0ff !important; }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-separator {
+        display: inline !important;
+        color: #f8fafc !important;
+      }
+    }
+    @media (min-width:901px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        transform: perspective(1200px) rotateX(5deg) rotateY(-.6deg) !important;
+        transform-origin: center center !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, 66px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -10491,8 +10553,9 @@
           stats.className = "placed-stats field-slot-stats";
           stats.setAttribute("aria-label", `ATK ${readAtk(fieldCard)} / DEF ${readDef(fieldCard)}`);
           stats.innerHTML = `
-            <div class="stat-line stat-atk" title="ATK"><strong>${readAtk(fieldCard)}</strong></div>
-            <div class="stat-line stat-def" title="DEF"><strong>${readDef(fieldCard)}</strong></div>`;
+            <div class="stat-line stat-atk" title="ATK"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
+            <span class="stat-separator">/</span>
+            <div class="stat-line stat-def" title="DEF"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
           slot.appendChild(stats);
         }
       });
