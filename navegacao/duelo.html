@@ -12833,3 +12833,39 @@
 </html>
 
 
+
+
+  <style id="field-stat-edge-alignment-final">
+    /* Final mobile pass: ATK hides only the printed bottom stat band;
+       DEF badge follows the rotated card edge without extending past its ends. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot:not(:has(> .placed-card.def-rotated)) > .field-stats-below {
+        left:50% !important;
+        right:auto !important;
+        top:90% !important;
+        bottom:auto !important;
+        width:100% !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        height:24px !important;
+        min-height:24px !important;
+        transform:translate(-50%,-50%) !important;
+        box-sizing:border-box !important;
+        z-index:45 !important;
+      }
+      body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
+        left:18% !important;
+        right:auto !important;
+        top:50% !important;
+        bottom:auto !important;
+        width:42px !important;
+        min-width:42px !important;
+        max-width:42px !important;
+        height:18px !important;
+        min-height:18px !important;
+        transform:translate(-50%,-50%) rotate(90deg) !important;
+        transform-origin:center center !important;
+        z-index:45 !important;
+      }
+    }
+  </style>
