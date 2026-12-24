@@ -7803,7 +7803,11 @@
       }
     }
     function clearDuelSnapshot() {
-      try { localStorage.removeItem(getDuelSnapshotKey()); } catch {}
+      try {
+        const identity = getDuelSnapshotIdentity();
+        localStorage.removeItem(identity.primary);
+        localStorage.removeItem(identity.fallback);
+      } catch {}
       duelSnapshotReady = false;
     }
 
