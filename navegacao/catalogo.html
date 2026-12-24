@@ -443,7 +443,10 @@ async function init(){
    if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');
    allCards=data.filter(c=>Number(c.Id)>=1);
    await loadCardEffects();
-   render();return;
+   render();
+   const requestedCardId=Number(new URLSearchParams(location.search).get('card'));
+   if(Number.isFinite(requestedCardId)&&requestedCardId>0)openDetailsById(requestedCardId);
+   return;
   }catch(e){lastError=e;console.warn('[Catálogo] Tentativa '+attempt+' falhou:',e);if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*attempt));}
  }
  document.getElementById('count').textContent='Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.';
