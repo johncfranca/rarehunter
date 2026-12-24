@@ -8457,6 +8457,51 @@
       }
     }
 
+
+    /* Make the artwork window squarer without changing the underlying duel
+       zones: use a centered 0.86 width/height frame and keep stats below. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
+        position:absolute !important;
+        left:0 !important;
+        right:0 !important;
+        top:50% !important;
+        bottom:auto !important;
+        width:100% !important;
+        height:auto !important;
+        aspect-ratio:0.86 / 1 !important;
+        transform:translateY(-50%) !important;
+        overflow:hidden !important;
+        border:0 !important;
+        border-radius:4px !important;
+        box-shadow:none !important;
+        background:transparent !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        position:absolute !important;
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        object-fit:cover !important;
+        object-position:50% 43% !important;
+        transform:scale(1.68) !important;
+        transform-origin:50% 43% !important;
+        border:0 !important;
+        border-radius:0 !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below {
+        top:calc(100% + 1px) !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
+        aspect-ratio:0.86 / 1 !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        transform:scale(1.72) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
