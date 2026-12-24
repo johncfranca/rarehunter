@@ -12627,6 +12627,46 @@
     }
   </style>
 
+
+  <style id="show-full-field-card-art">
+    /* Temporarily restore the complete card image in the duel field for visual review. */
+    @media (max-width: 900px) {
+      body.pvp-duel-active .slot .placed-card.field-artwork-crop {
+        top:50% !important;
+        bottom:auto !important;
+        left:0 !important;
+        right:0 !important;
+        width:100% !important;
+        height:auto !important;
+        aspect-ratio:5 / 7.2 !important;
+        transform:translateY(-50%) !important;
+        overflow:hidden !important;
+      }
+      body.pvp-duel-active .slot .placed-card.field-artwork-crop > .card-img-layer {
+        top:0 !important;
+        left:0 !important;
+        width:100% !important;
+        height:100% !important;
+        max-width:100% !important;
+        object-fit:contain !important;
+        object-position:center center !important;
+        clip-path:none !important;
+        transform:none !important;
+      }
+      /* In DEF, keep the full card visible while rotating it sideways. */
+      body.pvp-duel-active .slot .placed-card.field-artwork-crop.def-rotated > .card-img-layer {
+        top:50% !important;
+        left:50% !important;
+        width:100% !important;
+        height:100% !important;
+        clip-path:none !important;
+        object-fit:contain !important;
+        transform:translate(-50%,-50%) rotate(90deg) scale(.72) !important;
+        transform-origin:center center !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
 
