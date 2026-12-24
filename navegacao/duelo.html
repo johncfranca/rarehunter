@@ -7195,6 +7195,44 @@
         overflow: visible !important;
       }
     }
+    /* DEF mobile: reservar a largura/altura já considerando a rotação de 90°.
+       A borda pertence ao próprio card, então acompanha a carta em ATK e DEF. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) {
+        overflow: visible !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card {
+        overflow: visible !important;
+        border: 1px solid rgba(226,190,105,.88) !important;
+        border-radius: 4px !important;
+        box-sizing: border-box !important;
+        background: #07111d !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card > .card-img-layer {
+        border: 0 !important;
+        border-radius: 3px !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card.def-rotated {
+        width: 138% !important;
+        height: 72% !important;
+        left: 50% !important;
+        top: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        inset: auto !important;
+        transform: translate(-50%,-50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+        overflow: visible !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card.def-rotated > .card-img-layer {
+        width: 100% !important;
+        height: 100% !important;
+        inset: 0 !important;
+        object-fit: contain !important;
+      }
+    }
     /* DEF mobile: a carta gira dentro do slot estreito; reduzir a escala evita
        que os cantos da carta horizontal sejam cortados pelo limite da zona. */
     @media (max-width:900px) {
