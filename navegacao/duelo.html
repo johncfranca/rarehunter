@@ -6963,10 +6963,10 @@
       width: max-content !important;
       max-width: 100% !important;
       display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
+      flex-direction: row !important;
+      align-items: center !important;
       justify-content: center !important;
-      gap: 1px !important;
+      gap: 7px !important;
       padding: 2px 4px !important;
       border: 1px solid rgba(120,88,16,.9) !important;
       border-radius: 2px !important;
@@ -6986,6 +6986,7 @@
       justify-content: flex-start !important;
       gap: 3px !important;
       min-width: 0 !important;
+      flex-direction: row !important;
     }
     body.pvp-duel-active .slot > .field-slot-stats .stat-line span {
       display: inline-block !important;
@@ -8147,18 +8148,17 @@
       const editionCode = cardOrId && typeof cardOrId === "object" ? String(cardOrId.editionCode || "ORIGINAL") : "ORIGINAL";
       const validAlt = editionCode.startsWith(String(id) + "-ALT") && /^\d+$/.test(editionCode.slice((String(id) + "-ALT").length));
       const exclusivePath = validAlt ? `../imagens/cartas/alternativas/${editionCode}.jpg` : null;
-      // Artes full do campo: ID sempre com quatro dígitos (0001 a 9999).
-      // Formatos aceitos: WEBP, JPG, JPEG e PNG.
-      // Pasta: imagens/cartas/full/ — ex.: 0001.webp, 0050.jpg, 0100.png.
-      // Se não houver arte full, usa a arte tradicional da carta como fallback.
+      // Artes full são exclusivas das cartas já posicionadas no campo.
+      // A mão mantém a arte alternativa equipada (se houver) e a arte padrão.
       const fullArtId = String(id).padStart(4, "0");
       const fullArtExtensions = ["webp", "jpg", "jpeg", "png"];
       const fullArtPaths = fullArtExtensions.map(ext => `../imagens/cartas/full/${fullArtId}.${ext}`);
       const standardPaths = window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
-      // Prioridade: arte full cadastrada; depois arte alternativa equipada; por fim arte padrão.
-      const paths = [...fullArtPaths, ...(exclusivePath ? [exclusivePath] : []), ...standardPaths];
+      const isFieldCard = container?.classList?.contains("placed-card");
+      // No campo: full > alternativa equipada > padrão. Na mão: alternativa > padrão.
+      const paths = [...(isFieldCard ? fullArtPaths : []), ...(exclusivePath ? [exclusivePath] : []), ...standardPaths];
 
       let idx = 0;
       let currentPath = "";
