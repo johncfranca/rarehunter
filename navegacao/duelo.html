@@ -6944,13 +6944,54 @@
     }
     /* A arte de uma carta em DEF continua deitada; a faixa acompanha a lateral
        sem alterar os valores nem a orientação da imagem. */
-    body.pvp-duel-active .placed-card.def-rotated > .placed-stats {
-      transform: rotate(-90deg) !important;
-      transform-origin: left bottom !important;
-      left: 0 !important;
-      bottom: 50% !important;
-      width: 100% !important;
-      right: auto !important;
+    /* Em DEF gira somente a carta; os atributos ficam fixos no slot. */
+    body.pvp-duel-active .placed-card.def-rotated {
+      transform: none !important;
+    }
+    body.pvp-duel-active .placed-card.def-rotated > .card-img-layer,
+    body.pvp-duel-active .placed-card.def-rotated > .card-fallback-layer {
+      transform: rotate(90deg) scale(.76) !important;
+      transform-origin: center center !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats {
+      position: absolute !important;
+      z-index: 9 !important;
+      left: 50% !important;
+      bottom: 1px !important;
+      transform: translateX(-50%) !important;
+      width: max-content !important;
+      max-width: 100% !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
+      padding: 2px 5px !important;
+      border: 1px solid rgba(6,12,24,.92) !important;
+      border-radius: 3px !important;
+      background: rgba(5,10,20,.94) !important;
+      color: #fff !important;
+      font-size: clamp(8px,1.35vw,11px) !important;
+      line-height: 1.05 !important;
+      white-space: nowrap !important;
+      box-shadow: 0 0 5px rgba(0,0,0,.65) !important;
+      pointer-events: none !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+      display: inline-flex !important;
+      flex: 0 0 auto !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-atk strong {
+      color: #38c9ff !important;
+      font-weight: 900 !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-def strong {
+      color: #c7a0ff !important;
+      font-weight: 900 !important;
     }
     /* As três lâminas centrais reproduzem a composição clássica da referência. */
     body.pvp-duel-active .revealing-swords-overlay .light-sword:nth-of-type(1),
@@ -8109,7 +8150,8 @@
       const standardPaths = window.RHCardArt
         ? window.RHCardArt.candidates(id, 0)
         : IMG_DIRS.flatMap(dir => IMG_EXTS.map(ext => `${dir}/${id}.${ext}`));
-      const paths = exclusivePath ? [exclusivePath] : [...fullArtPaths, ...standardPaths];
+      // Prioridade: arte full cadastrada; depois arte alternativa equipada; por fim arte padrão.
+      const paths = [...fullArtPaths, ...(exclusivePath ? [exclusivePath] : []), ...standardPaths];
 
       let idx = 0;
       let currentPath = "";
@@ -10331,17 +10373,6 @@
           fb.className = "card-fallback-layer";
           fb.innerHTML = `<div class="placed-name">${getCardName(fieldCard)}</div>`;
           pc.appendChild(fb);
-          // ATK/DEF pertencem somente a monstros. Magias, armadilhas,
-          // equipamentos e rituais não devem receber painel de atributos.
-          if (readKind(fieldCard) === "MONSTER") {
-            const stats = document.createElement("div");
-            stats.className = "placed-stats";
-            stats.setAttribute("aria-label", `ATK ${readAtk(fieldCard)} / DEF ${readDef(fieldCard)}`);
-            stats.innerHTML = `
-              <div class="stat-line stat-atk" title="ATK"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
-              <div class="stat-line stat-def" title="DEF"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
-            pc.appendChild(stats);
-          }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
           if (readKind(fieldCard) === "MONSTER" && item.guardianStar) {
             const starInfo = GUARDIAN_STAR_INFO[Number(item.guardianStar)];
@@ -10356,6 +10387,17 @@
         }
 
         slot.appendChild(pc);
+        // A faixa de atributos fica fora do elemento que gira em DEF.
+        // Assim ATK/DEF permanecem lado a lado e na mesma posição em qualquer postura.
+        if (!item.faceDown && readKind(fieldCard) === "MONSTER") {
+          const stats = document.createElement("div");
+          stats.className = "placed-stats field-slot-stats";
+          stats.setAttribute("aria-label", `ATK ${readAtk(fieldCard)} / DEF ${readDef(fieldCard)}`);
+          stats.innerHTML = `
+            <div class="stat-line stat-atk" title="ATK"><strong>${readAtk(fieldCard)}</strong></div>
+            <div class="stat-line stat-def" title="DEF"><strong>${readDef(fieldCard)}</strong></div>`;
+          slot.appendChild(stats);
+        }
       });
     }
 
