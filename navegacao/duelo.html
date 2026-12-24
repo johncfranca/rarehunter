@@ -6946,12 +6946,13 @@
        sem alterar os valores nem a orientação da imagem. */
     /* Em DEF gira somente a carta; os atributos ficam fixos no slot. */
     body.pvp-duel-active .placed-card.def-rotated {
-      transform: none !important;
+      /* Gira a carta inteira (moldura + arte); a faixa ATK/DEF é irmã no slot e não gira. */
+      transform: rotate(90deg) scale(.76) !important;
+      transform-origin: center center !important;
     }
     body.pvp-duel-active .placed-card.def-rotated > .card-img-layer,
     body.pvp-duel-active .placed-card.def-rotated > .card-fallback-layer {
-      transform: rotate(90deg) scale(.76) !important;
-      transform-origin: center center !important;
+      transform: none !important;
     }
     body.pvp-duel-active .slot > .field-slot-stats {
       position: absolute !important;
