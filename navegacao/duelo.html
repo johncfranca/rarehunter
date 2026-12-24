@@ -7651,6 +7651,30 @@
       }
     }
 
+
+    /* The INFO action is intentionally removed; card details use long-press / right-click. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .hand-card-wrap .card-action-popover {
+        grid-template-columns:repeat(3,28px) !important;
+        grid-template-rows:28px !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:first-child {
+        grid-column:3 !important;
+        grid-row:1 !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:nth-child(2) {
+        grid-column:1 !important;
+        grid-row:1 !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:nth-child(3) {
+        grid-column:2 !important;
+        grid-row:1 !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn:nth-child(4) {
+        display:none !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -10583,9 +10607,6 @@
         addBtn("🛡", "Invocar em DEF", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "DEF", () => {
           selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
         });
-        addBtn("i", "Informações", false, () => {
-          tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
-        }, "info-btn");
         addBtn("⬇", "Setar em DEF (virado para baixo)", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
         });
@@ -10611,12 +10632,7 @@
       }
 
       // A seleção para fusão já acontece ao tocar na carta da mão.
-      // O botão de informações é inserido no conjunto de ações do tipo de carta.
-      if (kind !== "MONSTER") {
-        addBtn("i", "Informações", false, () => {
-          tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
-        }, "info-btn");
-      }
+      // Informações: toque longo no celular ou botão direito no PC.
       return pop;
     }
 
@@ -10655,7 +10671,40 @@
         div.addEventListener("mouseenter", () => showInlineCard(card, { isPlayerOwned: true }));
         div.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
         div.addEventListener("focus", () => showInlineCard(card, { isPlayerOwned: true }));
+
+        // Mobile: press and hold a hand card to open its full information.
+        let handLongPressTimer = null;
+        let handLongPressTriggered = false;
+        div.addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "touch" || state.duelEnded || ui.animatingFm) return;
+          handLongPressTriggered = false;
+          clearTimeout(handLongPressTimer);
+          handLongPressTimer = setTimeout(() => {
+            handLongPressTriggered = true;
+            tocarSfx("click");
+            openCardInfo(card, { isPlayerOwned: true });
+          }, 520);
+        });
+        const cancelHandLongPress = () => {
+          clearTimeout(handLongPressTimer);
+          handLongPressTimer = null;
+        };
+        div.addEventListener("pointerup", cancelHandLongPress);
+        div.addEventListener("pointercancel", cancelHandLongPress);
+        div.addEventListener("pointerleave", cancelHandLongPress);
+        div.addEventListener("contextmenu", (event) => {
+          if (window.matchMedia("(max-width: 900px)").matches) return;
+          event.preventDefault();
+          event.stopPropagation();
+          showInlineCard(card, { isPlayerOwned: true });
+        });
         div.addEventListener("click", (e) => {
+          if (handLongPressTriggered) {
+            handLongPressTriggered = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           showInlineCard(card, { isPlayerOwned: true });
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
