@@ -8011,28 +8011,59 @@
         transform:scale(1.24) !important;
         transform-origin:50% 32% !important;
       }
+      /* The stat strip sits below the artwork; compact typography prevents
+         ATK/DEF values from wrapping or being clipped on narrow phones. */
       body.pvp-duel-active .slot .placed-stats.field-stats-below {
         position:absolute !important;
-        left:3px !important;
-        right:3px !important;
+        left:2px !important;
+        right:2px !important;
         bottom:2px !important;
         z-index:14 !important;
         display:flex !important;
         flex-direction:row !important;
         justify-content:center !important;
         align-items:center !important;
-        min-height:17px !important;
-        padding:2px 5px !important;
+        min-height:16px !important;
+        padding:1px 2px !important;
         border:1px solid rgba(190,151,65,.75) !important;
         border-radius:3px !important;
-        background:rgba(7,12,20,.96) !important;
+        background:rgba(7,12,20,.97) !important;
         color:#f1d47c !important;
-        font-size:clamp(8px,2.2vw,10px) !important;
-        line-height:1.1 !important;
+        font-size:clamp(6.5px,1.75vw,8px) !important;
+        line-height:1 !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
       }
       body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line {
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
         justify-content:center !important;
-        gap:5px !important;
+        gap:3px !important;
+        width:100% !important;
+        min-width:0 !important;
+        white-space:nowrap !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line span {
+        font-size:clamp(6px,1.55vw,7px) !important;
+        line-height:1 !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line strong {
+        font-size:clamp(7px,1.8vw,8px) !important;
+        line-height:1 !important;
+        letter-spacing:-.2px !important;
+        white-space:nowrap !important;
+      }
+      /* A set card uses the whole monster slot: no reserved stats strip. */
+      body.pvp-duel-active .slot .placed-card.face-down-card {
+        bottom:0 !important;
+        height:100% !important;
+      }
+      body.pvp-duel-active .slot .placed-card.face-down-card > .card-img-layer {
+        object-fit:contain !important;
+        object-position:center !important;
+        transform:none !important;
+        transform-origin:center !important;
       }
       body.pvp-duel-active .slot .placed-stats.field-stats-below .stat-line span {
         color:#cbb77d !important;
@@ -11344,7 +11375,7 @@
         }
 
         const pc = document.createElement("div");
-        pc.className = "placed-card" + (z.includes("-m-") && item.position === "DEF" ? " def-rotated" : "");
+        pc.className = "placed-card" + (z.includes("-m-") && item.position === "DEF" ? " def-rotated" : "") + (item.faceDown ? " face-down-card" : "");
         pc.draggable = !state.duelEnded && !ui.animatingFm && state.activeSide === "player" && z.startsWith("player-m-") && item.position === "ATK" && !item.attackedThisTurn && ui.turnCounter > 1;
         const cid = getCardId(fieldCard);
         if (cid !== null && cid !== undefined && !item.faceDown) pc.dataset.cardId = String(cid);
