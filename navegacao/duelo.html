@@ -1854,7 +1854,17 @@
 
       // O Free Duel passa o ID exclusivo da partida na URL. Exigir a mesma
       // identidade impede que outra aba injete um deck antigo no duelo atual.
-      const expectedMatchId = new URLSearchParams(window.location.search).get("matchId");
+      const matchParams = new URLSearchParams(window.location.search);
+      const expectedMatchId = matchParams.get("matchId");
+      const requestedMode = String(matchParams.get("mode") || "").toLowerCase();
+
+      // Free Duel sempre deve chegar com a identidade da partida criada na tela
+      // anterior. Sem matchId, nunca selecionar silenciosamente um deck antigo
+      // encontrado no localStorage/sessionStorage.
+      if (requestedMode === "freeduel" && !expectedMatchId) {
+        console.error("[Rare Hunter] Free Duel bloqueado: URL sem matchId; nenhuma partida antiga será reutilizada.");
+        return null;
+      }
       if (expectedMatchId) {
         const exactMatch = candidates.filter(match =>
           String(match?.matchId || "") === expectedMatchId &&
