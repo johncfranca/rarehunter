@@ -7865,6 +7865,138 @@
       }
     }
 
+
+    /* Mobile polish: connected duelists, lifted field actions, compact hand actions. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .left-hud {
+        display:grid !important;
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+        grid-template-rows:auto 50px auto !important;
+        column-gap:0 !important;
+        row-gap:5px !important;
+        width:100% !important;
+        min-width:0 !important;
+        align-items:stretch !important;
+      }
+      body.pvp-duel-active > .left-hud > .phase-banner {
+        grid-column:1 / -1 !important;
+        grid-row:1 !important;
+        width:100% !important;
+      }
+      body.pvp-duel-active > .left-hud > #playerProfileCard,
+      body.pvp-duel-active > .left-hud > #enemyProfileCard {
+        grid-row:2 !important;
+        width:100% !important;
+        min-width:0 !important;
+        max-width:none !important;
+        height:50px !important;
+        min-height:50px !important;
+        margin:0 !important;
+        border-radius:0 !important;
+        border:1px solid rgba(207,165,91,.78) !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active > .left-hud > #playerProfileCard {
+        grid-column:1 !important;
+        border-right:0 !important;
+        border-radius:9px 0 0 9px !important;
+      }
+      body.pvp-duel-active > .left-hud > #enemyProfileCard {
+        grid-column:2 !important;
+        border-left:1px solid rgba(207,165,91,.78) !important;
+        border-radius:0 9px 9px 0 !important;
+        position:relative !important;
+        inset:auto !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls {
+        grid-column:1 / -1 !important;
+        grid-row:3 !important;
+        width:100% !important;
+      }
+
+      /* Field action buttons and Guardian Star stay completely above the card art. */
+      body.pvp-duel-active .slot {
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-24px !important;
+        right:2px !important;
+        left:auto !important;
+        transform:none !important;
+        z-index:24 !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        width:18px !important;
+        min-width:18px !important;
+        height:18px !important;
+        font-size:9px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-43px !important;
+        z-index:25 !important;
+      }
+
+      /* Hand: three clear square actions in one row, above the selected card. */
+      body.pvp-duel-active .hand-card-wrap .card-action-popover {
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:4px !important;
+        width:max-content !important;
+        min-width:0 !important;
+        padding:4px !important;
+        left:50% !important;
+        right:auto !important;
+        bottom:calc(100% + 8px) !important;
+        top:auto !important;
+        transform:translateX(-50%) !important;
+        z-index:80 !important;
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .hand-card-wrap .card-action-popover .act-icon-btn {
+        flex:0 0 30px !important;
+        width:30px !important;
+        min-width:30px !important;
+        max-width:30px !important;
+        height:30px !important;
+        min-height:30px !important;
+        padding:0 !important;
+        display:inline-flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        border-radius:7px !important;
+        font-size:13px !important;
+      }
+
+      /* On-field cards show the illustration crop only; hand cards keep the full card. */
+      body.pvp-duel-active .slot .placed-card {
+        background:#080b12 !important;
+      }
+      body.pvp-duel-active .slot .placed-card > .card-img-layer {
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        object-fit:cover !important;
+        object-position:50% 34% !important;
+        transform:scale(1.48) !important;
+        transform-origin:50% 34% !important;
+      }
+      body.pvp-duel-active .slot .placed-card > .card-fallback-layer,
+      body.pvp-duel-active .slot .placed-card > .placed-stats {
+        display:none !important;
+      }
+      body.pvp-duel-active .slot .placed-card > .card-img-layer {
+        border:0 !important;
+      }
+      body.pvp-duel-active .hand-card,
+      body.pvp-duel-active .hand-card > .card-img-layer {
+        object-fit:contain !important;
+        transform:none !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -11256,9 +11388,10 @@
           if (readKind(fieldCard) === "MONSTER") {
             const stats = document.createElement("div");
             stats.className = "placed-stats";
-            stats.innerHTML = `
-              <div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>
-              <div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`;
+            const activeStat = item.position === "DEF"
+              ? `<div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`
+              : `<div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>`;
+            stats.innerHTML = activeStat;
             pc.appendChild(stats);
           }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
