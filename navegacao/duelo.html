@@ -8258,6 +8258,87 @@
       }
     }
 
+
+    /* Place active ATK/DEF in the free gap below the monster zone, outside
+       the card frame. This restores the full artwork area and Guardian row. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .arena-main-grid .board-lanes .row-5 > .slot {
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .slot:has(.field-stats-below) .placed-card {
+        bottom:0 !important;
+        height:100% !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-fit:cover !important;
+        object-position:50% 54% !important;
+        transform:scale(1.18) translateY(2px) !important;
+        transform-origin:50% 54% !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below {
+        position:absolute !important;
+        left:1px !important;
+        right:1px !important;
+        top:calc(100% + 3px) !important;
+        bottom:auto !important;
+        z-index:34 !important;
+        min-height:17px !important;
+        height:17px !important;
+        padding:1px 2px !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        border:1px solid rgba(190,151,65,.85) !important;
+        border-radius:4px !important;
+        background:rgba(7,12,20,.96) !important;
+        color:#f1d47c !important;
+        font-size:8px !important;
+        line-height:1 !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below .stat-line {
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:4px !important;
+        width:100% !important;
+        white-space:nowrap !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below .stat-line span {
+        font-size:7px !important;
+        line-height:1 !important;
+      }
+      body.pvp-duel-active .slot .field-stats-below .stat-line strong {
+        font-size:8px !important;
+        line-height:1 !important;
+      }
+      /* Keep Guardian Stars on their own row above the full-height artwork. */
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-21px !important;
+        font-size:6px !important;
+        min-height:14px !important;
+        padding:2px 4px !important;
+      }
+      /* The optional position controls stay above the Guardian badge. */
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-47px !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .field-stats-below {
+        top:calc(100% + 2px) !important;
+        font-size:7px !important;
+      }
+      body.pvp-duel-active .slot .field-guardian-star {
+        top:-20px !important;
+        font-size:5.8px !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-44px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
