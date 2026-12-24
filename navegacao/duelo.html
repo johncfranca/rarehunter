@@ -6889,6 +6889,77 @@
       }
     }
 
+
+    /* Compact turn chip + notebook action; recover vertical room for the opponent's hand. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .left-hud > .phase-banner {
+        grid-column:1 / -1 !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        min-height:25px !important;
+        height:25px !important;
+        padding:2px 8px !important;
+        background:rgba(9,16,23,.76) !important;
+        border-color:rgba(194,151,78,.42) !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .left-hud > .phase-banner .phase-top {
+        font-size:.76rem !important;
+        letter-spacing:.08em !important;
+        color:#e7c77e !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls {
+        grid-column:1 / -1 !important;
+        flex-wrap:nowrap !important;
+        justify-content:center !important;
+        gap:5px !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls #duelLogToggle {
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        flex:0 0 34px !important;
+        width:34px !important;
+        min-width:34px !important;
+        height:34px !important;
+        padding:0 !important;
+        font-size:1rem !important;
+        border:1px solid rgba(204,164,91,.7) !important;
+        border-radius:7px !important;
+        background:linear-gradient(145deg,#282014,#10151d) !important;
+        color:#f0d28d !important;
+      }
+      body.pvp-duel-active > .left-hud > .phase-banner #duelLogHistory:not([hidden]) {
+        position:fixed !important;
+        left:8px !important;
+        right:8px !important;
+        top:calc(env(safe-area-inset-top,0px) + 70px) !important;
+        z-index:1300 !important;
+        max-height:65dvh !important;
+        overflow:auto !important;
+        background:rgba(5,9,15,.97) !important;
+        border:1px solid rgba(204,164,91,.7) !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        flex:0 0 42px !important;
+        min-height:42px !important;
+        max-height:42px !important;
+        gap:7px !important;
+        padding:2px 5px !important;
+        opacity:1 !important;
+        background:rgba(8,13,19,.24) !important;
+        border-color:rgba(197,151,76,.32) !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek .peek-card {
+        width:clamp(27px,8vw,34px) !important;
+        height:clamp(38px,11vw,48px) !important;
+        border:1px solid rgba(211,169,93,.78) !important;
+        border-radius:3px !important;
+        box-shadow:0 2px 5px rgba(0,0,0,.38) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -6909,17 +6980,13 @@
 
   <aside class="left-hud">
     <div class="phase-banner">
-      <div class="phase-top" id="phaseFullText">DUEL PHASE - <span id="turnLabel">TURNO 1</span></div>
-      <div class="phase-sub" id="turnOwnerLabel">Turno do Jogador</div>
-      <div class="duel-log-box" id="duelLog"></div>
-      <button class="duel-log-toggle" id="duelLogToggle" type="button" aria-expanded="false" aria-controls="duelLogHistory">
-        <span>VER HISTÓRICO COMPLETO</span><span class="duel-log-chevron" aria-hidden="true">⌄</span>
-      </button>
+      <div class="phase-top" id="phaseFullText"><span id="turnLabel">T1</span></div>
       <div class="duel-log-history" id="duelLogHistory" hidden aria-live="polite"></div>
     </div>
 
     <div class="left-controls">
       <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Turn">END TURN</button>
+      <button class="icon-btn" id="duelLogToggle" type="button" aria-expanded="false" aria-controls="duelLogHistory" title="Histórico do duelo" aria-label="Abrir histórico do duelo">📖</button>
       <button class="icon-btn active" id="musicBtn" title="Música" aria-label="Música">♪</button>
       <button class="icon-btn active" id="sfxBtn" title="Efeitos Sonoros" aria-label="Efeitos Sonoros">🔊</button>
       <button class="icon-btn" id="fsBtn" title="Tela Cheia" aria-label="Tela Cheia">⛶</button>
@@ -7384,8 +7451,9 @@
       duelLogHistoryOpen = !duelLogHistoryOpen;
       el.duelLogHistory.hidden = !duelLogHistoryOpen;
       el.duelLogToggle.setAttribute("aria-expanded", String(duelLogHistoryOpen));
-      const label = el.duelLogToggle.querySelector("span");
-      if (label) label.textContent = duelLogHistoryOpen ? "RECOLHER HISTÓRICO" : "VER HISTÓRICO COMPLETO";
+      el.duelLogToggle.textContent = duelLogHistoryOpen ? "✕" : "📖";
+      el.duelLogToggle.setAttribute("aria-label", duelLogHistoryOpen ? "Fechar histórico do duelo" : "Abrir histórico do duelo");
+      el.duelLogToggle.title = duelLogHistoryOpen ? "Fechar histórico" : "Histórico do duelo";
       if (duelLogHistoryOpen) { renderDuelLogHistory(); el.duelLogHistory.scrollTop = el.duelLogHistory.scrollHeight; }
       tocarSfx("click");
     });
@@ -9706,7 +9774,7 @@
 
     function renderHud() {
       const currentTurn = Number(ui.turnCounter) || 1;
-      el.phaseFullText.innerHTML = `DUEL PHASE - <span id="turnLabel">TURNO ${currentTurn}</span>`;
+      el.phaseFullText.innerHTML = `<span id="turnLabel">T${currentTurn}</span>`;
       const turnKey = `${state.turn}:${state.activeSide}`;
       if (ui.lastTurnBannerKey !== null && ui.lastTurnBannerKey !== turnKey && !state.duelEnded) {
         showDuelMoment(state.activeSide === "enemy" ? "TURNO DO OPONENTE" : "SEU TURNO", `TURNO ${state.turn}`);
