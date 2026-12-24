@@ -7273,6 +7273,45 @@
       }
     }
 
+    /* Faixa de ATK/DEF alinhada exatamente à largura da carta no campo. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot > .field-slot-stats {
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding: 2px 3px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+        background: rgba(5, 10, 20, .94) !important;
+        border: 0 !important;
+        border-radius: 0 0 3px 3px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,.7) !important;
+        overflow: hidden !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
+        justify-content: center !important;
+        gap: 0 !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line strong {
+        font-size: clamp(6px, 1.55vw, 8px) !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-separator {
+        flex: 0 0 auto !important;
+        font-size: clamp(6px, 1.4vw, 7px) !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
