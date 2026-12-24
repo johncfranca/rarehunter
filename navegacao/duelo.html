@@ -8430,6 +8430,33 @@
       }
     }
 
+
+    /* Artwork-only field cards: crop away the printed frame, attribute,
+       level stars and printed ATK/DEF. Keep Guardian and live stat UI. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-fit:cover !important;
+        object-position:50% 43% !important;
+        transform:scale(1.68) translateY(3px) !important;
+        transform-origin:50% 43% !important;
+        border:0 !important;
+        outline:0 !important;
+        border-radius:0 !important;
+      }
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) {
+        overflow:hidden !important;
+        border:0 !important;
+        box-shadow:none !important;
+        background:transparent !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .placed-card:not(.face-down-card) > .card-img-layer {
+        object-position:50% 43% !important;
+        transform:scale(1.72) translateY(3px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
