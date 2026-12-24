@@ -1610,6 +1610,8 @@
             if (inputName) deck.name = inputName;
 
             accountData.activeDeckId = deck.id;
+            // A seleção ativa é a única referência autorizada para iniciar duelos.
+            accountData.selectedDeckId = deck.id;
             if (!await persistAccountData()) { showFeedback('error', 'Não foi possível sincronizar o deck ativo.'); return; }
             renderAll();
             showFeedback('success', `"${deck.name}" agora é o seu Deck Ativo para os duelos!`);
