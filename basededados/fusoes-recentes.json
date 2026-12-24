@@ -3,15 +3,25 @@
     {
       "order": 2,
       "title": "Dragão LIGHT + Dragão DARK",
-      "materials": [
+      "resultId": 741,
+      "groups": [
         {
-          "label": "Dragão · Atributo LIGHT"
+          "label": "Dragões · Atributo LIGHT",
+          "cardIds": [
+            1,
+            358,
+            380
+          ]
         },
         {
-          "label": "Dragão · Atributo DARK"
+          "label": "Dragões · Atributo DARK",
+          "cardIds": [
+            10,
+            31,
+            39
+          ]
         }
-      ],
-      "resultId": 741
+      ]
     },
     {
       "order": 1,
