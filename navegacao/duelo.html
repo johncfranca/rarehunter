@@ -11528,14 +11528,14 @@
           pc.appendChild(fb);
           // ATK/DEF pertencem somente a monstros. Magias, armadilhas,
           // equipamentos e rituais não devem receber painel de atributos.
+          let fieldStats = null;
           if (readKind(fieldCard) === "MONSTER") {
-            const stats = document.createElement("div");
-            stats.className = "placed-stats field-stats-below";
+            fieldStats = document.createElement("div");
+            fieldStats.className = "placed-stats field-stats-below";
             const activeStat = item.position === "DEF"
               ? `<div class="stat-line"><span>DEF</span><strong>${readDef(fieldCard)}</strong></div>`
               : `<div class="stat-line"><span>ATK</span><strong>${readAtk(fieldCard)}</strong></div>`;
-            stats.innerHTML = activeStat;
-            slot.appendChild(stats);
+            fieldStats.innerHTML = activeStat;
           }
           attachCardArtwork(pc, fieldCard, fb, z.startsWith("player-"));
           if (readKind(fieldCard) === "MONSTER" && item.guardianStar) {
@@ -11551,6 +11551,7 @@
         }
 
         slot.appendChild(pc);
+        if (fieldStats) slot.appendChild(fieldStats);
       });
     }
 
