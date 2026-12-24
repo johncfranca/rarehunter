@@ -7436,6 +7436,93 @@
       body.pvp-duel-active > .left-hud > .left-controls #surrenderBtn { max-width:88px !important; }
     }
 
+
+    /* Mobile card action controls: fixed square buttons, fully inside the slot. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .field-pos-icons {
+        position:absolute !important;
+        top:3px !important;
+        left:50% !important;
+        right:auto !important;
+        transform:translateX(-50%) !important;
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:3px !important;
+        width:max-content !important;
+        max-width:calc(100% - 4px) !important;
+        white-space:nowrap !important;
+        z-index:30 !important;
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        appearance:none !important;
+        box-sizing:border-box !important;
+        display:inline-flex !important;
+        flex:0 0 22px !important;
+        width:22px !important;
+        min-width:22px !important;
+        max-width:22px !important;
+        height:22px !important;
+        min-height:22px !important;
+        max-height:22px !important;
+        padding:0 !important;
+        margin:0 !important;
+        align-items:center !important;
+        justify-content:center !important;
+        border-radius:5px !important;
+        border-width:1px !important;
+        font-size:11px !important;
+        line-height:1 !important;
+        box-shadow:0 1px 5px rgba(0,0,0,.7) !important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star {
+        position:absolute !important;
+        top:27px !important;
+        left:3px !important;
+        right:auto !important;
+        transform:none !important;
+        display:inline-flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:2px !important;
+        width:max-content !important;
+        max-width:calc(100% - 6px) !important;
+        min-height:15px !important;
+        padding:2px 4px !important;
+        border-radius:4px !important;
+        font-size:6px !important;
+        line-height:1 !important;
+        z-index:12 !important;
+        overflow:hidden !important;
+        text-overflow:ellipsis !important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star-icon {
+        flex:0 0 auto !important;
+        font-size:9px !important;
+        line-height:1 !important;
+      }
+    }
+    @media (max-width:380px) {
+      body.pvp-duel-active .slot .field-pos-icons { gap:2px !important; }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        flex-basis:20px !important;
+        width:20px !important;
+        min-width:20px !important;
+        max-width:20px !important;
+        height:20px !important;
+        min-height:20px !important;
+        max-height:20px !important;
+        font-size:10px !important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star {
+        top:25px !important;
+        left:2px !important;
+        max-width:calc(100% - 4px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
