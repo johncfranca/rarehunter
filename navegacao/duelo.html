@@ -12892,15 +12892,15 @@
 
 
   <style id="field-def-badge-card-edge-alignment">
-    /* DEF only: make the rotated badge span the card's side edge, tip to tip.
-       Keep its established position and leave the approved ATK strip untouched. */
+    /* DEF only: compact vertical badge aligned flush with the rotated card edge.
+       Preserve its established position and do not alter the approved ATK strip. */
     @media (max-width: 900px) {
       body.pvp-duel-active .slot:has(> .placed-card.def-rotated) > .field-stats-below {
-        width:76px !important;
-        min-width:76px !important;
-        max-width:76px !important;
-        height:28px !important;
-        min-height:28px !important;
+        width:42px !important;
+        min-width:42px !important;
+        max-width:42px !important;
+        height:18px !important;
+        min-height:18px !important;
         top:46% !important;
       }
     }
