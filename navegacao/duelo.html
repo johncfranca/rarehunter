@@ -7173,6 +7173,27 @@
       border-color: rgba(212,175,55,.3) !important;
       box-shadow: none !important;
     }
+    /* Campo mobile: zonas um pouco mais quadradas e sem qualquer moldura visível. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        aspect-ratio: 5 / 6.4 !important;
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot)::before,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot)::after {
+        display: none !important;
+        content: none !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .placed-card > .card-img-layer {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+      }
+    }
     /* Mobile: esconder apenas o atalho de informações; manter controles de posição. */
     @media (max-width:900px) {
       body.pvp-duel-active .field-pos-icons .info-btn {
