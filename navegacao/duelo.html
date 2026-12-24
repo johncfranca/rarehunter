@@ -8002,9 +8002,15 @@
 
     /* Field art, active stat strip and hand/field long-press behavior. */
     @media (max-width:900px) {
-      body.pvp-duel-active .slot .placed-card {
-        bottom:20px !important;
-        height:calc(100% - 20px) !important;
+      /* Give the artwork more vertical room and keep the stat strip lower. */
+      body.pvp-duel-active .slot:has(.field-stats-below) .placed-card {
+        bottom:14px !important;
+        height:calc(100% - 14px) !important;
+      }
+      body.pvp-duel-active .slot .placed-stats.field-stats-below {
+        bottom:0 !important;
+        min-height:14px !important;
+        padding:1px 2px !important;
       }
       body.pvp-duel-active .slot .placed-card > .card-img-layer {
         object-position:50% 31% !important;
