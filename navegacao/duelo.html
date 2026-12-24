@@ -7399,6 +7399,31 @@
         display: none !important;
       }
     }
+
+    /* Campo limpo: zonas sem rótulos, somente contornos sutis. */
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot),
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot):hover,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).occupied,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).valid-drop,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).drag-over,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attacker-selected,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attack-target,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot).has-card-accent {
+      border: 2px solid rgba(150,165,180,.16) !important;
+      outline: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot)::before,
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot)::after {
+      display: none !important;
+      content: none !important;
+    }
+    body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .slot-hint {
+      display: none !important;
+      visibility: hidden !important;
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
