@@ -7312,6 +7312,35 @@
         font-size: clamp(6px, 1.4vw, 7px) !important;
       }
     }
+    /* Mobile: detalhes de cartas exclusivos de telas grandes. */
+    @media (max-width:900px), (hover:none) and (pointer:coarse) {
+      body.pvp-duel-active .card-inspector,
+      body.pvp-duel-active .card-info-modal,
+      body.pvp-duel-active .info-btn {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    }
+    /* Mobile: descer levemente o tabuleiro e dar mais presença à mão do oponente. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        transform: translateY(7px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        flex: 0 0 36px !important;
+        min-height: 36px !important;
+        max-height: 36px !important;
+        gap: 6px !important;
+        padding: 3px 8px !important;
+        overflow: visible !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek .peek-card {
+        width: clamp(27px, 7.8vw, 35px) !important;
+        height: clamp(20px, 5.8vw, 26px) !important;
+        flex: 0 0 auto !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -9725,6 +9754,8 @@
     }
 
     function openCardInfo(cardOrId, opts = {}) {
+      // No celular, detalhes de cartas ficam desativados; ações do duelo continuam disponíveis.
+      if (window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches) return;
       if (!cardOrId) return;
 
       let resolved = cardOrId;
