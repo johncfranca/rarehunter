@@ -7188,6 +7188,70 @@
       }
     }
 
+
+    /* Mobile controls: reserve a dedicated row above the monster card.
+       Guardian Star remains inside the card, separate from the action buttons. */
+    @media (max-width:900px) {
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-19px !important;
+        left:50% !important;
+        right:auto !important;
+        transform:translateX(-50%) !important;
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:3px !important;
+        width:max-content !important;
+        max-width:none !important;
+        z-index:20 !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        width:17px !important;
+        min-width:17px !important;
+        height:18px !important;
+        padding:0 !important;
+        border-radius:4px !important;
+        font-size:9px !important;
+        line-height:1 !important;
+        box-shadow:0 1px 4px rgba(0,0,0,.7) !important;
+      }
+      body.pvp-duel-active .placed-card .field-guardian-star {
+        top:3px !important;
+        left:3px !important;
+        right:auto !important;
+        transform:none !important;
+        width:auto !important;
+        max-width:calc(100% - 6px) !important;
+        min-height:14px !important;
+        padding:2px 4px !important;
+        gap:2px !important;
+        border-radius:4px !important;
+        font-size:6px !important;
+        line-height:1.05 !important;
+        z-index:6 !important;
+      }
+      /* The inline hover/tap inspector is desktop-only. */
+      body.pvp-duel-active #cardInspector,
+      body.pvp-duel-active #cardInspector.open {
+        display:none !important;
+        visibility:hidden !important;
+        pointer-events:none !important;
+      }
+    }
+    @media (max-width:420px) {
+      body.pvp-duel-active .slot .field-pos-icons {
+        top:-18px !important;
+        gap:2px !important;
+      }
+      body.pvp-duel-active .slot .field-pos-icons .pos-icon-btn {
+        width:16px !important;
+        min-width:16px !important;
+        height:17px !important;
+        font-size:8px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -9758,6 +9822,12 @@
 
     function showInlineCard(card, opts = {}) {
       if (!card) return;
+      // A ficha flutuante é exclusiva de telas grandes; no mobile, evita abrir
+      // o painel ao tocar/selecionar cartas do campo.
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        hideInlineCard();
+        return;
+      }
       openCardInfo(card, { ...opts, inline: true });
       const panel = document.getElementById("cardInspector");
       if (!panel) return;
