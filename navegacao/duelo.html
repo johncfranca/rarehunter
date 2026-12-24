@@ -7743,8 +7743,30 @@
     }
     function restoreDuelSnapshot() {
       try {
-        const key = getDuelSnapshotKey();
-        const raw = localStorage.getItem(key);
+        const matchData = readSavedMatch() || {};
+        let session = {};
+        try {
+          session = JSON.parse(sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY) || "{}");
+        } catch {}
+        const mode = getMatchModeInfo().mode;
+        const opponentId = String(matchData?.opponent?.id || matchData?.opponent?.nome || "unknown");
+        const matchIdentity = String(matchData?.matchId || matchData?.startedAt || "legacy");
+        const suffix = [mode, opponentId, matchIdentity].map(v => encodeURIComponent(String(v).toLowerCase())).join(":");
+        // Compatibilidade com snapshots gravados antes da correção, quando o
+        // perfil global podia vencer a identidade persistida da sessão.
+        const userCandidates = [
+          session.id, session.userId, session.username,
+          window.RH_CURRENT_USER?.id, "guest"
+        ].filter(Boolean).map(v => String(v));
+        const keys = [...new Set([getDuelSnapshotKey(), ...userCandidates.map(userId =>
+          "rh_duel_snapshot_v2:" + encodeURIComponent(userId.toLowerCase()) + ":" + suffix
+        )])];
+        let key = keys[0];
+        let raw = null;
+        for (const candidate of keys) {
+          const candidateRaw = localStorage.getItem(candidate);
+          if (candidateRaw) { key = candidate; raw = candidateRaw; break; }
+        }
         if (!raw) return false;
         const snapshot = JSON.parse(raw);
         const saved = snapshot?.state;
