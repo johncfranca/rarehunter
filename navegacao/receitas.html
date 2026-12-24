@@ -16,8 +16,8 @@
 .card-chip small{display:block;margin-top:3px;color:#94a3b8;font-size:10px;font-weight:500}
 .symbol{font-size:clamp(15px,3vw,21px);line-height:1;align-self:center}
 .entry{padding:12px 10px}
-.fusion-example-layout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:7px;width:100%}.fusion-example-side{min-width:0;text-align:center}.fusion-example-heading{font-size:11px;font-weight:800;color:#f5d061;margin-bottom:8px}.fusion-example-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.fusion-example-cards .card-chip{gap:4px;padding:2px 0}.fusion-example-cards .card-chip-art{width:100%;max-width:58px}.fusion-example-cards .card-chip span{font-size:9px;line-height:1.15;overflow-wrap:anywhere}.fusion-example-result{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px}.fusion-example-result .card-chip{width:100%;max-width:100px}.fusion-example-result .card-chip-art{width:78px}.fusion-example-plus{padding-top:48px}
-@media(min-width:600px){.card-chip-art{width:min(100%,96px)}.entry{padding:16px}.recipe{gap:10px}.fusion-example-heading{font-size:13px}.fusion-example-cards{gap:8px}.fusion-example-cards .card-chip-art{max-width:72px}.fusion-example-cards .card-chip span{font-size:10px}.fusion-example-plus{padding-top:55px}}.symbol{color:#f5d061;font-weight:900;font-size:18px}.pill{font-size:10px;padding:3px 7px;border:1px solid #475569;border-radius:99px;color:#cbd5e1}.notice{background:#201b0c;border:1px solid rgba(234,179,8,.28);color:#fef3c7;border-radius:10px;padding:11px;font-size:11px;line-height:1.5}
+.fusion-result-open{display:inline-flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;padding:0;cursor:pointer;border-radius:9px}.fusion-result-open:focus-visible{outline:2px solid #f5d061;outline-offset:5px}.fusion-result-open .card-chip{width:100%;max-width:100px}.fusion-result-open .card-chip-art{width:78px}.fusion-result-hint{font-size:9px;color:#f5d061;font-weight:700;letter-spacing:.03em}
+@media(min-width:600px){.card-chip-art{width:min(100%,96px)}.entry{padding:16px}.recipe{gap:10px}.fusion-result-open .card-chip-art{width:88px}}.symbol{color:#f5d061;font-weight:900;font-size:18px}.pill{font-size:10px;padding:3px 7px;border:1px solid #475569;border-radius:99px;color:#cbd5e1}.notice{background:#201b0c;border:1px solid rgba(234,179,8,.28);color:#fef3c7;border-radius:10px;padding:11px;font-size:11px;line-height:1.5}
 </style><script src="../basededados/card-art.js?v=20261222-ritual-layout-equals"></script></head><body>
 <div class="max-w-6xl mx-auto px-4 pt-4"><a href="home.html" class="text-sm muted"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar ao início</a></div>
 <main class="max-w-6xl mx-auto px-4 py-6">
@@ -43,15 +43,9 @@ function build(){
 items=[];recentFusionItems=[];
 fusionHistory.slice().sort((a,b)=>Number(b.order||0)-Number(a.order||0)).forEach(rule=>{
 const resultId=Number(rule.resultId);
-let recipeHtml='';
-if(Array.isArray(rule.groups)&&rule.groups.length===2){
-const groupHtml=rule.groups.map(group=>'<div class="fusion-example-side"><div class="fusion-example-heading">'+esc(group.label)+'</div><div class="fusion-example-cards">'+(group.cardIds||[]).map(id=>chip(id)).join('')+'</div></div>').join('<span class="symbol fusion-example-plus">+</span>');
-recipeHtml='<div class="fusion-example-layout">'+groupHtml+'</div><div class="fusion-example-result"><span class="symbol">=</span>'+chip(resultId,'Resultado')+'</div>';
-}else{
 const materialHtml=(rule.materials||[]).map((m,i)=>(i?'<span class="symbol">+</span>':'')+(m.cardId?chip(m.cardId,m.caption||'Material '+(i+1)):'<div class="card-chip"><div class="card-chip-art flex items-center justify-center text-amber-200 text-center text-xs font-bold p-2">'+esc(m.label||'Material')+'</div><span>'+esc(m.label||'Material')+'</span></div>')).join('');
-recipeHtml='<div class="recipe">'+materialHtml+'<span class="symbol">=</span>'+chip(resultId,'Resultado')+'</div>';
-}
-recentFusionItems.push({kind:'fusion',title:name(resultId),search:[rule.title||'',...(rule.groups||[]).flatMap(g=>[g.label,...(g.cardIds||[]).map(name)]),...(rule.materials||[]).map(m=>m.label||name(m.cardId)),name(resultId)].join(' '),html:'<div class="entry border-amber-400/40"><div class="flex justify-between items-center gap-2 mb-2"><b class="text-sm text-amber-200">FUSÃO RECENTE</b><span class="pill">NOVA RECEITA</span></div>'+recipeHtml+'<p class="muted text-center text-xs mt-3">Exemplos de materiais válidos — qualquer carta que cumpra os requisitos pode ser usada.</p></div>'});
+const recipeHtml='<div class="recipe">'+materialHtml+'<span class="symbol">=</span><button type="button" class="fusion-result-open" data-open-catalog-card-id="'+resultId+'" aria-label="Ver '+esc(name(resultId))+' no Catálogo">'+chip(resultId,'Resultado')+'<span class="fusion-result-hint">VER NO CATÁLOGO ↗</span></button></div>';
+recentFusionItems.push({kind:'fusion',title:name(resultId),search:[rule.title||'',...(rule.materials||[]).map(m=>m.label||name(m.cardId)),name(resultId)].join(' '),html:'<div class="entry border-amber-400/40"><div class="flex justify-between items-center gap-2 mb-2"><b class="text-sm text-amber-200">FUSÃO RECENTE</b><span class="pill">NOVA RECEITA</span></div>'+recipeHtml+'</div>'});
 });
 const seen=new Set();
 cards.forEach(source=>(Array.isArray(source.Fusions)?source.Fusions:[]).forEach(f=>{
@@ -83,6 +77,7 @@ const start=(page-1)*PAGE_SIZE,visible=shown.slice(start,start+PAGE_SIZE);
 document.getElementById('count').textContent=shown.length.toLocaleString('pt-BR')+' registros encontrados · exibindo '+(shown.length?start+1:0)+'–'+Math.min(start+PAGE_SIZE,shown.length);
 document.getElementById('results').innerHTML=visible.length?visible.map(x=>x.html).join(''):'<div class="entry text-sm muted text-center py-8">Nenhum resultado encontrado nesta seção.</div>';
 document.querySelectorAll('#results img[data-card-id]').forEach(img=>{const fallback=document.createElement('span');fallback.className='hidden';img.insertAdjacentElement('afterend',fallback);window.RHCardArt?.load(img,Number(img.dataset.cardId),img.dataset.cardCode,fallback)});
+document.querySelectorAll('#results [data-open-catalog-card-id]').forEach(button=>button.addEventListener('click',()=>{location.href='catalogo.html?card='+encodeURIComponent(button.dataset.openCatalogCardId)}));
 const pagination=document.getElementById('pagination');pagination.hidden=pages<=1;
 document.getElementById('page-label').textContent='Página '+page+' de '+pages;
 document.getElementById('prev').disabled=page<=1;document.getElementById('next').disabled=page>=pages;
