@@ -7691,6 +7691,42 @@
       }
     }
 
+
+    /* Mobile opponent profile: align directly beside the player profile. */
+    @media (max-width:900px) {
+      body.pvp-duel-active > .left-hud > #playerProfileCard,
+      body.pvp-duel-active > .left-hud > #enemyProfileCard {
+        grid-row:2 !important;
+        width:calc(50% - 3px) !important;
+        max-width:none !important;
+        min-width:0 !important;
+        height:49px !important;
+        min-height:49px !important;
+        align-self:stretch !important;
+        display:flex !important;
+        align-items:center !important;
+        gap:6px !important;
+        padding:4px 6px !important;
+        overflow:hidden !important;
+      }
+      body.pvp-duel-active > .left-hud > #playerProfileCard {
+        grid-column:1 !important;
+        justify-self:start !important;
+        flex-direction:row !important;
+      }
+      body.pvp-duel-active > .left-hud > #enemyProfileCard {
+        grid-column:2 !important;
+        justify-self:end !important;
+        flex-direction:row !important;
+      }
+      body.pvp-duel-active > .left-hud > #enemyProfileCard .duelist-info {
+        order:1 !important;
+      }
+      body.pvp-duel-active > .left-hud > #enemyProfileCard .avatar-frame {
+        order:2 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 </head>
@@ -11516,6 +11552,29 @@
     retryPendingDuelSaves();
     setTimeout(retryPendingDuelSaves, 1800);
     bootDb();
+  </script>
+  <script>
+    // Keep both duelists in the same mobile header row; restore desktop sidebar on wide screens.
+    (() => {
+      const placeDuelistPanels = () => {
+        const mobile = window.matchMedia("(max-width: 900px)").matches;
+        const leftHud = document.querySelector("body.pvp-duel-active > .left-hud");
+        const rightHud = document.querySelector("body.pvp-duel-active > .right-hud");
+        const enemy = document.getElementById("enemyProfileCard");
+        if (!leftHud || !rightHud || !enemy) return;
+        if (mobile && enemy.parentElement !== leftHud) {
+          const player = document.getElementById("playerProfileCard");
+          if (player?.parentElement === leftHud) player.insertAdjacentElement("afterend", enemy);
+          else leftHud.appendChild(enemy);
+        } else if (!mobile && enemy.parentElement !== rightHud) {
+          rightHud.prepend(enemy);
+        }
+      };
+      placeDuelistPanels();
+      window.addEventListener("resize", placeDuelistPanels, { passive: true });
+      window.addEventListener("orientationchange", placeDuelistPanels, { passive: true });
+      document.addEventListener("DOMContentLoaded", placeDuelistPanels, { once: true });
+    })();
   </script>
   <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
 
