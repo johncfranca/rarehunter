@@ -9181,6 +9181,7 @@
       el.fmFxLayer.classList.add("ativo");
       const start = getDefaultHandCenter();
       const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
+      const gy = getCenter(el.playerGySlot) || { x: innerWidth * .12, y: innerHeight * .52 };
       const node = criarCartaFm(equipCard, start.x, start.y, "fusao-entrada");
       node.style.opacity = "1";
       node.style.transform = "translate(-50%,-50%) scale(.86)";
@@ -9198,9 +9199,7 @@
       node.style.opacity = ".0";
       tocarSfx("fusionFlash");
       await esperar(430);
-      node.remove();
-      limparCamadaFm();
-            const finalAtk = readAtk(monsterCard);
+      const finalAtk = readAtk(monsterCard);
       const finalDef = readDef(monsterCard);
       const startAtk = Math.max(0, finalAtk - (Number(atkBonus) || 0));
       const startDef = Math.max(0, finalDef - (Number(defBonus) || 0));
@@ -9242,6 +9241,7 @@
       node.style.transform = "translate(-50%,-50%) scale(.66)";
       node.style.opacity = "1";
       await esperar(500);
+      node.remove();
       limparCamadaFm();
     }
 
