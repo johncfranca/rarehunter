@@ -10879,6 +10879,8 @@
       const activeIdx = state.pendingPlacement?.handIdx ?? state.selectedHand;
       const pendingCard = activeIdx !== null && activeIdx !== undefined ? normalizeCard(state.hand[activeIdx]) : null;
       const pendingKind = pendingCard ? readKind(pendingCard) : null;
+      const hasMonsterFusionSelection = hasFusionSelection &&
+        fusionList.every(index => state.hand[index] && readKind(state.hand[index]) === "MONSTER");
       const pendingIsST = pendingKind === "MAGIC" || pendingKind === "TRAP" || pendingKind === "RITUAL" ||
         (pendingKind === "EQUIP" && state.pendingPlacement?.mode === "SET");
       const pendingIsEquip = (pendingKind === "EQUIP" && state.pendingPlacement?.mode !== "SET") || state.equipSelection.length > 0;
@@ -10892,13 +10894,13 @@
 
         const item = state.field[z];
         const canPlaceInEmpty = !item &&
-          (hasFusionSelection ? z.startsWith("player-m-") : pendingCard && !pendingIsEquip && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
+          (hasMonsterFusionSelection ? z.startsWith("player-m-") : pendingCard && !pendingIsEquip && (pendingIsST ? z.startsWith("player-st-") : z.startsWith("player-m-")));
         const canEquipExisting = Boolean(item) && pendingIsEquip &&
           z.startsWith("player-m-") && readKind(item.card) === "MONSTER";
         const canDrop = !state.duelEnded && !ui.animatingFm && (canPlaceInEmpty || canEquipExisting);
         if (canDrop) {
           slot.classList.add("valid-drop");
-          if (hasFusionSelection || pendingKind === "MONSTER") slot.classList.add("monster-placement-target");
+          if (hasMonsterFusionSelection || pendingKind === "MONSTER") slot.classList.add("monster-placement-target");
           else if (pendingIsST) slot.classList.add("spell-placement-target");
           else if (pendingIsEquip) slot.classList.add("equip-placement-target");
         }
