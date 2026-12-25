@@ -9130,46 +9130,36 @@
       el.fmFxLayer.classList.add("ativo");
       const start = sourcePoint || getDefaultHandCenter();
       const target = getCenter(el.playerGySlot) || { x: innerWidth * .12, y: innerHeight * .52 };
-      const node = criarCartaFm(card, start.x, start.y, "selecionada");
+      const node = criarCartaFm(card, start.x, start.y, "fusao-entrada");
       node.style.opacity = "1";
       node.style.zIndex = "20";
       node.style.transform = "translate(-50%,-50%) scale(.86)";
       await new Promise(resolve => requestAnimationFrame(resolve));
 
-      // Trajeto em arco: a carta sobe levemente e segue direto ao Cemitério,
-      // sem atravessar o centro do campo nem encolher abruptamente.
+      // Linguagem visual inspirada em Forbidden Memories:
+      // a carta é atraída para o destino, recebe um pulso de luz e se dissolve.
       const dx = target.x - start.x;
       const dy = target.y - start.y;
-      const control1 = { x: start.x + dx * .28, y: start.y - 72 };
-      const control2 = { x: start.x + dx * .78, y: target.y - 34 };
-      const keyframes = [];
-      const steps = 14;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const u = 1 - t;
-        const x = u*u*u*start.x + 3*u*u*t*control1.x + 3*u*t*t*control2.x + t*t*t*target.x;
-        const y = u*u*u*start.y + 3*u*u*t*control1.y + 3*u*t*t*control2.y + t*t*t*target.y;
-        keyframes.push({
-          left: x + "px",
-          top: y + "px",
-          transform: `translate(-50%,-50%) scale(${.86 - .22*t}) rotate(${-3 + 7*t}deg)`,
-          opacity: String(t < .82 ? 1 : 1 - ((t - .82) / .18) * .78),
-          offset: t
-        });
-      }
-
+      const approach = node.animate([
+        { left: start.x + "px", top: start.y + "px", transform: "translate(-50%,-50%) scale(.86) rotate(0deg)", filter: "brightness(1)", offset: 0 },
+        { left: (start.x + dx * .48) + "px", top: (start.y + dy * .48 - 18) + "px", transform: "translate(-50%,-50%) scale(.92) rotate(-2deg)", filter: "brightness(1.25)", offset: .58 },
+        { left: target.x + "px", top: target.y + "px", transform: "translate(-50%,-50%) scale(.78) rotate(0deg)", filter: "brightness(1.8)", offset: 1 }
+      ], { duration: 420, easing: "cubic-bezier(.22,.72,.24,1)", fill: "forwards" });
       tocarSfx("click");
-      const animation = node.animate(keyframes, {
-        duration: 680,
-        easing: "cubic-bezier(.22,.68,.25,1)",
-        fill: "forwards"
-      });
-      try {
-        await animation.finished;
-      } catch (_) {
-        // A camada pode ser limpa por uma interrupção externa do fluxo visual.
-      }
+      try { await approach.finished; } catch (_) {}
+
+      const flash = document.createElement("i");
+      flash.className = "fm-fusion-flash ativo";
+      flash.style.left = target.x + "px";
+      flash.style.top = target.y + "px";
+      flash.style.animationDuration = "380ms";
+      el.fmFxLayer.appendChild(flash);
+
+      node.classList.remove("fusao-entrada");
+      node.classList.add("fusao-queimada");
+      await esperar(620);
       node.remove();
+      flash.remove();
       limparCamadaFm();
     }
 
