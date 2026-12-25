@@ -10735,9 +10735,20 @@
             const slot = getSlotByZone("enemy-m-" + i);
             const center = slot ? getCenter(slot) : null;
             const sword = swordNodes[i - 1];
-            if (!center || !sword) continue;
-            sword.style.left = (center.x - overlayRect.left) + "px";
-            sword.style.top = (center.y - overlayRect.top) + "px";
+            if (!sword) continue;
+            // Se a zona ainda não estiver disponível durante o primeiro layout,
+            // usa a divisão em cinco colunas da própria camada para nunca deixar
+            // as espadas 1 e 5 ausentes.
+            const x = center && Number.isFinite(center.x)
+              ? center.x - overlayRect.left
+              : overlayRect.width * ((i - 0.5) / 5);
+            const y = center && Number.isFinite(center.y)
+              ? center.y - overlayRect.top
+              : overlayRect.height * 0.30;
+            sword.style.left = x + "px";
+            sword.style.top = y + "px";
+            sword.style.display = "block";
+            sword.style.visibility = "visible";
           }
         };
         placeSwords();
