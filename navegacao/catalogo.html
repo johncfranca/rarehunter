@@ -297,6 +297,20 @@ function findFusionRecipes(cardId){
   seen.add(key);
   found.push({key,ids,names:materialCards.map(x=>x.Name||('Carta '+x.Id)),captions:materials.map(m=>m.caption||''),special:true,title:rule.title||'Fusão especial'});
  });
+ if(Number(cardId)===741){
+  const lightDragons=allCards.filter(x=>Number(x.Type)===0&&Number(x.Attribute)===0);
+  const darkDragons=allCards.filter(x=>Number(x.Type)===0&&Number(x.Attribute)===1);
+  const combinations=[];
+  lightDragons.forEach(light=>darkDragons.forEach(dark=>{
+   const ids=[Number(light.Id),Number(dark.Id)];
+   const key=ids.slice().sort((a,b)=>a-b).join('-');
+   if(seen.has(key))return;
+   seen.add(key);
+   combinations.push({key,ids,names:[light.Name||('Carta '+light.Id),dark.Name||('Carta '+dark.Id)]});
+  }));
+  const example=found.find(x=>x.special);
+  if(example)example.allCombinations=combinations;
+ }
  return found;
 }
 function findRitualRecipes(monsterId){
@@ -353,7 +367,7 @@ function renderCardDetails(c,index){
 
  const recipeButton=(id,name,caption='')=>'<button type="button" class="recipe-card recipe-card-button" data-open-card-id="'+Number(id)+'" aria-label="Abrir detalhes de '+esc(name)+'"><img class="recipe-thumb" data-card-id="'+Number(id)+'" alt="'+esc(name)+'"><strong>'+esc(name)+'</strong>'+(caption?'<small class="recipe-caption">'+esc(caption)+'</small>':'')+'</button>';
  if(hasFusionRecipes){
-  content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>'<div class="recipe-row">'+recipeButton(r.ids[0],r.names[0],r.captions?.[0]||'')+'<span class="recipe-symbol">+</span>'+recipeButton(r.ids[1],r.names[1],r.captions?.[1]||'')+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+(r.special?'<p class="recipe-caption">'+esc(r.title)+' · Receita especial</p>':'')+'</div>').join('')+'</div><p class="recipe-caption">Combine os dois materiais indicados durante o duelo para criar esta carta.</p></div></details></section>';
+  content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>'<div class="recipe-row">'+recipeButton(r.ids[0],r.names[0],r.captions?.[0]||'')+'<span class="recipe-symbol">+</span>'+recipeButton(r.ids[1],r.names[1],r.captions?.[1]||'')+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+(r.special?'<p class="recipe-caption">'+esc(r.title)+' · Exemplo</p>':'')+'</div>'+(r.allCombinations?.length?'<details class="fusion-disclosure mt-3"><summary><span class="detail-section-label text-amber-300">VER TODAS AS '+r.allCombinations.length+' COMBINAÇÕES</span><span class="fusion-toggle-hint">Expandir lista</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+r.allCombinations.map(pair=>'<div class="recipe-row">'+recipeButton(pair.ids[0],pair.names[0],'Dragão LIGHT')+'<span class="recipe-symbol">+</span>'+recipeButton(pair.ids[1],pair.names[1],'Dragão DARK')+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+'</div>').join('')+'</div></div></details>':'')).join('')+'</div><p class="recipe-caption">Combine os dois materiais indicados durante o duelo para criar esta carta.</p></div></details></section>';
  }
  if(!isSpellTrap){
   const monsterRituals=findRitualRecipes(c.Id);
