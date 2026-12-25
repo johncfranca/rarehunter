@@ -1073,9 +1073,9 @@
     /* Espadas da Luz Reveladora — cinco lâminas mágicas no estilo Forbidden Memories. */
     .board-lanes { position:relative; }
     .revealing-swords-overlay {
-      position:absolute; z-index:18; left:0; right:0; top:0; height:48%;
-      display:flex; align-items:center; justify-content:space-around; gap:0; padding:0 3%;
-      pointer-events:none; opacity:0; transform:translateY(-5px) scale(.98);
+      position:absolute; z-index:18; left:0; right:0; top:0; bottom:0; height:100%;
+      display:block; overflow:visible; pointer-events:none; opacity:0;
+      transform:translateY(-5px) scale(.98);
       transition:opacity 360ms ease, transform 420ms cubic-bezier(.2,.75,.25,1); isolation:isolate;
     }
     .revealing-swords-overlay.active { opacity:1; transform:translateY(0) scale(1); }
@@ -7558,22 +7558,24 @@
       100% { opacity:1; transform:translateY(0) scale(1); }
     }
     @media (max-width:700px) {
-      .revealing-swords-overlay { height:54% !important; padding-left:1% !important; padding-right:1% !important; }
+      .revealing-swords-overlay { height:100% !important; bottom:0 !important; overflow:visible !important; }
       .revealing-swords-overlay .light-sword {
-        height:clamp(132px,27vw,176px) !important;
-        width:clamp(26px,6vw,37px) !important;
-        flex-basis:19% !important;
+        height:clamp(112px,23vw,150px) !important;
+        width:clamp(24px,5vw,34px) !important;
+        flex-basis:auto !important;
       }
     }
 
     /* Cinco espadas distribuídas sobre as cinco zonas de monstros adversários. */
     .revealing-swords-overlay .light-sword {
       position: absolute !important;
-      top: 50%;
-      left: 0;
+      top: 0 !important;
+      left: 0 !important;
       translate: -50% -50% !important;
       flex: none !important;
       margin: 0 !important;
+      display:block !important;
+      visibility:visible !important;
     }
     .revealing-swords-overlay.entering .light-sword {
       animation-duration: 1.45s, 2.5s !important;
