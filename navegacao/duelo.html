@@ -129,7 +129,7 @@
     @keyframes fmFusionRing { 0%{opacity:0;transform:translate(-50%,-50%) scale(.72)} 30%{opacity:.9} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)} }\n    @keyframes fmCardHover { 0%,100%{margin-top:0;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))} 50%{margin-top:-13px;filter:drop-shadow(0 22px 16px rgba(0,0,0,.55))} }\n    .fm-carta.fm-flutuando { animation:fmCardHover 1.15s ease-in-out infinite; }\n    @keyframes fmFusionReveal { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25);filter:brightness(3)} 65%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1.35)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:brightness(1)} }
     @keyframes fmFusionBurn { 0%{opacity:1;filter:brightness(2.5)} 35%{filter:brightness(3) grayscale(.8);transform:translate(-50%,-50%) scale(.85)} 100%{opacity:0;filter:brightness(0) grayscale(1);transform:translate(-50%,-50%) scale(.08) rotate(24deg)} }
     @keyframes fmFusionSpin { 0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)} 25%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(230deg)} }
-    @keyframes fmFusionFlash { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 22%{opacity:1;transform:translate(-50%,-50%) scale(9)} 100%{opacity:0;transform:translate(-50%,-50%) scale(13)} }
+    @keyframes fmFusionFlash { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)} 22%{opacity:.82;transform:translate(-50%,-50%) scale(.72)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)} }
     @keyframes fmFusionParticle { to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)} }
 
     .fm-carta.resultado {
@@ -9052,7 +9052,7 @@
       });
       await new Promise(resolve => requestAnimationFrame(resolve));
       renderAll();
-      const duration = 760;
+      const duration = 700;
       const frames = 19;
       const animations = cards.map(({node,point,index}) => {
         const dx = center.x - point.x;
@@ -9158,7 +9158,7 @@
         {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9) rotate(0deg)",opacity:1},
         {transform:"translate(-50%,-50%) translate3d(0,-24px,0) scale(.94) rotate(-3deg)",opacity:1,offset:.16},
         {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.24) rotate(8deg)`,opacity:0}
-      ],{duration:390,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+      ],{duration:1200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
       await anim.finished.catch(()=>{});
       node.remove();
       limparCamadaFm();
@@ -9207,7 +9207,7 @@
       const ida=node.animate([
         {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9)",opacity:1},
         {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.82)`,opacity:1}
-      ],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+      ],{duration:350,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
       await ida.finished.catch(()=>{});
       const finalAtk = readAtk(monsterCard);
       const finalDef = readDef(monsterCard);
@@ -9220,7 +9220,7 @@
       stats.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 11px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;box-shadow:0 0 12px rgba(100,220,150,.18);";
       el.fmFxLayer.appendChild(stats);
       requestAnimationFrame(()=>{powerPulse.style.transform="translate(-50%,-50%) scale(1.06)";powerPulse.style.borderColor="rgba(135,225,170,.72)";powerPulse.style.boxShadow="0 0 16px rgba(100,220,150,.28)";});
-      const duration=650,started=performance.now();
+      const duration=500,started=performance.now();
       await new Promise(resolve=>{
         const tick=now=>{
           const progress=Math.min(1,(now-started)/duration);
@@ -9232,12 +9232,12 @@
         };
         requestAnimationFrame(tick);
       });
-      await esperar(120);
+      await esperar(100);
       const gyDx=gy.x-target.x,gyDy=gy.y-target.y;
       const saida=node.animate([
         {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.82)`,opacity:1},
         {transform:`translate(-50%,-50%) translate3d(${gyDx+dx}px,${gyDy+dy}px,0) scale(.3)`,opacity:0}
-      ],{duration:300,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+      ],{duration:250,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
       await saida.finished.catch(()=>{});
       node.remove();
       powerPulse.remove();
