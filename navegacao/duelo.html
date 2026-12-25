@@ -89,21 +89,12 @@
     .fm-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; display: none; }
     .fm-fx-layer.ativo { display: block; }
 
-    .fm-card-shatter{position:fixed;left:0;top:0;width:clamp(76px,8vw,112px);aspect-ratio:var(--card-ratio);z-index:16;pointer-events:none;transform:translate(-50%,-50%);perspective:900px;transform-style:preserve-3d;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
-    .fm-card-shard{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%;backface-visibility:hidden;transform-style:preserve-3d;filter:grayscale(1) contrast(1.28) brightness(1.13);opacity:1;clip-path:polygon(var(--clip));animation:fmCardShardBreak var(--dur,850ms) cubic-bezier(.12,.68,.18,1) forwards;will-change:transform,opacity}
-    .fm-card-shard:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.5),transparent 28%,rgba(0,0,0,.5));mix-blend-mode:screen}
-    .fm-card-crack{position:absolute;left:50%;top:50%;width:2px;height:var(--len);transform-origin:top center;transform:rotate(var(--angle));background:linear-gradient(to bottom,rgba(255,255,255,.98),rgba(255,255,255,.55),transparent);box-shadow:0 0 5px rgba(255,255,255,.85);z-index:4;animation:fmCardCrack 260ms ease-out forwards}
-    .fm-card-impact{position:fixed;left:0;top:0;width:90px;height:90px;z-index:15;pointer-events:none;transform:translate(-50%,-50%) scale(.2);border:2px solid rgba(255,255,255,.95);border-radius:50%;opacity:0;box-shadow:0 0 28px rgba(255,255,255,.65),inset 0 0 22px rgba(255,255,255,.4);animation:fmCardImpactPulse 380ms cubic-bezier(.1,.7,.2,1) forwards}
-    .fm-card-dust{position:fixed;left:0;top:0;width:var(--size,4px);height:var(--size,4px);z-index:14;pointer-events:none;border-radius:1px;background:rgba(235,239,245,.95);box-shadow:0 0 7px rgba(255,255,255,.65);animation:fmCardDustMove var(--dur,700ms) ease-out forwards}
-    .arena-center.fm-impact-shake{animation:fmArenaImpactShake 260ms cubic-bezier(.36,.07,.19,.97)}
-    @keyframes fmArenaImpactShake{0%,100%{translate:0 0}18%{translate:-4px 2px}38%{translate:5px -2px}58%{translate:-3px 1px}78%{translate:2px 0}}
-    .fm-card-flash{position:fixed;left:0;top:0;width:160px;height:160px;z-index:17;pointer-events:none;transform:translate(-50%,-50%) scale(.1);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.35) 18%,rgba(255,255,255,.08) 42%,transparent 70%);animation:fmCardFlash 240ms ease-out forwards}
-    @keyframes fmCardShardBreak{0%{opacity:1;transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),var(--dz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rot)) scale(var(--scale,.48))}}
-    @keyframes fmCardCrack{0%{opacity:0;transform:rotate(var(--angle)) scaleY(.05)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) scaleY(1.2)}}
-    @keyframes fmCardImpactPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.05)}}
-    @keyframes fmCardDustMove{0%{opacity:0;transform:translate(0,0) scale(1)}16%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.08)}}
-    @keyframes fmCardFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
-    @media(prefers-reduced-motion:reduce){.fm-card-shard,.fm-card-impact,.fm-card-dust,.fm-card-flash,.fm-card-crack{animation-duration:.01ms}}
+    .fm-fusion-orbit{position:fixed;left:0;top:0;width:190px;height:190px;z-index:8;pointer-events:none;border:2px solid rgba(236,210,139,.72);border-radius:50%;box-shadow:0 0 24px rgba(220,190,115,.3),inset 0 0 24px rgba(220,190,115,.22);opacity:0;transform:translate(-50%,-50%) scale(.35) rotateX(62deg);animation:fmFusionOrbit 1.05s ease-in-out forwards}
+    .fm-fusion-orbit:before,.fm-fusion-orbit:after{content:"";position:absolute;inset:13px;border:1px solid rgba(255,255,255,.5);border-radius:50%;transform:rotate(55deg) scaleX(.55)}
+    .fm-fusion-orbit:after{inset:29px;transform:rotate(-55deg) scaleX(.55)}
+    .fm-fusion-core{position:fixed;left:0;top:0;width:92px;height:130px;z-index:9;pointer-events:none;border-radius:7px;background:radial-gradient(ellipse,rgba(255,255,255,.98),rgba(235,218,170,.72) 30%,rgba(90,105,145,.22) 65%,transparent 75%);filter:blur(2px);opacity:0;transform:translate(-50%,-50%) scale(.2);animation:fmFusionCore 720ms ease-out forwards}
+    @keyframes fmFusionOrbit{0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotateX(62deg) rotateZ(0)}22%{opacity:1}75%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12) rotateX(62deg) rotateZ(300deg)}}
+    @keyframes fmFusionCore{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}38%{opacity:.9;transform:translate(-50%,-50%) scale(1.1)}72%{opacity:1;transform:translate(-50%,-50%) scale(.92)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
     .fm-carta {
       position: fixed;
       width: 70px;
@@ -9114,37 +9105,74 @@
     }
 
     async function animarFusaoFm(materials, resultCard, targetZone, sourcePoints = []) {
-      if (!el.fmFxLayer || !el.fmBrilho || !Array.isArray(materials) || materials.length < 2) { await esperar(120); return; }
+      if (!el.fmFxLayer || !Array.isArray(materials) || materials.length < 2 || !resultCard) { await esperar(120); return; }
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-      const dest = { x: innerWidth * 0.5, y: innerHeight * 0.46 };
+      const center = { x: innerWidth * .5, y: innerHeight * .455 };
+      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
       const fallback = getDefaultHandCenter();
-      const first = criarCartaFm(materials[0], (sourcePoints[0] || fallback).x, (sourcePoints[0] || fallback).y, "fusao-centro");
-      const second = criarCartaFm(materials[1], (sourcePoints[1] || fallback).x, (sourcePoints[1] || fallback).y, "fusao-entrada");
-      [first, second].forEach(n => { n.style.opacity="1"; n.style.transform="translate(-50%,-50%) scale(.82) rotate(0deg)"; });
+      const cards = materials.map((card, index) => {
+        const point = sourcePoints[index] || fallback;
+        const node = criarCartaFm(card, point.x, point.y, "fusao-entrada");
+        node.style.opacity = "1";
+        node.style.transform = "translate(-50%,-50%) scale(.86) rotate(0deg)";
+        return node;
+      });
       await new Promise(resolve => requestAnimationFrame(resolve));
-      // Os clones já estão visíveis nas posições originais; só agora a mão é redesenhada,
-      // evitando um quadro vazio entre a remoção lógica e o início do movimento.
       renderAll();
-      first.style.transition = second.style.transition = "left 620ms cubic-bezier(.2,.72,.25,1),top 620ms cubic-bezier(.2,.72,.25,1),transform 620ms ease,opacity 260ms ease";
-      first.style.left = `${dest.x-23}px`; second.style.left = `${dest.x+23}px`;
-      first.style.top = second.style.top = `${dest.y}px`;
-      first.style.transform = "translate(-50%,-50%) scale(.92) rotate(-12deg)";
-      second.style.transform = "translate(-50%,-50%) scale(.92) rotate(12deg)";
+
+      // Primeiro os materiais convergem para o centro, como no ritual clássico do PS1.
+      cards.forEach((node, index) => {
+        const angle = (Math.PI * 2 * index / cards.length) - Math.PI / 2;
+        const radius = cards.length > 2 ? 42 : 28;
+        node.style.transition = "left 720ms cubic-bezier(.18,.72,.22,1),top 720ms cubic-bezier(.18,.72,.22,1),transform 720ms ease";
+        node.style.left = (center.x + Math.cos(angle) * radius) + "px";
+        node.style.top = (center.y + Math.sin(angle) * radius) + "px";
+        node.style.transform = "translate(-50%,-50%) scale(.92) rotate(" + (index % 2 ? 12 : -12) + "deg)";
+      });
       tocarSfx("fusionStep");
-      await esperar(300);
-      first.style.transition = second.style.transition = "left 480ms ease-in,top 480ms ease-in,transform 480ms cubic-bezier(.3,.7,.2,1),opacity 480ms ease";
-      first.style.left = second.style.left = `${dest.x}px`;
-      first.style.transform = "translate(-50%,-50%) scale(.16) rotate(190deg)";
-      second.style.transform = "translate(-50%,-50%) scale(.16) rotate(-190deg)";
-      first.style.opacity = second.style.opacity = ".08";
-      const ring = document.createElement("i");
-      ring.style.cssText = `position:fixed;left:${dest.x}px;top:${dest.y}px;width:94px;height:132px;border:2px solid rgba(238,202,104,.9);border-radius:9px;transform:translate(-50%,-50%) scale(.72);box-shadow:0 0 18px rgba(226,185,76,.45),inset 0 0 18px rgba(226,185,76,.18);opacity:0;z-index:8;pointer-events:none;animation:fmFusionRing 560ms ease-out forwards;`;
-      el.fmFxLayer.appendChild(ring);
-      ring.addEventListener("animationend",()=>ring.remove(),{once:true});
+      await esperar(700);
+
+      // As cartas orbitam e se sobrepõem antes de serem absorvidas pelo núcleo.
+      const orbit = document.createElement("i");
+      orbit.className = "fm-fusion-orbit";
+      orbit.style.left = center.x + "px";
+      orbit.style.top = center.y + "px";
+      el.fmFxLayer.appendChild(orbit);
+      cards.forEach((node, index) => {
+        node.style.transition = "left 900ms cubic-bezier(.4,0,.2,1),top 900ms cubic-bezier(.4,0,.2,1),transform 900ms cubic-bezier(.4,0,.2,1),opacity 360ms ease 540ms";
+        node.style.left = center.x + "px";
+        node.style.top = center.y + "px";
+        node.style.transform = "translate(-50%,-50%) scale(.34) rotate(" + (index % 2 ? 360 : -360) + "deg)";
+        node.style.opacity = ".06";
+      });
+      tocarSfx("fusionStep");
+      await esperar(720);
+      cards.forEach(node => node.remove());
+
+      const core = document.createElement("i");
+      core.className = "fm-fusion-core";
+      core.style.left = center.x + "px";
+      core.style.top = center.y + "px";
+      el.fmFxLayer.appendChild(core);
+      await esperar(260);
       tocarSfx("fusionFlash");
-      await esperar(500);
-      first.remove(); second.remove(); limparCamadaFm();
+
+      // Revela a carta real do resultado e a conduz até a zona de invocação.
+      const reveal = criarCartaFm(resultCard, center.x, center.y, "fusao-resultado");
+      reveal.style.opacity = "0";
+      reveal.style.zIndex = "12";
+      reveal.style.transform = "translate(-50%,-50%) scale(.12) rotateY(180deg)";
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      reveal.style.transition = "opacity 180ms ease,transform 720ms cubic-bezier(.16,.78,.2,1),left 620ms ease,top 620ms ease";
+      reveal.style.opacity = "1";
+      reveal.style.transform = "translate(-50%,-50%) scale(1.08) rotateY(0deg)";
+      await esperar(420);
+      reveal.style.left = target.x + "px";
+      reveal.style.top = target.y + "px";
+      reveal.style.transform = "translate(-50%,-50%) scale(.9) rotateY(0deg)";
+      await esperar(640);
+      limparCamadaFm();
     }
 
     async function animarFalhaCascataFm(discardedCard, survivorCard, targetZone, sourcePoints = []) {
