@@ -272,7 +272,7 @@
         .cim-gs-label { display: block; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
         .cim-gs-val { display: block; font-size: 0.76rem; font-weight: 700; color: #f87171; }
 
-        .cim-desc { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+        .cim-desc { font-size: 0.88rem; line-height: 1.65; color: #cbd5e1; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 
         .cim-atkdef {
             display: flex;
@@ -897,6 +897,7 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
             }
         }
 
+        let cardTranslations = {};
         let allCards = [];
         let cardsMap = new Map();
         let materialUsageMap = new Map();
@@ -1050,6 +1051,15 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
         }
 
         async function loadMasterJson() {
+            try {
+                const translationResponse = await fetch('../basededados/traducao-cartas.json');
+                if (translationResponse.ok) {
+                    const translationData = await translationResponse.json();
+                    cardTranslations = translationData.cards || {};
+                }
+            } catch (translationError) {
+                console.warn('Traduções em português indisponíveis; usando textos originais.', translationError);
+            }
             const spinner = document.getElementById('loading-spinner');
             const count = document.getElementById('results-count');
             const fallback = document.getElementById('fallback-loader');
@@ -1118,9 +1128,11 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
                     } else if (isNumericCode) {
                         if (String(card.CardCode || '') !== rawQuery) return false;
                     } else {
+                        const translated = cardTranslations[String(card.Id)] || {};
                         const matchName = String(card.Name || '').toLowerCase().includes(query);
+                        const matchPortugueseName = String(translated.namePt || '').toLowerCase().includes(query);
                         const matchCode = String(card.CardCode || '').toLowerCase() === query;
-                        if (!matchName && !matchCode) return false;
+                        if (!matchName && !matchPortugueseName && !matchCode) return false;
                     }
                 }
 
@@ -1433,7 +1445,9 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
                 gsRow.style.display = 'none';
             }
 
-            document.getElementById('cim-desc').textContent = card.Description || 'Sem descrição cadastrada.';
+            const translatedCard = cardTranslations[String(idNum)] || {};
+            const description = translatedCard.descriptionPt || card.Description || 'Sem descrição cadastrada.';
+            document.getElementById('cim-desc').textContent = String(description).replace(/\\s*\\r?\\n\\s*/g, ' ').replace(/\\s{2,}/g, ' ').trim();
 
             const atkDefEl = document.getElementById('cim-atkdef');
             if (!isSpellOrTrap) {
