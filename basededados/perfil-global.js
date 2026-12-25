@@ -176,6 +176,8 @@
         window.RH_SUPABASE.from('player_progress').select('star_chips').eq('user_id', user.id).maybeSingle()
       ]);
       supporterPass = passData || null;
+      window.RH_CURRENT_USER.supporterPassActive = Boolean(supporterPass);
+      window.dispatchEvent(new CustomEvent("rh-supporter-status", { detail: { active: Boolean(supporterPass) } }));
       if (progressData && Number.isFinite(Number(progressData.star_chips))) stars = Number(progressData.star_chips);
     } catch (error) { console.warn('[Rare Hunter] Não foi possível carregar os dados do apoiador:', error); }
     const bar = document.createElement('header');
