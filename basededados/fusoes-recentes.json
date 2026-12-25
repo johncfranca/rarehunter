@@ -134,6 +134,21 @@
           "caption": "Material 2"
         }
       ]
+    },
+    {
+      "order": 10,
+      "title": "Red-eyes B. Dragon + Dark Magician",
+      "resultId": 735,
+      "materials": [
+        {
+          "cardId": 82,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 35,
+          "caption": "Material 2"
+        }
+      ]
     }
   ]
 }
