@@ -10059,8 +10059,8 @@
     }
 
     function openCardInfo(cardOrId, opts = {}) {
-      // No celular, detalhes de cartas ficam desativados; ações do duelo continuam disponíveis.
-      if (window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches) return;
+      // A abertura também é permitida em telas touch: o contextmenu delegado
+      // é acionado pelo toque prolongado e abre o modal sem executar a ação da carta.
       if (!cardOrId) return;
 
       let resolved = cardOrId;
