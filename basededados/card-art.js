@@ -21,12 +21,6 @@
     for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP']) {
       paths.push('../imagens/cartas/' + paddedId + '.' + ext);
     }
-    // Algumas artes válidas ainda estão nas pastas de arquivo/full; usar como fallback
-    // sem mover nem modificar os arquivos originais.
-    for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP']) {
-      paths.push('../imagens/cartas/full/' + paddedId + '.' + ext);
-      paths.push('../imagens/cartas/arquivo-artes-pendentes/' + paddedId + '.' + ext);
-    }
     if (LOCAL[id]) paths.push(LOCAL[id]);
     // Compatibilidade temporária com arquivos ainda não renomeados.
     for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP']) {
