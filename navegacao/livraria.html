@@ -125,6 +125,7 @@
         }
         .cim-backdrop.open { display: flex; }
 
+        /* Mantém o cabeçalho fora da área rolável; só o conteúdo interno se move. */
         .cim-dialog {
             width: 100%;
             max-width: 820px;
@@ -466,8 +467,57 @@
         }
 
         @media (max-width: 680px) {
-            .cim-body { grid-template-columns: 1fr; gap: 16px; }
-            .cim-art-box { max-width: 190px; margin: 0 auto; }
+            #card-modal {
+                align-items: flex-start;
+                justify-content: center;
+                padding: calc(8px + env(safe-area-inset-top)) 8px calc(92px + env(safe-area-inset-bottom));
+                overflow: hidden;
+            }
+            #cim-dialog {
+                width: 100%;
+                max-height: calc(100dvh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+                min-height: 0;
+                border-radius: 12px;
+            }
+            #cim-dialog .cim-header {
+                position: relative;
+                z-index: 3;
+                flex: 0 0 auto;
+                min-height: 56px;
+                padding: 10px 12px;
+                padding-right: 10px;
+                background: #0b101a;
+            }
+            #cim-dialog .cim-title { min-width: 0; padding-right: 8px; }
+            #cim-dialog .cim-close {
+                flex: 0 0 40px;
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+                min-height: 40px;
+                position: relative;
+                z-index: 5;
+                font-size: 18px;
+                touch-action: manipulation;
+            }
+            #cim-dialog .cim-scroll {
+                min-height: 0;
+                flex: 1 1 auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                padding: 14px 12px calc(22px + env(safe-area-inset-bottom));
+                gap: 14px;
+            }
+            #cim-dialog .cim-body { grid-template-columns: 1fr; gap: 14px; }
+            #cim-dialog .cim-art-box { max-width: 190px; margin: 0 auto; }
+            #cim-dialog .cim-fusions-section { padding-top: 12px; }
+            #cim-dialog #modal-fusions-list,
+            #cim-dialog #modal-materials-list {
+                max-height: none;
+                overflow: visible;
+                padding-right: 0;
+            }
+            #cim-dialog .cim-recipe-list { gap: 9px; }
         }
     
         .rh-rarity-ribbon{position:absolute;top:7px;right:0;z-index:8;min-width:48px;height:27px;padding:0 8px 0 10px;display:flex;align-items:center;justify-content:center;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);border:1px solid rgba(255,255,255,.5);border-right:0;border-radius:4px 0 0 4px;background:linear-gradient(135deg,#0e7490,#06b6d4);color:white;font:900 13px/1 Inter,Arial,sans-serif;letter-spacing:.04em;text-shadow:0 1px 2px #000;box-shadow:0 2px 8px #0009}.rh-rarity-ribbon.n{background:linear-gradient(135deg,#64748b,#cbd5e1);color:#111827}.rh-rarity-ribbon.r{background:linear-gradient(135deg,#1d4ed8,#60a5fa)}.rh-rarity-ribbon.sr{background:linear-gradient(135deg,#6b21a8,#c084fc)}.rh-rarity-ribbon.ur{background:linear-gradient(135deg,#a16207,#facc15);color:#271500}.rh-rarity-ribbon.ex{background:linear-gradient(135deg,#7f1d1d,#facc15);color:#fff7d6;min-width:38px;font-size:17px;border:1px solid #fde68a}.rarity-n{color:#cbd5e1;border-color:#94a3b8}.rarity-r{color:#60a5fa;border-color:#3b82f6}.rarity-sr{color:#c084fc;border-color:#a855f7}.rarity-ur{color:#fbbf24;border-color:#f59e0b}.rarity-ex{font-size:13px;color:#fde68a;border-color:#facc15;background:linear-gradient(135deg,#78350f,#111827)}
@@ -1449,12 +1499,18 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
             }
 
             document.getElementById('card-modal').classList.add('open');
+            document.body.dataset.cimPreviousOverflow ??= document.body.style.overflow || '';
+            document.body.style.overflow = 'hidden';
+            const scrollArea = document.querySelector('#cim-dialog .cim-scroll');
+            if (scrollArea) scrollArea.scrollTop = 0;
         }
 
         function closeCardModal() {
             const modalElement = document.getElementById('card-modal');
             if (!modalElement || !modalElement.classList.contains('open')) return;
             modalElement.classList.remove('open');
+            document.body.style.overflow = document.body.dataset.cimPreviousOverflow || '';
+            delete document.body.dataset.cimPreviousOverflow;
             // Fecha apenas a camada de detalhes e devolve a Livraria ao mesmo ponto da listagem.
             window.requestAnimationFrame(() => window.scrollTo(0, modalReturnScrollY));
         }
