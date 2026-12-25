@@ -142,7 +142,7 @@
   }
 
   // Guardian Stars do Forbidden Memories: vantagem concede +500 e desvantagem -500 ATK/DEF.
-  const GUARDIAN_STAR_CHAINS = [[2,1,4,3],[5,6,7,8,9,10]];
+  const GUARDIAN_STAR_CHAINS = [[8,9,10,7],[1,2,3,4,6,5]];
   function normalizeGuardianStar(value) {
     const n = toFiniteNumber(value);
     return n !== null && n >= 1 && n <= 10 ? n : null;
