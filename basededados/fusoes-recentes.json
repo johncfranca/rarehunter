@@ -29,6 +29,111 @@
         }
       ],
       "resultId": 746
+    },
+    {
+      "order": 3,
+      "title": "Gaia the Fierce Knight Origin + Gaia Knight, the Force of Earth",
+      "resultId": 733,
+      "materials": [
+        {
+          "cardId": 728,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 732,
+          "caption": "Material 2"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Gaia the Fierce Knight Origin + Gaia the Fierce Knight",
+      "resultId": 732,
+      "materials": [
+        {
+          "cardId": 728,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 38,
+          "caption": "Material 2"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Gaia the Fierce Knight Origin + Gaia the Fierce Knight Origin",
+      "resultId": 737,
+      "materials": [
+        {
+          "cardId": 728,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 728,
+          "caption": "Material 2"
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Gaia the Fierce Knight Origin + Curse of Dragon",
+      "resultId": 730,
+      "materials": [
+        {
+          "cardId": 728,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 39,
+          "caption": "Material 2"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Gaia the Fierce Knight Origin + Gaia the Fierce Knight",
+      "resultId": 737,
+      "materials": [
+        {
+          "cardId": 728,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 38,
+          "caption": "Material 2"
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Swift Gaia the Fierce Knight + Swift Gaia the Fierce Knight",
+      "resultId": 737,
+      "materials": [
+        {
+          "cardId": 731,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 731,
+          "caption": "Material 2"
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Gaia the Dragon Champion + Gaia the Fierce Knight Origin",
+      "resultId": 729,
+      "materials": [
+        {
+          "cardId": 37,
+          "caption": "Material 1"
+        },
+        {
+          "cardId": 728,
+          "caption": "Material 2"
+        }
+      ]
     }
   ]
 }
