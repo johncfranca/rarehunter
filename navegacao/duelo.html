@@ -8344,9 +8344,12 @@
           if (candidateRaw) {
             try {
               const parsed = JSON.parse(candidateRaw);
-              // Nunca reaproveita a partida de outro match quando ambos os IDs
-              // existem; aceita ausência transitória do ID após atualização.
-              if (identity.matchIdentity && parsed?.matchIdentity &&
+              // A chave primária é estrita: evita restaurar outra partida.
+              // A chave fallback é vinculada ao mesmo usuário/modo/oponente e
+              // guarda o snapshot mais recente; ela cobre matchId/startedAt
+              // que mudam ou deixam de ser persistidos após um refresh.
+              if (candidate === identity.primary &&
+                  identity.matchIdentity && parsed?.matchIdentity &&
                   String(identity.matchIdentity) !== String(parsed.matchIdentity)) continue;
               key = candidate;
               raw = candidateRaw;
