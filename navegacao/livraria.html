@@ -1129,6 +1129,7 @@
         let modalArtIndex = 0;
         let modalArtCardId = null;
         let modalCurrentCardId = null;
+        let modalReturnScrollY = 0;
 
 
         function loadAlternativeArts() {
@@ -1273,6 +1274,10 @@
             if (!card) return;
 
             const idNum = Number(card.Id);
+            const modalElement = document.getElementById('card-modal');
+            if (!modalElement.classList.contains('open')) {
+                modalReturnScrollY = window.scrollY || window.pageYOffset || 0;
+            }
             modalCurrentCardId = idNum;
             updateModalCardNavigation();
             const ptName = card.NamePt || card.NomePt || null;
@@ -1408,7 +1413,11 @@
         }
 
         function closeCardModal() {
-            document.getElementById('card-modal').classList.remove('open');
+            const modalElement = document.getElementById('card-modal');
+            if (!modalElement || !modalElement.classList.contains('open')) return;
+            modalElement.classList.remove('open');
+            // Fecha apenas a camada de detalhes e devolve a Livraria ao mesmo ponto da listagem.
+            window.requestAnimationFrame(() => window.scrollTo(0, modalReturnScrollY));
         }
 
         window.CardInfoModal = {
