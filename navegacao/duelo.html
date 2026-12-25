@@ -1075,10 +1075,10 @@
     .revealing-swords-overlay {
       position:absolute; z-index:18; left:0; right:0; top:0; bottom:0; height:100%;
       display:block; overflow:visible; pointer-events:none; opacity:0;
-      transform:translateY(-5px) scale(.98);
-      transition:opacity 360ms ease, transform 420ms cubic-bezier(.2,.75,.25,1); isolation:isolate;
+      transform:none;
+      transition:opacity 360ms ease; isolation:isolate;
     }
-    .revealing-swords-overlay.active { opacity:1; transform:translateY(0) scale(1); }
+    .revealing-swords-overlay.active { opacity:1; transform:none; }
     .revealing-swords-overlay .light-sword {
       position:relative; z-index:2; flex:0 1 16%; width:clamp(24px,4.2vw,42px); height:clamp(126px,20vw,184px);
       overflow:visible; transform-origin:50% 14%;
