@@ -9133,20 +9133,42 @@
       const node = criarCartaFm(card, start.x, start.y, "selecionada");
       node.style.opacity = "1";
       node.style.zIndex = "20";
-      node.style.transform = "translate(-50%,-50%) scale(.9)";
+      node.style.transform = "translate(-50%,-50%) scale(.86)";
       await new Promise(resolve => requestAnimationFrame(resolve));
-      node.style.transition = "left 220ms ease-out,top 220ms ease-out,transform 220ms ease-out";
-      node.style.left = start.x + "px";
-      node.style.top = (start.y - 24) + "px";
-      node.style.transform = "translate(-50%,-50%) scale(.94) rotate(-3deg)";
+
+      // Trajeto em arco: a carta sobe levemente e segue direto ao Cemitério,
+      // sem atravessar o centro do campo nem encolher abruptamente.
+      const dx = target.x - start.x;
+      const dy = target.y - start.y;
+      const control1 = { x: start.x + dx * .28, y: start.y - 72 };
+      const control2 = { x: start.x + dx * .78, y: target.y - 34 };
+      const keyframes = [];
+      const steps = 14;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const u = 1 - t;
+        const x = u*u*u*start.x + 3*u*u*t*control1.x + 3*u*t*t*control2.x + t*t*t*target.x;
+        const y = u*u*u*start.y + 3*u*u*t*control1.y + 3*u*t*t*control2.y + t*t*t*target.y;
+        keyframes.push({
+          left: x + "px",
+          top: y + "px",
+          transform: `translate(-50%,-50%) scale(${.86 - .22*t}) rotate(${-3 + 7*t}deg)`,
+          opacity: String(t < .82 ? 1 : 1 - ((t - .82) / .18) * .78),
+          offset: t
+        });
+      }
+
       tocarSfx("click");
-      await esperar(220);
-      node.style.transition = "left 520ms cubic-bezier(.32,.02,.72,.42),top 520ms cubic-bezier(.32,.02,.72,.42),transform 520ms ease-in,opacity 260ms ease-in";
-      node.style.left = target.x + "px";
-      node.style.top = target.y + "px";
-      node.style.transform = "translate(-50%,-50%) scale(.24) rotate(8deg)";
-      node.style.opacity = ".18";
-      await esperar(540);
+      const animation = node.animate(keyframes, {
+        duration: 680,
+        easing: "cubic-bezier(.22,.68,.25,1)",
+        fill: "forwards"
+      });
+      try {
+        await animation.finished;
+      } catch (_) {
+        // A camada pode ser limpa por uma interrupção externa do fluxo visual.
+      }
       node.remove();
       limparCamadaFm();
     }
