@@ -89,16 +89,19 @@
     .fm-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; display: none; }
     .fm-fx-layer.ativo { display: block; }
 
-    .fm-card-shatter{position:fixed;left:0;top:0;width:72px;aspect-ratio:var(--card-ratio);z-index:16;pointer-events:none;transform:translate(-50%,-50%);filter:grayscale(1);perspective:500px}
-    .fm-card-shard{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%;filter:grayscale(1) contrast(1.18) brightness(1.08);transform:translate3d(0,0,0) rotate(0);opacity:1;animation:fmCardShardBreak var(--dur,720ms) cubic-bezier(.16,.72,.22,1) forwards;clip-path:polygon(var(--clip))}
-    .fm-card-shatter::after{content:"";position:absolute;inset:-8%;background:radial-gradient(ellipse,rgba(255,255,255,.72),rgba(255,255,255,.18) 32%,transparent 68%);opacity:0;animation:fmCardCrackFlash 190ms ease-out forwards}
-    .fm-card-impact{position:fixed;left:0;top:0;width:90px;height:90px;z-index:15;pointer-events:none;transform:translate(-50%,-50%) scale(.35);border:1px solid rgba(255,255,255,.9);border-radius:50%;opacity:0;box-shadow:0 0 22px rgba(255,255,255,.55),inset 0 0 18px rgba(255,255,255,.3);animation:fmCardImpactPulse 260ms ease-out forwards}
-    .fm-card-dust{position:fixed;left:0;top:0;width:4px;height:4px;z-index:14;pointer-events:none;border-radius:1px;background:rgba(235,239,245,.9);box-shadow:0 0 5px rgba(255,255,255,.5);animation:fmCardDustMove var(--dur,620ms) ease-out forwards}
-    @keyframes fmCardShardBreak{0%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),var(--dz)) rotate(var(--rot)) scale(.72)}}
-    @keyframes fmCardCrackFlash{0%{opacity:0}18%{opacity:.9}100%{opacity:0}}
-    @keyframes fmCardImpactPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}24%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
-    @keyframes fmCardDustMove{0%{opacity:0;transform:translate(0,0) scale(1)}18%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.12)}}
-    @media(prefers-reduced-motion:reduce){.fm-card-shard,.fm-card-impact,.fm-card-dust{animation-duration:.01ms}}
+    .fm-card-shatter{position:fixed;left:0;top:0;width:clamp(76px,8vw,112px);aspect-ratio:var(--card-ratio);z-index:16;pointer-events:none;transform:translate(-50%,-50%);perspective:900px;transform-style:preserve-3d;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+    .fm-card-shard{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%;backface-visibility:hidden;transform-style:preserve-3d;filter:grayscale(1) contrast(1.28) brightness(1.13);opacity:1;clip-path:polygon(var(--clip));animation:fmCardShardBreak var(--dur,850ms) cubic-bezier(.12,.68,.18,1) forwards;will-change:transform,opacity}
+    .fm-card-shard:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.5),transparent 28%,rgba(0,0,0,.5));mix-blend-mode:screen}
+    .fm-card-crack{position:absolute;left:50%;top:50%;width:2px;height:var(--len);transform-origin:top center;transform:rotate(var(--angle));background:linear-gradient(to bottom,rgba(255,255,255,.98),rgba(255,255,255,.55),transparent);box-shadow:0 0 5px rgba(255,255,255,.85);z-index:4;animation:fmCardCrack 260ms ease-out forwards}
+    .fm-card-impact{position:fixed;left:0;top:0;width:90px;height:90px;z-index:15;pointer-events:none;transform:translate(-50%,-50%) scale(.2);border:2px solid rgba(255,255,255,.95);border-radius:50%;opacity:0;box-shadow:0 0 28px rgba(255,255,255,.65),inset 0 0 22px rgba(255,255,255,.4);animation:fmCardImpactPulse 380ms cubic-bezier(.1,.7,.2,1) forwards}
+    .fm-card-dust{position:fixed;left:0;top:0;width:var(--size,4px);height:var(--size,4px);z-index:14;pointer-events:none;border-radius:1px;background:rgba(235,239,245,.95);box-shadow:0 0 7px rgba(255,255,255,.65);animation:fmCardDustMove var(--dur,700ms) ease-out forwards}
+    .fm-card-flash{position:fixed;left:0;top:0;width:160px;height:160px;z-index:17;pointer-events:none;transform:translate(-50%,-50%) scale(.1);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.35) 18%,rgba(255,255,255,.08) 42%,transparent 70%);animation:fmCardFlash 240ms ease-out forwards}
+    @keyframes fmCardShardBreak{0%{opacity:1;transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),var(--dz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rot)) scale(var(--scale,.48))}}
+    @keyframes fmCardCrack{0%{opacity:0;transform:rotate(var(--angle)) scaleY(.05)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) scaleY(1.2)}}
+    @keyframes fmCardImpactPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.05)}}
+    @keyframes fmCardDustMove{0%{opacity:0;transform:translate(0,0) scale(1)}16%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.08)}}
+    @keyframes fmCardFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+    @media(prefers-reduced-motion:reduce){.fm-card-shard,.fm-card-impact,.fm-card-dust,.fm-card-flash,.fm-card-crack{animation-duration:.01ms}}
     .fm-carta {
       position: fixed;
       width: 70px;
@@ -8908,57 +8911,83 @@
 
     async function animateBattleImpact(point, destroyedCard = null) {
       if (!point) return;
-      criarFxBatalha("fm-card-impact", point.x, point.y, { width: destroyedCard ? 112 : 82, height: destroyedCard ? 112 : 82 });
+      const impact = document.createElement("i");
+      impact.className = "fm-card-impact";
+      impact.style.left = point.x + "px";
+      impact.style.top = point.y + "px";
+      el.fmFxLayer.appendChild(impact);
       tocarSfx("cardImpact");
+
+      const spawnDust = (count, radiusMin, radiusMax) => {
+        for (let i = 0; i < count; i++) {
+          const dust = document.createElement("i");
+          dust.className = "fm-card-dust";
+          dust.style.left = point.x + "px";
+          dust.style.top = point.y + "px";
+          const angle = Math.PI * 2 * (i / count) + (Math.random() - .5) * .55;
+          const distance = radiusMin + Math.random() * (radiusMax - radiusMin);
+          dust.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+          dust.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+          dust.style.setProperty("--size", (2 + Math.random() * 5) + "px");
+          dust.style.setProperty("--dur", (480 + Math.random() * 460) + "ms");
+          el.fmFxLayer.appendChild(dust);
+        }
+      };
+
       if (destroyedCard) {
         const art = window.RHCardArt?.candidates?.(destroyedCard.Id, destroyedCard.CardCode)?.[0] || "";
+        const flash = document.createElement("i");
+        flash.className = "fm-card-flash";
+        flash.style.left = point.x + "px";
+        flash.style.top = point.y + "px";
+        el.fmFxLayer.appendChild(flash);
+
         const shatter = document.createElement("div");
         shatter.className = "fm-card-shatter";
         shatter.style.left = point.x + "px";
         shatter.style.top = point.y + "px";
-        shatter.style.width = "76px";
+        shatter.style.width = Math.max(76, Math.min(112, Math.round(window.innerWidth * .105))) + "px";
         const pieces = [
-          "0% 0%,48% 0%,37% 28%,0% 34%","48% 0%,100% 0%,100% 38%,63% 31%,37% 28%",
-          "0% 34%,37% 28%,50% 53%,25% 68%,0% 62%","37% 28%,63% 31%,50% 53%,72% 68%,25% 68%",
-          "63% 31%,100% 38%,100% 70%,72% 68%,50% 53%","0% 62%,25% 68%,43% 100%,0% 100%",
-          "25% 68%,72% 68%,100% 70%,100% 100%,43% 100%","48% 0%,63% 31%,50% 53%,37% 28%"
+          "0% 0%,27% 0%,34% 18%,18% 35%,0% 28%","27% 0%,57% 0%,48% 22%,34% 18%",
+          "57% 0%,100% 0%,100% 27%,73% 32%,48% 22%","0% 28%,18% 35%,34% 18%,48% 45%,22% 57%,0% 52%",
+          "34% 18%,48% 22%,73% 32%,62% 49%,48% 45%","73% 32%,100% 27%,100% 62%,78% 69%,62% 49%",
+          "22% 57%,48% 45%,62% 49%,51% 73%,31% 76%","0% 52%,22% 57%,31% 76%,18% 100%,0% 100%",
+          "31% 76%,51% 73%,68% 100%,18% 100%","51% 73%,78% 69%,100% 62%,100% 100%,68% 100%",
+          "48% 22%,57% 0%,73% 32%,62% 49%","18% 35%,34% 18%,48% 45%,22% 57%"
         ];
-        const vectors = [[-54,-66],[8,-86],[-82,-8],[-18,18],[76,-2],[-62,72],[48,84],[4,-12]];
         pieces.forEach((clip,index) => {
-          const shard=document.createElement("i");
-          shard.className="fm-card-shard";
+          const shard = document.createElement("i");
+          shard.className = "fm-card-shard";
           shard.style.setProperty("--clip",clip);
-          shard.style.setProperty("--dx",vectors[index][0]+(Math.random()*24-12)+"px");
-          shard.style.setProperty("--dy",vectors[index][1]+(Math.random()*24-12)+"px");
-          shard.style.setProperty("--dz",(Math.random()*65+12)+"px");
-          shard.style.setProperty("--rot",(Math.random()*150-75)+"deg");
-          shard.style.setProperty("--dur",(680+Math.random()*240)+"ms");
-          if(art) shard.style.backgroundImage="url('"+art.replace(/'/g,"%27")+"')";
-          else shard.style.background="linear-gradient(145deg,#e6e8eb,#555b63)";
+          const angle = Math.PI * 2 * index / pieces.length + (Math.random() - .5) * .5;
+          const distance = 48 + Math.random() * 92;
+          shard.style.setProperty("--dx",Math.cos(angle) * distance + "px");
+          shard.style.setProperty("--dy",Math.sin(angle) * distance - 12 + "px");
+          shard.style.setProperty("--dz",(45 + Math.random() * 135) + "px");
+          shard.style.setProperty("--rx",(Math.random() * 300 - 150) + "deg");
+          shard.style.setProperty("--ry",(Math.random() * 300 - 150) + "deg");
+          shard.style.setProperty("--rot",(Math.random() * 520 - 260) + "deg");
+          shard.style.setProperty("--scale",(.28 + Math.random() * .42).toFixed(2));
+          shard.style.setProperty("--dur",(760 + Math.random() * 420) + "ms");
+          if (art) shard.style.backgroundImage = "url('" + art.replace(/'/g,"%27") + "')";
+          else shard.style.background = "linear-gradient(145deg,#e6e8eb,#555b63)";
           shatter.appendChild(shard);
         });
+        for (let i = 0; i < 7; i++) {
+          const crack = document.createElement("i");
+          crack.className = "fm-card-crack";
+          crack.style.setProperty("--angle",(i * 51 + Math.random() * 18) + "deg");
+          crack.style.setProperty("--len",(34 + Math.random() * 42) + "px");
+          shatter.appendChild(crack);
+        }
         el.fmFxLayer.appendChild(shatter);
         tocarSfx("cardShatter");
-        for(let i=0;i<13;i++){
-          const dust=document.createElement("i"); dust.className="fm-card-dust";
-          dust.style.left=point.x+"px"; dust.style.top=point.y+"px";
-          const angle=Math.PI*2*i/13,distance=45+Math.random()*85;
-          dust.style.setProperty("--dx",Math.cos(angle)*distance+"px");
-          dust.style.setProperty("--dy",Math.sin(angle)*distance+"px");
-          dust.style.setProperty("--dur",(420+Math.random()*300)+"ms");
-          el.fmFxLayer.appendChild(dust);
-        }
+        spawnDust(28,38,142);
+        await esperar(1120);
       } else {
-        for(let i=0;i<7;i++){
-          const dust=document.createElement("i"); dust.className="fm-card-dust";
-          dust.style.left=point.x+"px"; dust.style.top=point.y+"px";
-          dust.style.setProperty("--dx",(Math.random()*70-35)+"px");
-          dust.style.setProperty("--dy",(Math.random()*70-35)+"px");
-          dust.style.setProperty("--dur","380ms");
-          el.fmFxLayer.appendChild(dust);
-        }
+        spawnDust(11,22,64);
+        await esperar(420);
       }
-      await esperar(destroyedCard ? 960 : 420);
     }
     async function animatePlayerAttack(targetZone, attackerZone = state.selectedAttackerZone) {
       if (ui.animatingFm || !attackerZone) return false;
