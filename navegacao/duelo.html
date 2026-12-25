@@ -9060,8 +9060,10 @@
             const x=center.x+Math.cos(a)*radiusX*depth;
             const y=center.y+Math.sin(a)*radiusY*depth;
             node.style.left=x+"px";node.style.top=y+"px";
-            // Orientação constante: apenas a posição orbital muda.
-            node.style.transform="translate(-50%,-50%) scale("+(0.84-eased*.08)+")";
+            // A carta acompanha a órbita com inclinação suave, sem rodar sobre o próprio centro.
+            const tangent=a+Math.PI/2;
+            const tilt=Math.sin(tangent)*13;
+            node.style.transform=`translate(-50%,-50%) rotate(${tilt}deg) scale(${0.84-eased*.08})`;
           });
           if(progress<1)requestAnimationFrame(tick);else resolve();
         };requestAnimationFrame(tick);
@@ -9177,7 +9179,7 @@
         overlay.className = "rh-guardian-choice-overlay";
         overlay.style.cssText = "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);";
         const panel = document.createElement("div");
-        panel.style.cssText = "width:min(360px,100%);padding:18px;border:1px solid #b88a36;border-radius:14px;background:#07111d;color:#eef5ff;box-shadow:0 18px 55px #000b;font-family:Inter,Arial,sans-serif;";
+        panel.style.cssText = "width:min(390px,100%);max-height:92vh;overflow:auto;padding:18px;border:1px solid #b88a36;border-radius:14px;background:linear-gradient(160deg,#0b1a2a,#050b13);color:#eef5ff;box-shadow:0 18px 55px #000b;font-family:Inter,Arial,sans-serif;";
         const title = document.createElement("div");
         title.textContent = "ESCOLHA A GUARDIAN STAR";
         title.style.cssText = "font-size:13px;font-weight:900;letter-spacing:.08em;color:#f5d27a;margin-bottom:6px;";
@@ -9185,9 +9187,9 @@
         subtitle.textContent = getCardName(card) + " — escolha a estrela ativa desta invocação.";
         subtitle.style.cssText = "font-size:12px;color:#aebdce;margin-bottom:14px;";
         const preview = document.createElement("div");
-        preview.style.cssText = "display:flex;justify-content:center;margin:10px 0 14px;";
+        preview.style.cssText = "display:flex;justify-content:center;margin:12px 0 16px;";
         const previewCard = document.createElement("div");
-        previewCard.style.cssText = "position:relative;width:104px;aspect-ratio:5/7.2;border:1px solid #d5b65e;border-radius:7px;overflow:hidden;box-shadow:0 8px 24px #0009;background:#111;";
+        previewCard.style.cssText = "position:relative;width:min(190px,58vw);aspect-ratio:5/7.2;border:1px solid #e0c16c;border-radius:9px;overflow:hidden;box-shadow:0 12px 32px #000b,0 0 18px rgba(220,177,82,.18);background:#111;";
         const previewLabel = document.createElement("span");
         previewLabel.style.cssText = "position:absolute;left:3px;right:3px;bottom:4px;z-index:2;text-align:center;color:white;font-size:9px;text-shadow:0 1px 4px #000;";
         previewLabel.textContent = getCardName(card);
@@ -9195,7 +9197,7 @@
         attachCardArtwork(previewCard, card, previewLabel);
         preview.appendChild(previewCard);
         const choices = document.createElement("div");
-        choices.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:9px;";
+        choices.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;";
         const finish = (value) => { overlay.remove(); resolve(value); };
         codes.forEach((code) => {
           const info = GUARDIAN_STAR_INFO[code];
