@@ -54,6 +54,7 @@
 
   let cardsById = new Map();
   let fusionLookup = new Map();
+  let conditionalFusionRules = [];
 
   function toFiniteNumber(v) {
     if (typeof v === "number" && Number.isFinite(v)) return v;
@@ -95,6 +96,47 @@
         }
       }
     }
+  }
+
+  function setFusionRules(rules) {
+    conditionalFusionRules = Array.isArray(rules)
+      ? rules.filter(rule => rule && Array.isArray(rule.materials) && rule.materials.length === 2 && Number.isFinite(toFiniteNumber(rule.resultId)))
+      : [];
+    return conditionalFusionRules.length;
+  }
+
+  function matchesFusionMaterial(card, condition) {
+    if (!card || !condition || typeof condition !== "object") return false;
+    const id = toFiniteNumber(card.Id ?? card.id);
+    const type = toFiniteNumber(card.Type ?? card.CardType ?? card.type);
+    const attribute = toFiniteNumber(card.Attribute ?? card.attribute);
+    const atk = getCardAtk(card);
+    if (condition.cardId != null && id !== toFiniteNumber(condition.cardId)) return false;
+    if (condition.type != null && type !== toFiniteNumber(condition.type)) return false;
+    if (condition.attribute != null && attribute !== toFiniteNumber(condition.attribute)) return false;
+    if (condition.minAtk != null && atk < Number(condition.minAtk)) return false;
+    if (condition.maxAtk != null && atk > Number(condition.maxAtk)) return false;
+    if (condition.maxAtkExclusive != null && atk >= Number(condition.maxAtkExclusive)) return false;
+    if (Array.isArray(condition.excludeTypes) && condition.excludeTypes.map(Number).includes(type)) return false;
+    if (Array.isArray(condition.excludeAttributes) && condition.excludeAttributes.map(Number).includes(attribute)) return false;
+    return true;
+  }
+
+  function getConditionalFusionCandidates(cardA, cardB) {
+    if (!conditionalFusionRules.length) return [];
+    const matches = conditionalFusionRules.map(rule => {
+      const first = rule.materials[0], second = rule.materials[1];
+      const direct = matchesFusionMaterial(cardA, first) && matchesFusionMaterial(cardB, second);
+      const reverse = matchesFusionMaterial(cardA, second) && matchesFusionMaterial(cardB, first);
+      if (!direct && !reverse) return null;
+      const specificity = rule.materials.reduce((score, condition) =>
+        score + (condition.cardId != null ? 1000 : condition.type != null ? 100 : condition.attribute != null ? 10 : 0), 0);
+      return { rule, score: Number(rule.priority || 0) + specificity };
+    }).filter(Boolean).sort((a,b) => b.score-a.score);
+    if (!matches.length) return [];
+    const highest = matches[0].score;
+    const ids = [...new Set(matches.filter(item => item.score === highest).map(item => Number(item.rule.resultId)))];
+    return ids.map(id => cardsById.get(id)).filter(Boolean);
   }
 
   function normalizeTypeLabel(card) {
@@ -732,10 +774,11 @@
     return profiles;
   }
 
-  function setCards(cardList) {
+  function setCards(cardList, fusionRules = conditionalFusionRules) {
     if (Array.isArray(cardList) && cardList.length) {
       state.cards = cardList;
       rebuildCardIndexes(cardList);
+      setFusionRules(fusionRules);
     }
   }
 
@@ -783,6 +826,9 @@
 
     const direct = fusionLookup.get(makePairKey(idA, idB)) || [];
     if (direct.length) return [...new Set(direct)].map((id) => cardsById.get(id)).filter(Boolean);
+
+    const conditional = getConditionalFusionCandidates(cardA, cardB);
+    if (conditional.length) return conditional;
 
     // Receitas especiais do catálogo Rare Hunter. As regras condicionais
     // usam Type, Attribute e Attack dos materiais; fusões cadastradas acima
@@ -2502,6 +2548,7 @@
     resolveSummonEffects: resolveBossSummon,
     refreshProfiles,
     setCards,
+    setFusionRules,
     setEnemyDeck,
     applyLpChange,
     initDuel,
