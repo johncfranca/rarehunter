@@ -9389,32 +9389,28 @@
 
     function animateHandDiscards(indices) {
       if (state.duelEnded || ui.animatingFm) return false;
-
       const validIndices = Array.from(new Set(
         (Array.isArray(indices) ? indices : [])
           .filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < state.hand.length)
       ));
       if (!validIndices.length) return false;
-
-      const entries = validIndices
-        .map((idx) => ({ card: state.hand[idx] }))
-        .filter((entry) => entry.card);
-      const names = entries.map((entry) => getCardName(entry.card));
-
+      const entries = validIndices.map((idx) => ({ card: state.hand[idx] })).filter(entry => entry.card);
+      const names = entries.map(entry => getCardName(entry.card));
       ui.animatingFm = true;
       state.lastEvent = {
         message: names.length > 1
           ? `Descartando uma a uma para o GY: ${names.join(" → ")}.`
           : `${names[0]} descartada para o cemitério.`
       };
-      renderAll();
-
+      // Não redesenha a mão aqui: as cartas restantes continuam no DOM e visíveis.
       enfileirarAnimacaoFm("descarte manual", async () => {
         for (const entry of entries) {
-          // Mantém a carta na mão até sua própria animação começar.
           const currentIndex = state.hand.indexOf(entry.card);
           if (currentIndex < 0) continue;
-          const currentStart = getHandCardCenter(currentIndex);
+          const handCard = el.handBar?.querySelector(`.hand-card[data-hand-index="${currentIndex}"]`);
+          const handWrap = handCard?.closest(".hand-card-wrap");
+          const currentStart = getCenter(handCard) || getHandCardCenter(currentIndex);
+          if (handWrap) handWrap.style.visibility = "hidden";
           try {
             await animarDescarteFm(entry.card, currentStart);
           } catch (error) {
@@ -9427,13 +9423,12 @@
           }
         }
       })
-        .catch((error) => console.error("Erro na sequência de descarte:", error))
+        .catch(error => console.error("Erro na sequência de descarte:", error))
         .finally(() => {
           limparCamadaFm();
           ui.animatingFm = false;
           renderAll();
         });
-
       return true;
     }
 
