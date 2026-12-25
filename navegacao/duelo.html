@@ -9054,7 +9054,7 @@
       await new Promise(resolve=>{
         const tick=now=>{
           const progress=Math.min(1,(now-start)/duration);
-          const rotation=progress*Math.PI*4;
+          const rotation=progress*Math.PI*6;
           orbit.forEach(({node,angle})=>{
             const a=angle+rotation;
             const depth=1-progress*.72;
@@ -9113,12 +9113,13 @@
     async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0){
       if(!el.fmFxLayer||!equipCard||!monsterCard){await esperar(120);return;}limparCamadaFm();el.fmFxLayer.classList.add("ativo");
       const rect=el.handBar?.getBoundingClientRect(),start=rect?{x:rect.left+rect.width*.5,y:rect.top+rect.height*.5}:getDefaultHandCenter();
-      const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45},gy=getCenter(el.playerGySlot)||{x:innerWidth*.15,y:innerHeight*.5};
+      const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45},gy=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
       const node=criarCartaFm(equipCard,start.x,start.y,"selecionada");node.style.opacity="1";node.style.pointerEvents="none";node.style.willChange="transform";
       await new Promise(resolve=>requestAnimationFrame(resolve));tocarSfx("summon");
-      const dx=target.x-start.x,dy=target.y-start.y;
-      const ida=node.animate([{transform:"translate(-50%,-50%) scale(.9)",opacity:1},{transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.84)`,opacity:1}],{duration:620,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
+      const dx=gy.x-start.x,dy=gy.y-start.y;
+      const ida=node.animate([{transform:"translate(-50%,-50%) scale(.9)",opacity:1},{transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.82)`,opacity:1}],{duration:650,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
       await ida.finished.catch(()=>{});
+      node.remove();
       const aura=document.createElement("div");
       aura.setAttribute("aria-hidden","true");
       const targetRect=getSlotByZone(targetZone)?.getBoundingClientRect();
