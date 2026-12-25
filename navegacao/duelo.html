@@ -9038,102 +9038,95 @@
       const center = { x: innerWidth * .5, y: innerHeight * .455 };
       const fallback = getDefaultHandCenter();
       const shade = document.createElement("div");
-      shade.style.cssText = "position:fixed;inset:0;background:rgba(2,5,14,.48);opacity:0;pointer-events:none;z-index:1;";
+      shade.style.cssText = "position:fixed;inset:0;background:rgba(2,5,14,.38);opacity:0;pointer-events:none;z-index:1;";
       el.fmFxLayer.appendChild(shade);
       shade.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out",fill:"forwards"});
-      const cards = materials.map((card, index) => {
-        const point = sourcePoints[index] || fallback;
-        const node = criarCartaFm(card, point.x, point.y, "fusao-entrada");
-        node.style.opacity = "1";
-        node.style.pointerEvents = "none";
-        node.style.willChange = "transform,opacity";
-        node.style.transform = "translate(-50%,-50%) scale(.86)";
-        return { node, point, index };
+      const cards = materials.map((card,index)=>{
+        const point=sourcePoints[index]||fallback;
+        const node=criarCartaFm(card,point.x,point.y,"fusao-entrada");
+        node.style.opacity="1";
+        node.style.pointerEvents="none";
+        node.style.willChange="transform";
+        node.style.transform="translate(-50%,-50%) scale(.9)";
+        return {node,point,index};
       });
-      await new Promise(resolve => requestAnimationFrame(resolve));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       renderAll();
-      const duration = 700;
-      const frames = 19;
-      const animations = cards.map(({node,point,index}) => {
-        const dx = center.x - point.x;
-        const dy = center.y - point.y;
-        const keyframes = [];
-        for (let frame=0; frame<=frames; frame++) {
-          const t = frame / frames;
-          const eased = 1 - Math.pow(1-t,3);
-          const angle = (index / cards.length) * Math.PI * 2 + eased * Math.PI * 3.5;
-          const radius = 74 * (1-eased);
-          const x = dx * eased + Math.cos(angle) * radius;
-          const y = dy * eased + Math.sin(angle) * radius;
+      const duration=1200, frames=24;
+      const animations=cards.map(({node,point,index})=>{
+        const dx=center.x-point.x,dy=center.y-point.y;
+        const keyframes=[];
+        for(let frame=0;frame<=frames;frame++){
+          const t=frame/frames;
+          const eased=1-Math.pow(1-t,3);
+          const angle=(index/cards.length)*Math.PI*2+eased*Math.PI*1.35;
+          const radius=86*(1-eased);
+          const x=dx*eased+Math.cos(angle)*radius;
+          const y=dy*eased+Math.sin(angle)*radius;
           keyframes.push({
-            transform: `translate(-50%,-50%) translate3d(${x}px,${y}px,0) scale(${.86-eased*.48}) rotate(${(index%2?1:-1)*eased*300}deg)`,
-            opacity: 1 - eased*.94,
-            offset: t
+            transform:`translate(-50%,-50%) translate3d(${x}px,${y}px,0) scale(${.9-eased*.12}) rotate(${(index%2?1:-1)*eased*42}deg)`,
+            opacity:1,
+            offset:t
           });
         }
         return node.animate(keyframes,{duration,easing:"linear",fill:"forwards"});
       });
-      const orbit = document.createElement("i");
-      orbit.className = "fm-fusion-orbit";
-      orbit.style.left = center.x + "px";
-      orbit.style.top = center.y + "px";
+      const orbit=document.createElement("i");
+      orbit.className="fm-fusion-orbit";
+      orbit.style.left=center.x+"px";
+      orbit.style.top=center.y+"px";
       el.fmFxLayer.appendChild(orbit);
       tocarSfx("fusionStep");
-      await Promise.all(animations.map(anim => anim.finished.catch(()=>{})));
-      cards.forEach(({node})=>node.remove());
-      const core = document.createElement("i");
-      core.className = "fm-fusion-core";
-      core.style.left = center.x + "px";
-      core.style.top = center.y + "px";
+      await Promise.all(animations.map(anim=>anim.finished.catch(()=>{})));
+      // Mantém os materiais juntos e legíveis antes de revelar o resultado.
+      await esperar(260);
+      const core=document.createElement("i");
+      core.className="fm-fusion-core";
+      core.style.left=center.x+"px";
+      core.style.top=center.y+"px";
       el.fmFxLayer.appendChild(core);
-      const flash = document.createElement("i");
-      flash.className = "fm-fusion-flash ativo";
-      flash.style.left = center.x + "px";
-      flash.style.top = center.y + "px";
-      flash.style.width = "220px";
-      flash.style.height = "220px";
-      el.fmFxLayer.appendChild(flash);
       tocarSfx("fusionFlash");
-      await esperar(500);
+      await esperar(260);
       limparCamadaFm();
     }
 
     async function animarFalhaCascataFm(discardedCard, survivorCard, targetZone, sourcePoints = []) {
       if (!el.fmFxLayer || !discardedCard || !survivorCard) {
-        await animarDescarteFm(discardedCard, sourcePoints[0] || null);
+        await animarDescarteFm(discardedCard,sourcePoints[0]||null);
         return;
       }
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-      const dest = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
-      const fallback = getDefaultHandCenter();
-      const discardedStart = sourcePoints[0] || fallback;
-      const survivorStart = sourcePoints[1] || fallback;
-      const discarded = criarCartaFm(discardedCard, discardedStart.x, discardedStart.y, "fusao-entrada");
-      const survivor = criarCartaFm(survivorCard, survivorStart.x, survivorStart.y, "fusao-entrada");
-      const gy = getCenter(el.playerGySlot) || { x: innerWidth * .15, y: innerHeight * .5 };
-      [discarded,survivor].forEach(node=>{node.style.opacity="1";node.style.pointerEvents="none";node.style.willChange="transform,opacity";});
-      await new Promise(resolve => requestAnimationFrame(resolve));
+      const dest=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
+      const fallback=getDefaultHandCenter();
+      const discardedStart=sourcePoints[0]||fallback;
+      const survivorStart=sourcePoints[1]||fallback;
+      const discarded=criarCartaFm(discardedCard,discardedStart.x,discardedStart.y,"fusao-entrada");
+      const survivor=criarCartaFm(survivorCard,survivorStart.x,survivorStart.y,"fusao-entrada");
+      const gy=getCenter(el.playerGySlot)||{x:innerWidth*.15,y:innerHeight*.5};
+      [discarded,survivor].forEach(node=>{node.style.opacity="1";node.style.pointerEvents="none";node.style.willChange="transform";});
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       renderAll();
-      const approach = [discarded,survivor].map((node,index)=>{
+      const approach=[discarded,survivor].map((node,index)=>{
         const point=index===0?discardedStart:survivorStart;
         return node.animate([
-          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.88)",opacity:1},
-          {transform:`translate(-50%,-50%) translate3d(${dest.x-point.x}px,${dest.y-point.y}px,0) scale(1)`,opacity:1}
-        ],{duration:420,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9)",opacity:1},
+          {transform:`translate(-50%,-50%) translate3d(${dest.x-point.x}px,${dest.y-point.y}px,0) scale(.9)`,opacity:1}
+        ],{duration:700,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
       });
       await Promise.all(approach.map(a=>a.finished.catch(()=>{})));
       playSound("fuse_fail");
+      await esperar(180);
       const dx=gy.x-dest.x,dy=gy.y-dest.y;
       const exit=discarded.animate([
-        {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)",opacity:1},
-        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.24) rotate(18deg)`,opacity:0}
-      ],{duration:330,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+        {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9)",opacity:1},
+        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.68) rotate(8deg)`,opacity:1}
+      ],{duration:500,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
       const impact=survivor.animate([
-        {transform:"translate(-50%,-50%) scale(1)"},
-        {transform:"translate(-50%,-50%) scale(1.09) rotate(-3deg)"},
-        {transform:"translate(-50%,-50%) scale(1) rotate(0deg)"}
-      ],{duration:260,easing:"ease-out"});
+        {transform:"translate(-50%,-50%) scale(.9)"},
+        {transform:"translate(-50%,-50%) scale(1.02)"},
+        {transform:"translate(-50%,-50%) scale(.9)"}
+      ],{duration:500,easing:"ease-out"});
       await Promise.all([exit.finished.catch(()=>{}),impact.finished.catch(()=>{})]);
       discarded.remove();
       survivor.remove();
@@ -9144,21 +9137,22 @@
       if (!el.fmFxLayer || !card) { tocarSfx("click"); await esperar(150); return; }
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-      const start = sourcePoint || getDefaultHandCenter();
-      const target = getCenter(el.playerGySlot) || { x: innerWidth * .12, y: innerHeight * .52 };
-      const node = criarCartaFm(card, start.x, start.y, "selecionada");
-      node.style.opacity = "1";
-      node.style.zIndex = "20";
-      node.style.pointerEvents = "none";
-      node.style.willChange = "transform,opacity";
-      await new Promise(resolve => requestAnimationFrame(resolve));
+      const start=sourcePoint||getDefaultHandCenter();
+      const target=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
+      const node=criarCartaFm(card,start.x,start.y,"selecionada");
+      node.style.opacity="1";
+      node.style.zIndex="20";
+      node.style.pointerEvents="none";
+      node.style.willChange="transform";
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       tocarSfx("click");
       const dx=target.x-start.x,dy=target.y-start.y;
       const anim=node.animate([
-        {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9) rotate(0deg)",opacity:1},
-        {transform:"translate(-50%,-50%) translate3d(0,-24px,0) scale(.94) rotate(-3deg)",opacity:1,offset:.16},
-        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.24) rotate(8deg)`,opacity:0}
-      ],{duration:1200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+        {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9) rotate(0deg)",opacity:1,offset:0},
+        {transform:"translate(-50%,-50%) translate3d(0,-18px,0) scale(.94) rotate(-2deg)",opacity:1,offset:.18},
+        {transform:`translate(-50%,-50%) translate3d(${dx*.72}px,${dy*.72}px,0) scale(.82) rotate(3deg)`,opacity:1,offset:.82},
+        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.76) rotate(5deg)`,opacity:1,offset:1}
+      ],{duration:1200,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
       await anim.finished.catch(()=>{});
       node.remove();
       limparCamadaFm();
@@ -9192,52 +9186,48 @@
       if (!el.fmFxLayer || !equipCard || !monsterCard) { await esperar(120); return; }
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-      const handRect = el.handBar?.getBoundingClientRect();
-      const start = handRect
-        ? { x: handRect.left + handRect.width * .5, y: handRect.top + handRect.height * .5 }
-        : { x: innerWidth * .5, y: innerHeight * .85 };
-      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
-      const gy = getCenter(el.playerGySlot) || { x: innerWidth * .15, y: innerHeight * .5 };
-      const node = criarCartaFm(equipCard, start.x, start.y, "selecionada");
-      node.style.pointerEvents = "none";
-      node.style.willChange = "transform,opacity";
+      const handRect=el.handBar?.getBoundingClientRect();
+      const start=handRect?{x:handRect.left+handRect.width*.5,y:handRect.top+handRect.height*.5}:{x:innerWidth*.5,y:innerHeight*.85};
+      const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
+      const gy=getCenter(el.playerGySlot)||{x:innerWidth*.15,y:innerHeight*.5};
+      const node=criarCartaFm(equipCard,start.x,start.y,"selecionada");
+      node.style.opacity="1";
+      node.style.pointerEvents="none";
+      node.style.willChange="transform";
       tocarSfx("summon");
-      await new Promise(resolve => requestAnimationFrame(resolve));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       const dx=target.x-start.x,dy=target.y-start.y;
       const ida=node.animate([
         {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9)",opacity:1},
-        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.82)`,opacity:1}
-      ],{duration:350,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.84)`,opacity:1}
+      ],{duration:500,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
       await ida.finished.catch(()=>{});
-      const finalAtk = readAtk(monsterCard);
-      const finalDef = readDef(monsterCard);
-      const startAtk = Math.max(0, finalAtk - (Number(atkBonus) || 0));
-      const startDef = Math.max(0, finalDef - (Number(defBonus) || 0));
-      const powerPulse = document.createElement("div");
-      powerPulse.style.cssText = `position:absolute;left:${target.x}px;top:${target.y}px;width:clamp(76px,18vw,116px);height:clamp(104px,24vw,158px);transform:translate(-50%,-50%) scale(.94);border:2px solid rgba(135,225,170,0);border-radius:7px;box-shadow:0 0 0 rgba(100,220,150,0);pointer-events:none;transition:all 240ms ease;z-index:11;`;
+      const finalAtk=readAtk(monsterCard),finalDef=readDef(monsterCard);
+      const startAtk=Math.max(0,finalAtk-(Number(atkBonus)||0));
+      const startDef=Math.max(0,finalDef-(Number(defBonus)||0));
+      const powerPulse=document.createElement("div");
+      powerPulse.style.cssText=`position:absolute;left:${target.x}px;top:${target.y}px;width:clamp(76px,18vw,116px);height:clamp(104px,24vw,158px);transform:translate(-50%,-50%) scale(.94);border:2px solid rgba(135,225,170,0);border-radius:7px;box-shadow:0 0 0 rgba(100,220,150,0);pointer-events:none;transition:all 240ms ease;z-index:11;`;
       el.fmFxLayer.appendChild(powerPulse);
-      const stats = document.createElement("div");
-      stats.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 11px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;box-shadow:0 0 12px rgba(100,220,150,.18);";
+      const stats=document.createElement("div");
+      stats.style.cssText=`position:absolute;left:${target.x}px;top:${target.y}px;transform:translate(-50%,-50%);padding:7px 11px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;box-shadow:0 0 12px rgba(100,220,150,.18);`;
       el.fmFxLayer.appendChild(stats);
       requestAnimationFrame(()=>{powerPulse.style.transform="translate(-50%,-50%) scale(1.06)";powerPulse.style.borderColor="rgba(135,225,170,.72)";powerPulse.style.boxShadow="0 0 16px rgba(100,220,150,.28)";});
       const duration=500,started=performance.now();
       await new Promise(resolve=>{
         const tick=now=>{
-          const progress=Math.min(1,(now-started)/duration);
-          const eased=1-Math.pow(1-progress,3);
-          const atk=Math.round(startAtk+(finalAtk-startAtk)*eased);
-          const def=Math.round(startDef+(finalDef-startDef)*eased);
-          stats.textContent=`ATK ${atk}  (+${Number(atkBonus)||0})  •  DEF ${def}  (+${Number(defBonus)||0})`;
+          const progress=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-progress,3);
+          const atk=Math.round(startAtk+(finalAtk-startAtk)*eased),def=Math.round(startDef+(finalDef-startDef)*eased);
+          stats.textContent=`ATK ${atk} (+${Number(atkBonus)||0}) • DEF ${def} (+${Number(defBonus)||0})`;
           if(progress<1)requestAnimationFrame(tick);else resolve();
         };
         requestAnimationFrame(tick);
       });
-      await esperar(100);
+      await esperar(200);
       const gyDx=gy.x-target.x,gyDy=gy.y-target.y;
       const saida=node.animate([
-        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.82)`,opacity:1},
-        {transform:`translate(-50%,-50%) translate3d(${gyDx+dx}px,${gyDy+dy}px,0) scale(.3)`,opacity:0}
-      ],{duration:250,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+        {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.84)`,opacity:1},
+        {transform:`translate(-50%,-50%) translate3d(${dx+gyDx}px,${dy+gyDy}px,0) scale(.76)`,opacity:1}
+      ],{duration:500,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
       await saida.finished.catch(()=>{});
       node.remove();
       powerPulse.remove();
