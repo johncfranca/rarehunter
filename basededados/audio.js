@@ -97,22 +97,42 @@ window.DuelAudio = (function () {
     } catch {}
   }
 
+  function playImpactSound(type) {
+    try {
+      const c=getCtx(); if(!c) return fallbackTone(type);
+      if(c.state==="suspended") c.resume();
+      const now=c.currentTime, duration=type==="cardShatter"?.34:.16;
+      const length=Math.floor(c.sampleRate*duration),buffer=c.createBuffer(1,length,c.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/length,type==="cardShatter"?2.2:3.5);
+      const noise=c.createBufferSource(); noise.buffer=buffer;
+      const filter=c.createBiquadFilter(); filter.type=type==="cardShatter"?"highpass":"lowpass";
+      filter.frequency.setValueAtTime(type==="cardShatter"?1250:520,now);
+      const gain=c.createGain(); gain.gain.setValueAtTime(type==="cardShatter"?.22:.32,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+      noise.connect(filter);filter.connect(gain);gain.connect(c.destination);noise.start(now);noise.stop(now+duration);
+      const osc=c.createOscillator(),body=c.createGain();osc.type="sine";
+      osc.frequency.setValueAtTime(type==="cardShatter"?145:92,now);
+      osc.frequency.exponentialRampToValueAtTime(type==="cardShatter"?62:38,now+.19);
+      body.gain.setValueAtTime(type==="cardShatter"?.16:.23,now);
+      body.gain.exponentialRampToValueAtTime(.001,now+.2);
+      osc.connect(body);body.connect(c.destination);osc.start(now);osc.stop(now+.2);
+    } catch {}
+  }
+
   function playSfx(type) {
     if (!sfxOn) return;
-    const file = FILES[type];
+    if (type==="cardImpact" || type==="cardShatter") return playImpactSound(type);
+    const file=FILES[type];
     if (!file) return fallbackTone(type);
-
-    const candidates = DIRS.map((d) => `${d}/${file}`);
-    let i = 0;
-    const next = () => {
-      if (i >= candidates.length) return fallbackTone(type);
-      const a = new Audio(candidates[i++]);
-      a.volume = type === "click" ? 0.45 : 0.75;
-      a.play().catch(() => next());
+    const candidates=DIRS.map((d)=>`${d}/${file}`);
+    let i=0;
+    const next=()=>{
+      if(i>=candidates.length) return fallbackTone(type);
+      const a=new Audio(candidates[i++]); a.volume=type==="click"?.45:.75;
+      a.play().catch(()=>next());
     };
     next();
   }
-
   function setMusicEnabled(on, ended = false) {
     musicOn = Boolean(on);
     if (musicOn) startMusic(ended);
