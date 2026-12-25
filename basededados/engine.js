@@ -1497,7 +1497,7 @@
       faceDown: isFaceDown,
       attackedThisTurn: false,
       summonedTurn: state.turn,
-      ...(kind === "MONSTER" ? { guardianStar: chooseGuardianStar(card) } : {}),
+      ...(kind === "MONSTER" ? { guardianStar: chooseGuardianStar(card, preferredGuardianStar) } : {}),
       ...(kind === "MONSTER" ? { summonMethod: isFaceDown ? "set" : "normal" } : {})
     };
     recalculateMonsterStats(state.field[targetZone]);
