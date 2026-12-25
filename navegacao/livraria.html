@@ -1505,27 +1505,7 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
                 }).join('') + '</div>';
             }
 
-            // Receitas em que esta carta aparece como Material 2.
-            const usages = materialUsageMap.get(idNum) || [];
-            document.getElementById('modal-material-count').textContent = usages.length;
-            const materialsContainer = document.getElementById('modal-materials-list');
-            if (usages.length === 0) {
-                materialsContainer.innerHTML = '<p class="text-slate-500 italic py-1">Não participa como segundo material em outras receitas cadastradas.</p>';
-            } else {
-                materialsContainer.innerHTML = '<div class="cim-recipe-list">' + usages.map(u => {
-                    const partner = cardsMap.get(Number(u.partnerId));
-                    const result = cardsMap.get(Number(u.resultId));
-                    return '<div class="cim-recipe-row">' +
-                        renderRecipeCard(partner, u.partnerId, 'Material 1') +
-                        '<span class="cim-recipe-symbol">+</span>' +
-                        renderRecipeCard(card, idNum, 'Esta carta') +
-                        '<span class="cim-recipe-symbol equals">=</span>' +
-                        renderRecipeCard(result, u.resultId, 'Resultado', true) +
-                        '</div>';
-                }).join('') + '</div>';
-            }
-
-            document.getElementById('card-modal').classList.add('open');
+            // A ficha exibe somente onde obter e como criar esta carta; não lista usos como material.\n\n            document.getElementById('card-modal').classList.add('open');
             document.body.dataset.cimPreviousOverflow ??= document.body.style.overflow || '';
             document.body.style.overflow = 'hidden';
             const modalScroll = document.getElementById('card-modal');
