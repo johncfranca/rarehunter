@@ -7566,12 +7566,12 @@
       }
     }
 
-    /* Cinco espadas alinhadas aos cinco espaços reais da fileira de Spell/Trap. */
+    /* Cinco espadas distribuídas sobre as cinco zonas de monstros adversários. */
     .revealing-swords-overlay .light-sword {
       position: absolute !important;
-      top: 0 !important;
-      left: 50% !important;
-      translate: -50% 0 !important;
+      top: 50% !important;
+      left: 0 !important;
+      translate: -50% -50% !important;
       flex: none !important;
       margin: 0 !important;
     }
@@ -10728,10 +10728,13 @@
         const overlayRect = overlay.getBoundingClientRect();
         const swordNodes = overlay.querySelectorAll(".light-sword");
         for (let i = 1; i <= 5; i++) {
-          const slot = getSlotByZone("enemy-st-" + i);
+          const slot = getSlotByZone("enemy-m-" + i);
           const center = slot ? getCenter(slot) : null;
           const sword = swordNodes[i - 1];
-          if (center && sword) sword.style.left = (center.x - overlayRect.left) + "px";
+          if (center && sword) {
+            sword.style.left = (center.x - overlayRect.left) + "px";
+            sword.style.top = (center.y - overlayRect.top) + "px";
+          }
         }
       }
       if (active && !wasActive) {
