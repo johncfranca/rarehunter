@@ -137575,7 +137575,13 @@
     "Defense": 2100,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 37,
+        "_card2": 728,
+        "_result": 729
+      }
+    ],
     "Ritual": null,
     "Attribute": 5,
     "Published": true
@@ -137592,7 +137598,13 @@
     "Defense": 2100,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 728,
+        "_card2": 39,
+        "_result": 730
+      }
+    ],
     "Ritual": null,
     "Attribute": 5,
     "Published": true
@@ -137626,7 +137638,13 @@
     "Defense": 800,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 728,
+        "_card2": 38,
+        "_result": 732
+      }
+    ],
     "Ritual": null,
     "Attribute": 2,
     "Published": true
@@ -137643,7 +137661,13 @@
     "Defense": 2800,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 728,
+        "_card2": 732,
+        "_result": 733
+      }
+    ],
     "Ritual": null,
     "Attribute": 2,
     "Published": true
@@ -137717,7 +137741,23 @@
     "Defense": 2100,
     "Stars": 999999,
     "CardCode": "00000000",
-    "Fusions": [],
+    "Fusions": [
+      {
+        "_card1": 728,
+        "_card2": 728,
+        "_result": 737
+      },
+      {
+        "_card1": 728,
+        "_card2": 38,
+        "_result": 737
+      },
+      {
+        "_card1": 731,
+        "_card2": 731,
+        "_result": 737
+      }
+    ],
     "Ritual": null,
     "Attribute": 2,
     "Published": true
