@@ -9130,36 +9130,24 @@
       el.fmFxLayer.classList.add("ativo");
       const start = sourcePoint || getDefaultHandCenter();
       const target = getCenter(el.playerGySlot) || { x: innerWidth * .12, y: innerHeight * .52 };
-      const node = criarCartaFm(card, start.x, start.y, "fusao-entrada");
+      const node = criarCartaFm(card, start.x, start.y, "selecionada");
       node.style.opacity = "1";
       node.style.zIndex = "20";
-      node.style.transform = "translate(-50%,-50%) scale(.86)";
+      node.style.transform = "translate(-50%,-50%) scale(.9)";
       await new Promise(resolve => requestAnimationFrame(resolve));
-
-      // Linguagem visual inspirada em Forbidden Memories:
-      // a carta é atraída para o destino, recebe um pulso de luz e se dissolve.
-      const dx = target.x - start.x;
-      const dy = target.y - start.y;
-      const approach = node.animate([
-        { left: start.x + "px", top: start.y + "px", transform: "translate(-50%,-50%) scale(.86) rotate(0deg)", filter: "brightness(1)", offset: 0 },
-        { left: (start.x + dx * .48) + "px", top: (start.y + dy * .48 - 18) + "px", transform: "translate(-50%,-50%) scale(.92) rotate(-2deg)", filter: "brightness(1.25)", offset: .58 },
-        { left: target.x + "px", top: target.y + "px", transform: "translate(-50%,-50%) scale(.78) rotate(0deg)", filter: "brightness(1.8)", offset: 1 }
-      ], { duration: 420, easing: "cubic-bezier(.22,.72,.24,1)", fill: "forwards" });
+      node.style.transition = "left 220ms ease-out,top 220ms ease-out,transform 220ms ease-out";
+      node.style.left = start.x + "px";
+      node.style.top = (start.y - 24) + "px";
+      node.style.transform = "translate(-50%,-50%) scale(.94) rotate(-3deg)";
       tocarSfx("click");
-      try { await approach.finished; } catch (_) {}
-
-      const flash = document.createElement("i");
-      flash.className = "fm-fusion-flash ativo";
-      flash.style.left = target.x + "px";
-      flash.style.top = target.y + "px";
-      flash.style.animationDuration = "380ms";
-      el.fmFxLayer.appendChild(flash);
-
-      node.classList.remove("fusao-entrada");
-      node.classList.add("fusao-queimada");
-      await esperar(620);
+      await esperar(220);
+      node.style.transition = "left 520ms cubic-bezier(.32,.02,.72,.42),top 520ms cubic-bezier(.32,.02,.72,.42),transform 520ms ease-in,opacity 260ms ease-in";
+      node.style.left = target.x + "px";
+      node.style.top = target.y + "px";
+      node.style.transform = "translate(-50%,-50%) scale(.24) rotate(8deg)";
+      node.style.opacity = ".18";
+      await esperar(540);
       node.remove();
-      flash.remove();
       limparCamadaFm();
     }
 
