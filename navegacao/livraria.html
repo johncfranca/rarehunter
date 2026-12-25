@@ -821,15 +821,8 @@
 
                 <div class="cim-fusions-section">
                     <section class="rh-drop-section">
-                        <h4 class="rh-drop-heading"><i class="fa-solid fa-box-open"></i> 1. ONDE OBTER — FREE DUEL</h4>
+                        <h4 class="rh-drop-heading"><i class="fa-solid fa-box-open"></i> ONDE OBTER — FREE DUEL</h4>
                         <div id="cim-drop-sources"><p class="rh-drop-muted">Consultando drops cadastrados...</p></div>
-                    </section>
-                    <section class="rh-create-section">
-                        <h4 class="font-display font-bold text-xs text-gold-400 uppercase tracking-wide flex items-center gap-1.5 mb-2">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>2. COMO CRIAR ESTA CARTA (<span id="modal-fusion-count">0</span> receitas)</span>
-                        </h4>
-                        <div id="modal-fusions-list" class="space-y-1.5 custom-scroll"></div>
                     </section>
                 </div>
             </div>
@@ -1476,36 +1469,7 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
                     '</button>';
             };
 
-            // Receitas cadastradas nesta carta: exibe os materiais e o resultado de _result.
-            const rawFusions = Array.isArray(card.Fusions) ? card.Fusions : [];
-            const fusionMap = new Map();
-            rawFusions.forEach(f => {
-                const c1 = Number(f._card1), c2 = Number(f._card2), resultId = Number(f._result);
-                if (!cardsMap.has(c1) || !cardsMap.has(c2) || !cardsMap.has(resultId)) return;
-                const key = [c1, c2, resultId].join('|');
-                if (!fusionMap.has(key)) fusionMap.set(key, { c1, c2, resultId });
-            });
-            const fusions = Array.from(fusionMap.values()).sort((a, b) => a.c2 - b.c2 || a.resultId - b.resultId);
-            document.getElementById('modal-fusion-count').textContent = fusions.length;
-            const fusionsContainer = document.getElementById('modal-fusions-list');
-            if (fusions.length === 0) {
-                fusionsContainer.innerHTML = '<p class="text-slate-500 italic py-1">Esta carta não possui receitas de fusão cadastradas.</p>';
-            } else {
-                fusionsContainer.innerHTML = '<div class="cim-recipe-list">' + fusions.map(f => {
-                    const c1 = cardsMap.get(f.c1);
-                    const c2 = cardsMap.get(f.c2);
-                    const result = cardsMap.get(f.resultId);
-                    return '<div class="cim-recipe-row">' +
-                        renderRecipeCard(c1, f.c1, 'Material 1') +
-                        '<span class="cim-recipe-symbol">+</span>' +
-                        renderRecipeCard(c2, f.c2, 'Material 2') +
-                        '<span class="cim-recipe-symbol equals">=</span>' +
-                        renderRecipeCard(result, f.resultId, 'Resultado', true) +
-                        '</div>';
-                }).join('') + '</div>';
-            }
-
-            // A ficha exibe somente onde obter e como criar esta carta; não lista usos como material.
+            // A ficha da carta mostra somente onde obtê-la no Free Duel.
             document.getElementById('card-modal').classList.add('open');
             document.body.dataset.cimPreviousOverflow ??= document.body.style.overflow || '';
             document.body.style.overflow = 'hidden';
