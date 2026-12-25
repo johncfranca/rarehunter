@@ -8924,7 +8924,7 @@
       const defenderBefore = targetZone ? state.field[targetZone] : null;
       const defenderCard = defenderBefore?.card ? normalizeCard(defenderBefore.card) : null;
       const start = getCenter(getSlotByZone(attackerZone));
-      const target = getCenter(getSlotByZone(targetZone));
+      const target = getCenter(getSlotByZone(targetZone)) || (!targetZone ? (getCenter(el.enemyProfileCard) || {x:innerWidth*.5,y:innerHeight*.18}) : null);
       if (!start || !target) {
         const ok = engine.attack(targetZone, attackerZone);
         if (ok) { tocarSfx("attack"); renderAll(); }
@@ -8940,7 +8940,7 @@
       renderAll();
       try {
         el.fmFxLayer.classList.add("ativo");
-        const node = criarCartaFm(card, start.x, start.y, "fusao-centro");
+        const node = criarCartaFm(card, start.x, start.y, "");
         node.style.opacity = "1";
         node.style.transform = "translate(-50%,-50%) scale(.78)";
         await new Promise(resolve => requestAnimationFrame(resolve));
@@ -9038,7 +9038,7 @@
       limparCamadaFm(); el.fmFxLayer.classList.add("ativo");
       const center={x:innerWidth*.5,y:innerHeight*.455}, fallback=getDefaultHandCenter();
       // Materiais sobrepostos: giram encaixados no mesmo eixo, como cartas se fundindo.
-      const radius=Math.min(24,Math.max(14,Math.min(innerWidth,innerHeight)*.035));
+      const radius=Math.min(92,Math.max(66,Math.min(innerWidth,innerHeight)*.16));
       const orbit=materials.map((card,index)=>{
         const angle=(Math.PI*2*index/materials.length)-Math.PI/2;
         const point=sourcePoints[index]||fallback;
@@ -9057,11 +9057,11 @@
           const rotation=progress*Math.PI*4;
           orbit.forEach(({node,angle})=>{
             const a=angle+rotation;
-            const depth=1-progress*.58;
+            const depth=1-progress*.72;
             const x=center.x+Math.cos(a)*radius*depth;
-            const y=center.y+Math.sin(a)*radius*.62*depth;
+            const y=center.y+Math.sin(a)*radius*.72*depth;
             node.style.left=x+"px";node.style.top=y+"px";
-            node.style.transform=`translate(-50%,-50%) rotate(${a*180/Math.PI+90}deg) scale(${.78-progress*.12})`;
+            node.style.transform=`translate(-50%,-50%) rotate(${a*180/Math.PI+90}deg) scale(${.82-progress*.12})`;
           });
           ring.style.transform=`translate(-50%,-50%) rotateX(58deg) rotateZ(${progress*720}deg) scale(${1-progress*.35})`;
           if(progress<1)requestAnimationFrame(tick);else resolve();
@@ -9734,10 +9734,12 @@
           stagedGyCards.forEach((card) => pushCardToPlayerGy(card));
           if (stagedGyCards.length) renderAll();
         };
-        const shouldAnimate = isEquipPlacement || feedback.kind === "field-terrain-change" || feedback.kind === "field-fusion" ||
-          feedback.kind === "field-replace" ||
-          ["MONSTER", "MAGIC", "TRAP", "RITUAL"].includes(cardKind);
-        if (!shouldAnimate) { tocarSfx("summon"); return true; }
+        const isSetPlacement = String(mode || "").toUpperCase() === "SET";
+        const shouldAnimate = !isSetPlacement && (
+          isEquipPlacement || feedback.kind === "field-terrain-change" || feedback.kind === "field-fusion" ||
+          feedback.kind === "field-replace" || ["MAGIC", "TRAP", "RITUAL"].includes(cardKind)
+        );
+        if (!shouldAnimate) { renderAll(); tocarSfx("summon"); return true; }
 
         ui.animatingFm = true;
         // Equipamentos alteram os atributos no motor imediatamente; manter a
@@ -9803,78 +9805,20 @@
       ui.animatingFm = true;
       try {
         if (action.type === "draw") {
-          // A compra já foi aplicada pelo motor no início do turno do NPC.
           renderAll();
           await esperar(220);
-        } else if (action.type === "summon" || action.type === "summon-equipped") {
-          ui.animatingResultZone = action.zone;
-          renderAll();
-          const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
-          const target = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .35 };
-          el.fmFxLayer.classList.add("ativo");
-          if (action.type === "summon-equipped" && (action.equipCards?.length || action.equipCard)) {
-            const equipCards = Array.isArray(action.equipCards) && action.equipCards.length
-              ? action.equipCards
-              : [action.equipCard];
-            for (const equipCard of equipCards) {
-              const equipNode = criarCartaFm(equipCard, start.x, start.y, "selecionada");
-              equipNode.style.opacity = "1";
-              equipNode.style.transform = "translate(-50%,-50%) scale(.68)";
-              await new Promise(resolve => requestAnimationFrame(resolve));
-              equipNode.style.transition = "left 420ms ease,top 420ms ease,opacity 260ms ease";
-              equipNode.style.left = target.x + "px";
-              equipNode.style.top = target.y + "px";
-              tocarSfx("summon");
-              await esperar(440);
-              equipNode.style.opacity = "0";
-              await esperar(180);
-              limparCamadaFm();
-              el.fmFxLayer.classList.add("ativo");
-            }
-          }
-          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro fusao-resultado");
-          node.style.opacity = "1";
-          node.style.transform = "translate(-50%,-50%) scale(.72)";
-          await new Promise(resolve => requestAnimationFrame(resolve));
-          node.style.transition = "left 500ms cubic-bezier(.2,.72,.25,1),top 500ms cubic-bezier(.2,.72,.25,1),transform 500ms ease";
-          node.style.left = target.x + "px";
-          node.style.top = target.y + "px";
-          node.style.transform = "translate(-50%,-50%) scale(.82)";
-          tocarSfx("summon");
-          await esperar(300);
-          limparCamadaFm();
+        } else if (action.type === "summon" || action.type === "summon-equipped" || action.type === "set-card") {
+          // Invocação comum e cartas setadas não recebem portal, aura ou brilho.
           ui.animatingResultZone = null;
           renderAll();
-          await esperar(500);
-        } else if (action.type === "set-card") {
-          ui.animatingResultZone = action.zone;
-          renderAll();
-          const start = getCenter(el.enemyHandPeek) || { x: innerWidth * .5, y: innerHeight * .18 };
-          const target = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .35 };
-          el.fmFxLayer.classList.add("ativo");
-          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro");
-          node.style.opacity = "1";
-          node.style.transform = "translate(-50%,-50%) scale(.72)";
-          await new Promise(resolve => requestAnimationFrame(resolve));
-          node.style.transition = "left 500ms cubic-bezier(.2,.72,.25,1),top 500ms cubic-bezier(.2,.72,.25,1),transform 500ms ease";
-          node.style.left = target.x + "px";
-          node.style.top = target.y + "px";
-          node.style.transform = "translate(-50%,-50%) scale(.78)";
-          tocarSfx("summon");
-          await esperar(280);
-          node.style.opacity = "0";
-          await esperar(180);
-          limparCamadaFm();
-          ui.animatingResultZone = null;
-          renderAll();
-          await esperar(260);
+          await esperar(80);
         } else if (action.type === "attack" || action.type === "direct-attack") {
           const start = getCenter(getSlotByZone(action.zone)) || { x: innerWidth * .5, y: innerHeight * .3 };
           const target = action.type === "attack"
             ? (getCenter(getSlotByZone(action.targetZone)) || { x: innerWidth * .5, y: innerHeight * .6 })
             : (getCenter(el.playerProfileCard) || { x: innerWidth * .5, y: innerHeight * .82 });
           el.fmFxLayer.classList.add("ativo");
-          const node = criarCartaFm(action.card, start.x, start.y, "fusao-centro");
+          const node = criarCartaFm(action.card, start.x, start.y, "");
           node.style.opacity = "1";
           node.style.transform = "translate(-50%,-50%) scale(.82)";
           await new Promise(resolve => requestAnimationFrame(resolve));
@@ -9883,13 +9827,10 @@
           node.style.top = target.y + "px";
           node.style.transform = "translate(-50%,-50%) scale(.9) rotate(-5deg)";
           tocarSfx("attack");
-          await esperar(285);
-          node.style.transition = "opacity 180ms ease,transform 180ms ease";
+          await esperar(500);
+          node.style.transition = "opacity 160ms ease";
           node.style.opacity = "0";
-          await esperar(120);
-          limparCamadaFm();
-          renderAll();
-          await esperar(520);
+          await esperar(160);
         }
       } finally {
         limparCamadaFm();
