@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "language": "pt-BR",
+  "cards": {
+    "1": {
+      "namePt": "Dragão Branco de Olhos Azuis",
+      "descriptionPt": "Uma carta extremamente rara, com poder de ataque e defesa incomparáveis."
+    },
+    "2": {
+      "namePt": "Elfa Mística",
+      "descriptionPt": "Uma elfa delicada, com pouco poder ofensivo, mas uma defesa extraordinária sustentada por poder místico."
+    },
+    "3": {
+      "namePt": "Gigante de Um Olho",
+      "descriptionPt": "Um enorme monstro de um olho só, com braços grossos e poderosos, feitos para desferir golpes devastadores."
+    },
+    "4": {
+      "namePt": "Dragão Bebê",
+      "descriptionPt": "Muito mais do que uma simples criança, este dragão possui um poder ainda não revelado."
+    },
+    "5": {
+      "namePt": "Ryu-Kishin",
+      "descriptionPt": "Uma criatura muito esquiva que parece uma estátua inofensiva, até o momento em que ataca."
+    },
+    "6": {
+      "descriptionPt": "Um pequeno diabrete brincalhão que se esconde na escuridão, esperando para atacar um inimigo desprevenido."
+    },
+    "7": {
+      "descriptionPt": "Um dragão frequentemente encontrado protegendo fortalezas nas montanhas. Seu ataque característico é um mergulho devastador vindo do céu."
+    },
+    "8": {
+      "descriptionPt": "Encontrado em áreas úmidas, este monstro lança esporos venenosos contra seus inimigos."
+    },
+    "9": {
+      "descriptionPt": "Uma fera fantasmagórica que aparece em terras desoladas e se torna especialmente problemática quando enfrentada em grande número."
+    },
+    "10": {
+      "descriptionPt": "Um dragão que habita as profundezas da escuridão. Sua capacidade defensiva é prejudicada pela visão deficiente."
+    },
+    "11": {
+      "descriptionPt": "Com o corpo coberto por espinhos semelhantes a espadas, nada consegue deter este monstro quando ele avança."
+    },
+    "12": {
+      "descriptionPt": "Esta criatura empunha uma clava com espinhos capaz de destruir quase tudo em seu caminho. Dizem que possui um irmão igualmente destrutivo."
+    },
+    "13": {
+      "descriptionPt": "Capaz de disparar bolas de canhão pela boca, este monstro realiza ataques de longo alcance contra seus inimigos."
+    },
+    "14": {
+      "descriptionPt": "Um monstro-touro frequentemente encontrado nas florestas. Ataca os inimigos com um par de chifres afiados como navalhas."
+    },
+    "15": {
+      "descriptionPt": "Um guerreiro dotado do poder do fogo. Ataca os inimigos com uma espada que libera chamas."
+    },
+    "16": {
+      "descriptionPt": "Um feiticeiro capaz de dobrar o tempo à sua vontade. Embora não pareça poderoso à primeira vista, as aparências enganam."
+    },
+    "17": {
+      "descriptionPt": "Um membro proibido, selado por magia. Quem quebrar esse selo conhecerá um poder infinito. Apenas uma carta deste tipo pode ser incluída em um Deck."
+    },
+    "18": {
+      "descriptionPt": "Quando reunido aos braços e às pernas, este monstro se liberta de suas correntes mágicas. Apenas uma carta deste tipo pode ser incluída em um Deck."
+    },
+    "19": {
+      "descriptionPt": "Uma entidade com poderes sombrios capaz de confundir o inimigo. É uma carta bastante rara entre os monstros da classe Demônio."
+    },
+    "20": {
+      "descriptionPt": "Um verme monstruoso criado pelos poderes da escuridão. Ele surge repentinamente debaixo da terra para atacar seus inimigos."
+    }
+  }
+}
