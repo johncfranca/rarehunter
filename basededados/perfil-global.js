@@ -78,7 +78,7 @@
     initNavigationPrefetch();
     const currentFile = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
     // A barra inferior acompanha todas as páginas de navegação, mas nunca cobre o tabuleiro do duelo.
-    if (currentFile === 'duelo.html' || document.body.classList.contains('rh-duel')) {
+    if (currentFile === 'duelo.html' || currentFile === 'duelo' || document.body.classList.contains('rh-duel')) {
       document.getElementById('rh-bottom-nav')?.remove();
       return;
     }
