@@ -7566,11 +7566,11 @@
       }
     }
 
-    /* Cinco espadas distribuídas sobre as cinco zonas de monstros adversários. */
+    /* Cada espada recebe top/left em pixels calculados a partir do slot inimigo correspondente. */
     .revealing-swords-overlay .light-sword {
       position: absolute !important;
-      top: 0 !important;
-      left: 0 !important;
+      top: 0;
+      left: 0;
       translate: -50% -50% !important;
       flex: none !important;
       margin: 0 !important;
@@ -7585,7 +7585,7 @@
     .revealing-swords-overlay.entering .light-sword:nth-of-type(4) { animation-delay: .84s,2.29s !important; }
     .revealing-swords-overlay.entering .light-sword:nth-of-type(5) { animation-delay: 1.12s,2.57s !important; }
 </style>
-    <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
+    <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
 <body class="pvp-duel-active">
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
