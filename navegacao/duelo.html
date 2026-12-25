@@ -406,6 +406,12 @@
     .slot.drag-over, .slot.valid-drop { border-color: var(--gold); background: rgba(212, 175, 55, 0.22); box-shadow: 0 0 0 1.5px var(--gold); }
     .slot.attacker-selected { border-color: #4ea8ff; box-shadow: 0 0 0 2px #4ea8ff; }
     .slot.attack-target { border-color: #ff5454; box-shadow: 0 0 0 2px #ff5454; }
+    .slot.valid-drop.monster-placement-target { border-color:#57e6a4; background:rgba(39,211,139,.17); box-shadow:0 0 0 2px rgba(87,230,164,.9),inset 0 0 18px rgba(39,211,139,.12),0 0 14px rgba(39,211,139,.2); animation:placementSlotPulse 1.5s ease-in-out infinite; }
+    .slot.valid-drop.spell-placement-target { border-color:#55d9ef; background:rgba(43,184,221,.16); box-shadow:0 0 0 2px rgba(85,217,239,.9),inset 0 0 18px rgba(43,184,221,.12),0 0 14px rgba(43,184,221,.2); animation:placementSlotPulse 1.5s ease-in-out infinite; }
+    .slot.valid-drop.equip-placement-target { border-color:#8be6a1; background:rgba(65,196,111,.16); box-shadow:0 0 0 2px rgba(139,230,161,.9),inset 0 0 18px rgba(65,196,111,.12); animation:placementSlotPulse 1.5s ease-in-out infinite; }
+    .slot.attack-target { border-color:#ff6674 !important; background:rgba(230,54,75,.18) !important; box-shadow:0 0 0 2px rgba(255,102,116,.92),inset 0 0 18px rgba(230,54,75,.12),0 0 14px rgba(255,80,100,.2) !important; animation:attackSlotPulse 1.35s ease-in-out infinite; }
+    @keyframes placementSlotPulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.35)} }
+    @keyframes attackSlotPulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.3)} }
     .slot.occupied .slot-hint { display: none; }
     /* A moldura do espaço ocupado acompanha o atributo da carta, sem alterar o layout do campo. */
     .slot.has-card-accent {
@@ -7486,6 +7492,27 @@
       }
     }
 
+    /* Indicação visual de jogadas possíveis: destaque claro e temporário nos slots válidos. */
+    body.pvp-duel-active .board-lanes .slot.valid-drop.monster-placement-target {
+      border:2px solid rgba(87,230,164,.95) !important;
+      background:rgba(39,211,139,.17) !important;
+      box-shadow:0 0 0 2px rgba(87,230,164,.45),0 0 18px rgba(39,211,139,.22),inset 0 0 16px rgba(39,211,139,.12) !important;
+    }
+    body.pvp-duel-active .board-lanes .slot.valid-drop.spell-placement-target {
+      border:2px solid rgba(85,217,239,.95) !important;
+      background:rgba(43,184,221,.16) !important;
+      box-shadow:0 0 0 2px rgba(85,217,239,.4),0 0 18px rgba(43,184,221,.2),inset 0 0 16px rgba(43,184,221,.1) !important;
+    }
+    body.pvp-duel-active .board-lanes .slot.valid-drop.equip-placement-target {
+      border:2px solid rgba(139,230,161,.95) !important;
+      background:rgba(65,196,111,.16) !important;
+      box-shadow:0 0 0 2px rgba(139,230,161,.38),0 0 16px rgba(65,196,111,.18) !important;
+    }
+    body.pvp-duel-active .board-lanes .slot.attack-target {
+      border:2px solid rgba(255,102,116,.98) !important;
+      background:rgba(230,54,75,.18) !important;
+      box-shadow:0 0 0 2px rgba(255,102,116,.5),0 0 18px rgba(255,80,100,.24),inset 0 0 14px rgba(230,54,75,.12) !important;
+    }
     /* Refinamento autorizado: cartas do campo 10% maiores, mantendo proporção. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
@@ -10869,7 +10896,12 @@
         const canEquipExisting = Boolean(item) && pendingIsEquip &&
           z.startsWith("player-m-") && readKind(item.card) === "MONSTER";
         const canDrop = !state.duelEnded && !ui.animatingFm && (canPlaceInEmpty || canEquipExisting);
-        if (canDrop) slot.classList.add("valid-drop");
+        if (canDrop) {
+          slot.classList.add("valid-drop");
+          if (hasFusionSelection || pendingKind === "MONSTER") slot.classList.add("monster-placement-target");
+          else if (pendingIsST) slot.classList.add("spell-placement-target");
+          else if (pendingIsEquip) slot.classList.add("equip-placement-target");
+        }
         if (!item) return;
 
         const fieldCard = normalizeCard(item.card);
@@ -10881,7 +10913,9 @@
         slot.classList.add("occupied");
         if (ui.animatingResultZone === z) return;
         if (state.selectedAttackerZone === z) slot.classList.add("attacker-selected");
-        if (state.selectedAttackerZone && z.startsWith("enemy-m-")) slot.classList.add("attack-target");
+        if (state.selectedAttackerZone && z.startsWith("enemy-m-") && readKind(fieldCard) === "MONSTER" && !item.faceDown) {
+          slot.classList.add("attack-target");
+        }
 
         if (!item.faceDown && readKind(fieldCard) === "MONSTER" && !item.guardianStar) {
           item.guardianStar = engine.chooseGuardianStar(fieldCard);
