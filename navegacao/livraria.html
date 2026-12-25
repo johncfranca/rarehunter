@@ -1505,7 +1505,8 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
                 }).join('') + '</div>';
             }
 
-            // A ficha exibe somente onde obter e como criar esta carta; não lista usos como material.\n\n            document.getElementById('card-modal').classList.add('open');
+            // A ficha exibe somente onde obter e como criar esta carta; não lista usos como material.
+            document.getElementById('card-modal').classList.add('open');
             document.body.dataset.cimPreviousOverflow ??= document.body.style.overflow || '';
             document.body.style.overflow = 'hidden';
             const modalScroll = document.getElementById('card-modal');
