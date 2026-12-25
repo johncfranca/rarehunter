@@ -99,23 +99,63 @@ window.DuelAudio = (function () {
 
   function playImpactSound(type) {
     try {
-      const c=getCtx(); if(!c) return fallbackTone(type);
-      if(c.state==="suspended") c.resume();
-      const now=c.currentTime, duration=type==="cardShatter"?.34:.16;
-      const length=Math.floor(c.sampleRate*duration),buffer=c.createBuffer(1,length,c.sampleRate),data=buffer.getChannelData(0);
-      for(let i=0;i<length;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/length,type==="cardShatter"?2.2:3.5);
-      const noise=c.createBufferSource(); noise.buffer=buffer;
-      const filter=c.createBiquadFilter(); filter.type=type==="cardShatter"?"highpass":"lowpass";
-      filter.frequency.setValueAtTime(type==="cardShatter"?1250:520,now);
-      const gain=c.createGain(); gain.gain.setValueAtTime(type==="cardShatter"?.22:.32,now);
-      gain.gain.exponentialRampToValueAtTime(.001,now+duration);
-      noise.connect(filter);filter.connect(gain);gain.connect(c.destination);noise.start(now);noise.stop(now+duration);
-      const osc=c.createOscillator(),body=c.createGain();osc.type="sine";
-      osc.frequency.setValueAtTime(type==="cardShatter"?145:92,now);
-      osc.frequency.exponentialRampToValueAtTime(type==="cardShatter"?62:38,now+.19);
-      body.gain.setValueAtTime(type==="cardShatter"?.16:.23,now);
-      body.gain.exponentialRampToValueAtTime(.001,now+.2);
-      osc.connect(body);body.connect(c.destination);osc.start(now);osc.stop(now+.2);
+      const c = getCtx();
+      if (!c) return fallbackTone(type);
+      if (c.state === "suspended") c.resume();
+      const now = c.currentTime;
+      const shatter = type === "cardShatter";
+
+      // Corpo grave do impacto: queda rápida de frequência, como pancada física.
+      const bodyOsc = c.createOscillator();
+      const bodyGain = c.createGain();
+      bodyOsc.type = "sine";
+      bodyOsc.frequency.setValueAtTime(shatter ? 118 : 86, now);
+      bodyOsc.frequency.exponentialRampToValueAtTime(shatter ? 42 : 34, now + (shatter ? .28 : .19));
+      bodyGain.gain.setValueAtTime(shatter ? .2 : .3, now);
+      bodyGain.gain.exponentialRampToValueAtTime(.001, now + (shatter ? .32 : .2));
+      bodyOsc.connect(bodyGain);
+      bodyGain.connect(c.destination);
+      bodyOsc.start(now);
+      bodyOsc.stop(now + (shatter ? .33 : .21));
+
+      // Ruído filtrado cria o estalo seco e o arrasto dos fragmentos.
+      const duration = shatter ? .48 : .13;
+      const length = Math.floor(c.sampleRate * duration);
+      const buffer = c.createBuffer(1, length, c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        const envelope = Math.pow(1 - i / length, shatter ? 1.65 : 3.8);
+        data[i] = (Math.random() * 2 - 1) * envelope;
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buffer;
+      const filter = c.createBiquadFilter();
+      filter.type = shatter ? "highpass" : "lowpass";
+      filter.frequency.setValueAtTime(shatter ? 1650 : 460, now);
+      if (shatter) filter.frequency.exponentialRampToValueAtTime(520, now + duration);
+      const noiseGain = c.createGain();
+      noiseGain.gain.setValueAtTime(shatter ? .24 : .3, now);
+      noiseGain.gain.exponentialRampToValueAtTime(.001, now + duration);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(c.destination);
+      noise.start(now);
+      noise.stop(now + duration);
+
+      // Pequeno estalo agudo, separado do grave, para marcar a ruptura.
+      if (shatter) {
+        const crack = c.createOscillator();
+        const crackGain = c.createGain();
+        crack.type = "triangle";
+        crack.frequency.setValueAtTime(1850, now);
+        crack.frequency.exponentialRampToValueAtTime(310, now + .095);
+        crackGain.gain.setValueAtTime(.075, now);
+        crackGain.gain.exponentialRampToValueAtTime(.001, now + .11);
+        crack.connect(crackGain);
+        crackGain.connect(c.destination);
+        crack.start(now);
+        crack.stop(now + .12);
+      }
     } catch {}
   }
 
