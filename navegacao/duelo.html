@@ -7513,11 +7513,11 @@
       background:rgba(230,54,75,.18) !important;
       box-shadow:0 0 0 2px rgba(255,102,116,.5),0 0 18px rgba(255,80,100,.24),inset 0 0 14px rgba(230,54,75,.12) !important;
     }
-    /* Refinamento autorizado: cartas do campo 10% maiores, mantendo proporção. */
+    /* Cartas do campo maiores no mobile, mantendo cinco posições lado a lado. */
     @media (max-width:900px) {
       body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
-        width: min(100%, clamp(44px, 13vw, 55px)) !important;
-        max-width: 55px !important;
+        width: min(100%, clamp(50px, 15vw, 60px)) !important;
+        max-width: 60px !important;
       }
     }
     @media (min-width:901px) {
