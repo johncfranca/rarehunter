@@ -9073,14 +9073,59 @@
       await anim.finished.catch(()=>{});node.remove();limparCamadaFm();
     }
 
+    // ThreeFX Effect Sprite Sheets (Tyrbo) — CC0 1.0.
+    // Portal arcano em sprite sheet 7x6 (40 quadros, 16 FPS), sobreposto à carta real.
+    async function animarPortalThreeFx(target, duration = 2500) {
+      if (!el.fmFxLayer || !target) return;
+      const portal = document.createElement("div");
+      const size = Math.min(260, Math.max(176, Math.round(Math.min(innerWidth, innerHeight) * 0.43)));
+      portal.setAttribute("aria-hidden", "true");
+      portal.style.cssText = [
+        "position:absolute",
+        "pointer-events:none",
+        "z-index:8",
+        "left:" + target.x + "px",
+        "top:" + target.y + "px",
+        "width:" + size + "px",
+        "height:" + size + "px",
+        "transform:translate(-50%,-50%)",
+        "background-image:url('https://raw.githubusercontent.com/TyrboAI/threefx/main/sheets/portal-arcane.png')",
+        "background-repeat:no-repeat",
+        "background-size:" + (size * 7) + "px " + (size * 6) + "px",
+        "opacity:0.96",
+        "filter:drop-shadow(0 0 10px rgba(145,105,255,.42))"
+      ].join(";");
+      el.fmFxLayer.appendChild(portal);
+      const started = performance.now();
+      let frame = 0;
+      let raf = 0;
+      const draw = (now) => {
+        const elapsed = now - started;
+        frame = Math.min(39, Math.floor(elapsed / 62.5));
+        const col = frame % 7;
+        const row = Math.floor(frame / 7);
+        portal.style.backgroundPosition = "-" + (col * size) + "px -" + (row * size) + "px";
+        portal.style.opacity = String(Math.max(0, 1 - Math.max(0, elapsed - duration * .78) / (duration * .22)));
+        if (elapsed < duration) raf = requestAnimationFrame(draw);
+        else portal.remove();
+      };
+      raf = requestAnimationFrame(draw);
+      await new Promise(resolve => setTimeout(resolve, duration));
+      cancelAnimationFrame(raf);
+      portal.remove();
+    }
+
     async function animarCartaParaCampoFm(card,targetZone,sourcePoint=null,fromFusion=false){
       if(!el.fmFxLayer||!card)return;limparCamadaFm();el.fmFxLayer.classList.add("ativo");
       const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
       const start=fromFusion?{x:innerWidth*.5,y:innerHeight*.455}:(sourcePoint||getDefaultHandCenter());
       const node=criarCartaFm(card,start.x,start.y,"fusao-centro");node.style.opacity="1";node.style.zIndex="12";node.style.pointerEvents="none";node.style.willChange="transform";
       await new Promise(resolve=>requestAnimationFrame(resolve));tocarSfx("summon");
+      const portalTask = animarPortalThreeFx(target, 2500);
       const anim=node.animate([{transform:"translate(-50%,-50%) scale(.9)",opacity:1},{transform:`translate(-50%,-50%) translate3d(${target.x-start.x}px,${target.y-start.y}px,0) scale(.82)`,opacity:1}],{duration:850,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
-      await anim.finished.catch(()=>{});node.remove();limparCamadaFm();
+      await anim.finished.catch(()=>{});
+      await portalTask;
+      node.remove();limparCamadaFm();
     }
 
     async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0){
