@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "types": [
+    {
+      "id": 0,
+      "name": "Dragon",
+      "icon": "🐉"
+    },
+    {
+      "id": 1,
+      "name": "Spellcaster",
+      "icon": "🧙"
+    },
+    {
+      "id": 2,
+      "name": "Zombie",
+      "icon": "💀"
+    },
+    {
+      "id": 3,
+      "name": "Warrior",
+      "icon": "⚔️"
+    },
+    {
+      "id": 4,
+      "name": "Beast-Warrior",
+      "icon": "🐅"
+    },
+    {
+      "id": 5,
+      "name": "Beast",
+      "icon": "🐾"
+    },
+    {
+      "id": 6,
+      "name": "Winged Beast",
+      "icon": "🦅"
+    },
+    {
+      "id": 7,
+      "name": "Fiend",
+      "icon": "👹"
+    },
+    {
+      "id": 8,
+      "name": "Fairy",
+      "icon": "🧚"
+    },
+    {
+      "id": 9,
+      "name": "Insect",
+      "icon": "🪲"
+    },
+    {
+      "id": 10,
+      "name": "Dinosaur",
+      "icon": "🦖"
+    },
+    {
+      "id": 11,
+      "name": "Reptile",
+      "icon": "🐍"
+    },
+    {
+      "id": 12,
+      "name": "Fish",
+      "icon": "🐟"
+    },
+    {
+      "id": 13,
+      "name": "Sea Serpent",
+      "icon": "🌊"
+    },
+    {
+      "id": 14,
+      "name": "Machine",
+      "icon": "🤖"
+    },
+    {
+      "id": 15,
+      "name": "Thunder",
+      "icon": "⚡"
+    },
+    {
+      "id": 16,
+      "name": "Aqua",
+      "icon": "💧"
+    },
+    {
+      "id": 17,
+      "name": "Pyro",
+      "icon": "🔥"
+    },
+    {
+      "id": 18,
+      "name": "Rock",
+      "icon": "🪨"
+    },
+    {
+      "id": 19,
+      "name": "Plant",
+      "icon": "🌿"
+    },
+    {
+      "id": 20,
+      "name": "Magic",
+      "icon": "📘"
+    },
+    {
+      "id": 21,
+      "name": "Trap",
+      "icon": "🪤"
+    },
+    {
+      "id": 22,
+      "name": "Ritual",
+      "icon": "🔮"
+    },
+    {
+      "id": 23,
+      "name": "Equip",
+      "icon": "🗡️"
+    },
+    {
+      "id": 24,
+      "name": "Divine Beast",
+      "icon": "☀️"
+    }
+  ],
+  "rules": [],
+  "ruleSchema": {
+    "materials": [
+      {
+        "cardId": "optional card ID",
+        "type": "optional type ID",
+        "attribute": "optional attribute ID",
+        "minAtk": "optional",
+        "maxAtk": "optional inclusive",
+        "maxAtkExclusive": "optional exclusive"
+      }
+    ],
+    "resultId": "required card ID",
+    "priority": "optional; specific card > type > attribute"
+  }
+}
