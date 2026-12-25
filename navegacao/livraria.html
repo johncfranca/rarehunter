@@ -304,6 +304,36 @@
             font-size: 0.78rem;
         }
 
+        .cim-recipe-list { display:flex; flex-direction:column; gap:10px; }
+        .cim-recipe-row {
+            display:grid; grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);
+            align-items:center; gap:5px; padding:10px 7px;
+            border:1px solid rgba(148,163,184,.17); border-radius:12px; background:rgba(2,6,23,.72);
+        }
+        .cim-recipe-card {
+            min-width:0; width:100%; display:flex; flex-direction:column; align-items:center;
+            gap:5px; padding:5px 3px; border-radius:8px; color:#e2e8f0; text-align:center;
+            background:transparent; transition:background .15s ease;
+        }
+        .cim-recipe-card:hover { background:rgba(212,175,55,.09); }
+        .cim-recipe-card img {
+            display:block; width:min(100%,76px); aspect-ratio:5/7; object-fit:contain;
+            border-radius:5px; background:#080c15; border:1px solid rgba(212,175,55,.28); box-shadow:0 3px 10px #0008;
+        }
+        .cim-recipe-card strong {
+            display:block; width:100%; font-size:clamp(9px,2.5vw,11px);
+            line-height:1.25; font-weight:700; overflow-wrap:anywhere;
+        }
+        .cim-recipe-card small { color:#94a3b8; font-size:9px; line-height:1.2; }
+        .cim-recipe-symbol { color:#d4af37; font-size:19px; font-weight:900; text-align:center; }
+        .cim-recipe-symbol.equals { color:#38bdf8; font-size:20px; }
+        .cim-recipe-card.result strong { color:#f5d061; }
+        @media(max-width:380px) {
+            .cim-recipe-row { gap:2px; padding:8px 4px; grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr); }
+            .cim-recipe-card { padding:4px 1px; }
+            .cim-recipe-card img { width:min(100%,66px); }
+        }
+
 
         /* Modal de detalhes: composição reorganizada exclusivamente para desktop. */
         @media (min-width: 1024px) {
@@ -1357,31 +1387,36 @@
                 ${card.CardCode ? `<span class="cim-qty-badge">CÓD ${card.CardCode}</span>` : ''}
             `;
 
-            // Receitas que criam esta carta
-            const fusions = card.Fusions || [];
+            // Cartas ilustradas da receita: materiais + resultado, no padrão do Catálogo.
+            const renderRecipeCard = (recipeCard, fallbackId, caption = '', isResult = false) => {
+                const recipeId = Number(recipeCard?.Id ?? fallbackId);
+                const recipeName = recipeCard?.Name || 'Carta ' + recipeId;
+                const imageCandidates = getLibraryCardImageCandidates(recipeId);
+                const safeName = recipeName.replace(/"/g, '&quot;');
+                return '<button type="button" class="cim-recipe-card ' + (isResult ? 'result' : '') + '" onclick="openCardModal(' + recipeId + ')" aria-label="Abrir detalhes de ' + safeName + '">' +
+                    '<img src="' + imageCandidates[0] + '" alt="' + safeName + '" loading="lazy" data-image-index="0" data-image-candidates=\'' + JSON.stringify(imageCandidates) + '\' onerror="handleLibraryCardImageError(this)">' +
+                    '<strong>' + String(recipeId).padStart(3, '0') + ' ' + recipeName + '</strong>' +
+                    (caption ? '<small>' + caption + '</small>' : '') +
+                    '</button>';
+            };
+
+            const fusions = Array.isArray(card.Fusions) ? card.Fusions : [];
             document.getElementById('modal-fusion-count').textContent = fusions.length;
             const fusionsContainer = document.getElementById('modal-fusions-list');
-
             if (fusions.length === 0) {
                 fusionsContainer.innerHTML = '<p class="text-slate-500 italic py-1">Esta carta não pode ser obtida por fusão direta.</p>';
             } else {
-                fusionsContainer.innerHTML = fusions.map(f => {
+                fusionsContainer.innerHTML = '<div class="cim-recipe-list">' + fusions.map(f => {
                     const c1 = cardsMap.get(Number(f._card1));
                     const c2 = cardsMap.get(Number(f._card2));
-                    const name1 = c1 ? `${String(c1.Id).padStart(3, '0')} ${c1.Name}` : `${f._card1}`;
-                    const name2 = c2 ? `${String(c2.Id).padStart(3, '0')} ${c2.Name}` : `${f._card2}`;
-                    return `
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-lg px-3 py-1.5">
-                            <button onclick="openCardModal(${f._card1})" class="text-slate-200 hover:text-gold-400 font-medium text-left transition">
-                                ${name1}
-                            </button>
-                            <span class="text-gold-500 font-bold">+</span>
-                            <button onclick="openCardModal(${f._card2})" class="text-slate-200 hover:text-gold-400 font-medium text-right transition">
-                                ${name2}
-                            </button>
-                        </div>
-                    `;
-                }).join('');
+                    return '<div class="cim-recipe-row">' +
+                        renderRecipeCard(c1, f._card1, 'Material 1') +
+                        '<span class="cim-recipe-symbol">+</span>' +
+                        renderRecipeCard(c2, f._card2, 'Material 2') +
+                        '<span class="cim-recipe-symbol equals">=</span>' +
+                        renderRecipeCard(card, idNum, 'Resultado', true) +
+                        '</div>';
+                }).join('') + '</div>';
             }
 
             // Fusões onde esta carta é material
@@ -1392,21 +1427,17 @@
             if (usages.length === 0) {
                 materialsContainer.innerHTML = '<p class="text-slate-500 italic py-1">Não participa como material em nenhuma fusão.</p>';
             } else {
-                materialsContainer.innerHTML = usages.slice(0, 60).map(u => {
+                materialsContainer.innerHTML = '<div class="cim-recipe-list">' + usages.slice(0, 60).map(u => {
                     const partner = cardsMap.get(Number(u.partnerId));
                     const result = cardsMap.get(Number(u.resultId));
-                    const pName = partner ? `${String(partner.Id).padStart(3, '0')} ${partner.Name}` : `${u.partnerId}`;
-                    const rName = result ? `${String(result.Id).padStart(3, '0')} ${result.Name}` : `${u.resultId}`;
-                    return `
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-obsidian-950/70 border border-slate-800/70 rounded-lg px-3 py-1.5">
-                            <span class="text-slate-400">+ <button onclick="openCardModal(${u.partnerId})" class="text-slate-200 hover:text-blue-400 transition">${pName}</button></span>
-                            <span class="text-slate-500">→</span>
-                            <button onclick="openCardModal(${u.resultId})" class="text-gold-400 hover:underline font-semibold text-right">
-                                ${rName}
-                            </button>
-                        </div>
-                    `;
-                }).join('');
+                    return '<div class="cim-recipe-row">' +
+                        renderRecipeCard(card, idNum, 'Esta carta') +
+                        '<span class="cim-recipe-symbol">+</span>' +
+                        renderRecipeCard(partner, u.partnerId, 'Material') +
+                        '<span class="cim-recipe-symbol equals">=</span>' +
+                        renderRecipeCard(result, u.resultId, 'Resultado', true) +
+                        '</div>';
+                }).join('') + '</div>';
             }
 
             document.getElementById('card-modal').classList.add('open');
