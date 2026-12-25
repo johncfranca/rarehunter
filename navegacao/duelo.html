@@ -9037,7 +9037,8 @@
       if (!el.fmFxLayer || !Array.isArray(materials) || materials.length < 2 || !resultCard) { await esperar(120); return; }
       limparCamadaFm(); el.fmFxLayer.classList.add("ativo");
       const center={x:innerWidth*.5,y:innerHeight*.455}, fallback=getDefaultHandCenter();
-      const radius=Math.min(118,Math.max(76,Math.min(innerWidth,innerHeight)*.19));
+      // Materiais sobrepostos: giram encaixados no mesmo eixo, como cartas se fundindo.
+      const radius=Math.min(24,Math.max(14,Math.min(innerWidth,innerHeight)*.035));
       const orbit=materials.map((card,index)=>{
         const angle=(Math.PI*2*index/materials.length)-Math.PI/2;
         const point=sourcePoints[index]||fallback;
@@ -9056,10 +9057,11 @@
           const rotation=progress*Math.PI*4;
           orbit.forEach(({node,angle})=>{
             const a=angle+rotation;
-            const x=center.x+Math.cos(a)*radius*(1-progress*.42);
-            const y=center.y+Math.sin(a)*radius*.62*(1-progress*.42);
+            const depth=1-progress*.58;
+            const x=center.x+Math.cos(a)*radius*depth;
+            const y=center.y+Math.sin(a)*radius*.62*depth;
             node.style.left=x+"px";node.style.top=y+"px";
-            node.style.transform=`translate(-50%,-50%) rotate(${a*180/Math.PI+90}deg) scale(${.88-progress*.12})`;
+            node.style.transform=`translate(-50%,-50%) rotate(${a*180/Math.PI+90}deg) scale(${.78-progress*.12})`;
           });
           ring.style.transform=`translate(-50%,-50%) rotateX(58deg) rotateZ(${progress*720}deg) scale(${1-progress*.35})`;
           if(progress<1)requestAnimationFrame(tick);else resolve();
@@ -9119,12 +9121,15 @@
       await ida.finished.catch(()=>{});
       const aura=document.createElement("div");
       aura.setAttribute("aria-hidden","true");
-      aura.style.cssText=`position:absolute;left:${target.x}px;top:${target.y}px;width:116px;height:160px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(117,220,255,.9);background:radial-gradient(ellipse,rgba(112,205,255,.28),rgba(110,150,255,.12) 48%,transparent 72%);box-shadow:0 0 18px rgba(90,190,255,.8),inset 0 0 22px rgba(130,210,255,.45);z-index:11;pointer-events:none;animation:rhEquipAura 1.15s ease-in-out infinite alternate;`;
+      const targetRect=getSlotByZone(targetZone)?.getBoundingClientRect();
+      const auraWidth=targetRect?.width||70,auraHeight=targetRect?.height||100;
+      aura.style.cssText=`position:absolute;left:${target.x}px;top:${target.y}px;width:${auraWidth+8}px;height:${auraHeight+8}px;transform:translate(-50%,-50%);border-radius:6px;border:2px solid rgba(117,220,255,.78);background:linear-gradient(145deg,rgba(112,205,255,.12),rgba(110,150,255,.035));box-shadow:0 0 9px rgba(90,190,255,.48),inset 0 0 8px rgba(130,210,255,.22);z-index:11;pointer-events:none;animation:rhEquipAura 1.15s ease-in-out infinite alternate;`;
       el.fmFxLayer.appendChild(aura);
       const stats=document.createElement("div");stats.style.cssText=`position:absolute;left:${target.x}px;top:${target.y-82}px;transform:translate(-50%,-50%);padding:7px 10px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;`;
       stats.textContent=`ATK ${readAtk(monsterCard)} (+${Number(atkBonus)||0}) • DEF ${readDef(monsterCard)} (+${Number(defBonus)||0})`;el.fmFxLayer.appendChild(stats);await esperar(850);
-      const exit=node.animate([{transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.84)`,opacity:1},{transform:`translate(-50%,-50%) translate3d(${gy.x-start.x}px,${gy.y-start.y}px,0) scale(.82)`,opacity:1}],{duration:620,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
-      await exit.finished.catch(()=>{});node.remove();stats.remove();aura.remove();limparCamadaFm();
+      // A carta de equipamento não é animada para o cemitério visualmente;
+      // o equipamento permanece representado junto ao monstro após renderAll().
+      node.remove();stats.remove();aura.remove();limparCamadaFm();
     }
 
     function getFusionIndices() {
@@ -11038,6 +11043,27 @@
         }
 
         slot.appendChild(pc);
+        // Equipamentos aplicados permanecem visíveis como mini-cartas anexadas ao monstro.
+        if (z.startsWith("player-m-") && !item.faceDown && Array.isArray(item.equipmentIds) && item.equipmentIds.length) {
+          const equipStack=document.createElement("div");
+          equipStack.className="rh-field-equipment-stack";
+          equipStack.style.cssText="position:absolute;right:-5px;top:-5px;z-index:8;display:flex;flex-direction:column;gap:2px;pointer-events:none;";
+          item.equipmentIds.forEach((equipId,index)=>{
+            const equipCard=ui.byIdMap?.get(Number(equipId));
+            if(!equipCard)return;
+            const equipThumb=document.createElement("div");
+            equipThumb.className="rh-field-equipment-thumb";
+            equipThumb.title="Equipamento aplicado: "+getCardName(equipCard);
+            equipThumb.style.cssText="position:relative;width:23px;height:33px;overflow:hidden;border:1px solid #8bdcff;border-radius:3px;background:rgba(8,18,32,.96);box-shadow:0 0 6px rgba(90,190,255,.55);";
+            const equipFallback=document.createElement("span");
+            equipFallback.textContent=getCardName(equipCard);
+            equipFallback.style.cssText="display:block;padding:2px;color:#e8f8ff;font-size:5px;line-height:1.1;text-align:center;overflow-wrap:anywhere;";
+            equipThumb.appendChild(equipFallback);
+            attachCardArtwork(equipThumb,equipCard,equipFallback,true);
+            equipStack.appendChild(equipThumb);
+          });
+          if(equipStack.childElementCount)slot.appendChild(equipStack);
+        }
         // A faixa de atributos fica fora do elemento que gira em DEF.
         // Assim ATK/DEF permanecem lado a lado e na mesma posição em qualquer postura.
         if (!item.faceDown && readKind(fieldCard) === "MONSTER") {
