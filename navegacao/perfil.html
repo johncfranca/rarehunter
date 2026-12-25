@@ -185,6 +185,8 @@
         }
         #profile-display-name { letter-spacing: -.035em; }
         #profile-avatar-img { background: #111827; }
+        .profile-supporter-crown{position:absolute;z-index:8;top:2px;right:2px;width:27px;height:27px;display:grid;place-items:center;border:1px solid #ffe58a;border-radius:50%;background:linear-gradient(135deg,#ffe58a,#b88922);color:#201707;font-size:13px;box-shadow:0 2px 9px #000b,0 0 12px #d4af3780}
+        .profile-supporter-crown[hidden]{display:none!important}
         #card-stat-level, #card-stat-total-score, #stat-global-rank {
             font-size: 1.1rem;
             font-weight: 750;
@@ -498,7 +500,7 @@
             <section class="relic-card rounded-2xl p-3 sm:p-4 overflow-hidden">
                 <div class="flex items-center gap-3 sm:gap-4">
                     <div class="relative shrink-0 w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-2xl p-[3px] shadow-[0_0_18px_rgba(212,175,55,0.22)]" style="background:linear-gradient(145deg,#ffe58a,#a77b19,#e8c65c);">
-                        <div id="profile-avatar-frame" class="relative w-full h-full rounded-[13px] overflow-hidden bg-slate-900 border border-amber-200/40"><div id="profile-avatar-placeholder" class="absolute inset-0 flex items-center justify-center text-amber-300/80 bg-gradient-to-br from-slate-800 via-slate-900 to-black"><i class="fa-solid fa-user-astronaut text-2xl"></i></div><img id="profile-avatar-img" src="" alt="" aria-label="Foto do duelista" class="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-200"></div>
+                        <div id="profile-avatar-frame" class="relative w-full h-full rounded-[13px] overflow-hidden bg-slate-900 border border-amber-200/40"><span id="profile-supporter-crown" class="profile-supporter-crown" title="Apoiador — Passe ativo" aria-label="Apoiador — Passe ativo" hidden><i class="fa-solid fa-crown"></i></span><div id="profile-avatar-placeholder" class="absolute inset-0 flex items-center justify-center text-amber-300/80 bg-gradient-to-br from-slate-800 via-slate-900 to-black"><i class="fa-solid fa-user-astronaut text-2xl"></i></div><img id="profile-avatar-img" src="" alt="" aria-label="Foto do duelista" class="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-200"></div>
                         <button type="button" onclick="openEditProfileModal()" aria-label="Alterar foto do perfil" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-slate-950 border border-amber-300/70 text-amber-200 text-xs shadow-lg"><i class="fa-solid fa-camera"></i></button>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -1374,6 +1376,9 @@
     </script>
 
 <script src="../basededados/cardmodal.js"></script>
+<script>
+(()=>{const apply=active=>{const crown=document.getElementById("profile-supporter-crown");if(crown)crown.hidden=!active;};window.addEventListener("rh-supporter-status",event=>apply(Boolean(event.detail?.active)));apply(Boolean(window.RH_CURRENT_USER?.supporterPassActive));})();
+</script>
 <script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
 <script>
 (()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
