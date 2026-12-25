@@ -8308,10 +8308,15 @@
       if (!duelSnapshotReady || !state || !Array.isArray(state.hand) || state.duelSaveBusy) return;
       try {
         const savedState = { ...state };
+        // A biblioteca completa já é carregada pelo engine ao iniciar a página.
+        // Persisti-la em todo snapshot duplica centenas de cartas e pode exceder
+        // a cota do localStorage, impedindo que a partida seja salva.
+        delete savedState.cards;
         delete savedState.onEnemyAction;
+        const identity = getDuelSnapshotIdentity();
         const payload = {
           version: DUEL_SNAPSHOT_VERSION,
-          matchIdentity: getDuelSnapshotIdentity().matchIdentity,
+          matchIdentity: identity.matchIdentity,
           savedAt: Date.now(),
           state: savedState,
           ui: {
@@ -8322,13 +8327,13 @@
             endSoundPlayed: ui.endSoundPlayed
           }
         };
-        const identity = getDuelSnapshotIdentity();
         const serialized = JSON.stringify(payload);
-        // Grava a chave específica e uma chave estável de recuperação. A segunda
-        // cobre sessões em que matchId/startedAt não volta a ser disponibilizado
-        // pelo fluxo de navegação após um refresh.
+        // Uma única cópia reduz o uso de armazenamento. O fallback antigo
+        // continua sendo lido na restauração, mas deixa de receber gravações.
         localStorage.setItem(identity.primary, serialized);
-        localStorage.setItem(identity.fallback, serialized);
+        if (identity.fallback !== identity.primary) {
+          try { localStorage.removeItem(identity.fallback); } catch {}
+        }
       } catch (error) {
         console.warn("[Rare Hunter] Não foi possível salvar o estado local do duelo:", error);
       }
