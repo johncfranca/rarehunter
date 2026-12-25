@@ -11470,6 +11470,16 @@
     mobileDuelLayout.addEventListener("change", syncDuelistProfilesLayout);
 
     async function bootDb() {
+      for (const path of ["../basededados/fusoes.json", "../../basededados/fusoes.json", "./basededados/fusoes.json"]) {
+        try {
+          const response = await fetch(path, { cache: "default" });
+          if (!response.ok) continue;
+          const fusionData = await response.json();
+          if (Array.isArray(fusionData?.rules)) engine.setFusionRules?.(fusionData.rules);
+          break;
+        } catch (error) { console.warn("[Rare Hunter] Não foi possível carregar regras de fusão:", error); }
+      }
+
       for (const path of EFFECTS_CANDIDATES) {
         try {
           const effectsResponse = await fetch(path, { cache: "default" });
