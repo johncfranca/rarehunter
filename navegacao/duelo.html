@@ -9028,69 +9028,48 @@
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
       const center = { x: innerWidth * .5, y: innerHeight * .455 };
-      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
       const fallback = getDefaultHandCenter();
       const cards = materials.map((card, index) => {
         const point = sourcePoints[index] || fallback;
         const node = criarCartaFm(card, point.x, point.y, "fusao-entrada");
         node.style.opacity = "1";
-        node.style.transform = "translate(-50%,-50%) scale(.86) rotate(0deg)";
+        node.style.transform = "translate(-50%,-50%) scale(.86)";
         return node;
       });
       await new Promise(resolve => requestAnimationFrame(resolve));
       renderAll();
-
-      // Primeiro os materiais convergem para o centro, como no ritual clássico do PS1.
       cards.forEach((node, index) => {
         const angle = (Math.PI * 2 * index / cards.length) - Math.PI / 2;
         const radius = cards.length > 2 ? 42 : 28;
-        node.style.transition = "left 720ms cubic-bezier(.18,.72,.22,1),top 720ms cubic-bezier(.18,.72,.22,1),transform 720ms ease";
+        node.style.transition = "left 700ms cubic-bezier(.18,.72,.22,1),top 700ms cubic-bezier(.18,.72,.22,1),transform 700ms ease";
         node.style.left = (center.x + Math.cos(angle) * radius) + "px";
         node.style.top = (center.y + Math.sin(angle) * radius) + "px";
-        node.style.transform = "translate(-50%,-50%) scale(.92) rotate(" + (index % 2 ? 12 : -12) + "deg)";
+        node.style.transform = "translate(-50%,-50%) scale(.92) rotate(" + (index % 2 ? 10 : -10) + "deg)";
       });
       tocarSfx("fusionStep");
       await esperar(700);
-
-      // As cartas orbitam e se sobrepõem antes de serem absorvidas pelo núcleo.
       const orbit = document.createElement("i");
       orbit.className = "fm-fusion-orbit";
       orbit.style.left = center.x + "px";
       orbit.style.top = center.y + "px";
       el.fmFxLayer.appendChild(orbit);
       cards.forEach((node, index) => {
-        node.style.transition = "left 900ms cubic-bezier(.4,0,.2,1),top 900ms cubic-bezier(.4,0,.2,1),transform 900ms cubic-bezier(.4,0,.2,1),opacity 360ms ease 540ms";
+        node.style.transition = "left 820ms ease-in-out,top 820ms ease-in-out,transform 820ms ease-in-out,opacity 300ms ease-in 500ms";
         node.style.left = center.x + "px";
         node.style.top = center.y + "px";
-        node.style.transform = "translate(-50%,-50%) scale(.34) rotate(" + (index % 2 ? 360 : -360) + "deg)";
-        node.style.opacity = ".06";
+        node.style.transform = "translate(-50%,-50%) scale(.3) rotate(" + (index % 2 ? 300 : -300) + "deg)";
+        node.style.opacity = ".04";
       });
       tocarSfx("fusionStep");
-      await esperar(720);
+      await esperar(820);
       cards.forEach(node => node.remove());
-
       const core = document.createElement("i");
       core.className = "fm-fusion-core";
       core.style.left = center.x + "px";
       core.style.top = center.y + "px";
       el.fmFxLayer.appendChild(core);
-      await esperar(260);
       tocarSfx("fusionFlash");
-
-      // Revela a carta real do resultado e a conduz até a zona de invocação.
-      const reveal = criarCartaFm(resultCard, center.x, center.y, "fusao-resultado");
-      reveal.style.opacity = "0";
-      reveal.style.zIndex = "12";
-      reveal.style.transform = "translate(-50%,-50%) scale(.12) rotateY(180deg)";
-      await new Promise(resolve => requestAnimationFrame(resolve));
-      reveal.style.transition = "opacity 180ms ease,transform 720ms cubic-bezier(.16,.78,.2,1),left 620ms ease,top 620ms ease";
-      reveal.style.opacity = "1";
-      reveal.style.transform = "translate(-50%,-50%) scale(1.08) rotateY(0deg)";
-      await esperar(420);
-      reveal.style.left = target.x + "px";
-      reveal.style.top = target.y + "px";
-      reveal.style.transform = "translate(-50%,-50%) scale(.9) rotateY(0deg)";
-      await esperar(640);
+      await esperar(680);
       limparCamadaFm();
     }
 
@@ -9147,67 +9126,52 @@
 
     async function animarDescarteFm(card, sourcePoint = null) {
       if (!el.fmFxLayer || !card) { tocarSfx("click"); await esperar(150); return; }
-
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
       const start = sourcePoint || getDefaultHandCenter();
-      const target = getCenter(el.playerGySlot) || { x: innerWidth * .15, y: innerHeight * .5 };
+      const target = getCenter(el.playerGySlot) || { x: innerWidth * .12, y: innerHeight * .52 };
       const node = criarCartaFm(card, start.x, start.y, "selecionada");
-      tocarSfx("click");
-      await new Promise(resolve => requestAnimationFrame(resolve));
-
-      // A carta sai da fileira individualmente e segue inteira até o cemitério.
-      node.style.transition = "left 520ms cubic-bezier(.2,.68,.25,1), top 520ms cubic-bezier(.2,.68,.25,1), transform 520ms cubic-bezier(.2,.68,.25,1), opacity 180ms ease";
-      node.style.left = `${target.x}px`;
-      node.style.top = `${target.y}px`;
-      node.style.transform = "translate(-50%,-50%) scale(.72) rotate(0deg)";
       node.style.opacity = "1";
+      node.style.zIndex = "20";
+      node.style.transform = "translate(-50%,-50%) scale(.9)";
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      node.style.transition = "left 220ms ease-out,top 220ms ease-out,transform 220ms ease-out";
+      node.style.left = start.x + "px";
+      node.style.top = (start.y - 24) + "px";
+      node.style.transform = "translate(-50%,-50%) scale(.94) rotate(-3deg)";
+      tocarSfx("click");
+      await esperar(220);
+      node.style.transition = "left 520ms cubic-bezier(.32,.02,.72,.42),top 520ms cubic-bezier(.32,.02,.72,.42),transform 520ms ease-in,opacity 260ms ease-in";
+      node.style.left = target.x + "px";
+      node.style.top = target.y + "px";
+      node.style.transform = "translate(-50%,-50%) scale(.24) rotate(8deg)";
+      node.style.opacity = ".18";
       await esperar(540);
-      node.style.transition = "transform 180ms ease, opacity 180ms ease";
-      node.style.transform = "translate(-50%,-50%) scale(.68)";
-      await esperar(180);
       node.remove();
       limparCamadaFm();
     }
 
     async function animarCartaParaCampoFm(card, targetZone, sourcePoint = null, fromFusion = false) {
       if (!el.fmFxLayer || !card) return;
-
       limparCamadaFm();
       el.fmFxLayer.classList.add("ativo");
-
-      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * 0.5, y: innerHeight * 0.45 };
-
-      // O resultado da fusão aparece diretamente na zona de monstro, sem repetir a passagem pelo centro.
-      if (fromFusion) {
-        const resultNode = criarCartaFm(card, target.x, target.y, "fusao-centro fusao-resultado");
-        resultNode.style.opacity = "0";
-        resultNode.style.transform = "translate(-50%,-50%) scale(.42) rotate(-8deg)";
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        resultNode.style.transition = "opacity 380ms ease, transform 680ms cubic-bezier(.18,.8,.25,1)";
-        resultNode.style.opacity = "1";
-        resultNode.style.transform = "translate(-50%,-50%) scale(.84) rotate(0deg)";
-        tocarSfx("summon");
-        await esperar(340);
-        limparCamadaFm();
-        return;
-      }
-
-      const center = { x: innerWidth * 0.5, y: innerHeight * 0.46 };
+      const target = getCenter(getSlotByZone(targetZone)) || { x: innerWidth * .5, y: innerHeight * .45 };
+      const center = fromFusion ? { x: innerWidth * .5, y: innerHeight * .455 } : (sourcePoint || { x: innerWidth * .5, y: innerHeight * .46 });
       const node = criarCartaFm(card, center.x, center.y, "fusao-centro fusao-resultado");
       node.style.opacity = "0";
-      node.style.transform = "translate(-50%,-50%) scale(.68)";
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      node.style.transition = "opacity 420ms ease, transform 600ms cubic-bezier(.18,.8,.25,1)";
+      node.style.zIndex = "12";
+      node.style.transform = "translate(-50%,-50%) scale(.38) rotateY(90deg)";
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      node.style.transition = "opacity 260ms ease,transform 520ms cubic-bezier(.18,.8,.25,1)";
       node.style.opacity = "1";
-      node.style.transform = "translate(-50%,-50%) scale(1)";
+      node.style.transform = "translate(-50%,-50%) scale(.94) rotateY(0deg)";
       tocarSfx("summon");
-      await esperar(360);
-      node.style.transition = "left 460ms cubic-bezier(.2,.72,.25,1), top 460ms cubic-bezier(.2,.72,.25,1), transform 460ms ease, opacity 180ms ease";
-      node.style.left = `${target.x}px`;
-      node.style.top = `${target.y}px`;
-      node.style.transform = "translate(-50%,-50%) scale(.82)";
       await esperar(520);
+      node.style.transition = "left 560ms cubic-bezier(.2,.72,.25,1),top 560ms cubic-bezier(.2,.72,.25,1),transform 560ms ease";
+      node.style.left = target.x + "px";
+      node.style.top = target.y + "px";
+      node.style.transform = "translate(-50%,-50%) scale(.82) rotateY(0deg)";
+      await esperar(580);
       limparCamadaFm();
     }
 
