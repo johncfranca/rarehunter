@@ -9037,38 +9037,37 @@
       if (!el.fmFxLayer || !Array.isArray(materials) || materials.length < 2 || !resultCard) { await esperar(120); return; }
       limparCamadaFm(); el.fmFxLayer.classList.add("ativo");
       const center={x:innerWidth*.5,y:innerHeight*.455}, fallback=getDefaultHandCenter();
-      // Materiais sobrepostos: giram encaixados no mesmo eixo, como cartas se fundindo.
-      const radius=Math.min(92,Math.max(66,Math.min(innerWidth,innerHeight)*.16));
+      // Órbita suave: cartas mantêm orientação estável e giram juntas em elipse.
+      const radiusX=Math.min(104,Math.max(78,Math.min(innerWidth,innerHeight)*.19));
+      const radiusY=radiusX*.62;
       const orbit=materials.map((card,index)=>{
         const angle=(Math.PI*2*index/materials.length)-Math.PI/2;
         const point=sourcePoints[index]||fallback;
         const node=criarCartaFm(card,point.x,point.y,"fusao-entrada");
-        node.style.opacity="1";node.style.pointerEvents="none";node.style.willChange="transform";
-        return {node,point,angle};
+        node.style.opacity="1";node.style.pointerEvents="none";node.style.willChange="left,top,transform";
+        return {node,angle};
       });
-      const ring=document.createElement("div");
-      ring.style.cssText=`position:absolute;left:${center.x}px;top:${center.y}px;width:${radius*2}px;height:${radius*2}px;border:2px solid rgba(245,213,132,.8);border-radius:50%;box-shadow:0 0 18px rgba(245,213,132,.5),inset 0 0 16px rgba(150,110,255,.35);transform:translate(-50%,-50%) rotateX(58deg);z-index:7;pointer-events:none;`;
-      el.fmFxLayer.appendChild(ring);
       await new Promise(resolve=>requestAnimationFrame(resolve));renderAll();
-      const start=performance.now(),duration=1500;
+      const start=performance.now(),duration=1450;
       await new Promise(resolve=>{
         const tick=now=>{
           const progress=Math.min(1,(now-start)/duration);
-          const rotation=progress*Math.PI*6;
+          const eased=progress<.5?2*progress*progress:1-Math.pow(-2*progress+2,2)/2;
+          const rotation=eased*Math.PI*4.5;
+          const depth=1-eased*.68;
           orbit.forEach(({node,angle})=>{
             const a=angle+rotation;
-            const depth=1-progress*.72;
-            const x=center.x+Math.cos(a)*radius*depth;
-            const y=center.y+Math.sin(a)*radius*.72*depth;
+            const x=center.x+Math.cos(a)*radiusX*depth;
+            const y=center.y+Math.sin(a)*radiusY*depth;
             node.style.left=x+"px";node.style.top=y+"px";
-            node.style.transform=`translate(-50%,-50%) rotate(${a*180/Math.PI+90}deg) scale(${.82-progress*.12})`;
+            // Orientação constante: apenas a posição orbital muda.
+            node.style.transform="translate(-50%,-50%) scale("+(0.84-eased*.08)+")";
           });
-          ring.style.transform=`translate(-50%,-50%) rotateX(58deg) rotateZ(${progress*720}deg) scale(${1-progress*.35})`;
           if(progress<1)requestAnimationFrame(tick);else resolve();
         };requestAnimationFrame(tick);
       });
-      await esperar(120);
-      orbit.forEach(({node})=>node.remove());ring.remove();
+      await esperar(100);
+      orbit.forEach(({node})=>node.remove());
       const flash=document.createElement("i");flash.className="fm-fusion-core";flash.style.left=center.x+"px";flash.style.top=center.y+"px";el.fmFxLayer.appendChild(flash);
       tocarSfx("fusionFlash");await esperar(380);limparCamadaFm();
     }
