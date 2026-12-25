@@ -95,6 +95,8 @@
     .fm-card-crack{position:absolute;left:50%;top:50%;width:2px;height:var(--len);transform-origin:top center;transform:rotate(var(--angle));background:linear-gradient(to bottom,rgba(255,255,255,.98),rgba(255,255,255,.55),transparent);box-shadow:0 0 5px rgba(255,255,255,.85);z-index:4;animation:fmCardCrack 260ms ease-out forwards}
     .fm-card-impact{position:fixed;left:0;top:0;width:90px;height:90px;z-index:15;pointer-events:none;transform:translate(-50%,-50%) scale(.2);border:2px solid rgba(255,255,255,.95);border-radius:50%;opacity:0;box-shadow:0 0 28px rgba(255,255,255,.65),inset 0 0 22px rgba(255,255,255,.4);animation:fmCardImpactPulse 380ms cubic-bezier(.1,.7,.2,1) forwards}
     .fm-card-dust{position:fixed;left:0;top:0;width:var(--size,4px);height:var(--size,4px);z-index:14;pointer-events:none;border-radius:1px;background:rgba(235,239,245,.95);box-shadow:0 0 7px rgba(255,255,255,.65);animation:fmCardDustMove var(--dur,700ms) ease-out forwards}
+    .arena-center.fm-impact-shake{animation:fmArenaImpactShake 260ms cubic-bezier(.36,.07,.19,.97)}
+    @keyframes fmArenaImpactShake{0%,100%{translate:0 0}18%{translate:-4px 2px}38%{translate:5px -2px}58%{translate:-3px 1px}78%{translate:2px 0}}
     .fm-card-flash{position:fixed;left:0;top:0;width:160px;height:160px;z-index:17;pointer-events:none;transform:translate(-50%,-50%) scale(.1);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.35) 18%,rgba(255,255,255,.08) 42%,transparent 70%);animation:fmCardFlash 240ms ease-out forwards}
     @keyframes fmCardShardBreak{0%{opacity:1;transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),var(--dz)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rot)) scale(var(--scale,.48))}}
     @keyframes fmCardCrack{0%{opacity:0;transform:rotate(var(--angle)) scaleY(.05)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) scaleY(1.2)}}
@@ -8916,6 +8918,11 @@
       impact.style.left = point.x + "px";
       impact.style.top = point.y + "px";
       el.fmFxLayer.appendChild(impact);
+      const arena = document.querySelector(".arena-center");
+      arena?.classList.remove("fm-impact-shake");
+      void arena?.offsetWidth;
+      arena?.classList.add("fm-impact-shake");
+      setTimeout(() => arena?.classList.remove("fm-impact-shake"), 280);
       tocarSfx("cardImpact");
 
       const spawnDust = (count, radiusMin, radiusMax) => {
