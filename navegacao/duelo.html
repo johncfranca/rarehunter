@@ -1080,7 +1080,8 @@
     }
     .revealing-swords-overlay.active { opacity:1; transform:none; }
     .revealing-swords-overlay .light-sword {
-      position:relative; z-index:2; flex:0 1 16%; width:clamp(24px,4.2vw,42px); height:clamp(126px,20vw,184px);
+      position:absolute !important; z-index:2; top:0; left:0; flex:none !important;
+      width:clamp(24px,4.2vw,42px); height:clamp(126px,20vw,184px);
       overflow:visible; transform-origin:50% 14%;
       filter:brightness(1.75) saturate(1.35) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(226,255,190,.98)) drop-shadow(0 0 17px rgba(173,255,110,.92)) drop-shadow(0 0 28px rgba(116,255,92,.62));
       animation:revealingSwordFloat 2.5s ease-in-out infinite;
@@ -10727,17 +10728,20 @@
       overlay.classList.toggle("active", active);
       overlay.setAttribute("aria-hidden", active ? "false" : "true");
       if (active) {
-        const overlayRect = overlay.getBoundingClientRect();
-        const swordNodes = overlay.querySelectorAll(".light-sword");
-        for (let i = 1; i <= 5; i++) {
-          const slot = getSlotByZone("enemy-m-" + i);
-          const center = slot ? getCenter(slot) : null;
-          const sword = swordNodes[i - 1];
-          if (center && sword) {
+        const placeSwords = () => {
+          const overlayRect = overlay.getBoundingClientRect();
+          const swordNodes = overlay.querySelectorAll(".light-sword");
+          for (let i = 1; i <= 5; i++) {
+            const slot = getSlotByZone("enemy-m-" + i);
+            const center = slot ? getCenter(slot) : null;
+            const sword = swordNodes[i - 1];
+            if (!center || !sword) continue;
             sword.style.left = (center.x - overlayRect.left) + "px";
             sword.style.top = (center.y - overlayRect.top) + "px";
           }
-        }
+        };
+        placeSwords();
+        requestAnimationFrame(placeSwords);
       }
       if (active && !wasActive) {
         overlay.classList.remove("entering");
