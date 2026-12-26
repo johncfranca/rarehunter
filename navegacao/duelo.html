@@ -8217,6 +8217,58 @@
         transform:none !important;
       }
     }
+
+    /* RARE HUNTER — feedback de LP, cartas maiores e histórico lateral. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active > .arena-center .hand-bar {
+        min-height:clamp(158px,19vh,184px) !important; max-height:190px !important;
+        padding:24px 8px 8px !important; gap:clamp(7px,.8vw,12px) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card-wrap {
+        flex:0 1 clamp(92px,7vw,108px) !important; max-width:108px !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-content {
+        grid-template-columns:146px minmax(0,1fr) !important; gap:8px 11px !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-art {
+        width:146px !important; max-width:146px !important; min-width:146px !important;
+      }
+      body.pvp-duel-active .slot.pile-slot,
+      body.pvp-duel-active .slot.pile-slot.grave-slot,
+      body.pvp-duel-active .slot.pile-slot.grave-slot::after {
+        border:0 !important; outline:0 !important; background:transparent !important; box-shadow:none !important;
+      }
+      body.pvp-duel-active .slot.pile-slot::before,
+      body.pvp-duel-active .slot.pile-slot::after { display:none !important; content:none !important; }
+      body.pvp-duel-active .right-hud .duel-log-inline {
+        display:flex !important; flex-direction:column !important; min-height:0 !important;
+        max-height:min(58vh,620px) !important; width:100% !important; overflow:hidden !important;
+        border:1px solid rgba(212,175,55,.48) !important; border-radius:7px !important;
+        background:rgba(5,13,23,.82) !important; box-shadow:0 8px 22px rgba(0,0,0,.28) !important;
+      }
+      body.pvp-duel-active .duel-log-inline-title {
+        flex:0 0 auto !important; padding:9px 10px !important; color:#e8c967 !important;
+        font:700 .66rem "Cinzel",Georgia,serif !important; border-bottom:1px solid rgba(212,175,55,.22) !important;
+      }
+      body.pvp-duel-active .duel-log-inline-history {
+        min-height:90px !important; max-height:calc(min(58vh,620px) - 34px) !important;
+        overflow-y:auto !important; overscroll-behavior:contain !important; padding:7px !important;
+        scrollbar-width:thin !important;
+      }
+    }
+    .center-lp-popup {
+      font-size:clamp(3.2rem,6.4vw,5.4rem) !important; font-weight:900 !important;
+      letter-spacing:-.045em !important; -webkit-text-stroke:1px rgba(0,0,0,.55) !important;
+      text-shadow:0 5px 25px rgba(0,0,0,.98),0 0 26px currentColor !important;
+      transition:opacity .16s ease, transform .32s cubic-bezier(.18,.8,.25,1) !important;
+    }
+    .center-lp-popup.damage { color:#ff3038 !important; }
+    .center-lp-popup.heal { color:#35f18a !important; }
+    .duelist-box.heal-flash { animation:lpHealFlash .65s ease; }
+    @keyframes lpHealFlash {
+      0%,100% { box-shadow:0 0 0 rgba(53,241,138,0); }
+      45% { box-shadow:0 0 22px rgba(53,241,138,.85),inset 0 0 12px rgba(53,241,138,.18); }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -8646,6 +8698,7 @@
     let observedEngineLogCount = 0;
     let lastCapturedDuelEvent = null;
     const duelLogEntries = [];
+    let inlineDuelLogHistory = null;
 
     function captureDuelLogEvents() {
       const engineEntries = Array.isArray(state.duelLog) ? state.duelLog : [];
@@ -8710,6 +8763,11 @@
         el.duelLogHistory.appendChild(item);
       });
       renderedDuelLogCount = entries.length;
+      if (inlineDuelLogHistory) {
+        const nearBottom = inlineDuelLogHistory.scrollHeight - inlineDuelLogHistory.scrollTop - inlineDuelLogHistory.clientHeight < 32;
+        inlineDuelLogHistory.innerHTML = el.duelLogHistory.innerHTML;
+        if (nearBottom) inlineDuelLogHistory.scrollTop = inlineDuelLogHistory.scrollHeight;
+      }
       if (duelLogHistoryOpen && wasNearBottom) el.duelLogHistory.scrollTop = el.duelLogHistory.scrollHeight;
       const inlineChat = document.getElementById("inspectorChatContent");
       if (inlineChat) inlineChat.textContent = entries.slice(-5).map((entry) => {
@@ -10647,7 +10705,7 @@
 
     function showLpPopup(delta, kind) {
       if (!el.centerLpPopup) return;
-      el.centerLpPopup.textContent = `${delta > 0 ? "+" : ""}${delta}`;
+      el.centerLpPopup.textContent = `${delta > 0 ? "+" : "−"}${Math.abs(Number(delta)).toLocaleString("pt-BR")}`;
       el.centerLpPopup.classList.remove("damage", "heal", "show");
       el.centerLpPopup.classList.add(kind);
       void el.centerLpPopup.offsetWidth;
@@ -10670,11 +10728,11 @@
       if (fb && fb.seq !== ui.lastLpSeq) {
         ui.lastLpSeq = fb.seq;
         showLpPopup(fb.delta, fb.kind);
+        const box = fb.target === "enemy" ? el.enemyProfileCard : el.playerProfileCard;
         if (fb.kind === "damage") {
-          const box = fb.target === "enemy" ? el.enemyProfileCard : el.playerProfileCard;
-          box?.classList.remove("shake");
-          void box?.offsetWidth;
-          box?.classList.add("shake");
+          box?.classList.remove("shake"); void box?.offsetWidth; box?.classList.add("shake");
+        } else {
+          box?.classList.remove("heal-flash"); void box?.offsetWidth; box?.classList.add("heal-flash");
         }
       }
 
@@ -11806,6 +11864,7 @@
       renderHud();
       renderHand();
       renderField();
+      renderDuelLogHistory();
       updateAttackArrow();
       verificarFimDeDuelo();
       saveDuelSnapshot();
@@ -12140,8 +12199,16 @@
         }
       } else {
         const rightHud = document.querySelector(".right-hud");
-        if (rightHud && el.enemyProfileCard.parentElement !== rightHud) {
-          rightHud.appendChild(el.enemyProfileCard);
+        if (rightHud && el.enemyProfileCard.parentElement !== rightHud) rightHud.appendChild(el.enemyProfileCard);
+        if (rightHud) {
+          let panel = rightHud.querySelector(".duel-log-inline");
+          if (!panel) {
+            panel = document.createElement("section");
+            panel.className = "duel-log-inline";
+            panel.innerHTML = '<div class="duel-log-inline-title">HISTÓRICO DO DUELO</div><div class="duel-log-inline-history" id="duelLogInlineHistory"></div>';
+            rightHud.appendChild(panel);
+          }
+          inlineDuelLogHistory = panel.querySelector("#duelLogInlineHistory");
         }
       }
     }
