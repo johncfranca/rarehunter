@@ -8974,6 +8974,44 @@
       }
     }
 
+
+
+    /* Desktop-only: keep ATK/DEF controls clearly outside the card edges. */
+    @media screen and (min-width:901px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active .slot[data-zone^="player-m-"] {
+        overflow:visible !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons {
+        position:absolute !important;
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        transform:none !important;
+        overflow:visible !important;
+        pointer-events:none !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons > .pos-icon-btn:not(.info-btn) {
+        position:absolute !important;
+        top:50% !important;
+        width:23px !important;
+        min-width:23px !important;
+        height:23px !important;
+        margin:0 !important;
+        padding:0 !important;
+        transform:translateY(-50%) !important;
+        z-index:40 !important;
+        pointer-events:auto !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons > .pos-icon-btn:nth-child(1) {
+        left:-25px !important;
+        right:auto !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons > .pos-icon-btn:nth-child(2) {
+        right:-25px !important;
+        left:auto !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
