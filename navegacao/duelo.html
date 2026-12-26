@@ -8036,6 +8036,69 @@
         display:none !important;
       }
     }
+
+    /* RARE HUNTER — campo desktop: mão adversária recolhida, cartas maiores e ações laterais. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active > .arena-center { gap:2px !important; min-height:0 !important; }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        position:relative !important; flex:0 0 13px !important; height:13px !important;
+        min-height:13px !important; max-height:13px !important; margin:0 !important;
+        padding:0 10px !important; overflow:visible !important; border:0 !important;
+        background:transparent !important; box-shadow:none !important;
+        justify-content:center !important; align-items:flex-start !important;
+        gap:7px !important; z-index:4 !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek .peek-card {
+        position:relative !important; flex:0 0 clamp(37px,3.1vw,48px) !important;
+        width:clamp(37px,3.1vw,48px) !important; height:clamp(54px,4.5vw,68px) !important;
+        margin:0 !important; transform:translateY(-78%) !important;
+        transform-origin:top center !important; border:1px solid rgba(220,180,94,.78) !important;
+        border-radius:4px !important; box-shadow:0 2px 7px rgba(0,0,0,.5) !important;
+        overflow:hidden !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        flex:1 1 0 !important; min-height:0 !important; margin-top:0 !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes {
+        justify-content:space-between !important; gap:clamp(12px,1.7vh,22px) !important;
+        padding-top:clamp(10px,1.4vh,18px) !important;
+        padding-bottom:clamp(10px,1.4vh,18px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        column-gap:clamp(12px,1vw,19px) !important;
+        row-gap:clamp(10px,1.2vh,16px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(76px,5.1vw,94px)) !important; justify-self:center !important;
+      }
+      body.pvp-duel-active .field-pos-icons {
+        top:50% !important; left:0 !important; right:0 !important; width:100% !important;
+        height:0 !important; transform:none !important; display:block !important;
+        pointer-events:none !important; z-index:12 !important;
+      }
+      body.pvp-duel-active .field-pos-icons .pos-icon-btn {
+        position:absolute !important; top:0 !important; width:23px !important;
+        height:23px !important; border-radius:5px !important; font-size:.78rem !important;
+        pointer-events:auto !important; box-shadow:0 2px 7px rgba(0,0,0,.62) !important;
+      }
+      body.pvp-duel-active .field-pos-icons .pos-icon-btn:first-child {
+        left:-25px !important; right:auto !important;
+      }
+      body.pvp-duel-active .field-pos-icons .pos-icon-btn:nth-child(2) {
+        right:-25px !important; left:auto !important;
+      }
+      body.pvp-duel-active .slot > .field-guardian-star {
+        top:-17px !important; left:50% !important; right:auto !important;
+        transform:translateX(-50%) !important; display:inline-flex !important;
+        align-items:center !important; justify-content:center !important; gap:3px !important;
+        max-width:calc(100% + 30px) !important; padding:2px 6px !important;
+        font-size:8px !important; line-height:1.1 !important; white-space:nowrap !important;
+        z-index:13 !important;
+      }
+      body.pvp-duel-active .slot > .field-guardian-star .field-guardian-star-icon {
+        font-size:9px !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
