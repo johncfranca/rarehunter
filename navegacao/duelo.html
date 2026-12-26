@@ -9118,36 +9118,31 @@
       if(!el.fmFxLayer){for(const entry of entries)if(onDiscard)await onDiscard(entry);return;}
       limparCamadaFm();el.fmFxLayer.classList.add("ativo");
       const backdrop=document.createElement("div");
-      backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:rgba(2,5,12,.68);backdrop-filter:blur(2px);pointer-events:none;opacity:0;";
+      backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:rgba(2,5,12,.72);backdrop-filter:blur(2px);pointer-events:none;";
       el.fmFxLayer.appendChild(backdrop);
-      backdrop.animate([{opacity:0},{opacity:1}],{duration:220,easing:"ease-out",fill:"forwards"});
       const center={x:innerWidth*.5,y:innerHeight*.455};
-      const spacing=Math.min(108,Math.max(54,innerWidth*.145));
-      const cards=entries.filter(entry=>entry&&entry.card).map((entry,index)=>{
+      const label=document.createElement("div");
+      label.style.cssText="position:fixed;left:50%;top:calc(45.5% - 112px);transform:translateX(-50%);z-index:42;padding:8px 16px;border:1px solid rgba(255,190,110,.85);border-radius:8px;background:rgba(48,15,10,.96);color:#ffd3a0;font:900 12px Inter,Arial,sans-serif;letter-spacing:.12em;box-shadow:0 5px 20px #000b;white-space:nowrap;";
+      label.textContent="DESCARTANDO";el.fmFxLayer.appendChild(label);
+      const target=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
+      for(const entry of entries){
+        if(!entry?.card)continue;
         const source=entry.sourcePoint||getDefaultHandCenter();
         const node=criarCartaFm(entry.card,source.x,source.y,"fusao-entrada");
-        node.style.width="clamp(88px, 12vw, 116px)";node.style.opacity="1";node.style.zIndex=String(24+index);node.style.pointerEvents="none";node.style.willChange="transform,left,top";
-        return {entry,node,index};
-      });
-      await new Promise(resolve=>requestAnimationFrame(resolve));
-      await Promise.all(cards.map(async ({entry,node})=>{
-        const source=entry.sourcePoint||getDefaultHandCenter();
-        const move=node.animate([{transform:"translate(-50%,-50%) scale(.72)",opacity:0},{transform:"translate(-50%,-50%) translate3d("+(center.x-source.x)+"px,"+(center.y-source.y)+"px,0) scale(1)",opacity:1}],{duration:460,easing:"cubic-bezier(.2,.78,.22,1)",fill:"forwards"});
-        await move.finished.catch(()=>{});node.style.left=center.x+"px";node.style.top=center.y+"px";move.cancel();
-      }));
-      await Promise.all(cards.map(async ({node,index})=>{
-        const offset=(index-(cards.length-1)/2)*spacing;
-        const fan=node.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translate3d("+offset+"px,0,0) rotate("+(index-(cards.length-1)/2)*3+"deg)"}],{duration:340,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
-        await fan.finished.catch(()=>{});node.style.left=(center.x+offset)+"px";node.style.top=center.y+"px";fan.cancel();
-      }));
-      await esperar(480);
-      const target=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
-      for(const {entry,node} of cards){
-        const start={x:parseFloat(node.style.left)||center.x,y:parseFloat(node.style.top)||center.y};
-        const move=node.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) translate3d("+(target.x-start.x)+"px,"+(target.y-start.y)+"px,0) scale(.48)",opacity:.9}],{duration:520,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"});
-        await move.finished.catch(()=>{});node.remove();if(onDiscard)await onDiscard(entry);
+        node.style.width="clamp(92px, 25vw, 126px)";node.style.opacity="1";node.style.zIndex="30";node.style.pointerEvents="none";node.style.willChange="transform";
+        label.textContent="DESCARTANDO";
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        const toCenter=node.animate([{transform:"translate(-50%,-50%) scale(.78)",opacity:0},{transform:"translate(-50%,-50%) translate3d("+(center.x-source.x)+"px,"+(center.y-source.y)+"px,0) scale(1)",opacity:1}],{duration:430,easing:"cubic-bezier(.2,.78,.22,1)",fill:"forwards"});
+        await toCenter.finished.catch(()=>{});
+        node.style.left=center.x+"px";node.style.top=center.y+"px";toCenter.cancel();
+        label.textContent="DESCARTADA";
+        await esperar(560);
+        const move=node.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) translate3d("+(target.x-center.x)+"px,"+(target.y-center.y)+"px,0) scale(.42)",opacity:.88}],{duration:560,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"});
+        await move.finished.catch(()=>{});node.remove();
+        if(onDiscard)await onDiscard(entry);
+        await esperar(120);
       }
-      backdrop.animate([{opacity:1},{opacity:0}],{duration:180,easing:"ease-out",fill:"forwards"});await esperar(190);limparCamadaFm();
+      label.remove();limparCamadaFm();
     }
     async function animarDescarteFm(card, sourcePoint = null) {
       if(!card){tocarSfx("click");await esperar(120);return;}
@@ -9171,43 +9166,37 @@
       if(!el.fmFxLayer)return;
       limparCamadaFm();el.fmFxLayer.classList.add("ativo");tocarSfx("summon");
       const backdrop=document.createElement("div");
-      backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:rgba(2,5,12,.68);backdrop-filter:blur(2px);pointer-events:none;opacity:0;";
-      el.fmFxLayer.appendChild(backdrop);backdrop.animate([{opacity:0},{opacity:1}],{duration:220,easing:"ease-out",fill:"forwards"});
+      backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:rgba(2,5,12,.72);backdrop-filter:blur(2px);pointer-events:none;";
+      el.fmFxLayer.appendChild(backdrop);
       const center={x:innerWidth*.5,y:innerHeight*.455};
-      const spacing=Math.min(108,Math.max(54,innerWidth*.145));
-      const cards=entries.filter(entry=>entry&&entry.equipCard).map((entry,index)=>{
+      const label=document.createElement("div");
+      label.style.cssText="position:fixed;left:50%;top:calc(45.5% - 112px);transform:translateX(-50%);z-index:42;padding:8px 16px;border:1px solid rgba(105,205,255,.9);border-radius:8px;background:rgba(5,28,48,.97);color:#a8e7ff;font:900 12px Inter,Arial,sans-serif;letter-spacing:.1em;box-shadow:0 5px 20px #000b;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;";
+      el.fmFxLayer.appendChild(label);
+      for(const entry of entries){
+        if(!entry?.equipCard)continue;
         const source=entry.sourcePoint||getDefaultHandCenter();
-        const node=criarCartaFm(entry.equipCard,source.x,source.y,"fusao-entrada");
-        node.style.width="clamp(88px, 12vw, 116px)";node.style.opacity="1";node.style.zIndex=String(24+index);node.style.pointerEvents="none";node.style.willChange="transform,left,top";
-        return {entry,node,index};
-      });
-      await new Promise(resolve=>requestAnimationFrame(resolve));
-      await Promise.all(cards.map(async ({entry,node})=>{
-        const source=entry.sourcePoint||getDefaultHandCenter();
-        const move=node.animate([{transform:"translate(-50%,-50%) scale(.72)",opacity:0},{transform:"translate(-50%,-50%) translate3d("+(center.x-source.x)+"px,"+(center.y-source.y)+"px,0) scale(1)",opacity:1}],{duration:460,easing:"cubic-bezier(.2,.78,.22,1)",fill:"forwards"});
-        await move.finished.catch(()=>{});node.style.left=center.x+"px";node.style.top=center.y+"px";move.cancel();
-      }));
-      await Promise.all(cards.map(async ({node,index})=>{
-        const offset=(index-(cards.length-1)/2)*spacing;
-        const fan=node.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translate3d("+offset+"px,0,0) rotate("+(index-(cards.length-1)/2)*3+"deg)"}],{duration:340,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
-        await fan.finished.catch(()=>{});node.style.left=(center.x+offset)+"px";node.style.top=center.y+"px";fan.cancel();
-      }));
-      await esperar(480);
-      for(const {entry,node} of cards){
         const target=getCenter(getSlotByZone(entry.targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
-        const start={x:parseFloat(node.style.left)||center.x,y:parseFloat(node.style.top)||center.y};
-        const move=node.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) translate3d("+(target.x-start.x)+"px,"+(target.y-start.y)+"px,0) scale(.48)",opacity:1}],{duration:520,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"});
+        const targetSlot=getSlotByZone(entry.targetZone);
+        const previousOutline=targetSlot?.style.outline||"",previousShadow=targetSlot?.style.boxShadow||"";
+        if(targetSlot){targetSlot.style.outline="3px solid rgba(100,215,255,.95)";targetSlot.style.outlineOffset="4px";targetSlot.style.boxShadow="0 0 24px rgba(70,190,255,.7)";}
+        label.textContent="EQUIPANDO EM "+getCardName(entry.monsterCard||state.field[entry.targetZone]?.card||{}).toUpperCase();
+        const node=criarCartaFm(entry.equipCard,source.x,source.y,"fusao-entrada");
+        node.style.width="clamp(92px, 25vw, 126px)";node.style.opacity="1";node.style.zIndex="30";node.style.pointerEvents="none";node.style.willChange="transform";
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        const toCenter=node.animate([{transform:"translate(-50%,-50%) scale(.78)",opacity:0},{transform:"translate(-50%,-50%) translate3d("+(center.x-source.x)+"px,"+(center.y-source.y)+"px,0) scale(1)",opacity:1}],{duration:430,easing:"cubic-bezier(.2,.78,.22,1)",fill:"forwards"});
+        await toCenter.finished.catch(()=>{});node.style.left=center.x+"px";node.style.top=center.y+"px";toCenter.cancel();
+        await esperar(500);
+        const move=node.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) translate3d("+(target.x-center.x)+"px,"+(target.y-center.y)+"px,0) scale(.42)",opacity:1}],{duration:560,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"});
         await move.finished.catch(()=>{});node.remove();
+        if(targetSlot){targetSlot.style.outline=previousOutline;targetSlot.style.outlineOffset="";targetSlot.style.boxShadow=previousShadow;}
         const atk=Number(entry.atkBonus)||0,def=Number(entry.defBonus)||0;
         if(atk||def){
-          const bonus=document.createElement("div");
-          bonus.textContent=[atk?"+"+atk+" ATK":null,def?"+"+def+" DEF":null].filter(Boolean).join("  ");
-          bonus.style.cssText="position:fixed;left:"+target.x+"px;top:"+(target.y-42)+"px;z-index:32;transform:translate(-50%,-50%);padding:6px 10px;border:1px solid rgba(91,255,163,.7);border-radius:7px;background:rgba(4,32,22,.94);color:#7dffad;font:900 13px Inter,Arial,sans-serif;text-shadow:0 1px 5px #000;white-space:nowrap;pointer-events:none;";
-          el.fmFxLayer.appendChild(bonus);const pop=bonus.animate([{opacity:0,transform:"translate(-50%,-35%) scale(.8)"},{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-85%) scale(1.04)"}],{duration:850,easing:"ease-out",fill:"forwards"});
-          await pop.finished.catch(()=>{});bonus.remove();
-        }
+          const bonus=document.createElement("div");bonus.textContent=[atk?"+"+atk+" ATK":null,def?"+"+def+" DEF":null].filter(Boolean).join("  ");
+          bonus.style.cssText="position:fixed;left:"+target.x+"px;top:"+(target.y-42)+"px;z-index:42;transform:translate(-50%,-50%);padding:7px 11px;border:1px solid rgba(91,255,163,.8);border-radius:7px;background:rgba(4,32,22,.96);color:#7dffad;font:900 13px Inter,Arial,sans-serif;text-shadow:0 1px 5px #000;white-space:nowrap;pointer-events:none;";
+          el.fmFxLayer.appendChild(bonus);await esperar(850);bonus.remove();
+        } else {await esperar(180);}
       }
-      backdrop.animate([{opacity:1},{opacity:0}],{duration:180,easing:"ease-out",fill:"forwards"});await esperar(190);limparCamadaFm();
+      label.remove();limparCamadaFm();
     }
     async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0,sourcePoint=null){
       await animarEquipamentosEmGrupoFm([{
