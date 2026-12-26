@@ -7967,6 +7967,75 @@
       .hand-card.selected { border-color:#75e2f5 !important;box-shadow:0 0 0 1px rgba(117,226,245,.42),0 0 12px rgba(117,226,245,.2) !important; }
     }
 
+
+    
+    /* RARE HUNTER — limpeza dos controles e espaçamento do campo (desktop). */
+    @media (min-width:1100px) {
+      body.pvp-duel-active > .left-hud::before {
+        content:none !important;
+        display:none !important;
+        flex:0 0 0 !important;
+        height:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+        background:none !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls {
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:space-between !important;
+        gap:clamp(3px,.35vw,6px) !important;
+        width:100% !important;
+        min-width:0 !important;
+        margin:0 !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls .icon-btn {
+        display:inline-flex !important;
+        flex:1 1 0 !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:auto !important;
+        min-width:0 !important;
+        max-width:none !important;
+        height:36px !important;
+        min-height:36px !important;
+        padding:0 3px !important;
+        font-size:.9rem !important;
+        line-height:1 !important;
+        letter-spacing:0 !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls #endTurnBtn {
+        flex:1.05 1 0 !important;
+        font-size:.72rem !important;
+        font-weight:900 !important;
+        letter-spacing:.04em !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls #surrenderBtn {
+        flex:1 1 0 !important;
+        font-size:1.05rem !important;
+        color:#f4f5f7 !important;
+        border-color:rgba(210,220,232,.48) !important;
+        background:linear-gradient(145deg,rgba(40,51,66,.95),rgba(15,22,34,.98)) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes {
+        row-gap:clamp(10px,1.2vh,16px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        column-gap:clamp(10px,.8vw,16px) !important;
+        row-gap:clamp(8px,.9vh,13px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(62px,4.3vw,78px)) !important;
+        justify-self:center !important;
+        position:relative !important;
+        isolation:isolate !important;
+      }
+      body.pvp-duel-active .field-pos-icons .info-btn {
+        display:none !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -7996,11 +8065,11 @@
     </div>
 
     <div class="left-controls">
-      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Turn">END TURN</button>
+      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Fase" aria-label="End Phase">EP</button>
       <button class="icon-btn active" id="musicBtn" title="Música" aria-label="Música">♪</button>
       <button class="icon-btn active" id="sfxBtn" title="Efeitos Sonoros" aria-label="Efeitos Sonoros">🔊</button>
       <button class="icon-btn" id="fsBtn" title="Tela Cheia" aria-label="Tela Cheia">⛶</button>
-      <button class="icon-btn action-btn surrender-btn" id="surrenderBtn" title="Render-se" aria-label="Surrender">SURRENDER</button>
+      <button class="icon-btn action-btn surrender-btn" id="surrenderBtn" title="Render-se" aria-label="Render-se">🏳</button>
     </div>
 
     <div class="duelist-box box-player" id="playerProfileCard">
@@ -11488,19 +11557,9 @@
             renderAll();
           });
 
-          const infoBtn = Object.assign(document.createElement("button"), {
-            type: "button",
-            className: "pos-icon-btn info-btn",
-            textContent: "i",
-            title: "Informações da carta"
-          });
-          infoBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            tocarSfx("click");
-            openCardInfo(fieldCard,{isPlayerOwned:z.startsWith('player-')});
-          });
-
-          bar.append(atkBtn, defBtn, infoBtn);
+          // Os detalhes da carta permanecem no painel lateral via hover.
+          // A barra sobre a carta contém somente os controles de posição ATK/DEF.
+          bar.append(atkBtn, defBtn);
           slot.appendChild(bar);
         }
 
