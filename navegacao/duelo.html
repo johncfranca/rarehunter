@@ -9116,37 +9116,83 @@
     async function animarDescarteGrupoFm(entries,onDiscard=null) {
       if(!Array.isArray(entries)||!entries.length)return;
       if(!el.fmFxLayer){for(const entry of entries)if(onDiscard)await onDiscard(entry);return;}
+      const validEntries=entries.filter(entry=>entry?.card);
+      if(!validEntries.length)return;
       limparCamadaFm();el.fmFxLayer.classList.add("ativo");
-      const target=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
       const backdrop=document.createElement("div");
       backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:rgba(2,5,12,.48);backdrop-filter:blur(1px);pointer-events:none;";
       el.fmFxLayer.appendChild(backdrop);
       const label=document.createElement("div");
-      label.style.cssText="position:fixed;left:50%;top:calc(50% - 125px);transform:translateX(-50%);z-index:42;padding:7px 13px;border:1px solid rgba(255,205,132,.9);border-radius:5px;background:rgba(42,13,10,.96);color:#ffe0ad;font:900 11px Inter,Arial,sans-serif;letter-spacing:.13em;box-shadow:0 4px 18px #000b;white-space:nowrap;pointer-events:none;";
-      label.textContent="DESCARTE";el.fmFxLayer.appendChild(label);
-      for(const entry of entries){
-        if(!entry?.card)continue;
-        const source=entry.sourcePoint||getDefaultHandCenter();
+      label.style.cssText="position:fixed;left:50%;top:calc(43% - 92px);transform:translateX(-50%);z-index:45;padding:7px 13px;border:1px solid rgba(255,205,132,.9);border-radius:5px;background:rgba(42,13,10,.96);color:#ffe0ad;font:900 11px Inter,Arial,sans-serif;letter-spacing:.13em;box-shadow:0 4px 18px #000b;white-space:nowrap;pointer-events:none;";
+      el.fmFxLayer.appendChild(label);
+      const count=validEntries.length;
+      const cardWidth=Math.min(112,Math.max(58,(innerWidth-28-(count-1)*8)/count));
+      const cardHeight=cardWidth*1.42;
+      const gap=8;
+      const totalWidth=count*cardWidth+(count-1)*gap;
+      const startX=(innerWidth-totalWidth)/2+cardWidth/2;
+      const rowY=Math.max(cardHeight*.65,Math.min(innerHeight*.43,innerHeight-cardHeight*.7));
+      const stage=validEntries.map((entry,index)=>({
+        entry,
+        x:startX+index*(cardWidth+gap),
+        y:rowY,
+        source:entry.sourcePoint||getDefaultHandCenter()
+      }));
+      const nodes=stage.map(({entry,source},index)=>{
         const node=criarCartaFm(entry.card,source.x,source.y,"fusao-entrada");
-        node.style.width="clamp(92px,25vw,126px)";node.style.opacity="1";node.style.zIndex="30";node.style.pointerEvents="none";node.style.willChange="transform,filter,opacity";
-        const flash=document.createElement("div");
-        flash.style.cssText="position:absolute;inset:-3px;z-index:8;border-radius:7px;background:#fff;opacity:0;mix-blend-mode:screen;pointer-events:none;";
-        node.appendChild(flash);
-        label.textContent="DESCARTANDO: "+getCardName(entry.card).toUpperCase();
-        await new Promise(resolve=>requestAnimationFrame(resolve));
-        const dx=target.x-source.x,dy=target.y-source.y;
-        const spin=node.animate([
-          {transform:"translate(-50%,-50%) translate3d(0,0,0) translateY(0) rotateY(0deg) rotateZ(0deg) scale(1)",filter:"brightness(1) contrast(1)",opacity:1},
-          {transform:"translate(-50%,-50%) translate3d("+(dx*.12)+"px,"+(dy*.12-24)+"px,0) translateY(-14px) rotateY(100deg) rotateZ(8deg) scale(1.04)",filter:"brightness(2.8) contrast(1.65)",opacity:1,offset:.38},
-          {transform:"translate(-50%,-50%) translate3d("+(dx*.55)+"px,"+(dy*.55)+"px,0) rotateY(220deg) rotateZ(-12deg) scale(.72)",filter:"brightness(1.8) contrast(1.3)",opacity:.92,offset:.72},
-          {transform:"translate(-50%,-50%) translate3d("+dx+"px,"+dy+"px,0) rotateY(330deg) rotateZ(-18deg) scale(.08)",filter:"brightness(2.5)",opacity:0}
-        ],{duration:650,easing:"cubic-bezier(.28,.05,.68,.35)",fill:"forwards"});
-        const flashAnim=flash.animate([{opacity:0},{opacity:.95,offset:.32},{opacity:0,offset:.58},{opacity:.65,offset:.72},{opacity:0}],{duration:650,easing:"ease-out",fill:"forwards"});
-        await Promise.all([spin.finished.catch(()=>{}),flashAnim.finished.catch(()=>{})]);
+        node.style.width=cardWidth+"px";node.style.opacity="1";node.style.zIndex=String(30+index);node.style.pointerEvents="none";node.style.willChange="transform,filter,opacity";
+        node.style.transformStyle="preserve-3d";
+        return node;
+      });
+      label.textContent=count>1?"CARTAS SELECIONADAS":"CARTA SELECIONADA";
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      // Primeiro, todas as cartas sobem e formam uma fileira, sem se cobrirem.
+      await Promise.all(stage.map(async(item,index)=>{
+        const node=nodes[index],dx=item.x-item.source.x,dy=item.y-item.source.y;
+        await node.animate([
+          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(.9)",opacity:0},
+          {transform:"translate(-50%,-50%) translate3d("+(dx*.5)+"px,"+(dy*.5-18)+"px,0) scale(1.04)",opacity:1,offset:.55},
+          {transform:"translate(-50%,-50%) translate3d("+dx+"px,"+dy+"px,0) scale(1)",opacity:1}
+        ],{duration:470,easing:"cubic-bezier(.2,.78,.22,1)",fill:"forwards"}).finished.catch(()=>{});
+        node.style.left=item.x+"px";node.style.top=item.y+"px";
+      }));
+      await esperar(180);
+      const gy=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
+      const sendToGy=async(index)=>{
+        const node=nodes[index];
+        label.textContent="INDO PARA O CEMITÉRIO";
+        await node.animate([
+          {transform:"translate(-50%,-50%) scale(1) rotateY(0deg)",opacity:1,filter:"brightness(1)"},
+          {transform:"translate(-50%,-50%) translate3d("+(gy.x-stage[index].x)+"px,"+(gy.y-stage[index].y)+"px,0) scale(.18) rotateY(150deg)",opacity:0,filter:"brightness(2.2)"}
+        ],{duration:390,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"}).finished.catch(()=>{});
         node.remove();
-        if(onDiscard)await onDiscard(entry);
-        await esperar(70);
+        if(onDiscard)await onDiscard(stage[index].entry);
+      };
+      // Cada carta seguinte colide com a anterior. A carta atingida é lançada ao GY.
+      for(let index=1;index<count;index++){
+        const striker=nodes[index],victim=nodes[index-1];
+        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" ATINGE "+getCardName(stage[index-1].entry.card).toUpperCase();
+        const impactX=stage[index-1].x,impactY=stage[index-1].y;
+        const dx=stage[index-1].x-stage[index].x;
+        await striker.animate([
+          {transform:"translate(-50%,-50%) translateX(0) rotateZ(0deg) scale(1)",filter:"brightness(1)"},
+          {transform:"translate(-50%,-50%) translateX("+(dx*.72)+"px) rotateZ(-5deg) scale(1.06)",filter:"brightness(1.8)",offset:.72},
+          {transform:"translate(-50%,-50%) translateX("+dx+"px) rotateZ(0deg) scale(1)",filter:"brightness(1.3)"}
+        ],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}).finished.catch(()=>{});
+        // Pequeno clarão de impacto no ponto de colisão.
+        const impact=document.createElement("div");
+        impact.style.cssText="position:fixed;left:"+impactX+"px;top:"+impactY+"px;width:74px;height:74px;z-index:44;transform:translate(-50%,-50%) scale(.35);border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#ffe6a0 14%,rgba(255,173,71,.5) 35%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
+        el.fmFxLayer.appendChild(impact);
+        const flash=impact.animate([{transform:"translate(-50%,-50%) scale(.25)",opacity:0},{transform:"translate(-50%,-50%) scale(1.2)",opacity:1,offset:.35},{transform:"translate(-50%,-50%) scale(1.55)",opacity:0}],{duration:220,easing:"ease-out",fill:"forwards"});
+        // A carta atingida sai da fileira e segue para o cemitério.
+        await Promise.all([flash.finished.catch(()=>{}),sendToGy(index-1)]);
+        impact.remove();
+        // A carta que bateu ocupa a posição da anterior, pronta para a próxima colisão.
+        striker.style.left=impactX+"px";striker.style.top=impactY+"px";
+        await esperar(90);
       }
+      // A última carta também é descartada após completar a sequência de colisões.
+      if(count)await sendToGy(count-1);
       label.remove();limparCamadaFm();
     }
     async function animarDescarteFm(card, sourcePoint = null) {
