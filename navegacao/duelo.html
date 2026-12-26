@@ -9147,6 +9147,64 @@
       }
     }
 
+
+
+    /* Desktop-only compact field pass: bring piles flush and enlarge readable cards. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns:clamp(42px,3.2vw,52px) minmax(0,1fr) clamp(48px,3.6vw,58px) !important;
+        column-gap:2px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        width:100% !important;
+        min-width:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+        justify-content:space-evenly !important;
+        gap:2px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .pile-group {
+        width:100% !important;
+        gap:4px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        width:min(100%,52px) !important;
+        min-width:0 !important;
+        max-width:52px !important;
+        height:clamp(78px,10.5vh,96px) !important;
+        max-height:96px !important;
+      }
+
+      /* Narrower column gaps, wider slots and larger on-field card artwork. */
+      body.pvp-duel-active > .arena-center .board-lanes {
+        padding-left:3px !important;
+        padding-right:3px !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        column-gap:clamp(1px,.22vw,4px) !important;
+        row-gap:0 !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 .slot:not(.pile-slot) {
+        width:min(100%,clamp(78px,7.4vw,120px)) !important;
+        max-width:120px !important;
+        height:clamp(104px,15.2vh,138px) !important;
+        max-height:100% !important;
+        aspect-ratio:5 / 7 !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 .slot:not(.pile-slot) > .placed-card {
+        width:100% !important;
+        height:100% !important;
+        max-width:100% !important;
+        max-height:100% !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 .slot:not(.pile-slot) > .placed-card > .card-img-layer {
+        width:100% !important;
+        height:100% !important;
+        object-fit:contain !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
