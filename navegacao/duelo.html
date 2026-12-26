@@ -11043,7 +11043,7 @@
 
         const pc = document.createElement("div");
         pc.className = "placed-card" + (z.includes("-m-") && item.position === "DEF" ? " def-rotated" : "");
-        pc.draggable = !state.duelEnded && !ui.animatingFm && state.activeSide === "player" && z.startsWith("player-m-") && item.position === "ATK" && !item.attackedThisTurn && ui.turnCounter > 1;
+        pc.draggable = !state.duelEnded && !ui.animatingFm && state.activeSide === "player" && z.startsWith("player-m-") && item.position === "ATK";
         const cid = getCardId(fieldCard);
         if (cid !== null && cid !== undefined && !item.faceDown) pc.dataset.cardId = String(cid);
 
@@ -11172,7 +11172,7 @@
             className: "pos-icon-btn" + (item.position === "DEF" ? " active-def" : ""),
             textContent: "🛡",
             title: "Modo DEF",
-            disabled: Boolean(item.attackedThisTurn)
+            disabled: false
           });
           defBtn.addEventListener("click", (e) => {
             e.stopPropagation();
