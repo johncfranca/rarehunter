@@ -9129,12 +9129,13 @@
       const cardWidth=Math.min(112,Math.max(58,(innerWidth-28-(count-1)*8)/count));
       const cardHeight=cardWidth*1.42;
       const gap=8;
+      const step=cardWidth+gap;
       const totalWidth=count*cardWidth+(count-1)*gap;
       const startX=(innerWidth-totalWidth)/2+cardWidth/2;
       const rowY=Math.max(cardHeight*.65,Math.min(innerHeight*.43,innerHeight-cardHeight*.7));
       const stage=validEntries.map((entry,index)=>({
         entry,
-        x:startX+index*(cardWidth+gap),
+        x:startX+index*step,
         y:rowY,
         source:entry.sourcePoint||getDefaultHandCenter()
       }));
@@ -9146,7 +9147,6 @@
       });
       label.textContent=count>1?"CARTAS SELECIONADAS":"CARTA SELECIONADA";
       await new Promise(resolve=>requestAnimationFrame(resolve));
-      // Primeiro, todas as cartas sobem e formam uma fileira, sem se cobrirem.
       await Promise.all(stage.map(async(item,index)=>{
         const node=nodes[index],dx=item.x-item.source.x,dy=item.y-item.source.y;
         await node.animate([
@@ -9156,46 +9156,62 @@
         ],{duration:470,easing:"cubic-bezier(.2,.78,.22,1)",fill:"forwards"}).finished.catch(()=>{});
         node.style.left=item.x+"px";node.style.top=item.y+"px";
       }));
+      // Consolida a fileira em posições reais antes das colisões.
+      nodes.forEach((node,index)=>{node.style.transform="translate(-50%,-50%)";node.style.left=stage[index].x+"px";node.style.top=rowY+"px";});
       await esperar(180);
       const gy=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
-      const sendToGy=async(index)=>{
+      const sendVictimToGy=async(index,currentX)=>{
         const node=nodes[index];
-        label.textContent="INDO PARA O CEMITÉRIO";
+        const dx=gy.x-currentX,dy=gy.y-rowY;
         await node.animate([
-          {transform:"translate(-50%,-50%) scale(1) rotateY(0deg)",opacity:1,filter:"brightness(1)"},
-          {transform:"translate(-50%,-50%) translate3d("+(gy.x-stage[index].x)+"px,"+(gy.y-stage[index].y)+"px,0) scale(.18) rotateY(150deg)",opacity:0,filter:"brightness(2.2)"}
-        ],{duration:390,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"}).finished.catch(()=>{});
+          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1) rotateY(0deg)",opacity:1,filter:"brightness(1)"},
+          {transform:"translate(-50%,-50%) translate3d("+(dx*.48)+"px,"+(dy*.48)+"px,0) scale(.78) rotateY(75deg)",opacity:.9,filter:"brightness(1.6)",offset:.48},
+          {transform:"translate(-50%,-50%) translate3d("+dx+"px,"+dy+"px,0) scale(.16) rotateY(155deg)",opacity:0,filter:"brightness(2.2)"}
+        ],{duration:470,easing:"cubic-bezier(.45,.05,.7,.35)",fill:"forwards"}).finished.catch(()=>{});
         node.remove();
         if(onDiscard)await onDiscard(stage[index].entry);
       };
-      // Cada carta seguinte colide com a anterior. A carta atingida é lançada ao GY.
+      // A fileira funciona como uma corrente: cada carta toca a anterior,
+      // empurra-a para o cemitério e avança exatamente para o espaço liberado.
       for(let index=1;index<count;index++){
         const striker=nodes[index],victim=nodes[index-1];
-        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" ATINGE "+getCardName(stage[index-1].entry.card).toUpperCase();
-        const impactX=stage[index-1].x,impactY=stage[index-1].y;
-        const dx=stage[index-1].x-stage[index].x;
-        const strikeAnimation=striker.animate([
-          {transform:"translate(-50%,-50%) translateX(0) rotateZ(0deg) scale(1)",filter:"brightness(1)"},
-          {transform:"translate(-50%,-50%) translateX("+(dx*.72)+"px) rotateZ(-5deg) scale(1.06)",filter:"brightness(1.8)",offset:.72},
-          {transform:"translate(-50%,-50%) translateX("+dx+"px) rotateZ(0deg) scale(1)",filter:"brightness(1.3)"}
-        ],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
-        await strikeAnimation.finished.catch(()=>{});
-        // Pequeno clarão de impacto no ponto de colisão.
+        const strikerX=stage[0].x+(index-1)*step;
+        const victimX=strikerX-step;
+        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" EMPURRA "+getCardName(stage[index-1].entry.card).toUpperCase();
         const impact=document.createElement("div");
-        impact.style.cssText="position:fixed;left:"+impactX+"px;top:"+impactY+"px;width:74px;height:74px;z-index:44;transform:translate(-50%,-50%) scale(.35);border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#ffe6a0 14%,rgba(255,173,71,.5) 35%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
+        impact.style.cssText="position:fixed;left:"+victimX+"px;top:"+rowY+"px;width:74px;height:74px;z-index:44;transform:translate(-50%,-50%) scale(.25);border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#ffe6a0 14%,rgba(255,173,71,.5) 35%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
         el.fmFxLayer.appendChild(impact);
-        const flash=impact.animate([{transform:"translate(-50%,-50%) scale(.25)",opacity:0},{transform:"translate(-50%,-50%) scale(1.2)",opacity:1,offset:.35},{transform:"translate(-50%,-50%) scale(1.55)",opacity:0}],{duration:220,easing:"ease-out",fill:"forwards"});
-        // A carta atingida sai da fileira e segue para o cemitério.
-        await Promise.all([flash.finished.catch(()=>{}),sendToGy(index-1)]);
+        const flash=impact.animate([{transform:"translate(-50%,-50%) scale(.25)",opacity:0},{transform:"translate(-50%,-50%) scale(1.05)",opacity:1,offset:.35},{transform:"translate(-50%,-50%) scale(1.45)",opacity:0}],{duration:210,easing:"ease-out",fill:"forwards"});
+        const strikerMove=striker.animate([
+          {transform:"translate(-50%,-50%) translateX(0) scale(1)",filter:"brightness(1)"},
+          {transform:"translate(-50%,-50%) translateX("+(-step*.18)+"px) scale(1.045)",filter:"brightness(1.65)",offset:.25},
+          {transform:"translate(-50%,-50%) translateX("+(-step)+"px) scale(1)",filter:"brightness(1.2)"}
+        ],{duration:470,easing:"cubic-bezier(.18,.72,.2,1)",fill:"forwards"});
+        const victimMove=sendVictimToGy(index-1,victimX);
+        const followingMoves=[];
+        for(let j=index+1;j<count;j++){
+          const node=nodes[j];
+          followingMoves.push(node.animate([
+            {transform:"translate(-50%,-50%) translateX(0)"},
+            {transform:"translate(-50%,-50%) translateX("+(-step)+"px)"}
+          ],{duration:470,easing:"cubic-bezier(.18,.72,.2,1)",fill:"forwards"}).finished.catch(()=>{}));
+        }
+        await Promise.all([strikerMove.finished.catch(()=>{}),victimMove,...followingMoves,flash.finished.catch(()=>{})]);
         impact.remove();
-        // A carta que bateu ocupa a posição da anterior, pronta para a próxima colisão.
-        striker.style.left=impactX+"px";striker.style.top=impactY+"px";
-        strikeAnimation.cancel();
-        striker.style.transform="translate(-50%,-50%)";
-        await esperar(90);
+        striker.style.left=victimX+"px";striker.style.transform="translate(-50%,-50%)";
+        for(let j=index+1;j<count;j++){
+          stage[j].x-=step;
+          nodes[j].style.left=stage[j].x+"px";
+          nodes[j].style.transform="translate(-50%,-50%)";
+        }
+        await esperar(85);
       }
-      // A última carta também é descartada após completar a sequência de colisões.
-      if(count)await sendToGy(count-1);
+      if(count===1)await sendVictimToGy(0,stage[0].x);
+      else{
+        const lastIndex=count-1;
+        label.textContent=getCardName(stage[lastIndex].entry.card).toUpperCase()+" VAI PARA O CEMITÉRIO";
+        await sendVictimToGy(lastIndex,stage[lastIndex].x);
+      }
       label.remove();limparCamadaFm();
     }
     async function animarDescarteFm(card, sourcePoint = null) {
