@@ -10151,6 +10151,16 @@
       }
     }
 
+
+    
+    /* Correção pontual: aproximar apenas Deck/Cemitério do tabuleiro.
+       Preserva dimensões das cartas, grade, colunas e layout mobile. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        transform:translateX(-28px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
