@@ -8144,6 +8144,51 @@
         background:rgba(232,202,120,.9) !important; color:transparent !important;
       }
     }
+
+    /* RARE HUNTER — polimento desktop do inspetor e do tabuleiro. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active #cardInspector .inspector-art {
+        width:104px !important; max-width:104px !important; min-width:104px !important;
+        grid-row:2 / span 4 !important; align-self:start !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-gs {
+        display:flex !important; flex-direction:column !important;
+        align-items:stretch !important; gap:3px !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-gs-heading {
+        width:100% !important; text-align:center !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-gs-values {
+        display:flex !important; flex-direction:row !important;
+        align-items:center !important; justify-content:center !important;
+        flex-wrap:nowrap !important; gap:10px !important; width:100% !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-gs-item {
+        display:inline-flex !important; align-items:center !important;
+        justify-content:center !important; white-space:nowrap !important; gap:3px !important;
+      }
+      body.pvp-duel-active .slot.pile-slot,
+      body.pvp-duel-active .slot.pile-slot.grave-slot {
+        border:0 !important; outline:0 !important; background:transparent !important;
+        box-shadow:none !important; border-radius:0 !important;
+      }
+      body.pvp-duel-active .slot.pile-slot::before,
+      body.pvp-duel-active .slot.pile-slot::after {
+        display:none !important; content:none !important;
+      }
+      body.pvp-duel-active .pile-count {
+        background:transparent !important; box-shadow:none !important;
+        text-shadow:0 1px 3px #000,0 0 5px #000 !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        column-gap:clamp(7px,.72vw,13px) !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        bottom:18px !important; left:0 !important; right:0 !important;
+        width:100% !important; max-width:100% !important; min-width:0 !important;
+        padding:3px 4px !important; z-index:14 !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
