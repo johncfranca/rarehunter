@@ -11281,6 +11281,112 @@
     }
   }
 </style>
+<style id="rh-desktop-player-side-and-field-halves">
+  @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+    /* Perfis empilhados na ponta esquerda: oponente acima, jogador abaixo. */
+    body.pvp-duel-active > .left-hud {
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      gap:8px !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard,
+    body.pvp-duel-active > .left-hud > #playerProfileCard {
+      position:relative !important;
+      inset:auto !important;
+      order:initial !important;
+      flex:0 0 auto !important;
+      width:100% !important;
+      min-width:0 !important;
+      min-height:62px !important;
+      max-height:72px !important;
+      display:flex !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:9px !important;
+      margin:0 !important;
+      padding:7px 9px !important;
+      box-sizing:border-box !important;
+      transform:none !important;
+      z-index:3 !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard {
+      order:2 !important;
+      border-color:rgba(183,104,135,.48) !important;
+      background:linear-gradient(120deg,rgba(48,27,42,.94),rgba(12,17,29,.96)) !important;
+    }
+    body.pvp-duel-active > .left-hud > #playerProfileCard {
+      order:3 !important;
+      border-color:rgba(72,153,210,.48) !important;
+      background:linear-gradient(120deg,rgba(16,42,69,.96),rgba(8,19,35,.96)) !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .avatar-frame,
+    body.pvp-duel-active > .left-hud > #playerProfileCard .avatar-frame {
+      order:0 !important;
+      width:42px !important;
+      height:46px !important;
+      flex:0 0 42px !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .duelist-info,
+    body.pvp-duel-active > .left-hud > #playerProfileCard .duelist-info {
+      order:1 !important;
+      flex:1 1 auto !important;
+      min-width:0 !important;
+      align-items:flex-start !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .duelist-name,
+    body.pvp-duel-active > .left-hud > #playerProfileCard .duelist-name {
+      width:100% !important;
+      text-align:left !important;
+      font-size:clamp(.65rem,.76vw,.82rem) !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .hp-pill,
+    body.pvp-duel-active > .left-hud > #playerProfileCard .hp-pill {
+      width:100% !important;
+      min-width:0 !important;
+      margin-top:3px !important;
+    }
+    /* O painel de informações continua ocupando o espaço restante da lateral. */
+    body.pvp-duel-active > .left-hud > #cardInspector {
+      flex:1 1 auto !important;
+      min-height:180px !important;
+      max-height:none !important;
+      display:flex !important;
+      visibility:visible !important;
+      opacity:1 !important;
+    }
+    body.pvp-duel-active > .right-hud {
+      display:none !important;
+    }
+
+    /* Separação central mais ampla entre metade do oponente e metade do jogador. */
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .field-divider {
+      flex:0 0 clamp(34px,5vh,52px) !important;
+      height:clamp(34px,5vh,52px) !important;
+      min-height:clamp(34px,5vh,52px) !important;
+      margin:0 !important;
+      position:relative !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      background:linear-gradient(180deg,transparent 0%,rgba(5,13,25,.24) 28%,rgba(5,13,25,.38) 50%,rgba(5,13,25,.24) 72%,transparent 100%) !important;
+      border-top:1px solid rgba(202,177,119,.38) !important;
+      border-bottom:1px solid rgba(202,177,119,.38) !important;
+      box-shadow:0 0 14px rgba(0,0,0,.16) !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .field-divider::after {
+      content:"" !important;
+      position:absolute !important;
+      left:4% !important;
+      right:4% !important;
+      top:50% !important;
+      height:1px !important;
+      transform:translateY(-50%) !important;
+      background:linear-gradient(90deg,transparent,rgba(223,197,143,.62),transparent) !important;
+    }
+  }
+</style>
 
 </head>
 <body class="pvp-duel-active">
@@ -15214,20 +15320,29 @@
       renderAll();
     }
 
-    // Desktop: oponente no canto superior direito. Mobile: mantém o arranjo original na lateral esquerda.
+    // Desktop: perfis dos dois duelistas na lateral esquerda; mobile mantém a organização anterior.
     const mobileDuelLayout = window.matchMedia("(max-width: 900px)");
     function syncDuelistProfilesLayout() {
       const leftHud = document.querySelector(".left-hud");
       const inspector = el.cardInspector || document.querySelector("#cardInspector");
       const rightHud = document.querySelector(".right-hud");
+      if (!el.enemyProfileCard) return;
       if (mobileDuelLayout.matches) {
-        if (leftHud && el.enemyProfileCard && inspector && el.enemyProfileCard.nextElementSibling !== inspector) {
+        if (leftHud && inspector && el.enemyProfileCard.nextElementSibling !== inspector) {
           leftHud.insertBefore(el.enemyProfileCard, inspector);
-        } else if (leftHud && el.enemyProfileCard && !inspector && el.enemyProfileCard.parentElement !== leftHud) {
+        } else if (leftHud && !inspector && el.enemyProfileCard.parentElement !== leftHud) {
           leftHud.appendChild(el.enemyProfileCard);
         }
-      } else if (rightHud && el.enemyProfileCard && el.enemyProfileCard.parentElement !== rightHud) {
-        rightHud.appendChild(el.enemyProfileCard);
+      } else if (leftHud) {
+        const playerCard = el.playerProfileCard;
+        if (playerCard && el.enemyProfileCard.parentElement !== leftHud) {
+          leftHud.insertBefore(el.enemyProfileCard, playerCard);
+        } else if (playerCard && el.enemyProfileCard.nextElementSibling !== playerCard) {
+          leftHud.insertBefore(el.enemyProfileCard, playerCard);
+        } else if (!playerCard && inspector && el.enemyProfileCard.nextElementSibling !== inspector) {
+          leftHud.insertBefore(el.enemyProfileCard, inspector);
+        }
+        if (rightHud && el.enemyProfileCard.parentElement === rightHud) rightHud.removeChild(el.enemyProfileCard);
       }
     }
     syncDuelistProfilesLayout();
