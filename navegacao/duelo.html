@@ -11458,6 +11458,65 @@
     }
   }
 </style>
+<style id="rh-desktop-opponent-right-and-row-spacing">
+  @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+    /* Oponente volta ao canto superior direito; dados do jogador ficam na esquerda. */
+    body.pvp-duel-active > .left-hud > #enemyProfileCard { display:none !important; }
+    body.pvp-duel-active > .right-hud {
+      position:relative !important;
+      overflow:visible !important;
+      pointer-events:none !important;
+    }
+    body.pvp-duel-active > .right-hud > #enemyProfileCard {
+      display:flex !important;
+      position:fixed !important;
+      top:12px !important;
+      right:14px !important;
+      left:auto !important;
+      bottom:auto !important;
+      z-index:95 !important;
+      width:clamp(190px,15vw,230px) !important;
+      min-width:190px !important;
+      max-width:230px !important;
+      min-height:66px !important;
+      max-height:72px !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:9px !important;
+      padding:7px 10px !important;
+      pointer-events:auto !important;
+    }
+    body.pvp-duel-active > .right-hud > #enemyProfileCard .avatar-frame {
+      order:0 !important;
+      width:46px !important;
+      height:50px !important;
+      flex:0 0 46px !important;
+    }
+    body.pvp-duel-active > .right-hud > #enemyProfileCard .duelist-info {
+      order:1 !important;
+      flex:1 1 auto !important;
+      min-width:0 !important;
+      align-items:flex-start !important;
+    }
+    body.pvp-duel-active > .right-hud > #enemyProfileCard .duelist-name {
+      text-align:left !important;
+      font-size:clamp(.65rem,.75vw,.82rem) !important;
+    }
+    body.pvp-duel-active > .right-hud > #enemyProfileCard .hp-pill {
+      width:100% !important;
+      margin-top:3px !important;
+    }
+
+    /* Aumenta o espaço vertical entre fileiras de monstros e magias/armadilhas. */
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+      row-gap:clamp(24px,3.2vh,36px) !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+      row-gap:clamp(12px,1.6vh,18px) !important;
+    }
+  }
+</style>
 
 </head>
 <body class="pvp-duel-active">
@@ -15404,13 +15463,8 @@
         } else if (leftHud && !inspector && el.enemyProfileCard.parentElement !== leftHud) {
           leftHud.appendChild(el.enemyProfileCard);
         }
-      } else if (leftHud) {
-        if (inspector && (el.enemyProfileCard.parentElement !== leftHud || el.enemyProfileCard.nextElementSibling !== inspector)) {
-          leftHud.insertBefore(el.enemyProfileCard, inspector);
-        } else if (!inspector && el.enemyProfileCard.parentElement !== leftHud) {
-          leftHud.insertBefore(el.enemyProfileCard, leftHud.firstChild);
-        }
-        if (rightHud && el.enemyProfileCard.parentElement === rightHud) rightHud.removeChild(el.enemyProfileCard);
+      } else if (rightHud) {
+        if (el.enemyProfileCard.parentElement !== rightHud) rightHud.appendChild(el.enemyProfileCard);
       }
     }
     syncDuelistProfilesLayout();
