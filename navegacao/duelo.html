@@ -8162,6 +8162,277 @@
       }
     }
 
+
+
+    /* Desktop layout rebuild: full-height arena, compact HUD and stable hand area. */
+    @media screen and (min-width:901px) {
+      html, body {
+        width:100% !important;
+        height:100dvh !important;
+        min-height:0 !important;
+        max-height:100dvh !important;
+        overflow:hidden !important;
+      }
+      body.pvp-duel-active {
+        display:grid !important;
+        grid-template-columns:clamp(205px,16vw,245px) minmax(0,1fr) clamp(145px,11vw,175px) !important;
+        grid-template-rows:minmax(0,1fr) !important;
+        align-items:stretch !important;
+        gap:clamp(8px,.8vw,13px) !important;
+        padding:10px clamp(10px,1vw,16px) !important;
+        box-sizing:border-box !important;
+      }
+
+      body.pvp-duel-active > .left-hud,
+      body.pvp-duel-active > .right-hud {
+        position:relative !important;
+        grid-row:1 !important;
+        height:100% !important;
+        min-height:0 !important;
+        max-height:100% !important;
+        min-width:0 !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:9px !important;
+        padding:10px !important;
+        overflow:hidden !important;
+        border-radius:12px !important;
+        background:linear-gradient(155deg,rgba(8,24,38,.97),rgba(4,13,23,.98)) !important;
+      }
+      body.pvp-duel-active > .left-hud { grid-column:1 !important; }
+      body.pvp-duel-active > .right-hud { grid-column:3 !important; }
+
+      .phase-banner {
+        flex:0 0 auto !important;
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:wrap !important;
+        align-items:center !important;
+        justify-content:space-between !important;
+        gap:4px 8px !important;
+        padding:7px 8px !important;
+      }
+      .phase-top { flex:1 1 auto !important;white-space:nowrap !important;font-size:.62rem !important; }
+      .phase-sub { flex:0 1 auto !important;white-space:nowrap !important;font-size:.54rem !important; }
+      .duel-log-box { display:none !important; }
+      .duel-log-toggle { flex:0 0 auto !important;width:auto !important;margin:0 !important;padding:4px 6px !important;font-size:.48rem !important; }
+
+      /* Explicitly reset the old vertical flex direction; this was keeping buttons stacked. */
+      body.pvp-duel-active > .left-hud > .left-controls {
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:space-between !important;
+        gap:4px !important;
+        width:100% !important;
+        min-width:0 !important;
+        flex:0 0 auto !important;
+        margin:0 !important;
+        padding:6px !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls > button {
+        display:inline-flex !important;
+        flex:0 0 auto !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:auto !important;
+        min-width:0 !important;
+        max-width:none !important;
+        height:32px !important;
+        min-height:32px !important;
+        margin:0 !important;
+        padding:0 5px !important;
+        box-sizing:border-box !important;
+        white-space:nowrap !important;
+        font-size:clamp(.42rem,.48vw,.55rem) !important;
+        line-height:1 !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls > #endTurnBtn,
+      body.pvp-duel-active > .left-hud > .left-controls > #surrenderBtn {
+        flex:1 1 0 !important;
+      }
+      body.pvp-duel-active > .left-hud > .left-controls > #musicBtn,
+      body.pvp-duel-active > .left-hud > .left-controls > #sfxBtn,
+      body.pvp-duel-active > .left-hud > .left-controls > #fsBtn {
+        flex:0 0 30px !important;
+        width:30px !important;
+        padding:0 !important;
+        font-size:.8rem !important;
+      }
+
+      #cardInspector {
+        position:relative !important;
+        inset:auto !important;
+        transform:none !important;
+        width:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        min-height:0 !important;
+        flex:1 1 0 !important;
+        align-self:stretch !important;
+        margin:0 !important;
+        overflow:hidden !important;
+      }
+      #cardInspector.open { transform:none !important; }
+      #cardInspector .inspector-heading { min-height:24px !important; }
+      #cardInspector .inspector-chat { display:none !important; }
+      #cardInspector .inspector-card { min-height:0 !important;overflow:auto !important;padding:7px !important; }
+      #cardInspector .inspector-content {
+        display:grid !important;
+        grid-template-columns:clamp(62px,5.2vw,76px) minmax(0,1fr) !important;
+        gap:5px 7px !important;
+        align-items:start !important;
+      }
+      #cardInspector .inspector-art {
+        width:clamp(62px,5.2vw,76px) !important;
+        max-width:clamp(62px,5.2vw,76px) !important;
+      }
+      #cardInspector .inspector-description { max-height:22vh !important;overflow:auto !important; }
+
+      #playerProfileCard,#enemyProfileCard {
+        flex:0 0 auto !important;
+        min-height:58px !important;
+        padding:6px 8px !important;
+        gap:7px !important;
+      }
+      #playerProfileCard .avatar-frame,#enemyProfileCard .avatar-frame {
+        width:38px !important;height:42px !important;flex:0 0 38px !important;
+      }
+
+      body.pvp-duel-active > .arena-center {
+        grid-column:2 !important;
+        grid-row:1 !important;
+        width:100% !important;
+        height:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        max-height:100% !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:stretch !important;
+        gap:5px !important;
+        padding:7px !important;
+        overflow:hidden !important;
+        border-radius:12px !important;
+      }
+      .enemy-hand-peek {
+        flex:0 0 25px !important;
+        min-height:25px !important;
+        max-height:25px !important;
+        overflow:hidden !important;
+        padding:2px 8px !important;
+      }
+      .arena-main-grid {
+        flex:1 1 0 !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        width:100% !important;
+        display:grid !important;
+        grid-template-columns:minmax(0,1fr) clamp(48px,4vw,60px) !important;
+        gap:5px !important;
+        margin:0 !important;
+        overflow:hidden !important;
+      }
+      .board-lanes {
+        width:100% !important;
+        height:100% !important;
+        min-height:0 !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        gap:clamp(10px,2vh,22px) !important;
+        padding:clamp(8px,1.5vh,16px) clamp(8px,1vw,16px) !important;
+        overflow:visible !important;
+      }
+      .row-5 {
+        width:100% !important;
+        max-width:none !important;
+        min-height:0 !important;
+        display:grid !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        justify-items:center !important;
+        align-items:center !important;
+        column-gap:clamp(5px,.65vw,10px) !important;
+        row-gap:0 !important;
+        margin:0 auto !important;
+      }
+      .slot:not(.pile-slot) {
+        width:min(100%,clamp(54px,5.4vw,78px)) !important;
+        max-width:78px !important;
+        aspect-ratio:1 / 1.18 !important;
+        height:auto !important;
+        border-radius:5px !important;
+      }
+      .field-divider {
+        flex:0 0 clamp(12px,2vh,22px) !important;
+        height:clamp(12px,2vh,22px) !important;
+        margin:0 !important;
+        border:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      .owner-piles-col {
+        width:100% !important;
+        height:100% !important;
+        min-height:0 !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-around !important;
+        gap:5px !important;
+        padding:4px 1px !important;
+      }
+      .pile-group { gap:5px !important; }
+      .slot.pile-slot {
+        width:min(100%,58px) !important;
+        max-width:58px !important;
+        aspect-ratio:5/7 !important;
+      }
+
+      /* Fixed bottom hand: no vertical scrollbar and no clipping of action popovers. */
+      .hand-bar {
+        position:relative !important;
+        flex:0 0 clamp(112px,16vh,138px) !important;
+        width:100% !important;
+        height:clamp(112px,16vh,138px) !important;
+        min-height:0 !important;
+        max-height:clamp(112px,16vh,138px) !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        align-items:flex-end !important;
+        justify-content:center !important;
+        gap:clamp(6px,.7vw,11px) !important;
+        margin:0 !important;
+        padding:18px 8px 5px !important;
+        overflow-x:auto !important;
+        overflow-y:hidden !important;
+        scrollbar-width:thin !important;
+      }
+      .hand-card-wrap {
+        position:relative !important;
+        flex:0 1 clamp(52px,5.1vw,74px) !important;
+        width:clamp(52px,5.1vw,74px) !important;
+        min-width:0 !important;
+        height:100% !important;
+        max-height:100% !important;
+        align-self:flex-end !important;
+      }
+      .hand-card-wrap > .hand-card {
+        width:100% !important;
+        height:auto !important;
+        max-height:100% !important;
+        aspect-ratio:var(--card-ratio) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
