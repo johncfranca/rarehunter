@@ -8786,6 +8786,63 @@
       }
     }
 
+
+
+    /* Desktop micro-alignment: controls close to their card; piles flush with playmat. */
+    @media screen and (min-width:901px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:nth-child(1) {
+        left:-19px !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:nth-child(2) {
+        right:-19px !important;
+      }
+
+      body.pvp-duel-active .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) 48px !important;
+        column-gap:0 !important;
+      }
+      body.pvp-duel-active .owner-piles-col,
+      body.pvp-duel-active .owner-piles-col::before,
+      body.pvp-duel-active .owner-piles-col::after,
+      body.pvp-duel-active .owner-piles-col .pile-group,
+      body.pvp-duel-active .owner-piles-col .field-divider {
+        border:0 !important;
+        outline:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        filter:none !important;
+      }
+      body.pvp-duel-active .owner-piles-col {
+        width:48px !important;
+        min-width:48px !important;
+        margin-left:-2px !important;
+        padding:0 !important;
+        gap:4px !important;
+        align-self:stretch !important;
+        justify-content:space-evenly !important;
+      }
+      body.pvp-duel-active .owner-piles-col .pile-group {
+        width:100% !important;
+        min-width:0 !important;
+        padding:0 !important;
+        margin:0 !important;
+        gap:5px !important;
+      }
+      body.pvp-duel-active .slot.pile-slot {
+        width:46px !important;
+        max-width:46px !important;
+        margin:0 auto !important;
+        box-shadow:none !important;
+        filter:none !important;
+        background:rgba(8,25,40,.08) !important;
+      }
+      body.pvp-duel-active .slot.pile-slot::before,
+      body.pvp-duel-active .slot.pile-slot::after {
+        box-shadow:none !important;
+        filter:none !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
