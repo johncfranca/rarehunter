@@ -7633,6 +7633,119 @@
     .revealing-swords-overlay.entering .light-sword:nth-of-type(3) { animation-delay: .56s,2.01s !important; }
     .revealing-swords-overlay.entering .light-sword:nth-of-type(4) { animation-delay: .84s,2.29s !important; }
     .revealing-swords-overlay.entering .light-sword:nth-of-type(5) { animation-delay: 1.12s,2.57s !important; }
+
+
+    /* Desktop: composição equilibrada para monitores, sem alterar o layout mobile. */
+    @media (min-width: 901px) {
+      body {
+        min-height: 100dvh;
+        grid-template-columns: clamp(190px, 15vw, 230px) minmax(0, 1fr) clamp(180px, 13vw, 205px);
+        gap: clamp(10px, 1vw, 16px);
+        padding: 12px clamp(12px, 1.35vw, 22px);
+        align-items: stretch;
+      }
+
+      .left-hud,
+      .right-hud {
+        min-width: 0;
+        height: calc(100dvh - 24px);
+        gap: 12px;
+      }
+
+      .left-hud { justify-content: space-between; }
+      .right-hud { align-items: stretch; }
+
+      .left-controls {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0;
+      }
+
+      .left-controls .action-btn {
+        min-width: 0;
+        flex: 1 1 100%;
+        height: 42px;
+      }
+
+      .left-controls .icon-btn:not(.action-btn) {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+      }
+
+      .duelist-box {
+        min-width: 0;
+        padding: 9px;
+        gap: 8px;
+      }
+
+      .arena-center {
+        height: calc(100dvh - 24px);
+        min-height: 0;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+      }
+
+      .arena-main-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) clamp(64px, 5.2vw, 78px);
+        column-gap: 10px;
+        row-gap: 12px;
+        margin: 0;
+        align-content: center;
+      }
+
+      .board-lanes {
+        width: 100%;
+        padding: 14px clamp(12px, 1.25vw, 20px);
+        row-gap: 12px;
+      }
+
+      .row-5 {
+        column-gap: clamp(8px, .8vw, 13px);
+        row-gap: 12px;
+      }
+
+      .slot {
+        width: min(100%, clamp(82px, 6.1vw, 96px));
+        max-width: 96px;
+      }
+
+      .slot.pile-slot {
+        width: min(100%, 68px);
+        max-width: 68px;
+      }
+
+      .owner-piles-col { gap: 12px; }
+      .pile-group { gap: 7px; }
+      .field-divider { height: 14px; }
+
+      .hand-bar {
+        min-height: 132px;
+        padding: 26px 12px 10px;
+        gap: 9px;
+        justify-content: center;
+      }
+
+      .hand-card-wrap {
+        flex: 0 1 clamp(62px, 5.2vw, 78px);
+        max-width: 78px;
+      }
+
+      .enemy-hand-peek {
+        min-height: 36px;
+        padding: 4px 12px;
+      }
+
+      .peek-card { width: 40px; height: 29px; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
