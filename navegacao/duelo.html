@@ -9179,45 +9179,42 @@
         node.remove();
         if(onDiscard)await onDiscard(stage[index].entry);
       };
-      // Cada carta de trás avança individualmente, toca a próxima e transmite o impacto.
-      // A carta da frente é lançada ao cemitério; as restantes avançam para ocupar o espaço.
+      // A fileira permanece lado a lado. Cada impacto desloca todas as cartas
+      // restantes exatamente um espaço, sem permitir que uma passe por cima da outra.
       for(let index=1;index<count;index++){
         const victimIndex=index-1;
         const striker=nodes[index];
-        const victim=nodes[victimIndex];
-        const victimStart=stage[victimIndex].x;
-        const strikerStart=stage[index].x;
-        const contactX=victimStart+direction*step*.72;
         label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" EMPURRA "+getCardName(stage[victimIndex].entry.card).toUpperCase();
-        const hit=await striker.animate([
+        // A carta atacante avança até encostar na carta da frente.
+        const approach=await striker.animate([
           {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)"},
-          {transform:"translate(-50%,-50%) translate3d("+(direction*step*.72)+"px,0,0) scale(1.04)"}
-        ],{duration:190,easing:"cubic-bezier(.2,.7,.25,1)",fill:"forwards"}).finished.catch(()=>null);
-        // Impacto visível na borda de contato entre as duas cartas.
-        const impact=document.createElement("div");
-        impact.style.cssText="position:fixed;left:"+contactX+"px;top:"+rowY+"px;width:58px;height:58px;z-index:44;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,#fff 0 7%,#ffe6a0 18%,rgba(255,173,71,.55) 42%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
-        el.fmFxLayer.appendChild(impact);
-        impact.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:1,offset:.35},{transform:"translate(-50%,-50%) scale(1.3)",opacity:0}],{duration:150,easing:"ease-out",fill:"forwards"});
-        // O contato empurra a carta da frente para fora; a carta atacante acompanha
-        // o deslocamento e para exatamente na antiga posição da carta descartada.
-        const push=await Promise.all([
-          victim.animate([
-            {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)"},
-            {transform:"translate(-50%,-50%) translate3d("+(direction*step)+"px,0,0) scale(.98)"}
-          ],{duration:250,easing:"cubic-bezier(.18,.72,.22,1)",fill:"forwards"}).finished.catch(()=>null),
-          striker.animate([
-            {transform:"translate(-50%,-50%) translate3d("+(direction*step*.72)+"px,0,0) scale(1.04)"},
-            {transform:"translate(-50%,-50%) translate3d("+(direction*step)+"px,0,0) scale(1)"}
-          ],{duration:250,easing:"cubic-bezier(.18,.72,.22,1)",fill:"forwards"}).finished.catch(()=>null)
-        ]);
-        impact.remove();
-        stage[victimIndex].x+=direction*step;
-        stage[index].x=victimStart;
-        victim.style.left=stage[victimIndex].x+"px";
-        victim.style.transform="translate(-50%,-50%)";
-        striker.style.left=stage[index].x+"px";
+          {transform:"translate(-50%,-50%) translate3d("+(direction*step*.88)+"px,0,0) scale(1.02)"}
+        ],{duration:180,easing:"cubic-bezier(.2,.7,.25,1)",fill:"forwards"});
+        await approach.finished.catch(()=>{});
+        approach.cancel();
         striker.style.transform="translate(-50%,-50%)";
-        // A carta atingida sai para o cemitério antes do próximo empurrão.
+        // Impacto: toda a fila avança junta, preservando rigorosamente o espaçamento.
+        const impact=document.createElement("div");
+        impact.style.cssText="position:fixed;left:"+stage[victimIndex].x+"px;top:"+rowY+"px;width:58px;height:58px;z-index:44;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,#fff 0 7%,#ffe6a0 18%,rgba(255,173,71,.55) 42%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
+        el.fmFxLayer.appendChild(impact);
+        impact.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:.9,offset:.35},{transform:"translate(-50%,-50%) scale(1.3)",opacity:0}],{duration:140,easing:"ease-out",fill:"forwards"});
+        const moving=[];
+        for(let j=victimIndex;j<count;j++){
+          const node=nodes[j];
+          const move=node.animate([
+            {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)"},
+            {transform:"translate(-50%,-50%) translate3d("+(direction*step)+"px,0,0) scale(1)"}
+          ],{duration:240,easing:"cubic-bezier(.18,.72,.22,1)",fill:"forwards"});
+          moving.push(move.finished.catch(()=>{}).then(()=>{move.cancel();}));
+        }
+        await Promise.all(moving);
+        impact.remove();
+        for(let j=victimIndex;j<count;j++){
+          stage[j].x+=direction*step;
+          nodes[j].style.left=stage[j].x+"px";
+          nodes[j].style.top=rowY+"px";
+          nodes[j].style.transform="translate(-50%,-50%)";
+        }
         await discardToGy(victimIndex);
         await esperar(45);
       }
