@@ -1771,6 +1771,26 @@
     }
 
 
+    /* Corrige o recorte vertical do menu de ações acima das cartas da mão. */
+    .hand-bar {
+      overflow-x: visible !important;
+      overflow-y: visible !important;
+      padding-top: 48px !important;
+    }
+    .arena-center {
+      overflow: visible !important;
+    }
+    .slot:not(.pile-slot) {
+      border: 1.5px solid rgba(226, 190, 92, .72) !important;
+      background: rgba(9, 22, 34, .12) !important;
+    }
+    .slot:not(.pile-slot).target,
+    .slot:not(.pile-slot).valid-target,
+    .slot:not(.pile-slot).selected-target {
+      border-color: #f5d36f !important;
+      box-shadow: inset 0 0 12px rgba(245, 211, 111, .2), 0 0 10px rgba(245, 211, 111, .22) !important;
+    }
+
     /* RARE HUNTER — arena aberta: o cenário aparece através das zonas */
     @media (max-width: 900px) {
       body {
@@ -13644,11 +13664,8 @@
         });
       }
 
-      addBtn("=", "Selecionar para fusão", getFusionIndices().includes(idx), () => {
-        toggleFusionOnClick(idx);
-        tocarSfx("click");
-        renderAll();
-      }, "fusion-select-btn");
+      // A seleção para fusão já acontece ao tocar na carta da mão.
+      // Não é necessário um botão extra de fusão no menu.
       addBtn("i", "Informações", false, () => {
         tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
       }, "info-btn");
@@ -13694,12 +13711,8 @@
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
-          // Um toque simples seleciona a carta e abre as ações normais.
-          // A seleção de materiais de fusão fica no botão "=" do menu.
-          clearFusionSelection();
-          state.pendingPlacement = null;
-          state.selectedAttackerZone = null;
-          state.selectedHand = state.selectedHand === idx ? null : idx;
+          // A seleção de cartas da mão continua integrada ao fluxo de fusão.
+          toggleFusionOnClick(idx);
           renderAll();
         });
 
