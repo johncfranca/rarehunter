@@ -9873,6 +9873,114 @@
       }
     }
 
+
+    /* Arena compacta em azul-marinho: elimina a faixa vazia à direita do tabuleiro. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active {
+        background:
+          radial-gradient(ellipse at 52% 42%,rgba(31,73,119,.34),transparent 62%),
+          linear-gradient(145deg,#071426 0%,#0b1d34 48%,#050d1b 100%)!important;
+      }
+      body.pvp-duel-active>.left-hud {
+        background:linear-gradient(155deg,#0b1d34,#050d1b 78%)!important;
+        border-color:#426b91!important;
+      }
+      body.pvp-duel-active>.arena-center {
+        background:
+          radial-gradient(ellipse at 50% 48%,rgba(39,91,145,.22),transparent 68%),
+          linear-gradient(145deg,#102a46,#071426 62%,#050d1b)!important;
+        border:2px solid #527da7!important;
+        box-shadow:inset 0 0 0 2px rgba(137,190,235,.08),inset 0 0 42px rgba(0,0,0,.48),0 8px 24px #000!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid {
+        display:grid!important;
+        width:100%!important;
+        min-width:0!important;
+        grid-template-columns:minmax(0,1fr) 76px!important;
+        column-gap:6px!important;
+        justify-content:stretch!important;
+        align-items:stretch!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes {
+        display:flex!important;
+        width:100%!important;
+        min-width:0!important;
+        max-width:none!important;
+        justify-self:stretch!important;
+        margin:0!important;
+        padding:9px 8px!important;
+        box-sizing:border-box!important;
+        background:
+          linear-gradient(90deg,rgba(130,184,229,.045) 1px,transparent 1px) 0 0/25% 100%,
+          radial-gradient(ellipse at 50% 50%,rgba(36,83,132,.24),transparent 70%),
+          linear-gradient(160deg,#102b49,#08182b 55%,#0c2038)!important;
+        border:1px solid rgba(102,157,207,.7)!important;
+        box-shadow:inset 0 0 26px rgba(0,0,0,.48),0 3px 12px #0008!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.board-lanes>.row-5 {
+        width:100%!important;
+        min-width:0!important;
+        grid-template-columns:repeat(5,minmax(0,1fr))!important;
+        column-gap:clamp(5px,.65vw,10px)!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col {
+        position:relative!important;
+        inset:auto!important;
+        width:76px!important;
+        min-width:76px!important;
+        max-width:76px!important;
+        justify-self:end!important;
+        margin:0!important;
+        padding:5px 0!important;
+        border:0!important;
+        background:transparent!important;
+        box-shadow:none!important;
+        gap:8px!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col>.pile-group {
+        width:100%!important;
+        padding:4px 0!important;
+        gap:8px!important;
+        background:transparent!important;
+        border:0!important;
+        box-shadow:none!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col .slot.pile-slot {
+        width:62px!important;
+        min-width:62px!important;
+        max-width:62px!important;
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        aspect-ratio:5/7.2!important;
+        border-color:#6b94bd!important;
+        background:linear-gradient(145deg,#142f4d,#071426)!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col .slot.pile-slot.grave-slot {
+        background:linear-gradient(145deg,#1a3a5d,#09182a)!important;
+      }
+      body.pvp-duel-active>.arena-center>.enemy-hand-peek {
+        background:linear-gradient(180deg,#102b49,#071426)!important;
+        border-color:#527da7!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar {
+        background:linear-gradient(180deg,#10243b,#071426)!important;
+        border-color:#527da7!important;
+      }
+      body.pvp-duel-active>.right-hud>#enemyProfileCard,
+      body.pvp-duel-active>.left-hud>#playerProfileCard {
+        background:linear-gradient(145deg,#102b49,#050d1b)!important;
+        border-color:#527da7!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector {
+        background:linear-gradient(160deg,#0b1d34,#040b16)!important;
+        border-color:#527da7!important;
+      }
+      body.pvp-duel-active>.left-hud>#cardInspector .inspector-heading {
+        background:linear-gradient(90deg,#173b60,#0a1b30)!important;
+        border-color:#527da7!important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
