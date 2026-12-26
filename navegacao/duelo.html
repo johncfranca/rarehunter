@@ -9053,16 +9053,23 @@
           const progress=Math.min(1,(now-start)/duration);
           const eased=progress<.55?Math.pow(progress/.55,1.15)*.55:.55+((progress-.55)/.45)*.45;
           const rotation=eased*Math.PI*6;
-          // Mantém os materiais separados durante a maior parte da órbita e os aproxima rapidamente no final, como se entrassem uns nos outros.
-          const shrink=eased<.72?1-eased*.10:.928*(1-((eased-.72)/.28)*.9);
+          // Órbita ampla; na fase final, os materiais espiralam para o mesmo ponto,
+          // reduzem de tamanho e desaparecem em sequência para parecerem fundir-se num único corpo.
+          const mergeProgress=Math.max(0,Math.min(1,(eased-.68)/.32));
+          const mergeEase=mergeProgress*mergeProgress*(3-2*mergeProgress);
+          const shrink=eased<.68?1-eased*.08: .945*(1-mergeEase);
           orbit.forEach(({node,angle},index)=>{
-            const a=angle+rotation;
+            const stagger=index/(Math.max(1,orbit.length-1));
+            const a=angle+rotation+(mergeProgress*stagger*.42);
             const x=center.x+Math.cos(a)*radiusX*shrink;
             const y=center.y+Math.sin(a)*radiusY*shrink;
             const spin=rotation*180/Math.PI;
             const tilt=(index%2?7:-7);
+            const cardScale=eased<.68?.86-eased*.08:(.805*(1-mergeEase*.78));
+            const fade=mergeProgress>.72?1-((mergeProgress-.72)/.28):1;
             node.style.left=x+"px";node.style.top=y+"px";
-            node.style.transform=`translate(-50%,-50%) rotate(${spin+tilt}deg) scale(${.86-eased*.12})`;
+            node.style.opacity=String(Math.max(0,fade));
+            node.style.transform=`translate(-50%,-50%) rotate(${spin+tilt+mergeProgress*stagger*90}deg) scale(${cardScale})`;
           });
           if(progress<1)requestAnimationFrame(tick);else resolve();
         };requestAnimationFrame(tick);
