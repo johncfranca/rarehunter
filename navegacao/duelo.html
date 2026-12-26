@@ -9127,7 +9127,7 @@
         node.style.opacity="1";node.style.zIndex="24";node.style.pointerEvents="none";node.style.willChange="left,top,transform";
         return {node,entry,angle,index};
       });
-      await new Promise(resolve=>requestAnimationFrame(resolve));renderAll();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       const start=performance.now(),duration=1080;
       await new Promise(resolve=>{
         const tick=now=>{
@@ -9391,6 +9391,12 @@
       const failed = [];
       const batch = { entries: [], sourcePoints };
       ui.equipBatchAnimation = batch;
+      selectedCards.forEach(card=>{
+        const index=state.hand.indexOf(card);
+        const handNode=el.handBar?.querySelector(`.hand-card[data-hand-index="${index}"]`);
+        const wrap=handNode?.closest(".hand-card-wrap");
+        if(wrap)wrap.style.visibility="hidden";
+      });
       try {
         for (const equipCard of selectedCards) {
           const currentIndex = state.hand.indexOf(equipCard);
@@ -9450,6 +9456,13 @@
           if(removeAt>=0)state.hand.splice(removeAt,1);
           pushCardToPlayerGy(entry.card);
           renderAll();
+          entries.forEach(pending=>{
+            const pendingIndex=state.hand.indexOf(pending.card);
+            if(pendingIndex<0)return;
+            const pendingNode=el.handBar?.querySelector(`.hand-card[data-hand-index="${pendingIndex}"]`);
+            const pendingWrap=pendingNode?.closest(".hand-card-wrap");
+            if(pendingWrap)pendingWrap.style.visibility="hidden";
+          });
         });
       })
         .catch(error => console.error("Erro na sequência de descarte:", error))
@@ -9860,7 +9873,7 @@
           if (stagedGyCards.length) renderAll();
         };
         if (ui.equipBatchAnimation && feedback.kind === "equip-success") {
-          commitStagedGy();
+          stagedGyCards.forEach(card=>pushCardToPlayerGy(card));
           ui.equipBatchAnimation.entries.push({
             equipCard:feedback.equipCard,
             monsterCard:feedback.monsterCard,
