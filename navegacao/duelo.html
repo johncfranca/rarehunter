@@ -10406,6 +10406,98 @@
       }
     }
 
+
+    /* Final desktop refinement requested: clear empty zones, larger cards and side emblems. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      /* Empty slots stay invisible and become visible only for a legal placement/attack. */
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot):not(.occupied) {
+        visibility:hidden !important;
+        opacity:0 !important;
+        border:0 !important;
+        outline:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active .board-lanes .slot.valid-drop,
+      body.pvp-duel-active .board-lanes .slot.attacker-selected,
+      body.pvp-duel-active .board-lanes .slot.attack-target {
+        visibility:visible !important;
+        opacity:1 !important;
+      }
+      body.pvp-duel-active .board-lanes .slot.valid-drop .slot-hint,
+      body.pvp-duel-active .board-lanes .slot.attacker-selected .slot-hint,
+      body.pvp-duel-active .board-lanes .slot.attack-target .slot-hint {
+        visibility:visible !important;
+        opacity:.9 !important;
+      }
+
+      /* Slightly enlarge the actual field cards and deck/graveyard piles. */
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 .slot:not(.pile-slot) {
+        width:min(100%,clamp(96px,6.8vw,112px)) !important;
+        max-width:112px !important;
+        height:clamp(132px,17.2vh,154px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        width:min(100%,62px) !important;
+        max-width:62px !important;
+        height:clamp(88px,11.8vh,108px) !important;
+        max-height:108px !important;
+      }
+
+      /* Larger, centered full card artwork in the information panel. */
+      body.pvp-duel-active #cardInspector {
+        width:min(340px,calc(100vw - 32px)) !important;
+        max-width:340px !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-art {
+        width:min(100%,210px) !important;
+        min-width:0 !important;
+        max-width:210px !important;
+        aspect-ratio:5 / 7 !important;
+        margin:3px auto 5px !important;
+        background:transparent !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-art img {
+        width:100% !important;
+        height:100% !important;
+        object-fit:contain !important;
+        background:transparent !important;
+      }
+
+      /* Restore the sword and shield ornaments on the two sides of the duel field. */
+      body.pvp-duel-active > .arena-center::before,
+      body.pvp-duel-active > .arena-center::after {
+        position:absolute !important;
+        top:50% !important;
+        z-index:6 !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:34px !important;
+        height:48px !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:1px solid rgba(222,184,92,.55) !important;
+        border-radius:8px !important;
+        background:linear-gradient(145deg,rgba(7,20,34,.92),rgba(22,43,60,.88)) !important;
+        box-shadow:0 0 10px rgba(226,190,105,.22),inset 0 0 8px rgba(226,190,105,.12) !important;
+        color:#f4d17a !important;
+        font:700 23px/1 system-ui,sans-serif !important;
+        opacity:.9 !important;
+        pointer-events:none !important;
+        transform:translateY(-50%) !important;
+        content:"" !important;
+      }
+      body.pvp-duel-active > .arena-center::before {
+        left:3px !important;
+        content:"⚔" !important;
+      }
+      body.pvp-duel-active > .arena-center::after {
+        right:3px !important;
+        content:"🛡" !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
