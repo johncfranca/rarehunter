@@ -8681,6 +8681,111 @@
       }
     }
 
+
+
+    /* Desktop-only card controls and board alignment. Mobile rules remain untouched. */
+    @media screen and (min-width:901px) and (hover:hover) and (pointer:fine) {
+      /* Remove the redundant information shortcut only on desktop. */
+      body.pvp-duel-active .field-pos-icons .info-btn {
+        display:none !important;
+        pointer-events:none !important;
+      }
+
+      /* Position and Guardian controls stay hidden until hover or explicit selection. */
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons {
+        position:absolute !important;
+        inset:0 !important;
+        z-index:24 !important;
+        display:block !important;
+        opacity:0 !important;
+        visibility:hidden !important;
+        pointer-events:none !important;
+        transition:opacity .12s ease,visibility .12s ease !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"]:hover .field-pos-icons,
+      body.pvp-duel-active .slot[data-zone^="player-m-"]:focus-within .field-pos-icons,
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons.field-actions-selected {
+        opacity:1 !important;
+        visibility:visible !important;
+        pointer-events:none !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:not(.info-btn) {
+        position:absolute !important;
+        top:50% !important;
+        z-index:25 !important;
+        width:25px !important;
+        min-width:25px !important;
+        height:25px !important;
+        padding:0 !important;
+        transform:translateY(-50%) !important;
+        pointer-events:auto !important;
+        border-radius:6px !important;
+        background:rgba(5,16,28,.96) !important;
+        box-shadow:0 2px 8px rgba(0,0,0,.55) !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:nth-child(1) {
+        left:-29px !important;
+        right:auto !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:nth-child(2) {
+        right:-29px !important;
+        left:auto !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-guardian-star {
+        top:-20px !important;
+        left:50% !important;
+        transform:translateX(-50%) !important;
+        z-index:26 !important;
+        max-width:calc(100% + 42px) !important;
+        padding:2px 6px !important;
+        border:1px solid rgba(212,175,55,.62) !important;
+        border-radius:5px !important;
+        background:rgba(5,13,24,.94) !important;
+        font-size:clamp(7px,.55vw,9px) !important;
+        line-height:1.1 !important;
+        white-space:nowrap !important;
+      }
+
+      /* ATK/DEF strip precisely spans the card width and sits directly below it. */
+      body.pvp-duel-active .slot > .field-slot-stats {
+        left:50% !important;
+        bottom:-13px !important;
+        width:var(--field-card-width,64px) !important;
+        min-width:0 !important;
+        max-width:none !important;
+        box-sizing:border-box !important;
+        justify-content:space-between !important;
+        gap:2px !important;
+        padding:2px 4px !important;
+        border-radius:0 0 4px 4px !important;
+        font-size:clamp(7px,.62vw,9px) !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        gap:2px !important;
+      }
+
+      /* Deck and graveyard align with the board edge; no separate dark tray. */
+      body.pvp-duel-active .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) clamp(44px,3.6vw,54px) !important;
+        column-gap:2px !important;
+      }
+      body.pvp-duel-active .owner-piles-col {
+        width:100% !important;
+        padding:3px 0 !important;
+        gap:5px !important;
+        border:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active .slot.pile-slot {
+        width:min(100%,50px) !important;
+        max-width:50px !important;
+        border-color:rgba(190,215,231,.3) !important;
+        background:rgba(8,25,40,.17) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -10177,7 +10282,7 @@
       if(!validEntries.length)return;
       limparCamadaFm();el.fmFxLayer.classList.add("ativo");
       const backdrop=document.createElement("div");
-      backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:rgba(2,5,12,.48);backdrop-filter:blur(1px);pointer-events:none;";
+      backdrop.style.cssText="position:fixed;inset:0;z-index:16;background:transparent;backdrop-filter:none;pointer-events:none;";
       el.fmFxLayer.appendChild(backdrop);
       const label=document.createElement("div");
       label.style.cssText="position:fixed;left:50%;top:calc(43% - 92px);transform:translateX(-50%);z-index:45;padding:7px 13px;border:1px solid rgba(255,205,132,.9);border-radius:5px;background:rgba(42,13,10,.96);color:#ffe0ad;font:900 11px Inter,Arial,sans-serif;letter-spacing:.13em;box-shadow:0 4px 18px #000b;white-space:nowrap;pointer-events:none;";
