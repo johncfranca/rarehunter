@@ -9083,7 +9083,18 @@
       await esperar(180);
       light.animate([{opacity:1},{opacity:0}],{duration:240,easing:"ease-out",fill:"forwards"});
       await esperar(250);
-      limparCamadaFm();
+      light.remove();
+      // A carta resultante surge no centro da energia antes de seguir para o campo.
+      const resultNode=criarCartaFm(resultCard,center.x,center.y,"fusao-resultado");
+      resultNode.style.opacity="0";
+      resultNode.style.zIndex="40";
+      resultNode.style.pointerEvents="none";
+      resultNode.style.transform="translate(-50%,-50%) scale(.72)";
+      resultNode.animate([
+        {opacity:0,transform:"translate(-50%,-50%) scale(.72)"},
+        {opacity:1,transform:"translate(-50%,-50%) scale(1)"}
+      ],{duration:260,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+      await esperar(520);
     }
 
     async function animarFalhaCascataFm(discardedCard, survivorCard, targetZone, sourcePoints = []) {
@@ -9206,7 +9217,26 @@
         previewLabel.style.cssText = "position:absolute;left:3px;right:3px;bottom:4px;z-index:2;text-align:center;color:white;font-size:9px;text-shadow:0 1px 4px #000;";
         previewLabel.textContent = getCardName(card);
         previewCard.appendChild(previewLabel);
+        previewCard.style.minHeight = "0";
+        previewCard.style.display = "block";
+        previewCard.style.isolation = "isolate";
+        previewCard.style.background = "#111";
+        previewCard.style.overflow = "hidden";
+        previewCard.style.position = "relative";
+        previewLabel.style.zIndex = "5";
+        previewLabel.style.background = "linear-gradient(transparent,rgba(0,0,0,.88))";
+        previewLabel.style.padding = "12px 3px 4px";
         attachCardArtwork(previewCard, card, previewLabel);
+        const artwork = previewCard.querySelector(".card-img-layer");
+        if (artwork) {
+          artwork.style.position = "absolute";
+          artwork.style.inset = "0";
+          artwork.style.width = "100%";
+          artwork.style.height = "100%";
+          artwork.style.objectFit = "cover";
+          artwork.style.display = "block";
+          artwork.style.zIndex = "1";
+        }
         preview.appendChild(previewCard);
         const choices = document.createElement("div");
         choices.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;";
@@ -9662,11 +9692,8 @@
         const survivorStart = outcome.survivorEntry?.card
           ? sourcePoints.get(outcome.survivorEntry.card)
           : null;
-        const revealStart = survivorStart || {
-          x: targetCenter.x,
-          y: Math.max(70, targetCenter.y - 105)
-        };
-        await esperar(420);
+        const revealStart = { x: targetCenter.x, y: targetCenter.y };
+        await esperar(180);
         await animarCartaParaCampoFm(finalCard, fusionTargetZone, revealStart, true);
       };
 
