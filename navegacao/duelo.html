@@ -8189,6 +8189,34 @@
         padding:3px 4px !important; z-index:14 !important;
       }
     }
+
+    /* RARE HUNTER — escala das cartas e alinhamento da faixa ATK/DEF. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active #cardInspector .inspector-content {
+        grid-template-columns:124px minmax(0,1fr) !important;
+        gap:7px 10px !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-art {
+        width:124px !important; max-width:124px !important; min-width:124px !important;
+        grid-row:2 / span 4 !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-bar {
+        min-height:clamp(145px,18vh,166px) !important;
+        max-height:172px !important;
+        padding:22px 8px 7px !important;
+        gap:clamp(6px,.7vw,10px) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card-wrap {
+        flex:0 1 clamp(78px,6.15vw,90px) !important;
+        max-width:90px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        bottom:0 !important;
+        left:0 !important; right:0 !important;
+        width:100% !important;
+        transform:none !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
