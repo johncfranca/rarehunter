@@ -11682,6 +11682,37 @@
   }
 </style>
 
+<style id="rh-desktop-field-slightly-smaller-piles-closer">
+  @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+    /* Compacta discretamente o tabuleiro sem mexer na estrutura das zonas. */
+    body.pvp-duel-active > .arena-center > .arena-main-grid {
+      column-gap:3px !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+      padding-left:clamp(8px,.8vw,12px) !important;
+      padding-right:clamp(8px,.8vw,12px) !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+      width:min(100%,clamp(64px,5.1vw,78px)) !important;
+      max-width:78px !important;
+    }
+    /* Aproxima deck/cemitério do tabuleiro, mantendo a coluna e seus alvos clicáveis. */
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+      width:clamp(60px,4.8vw,74px) !important;
+      min-width:clamp(60px,4.8vw,74px) !important;
+      max-width:clamp(60px,4.8vw,74px) !important;
+      margin-left:-5px !important;
+      gap:6px !important;
+      overflow:visible !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+      width:clamp(54px,4.3vw,66px) !important;
+      max-width:66px !important;
+      height:auto !important;
+      aspect-ratio:5 / 7 !important;
+    }
+  }
+</style>
 </head>
 <body class="pvp-duel-active">
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
