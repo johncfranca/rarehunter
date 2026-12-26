@@ -9981,6 +9981,70 @@
         border-color:#527da7!important;
       }
     }
+
+    /* Ajuste fino desktop: mão sem scroll interno e pilhas junto ao tabuleiro. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active>.arena-center>.arena-main-grid {
+        grid-template-columns:minmax(0,1fr) 68px!important;
+        column-gap:2px!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col {
+        width:68px!important;
+        min-width:68px!important;
+        max-width:68px!important;
+        padding:4px 0!important;
+        gap:5px!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col>.pile-group {
+        padding:3px 0!important;
+        gap:5px!important;
+      }
+      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col .slot.pile-slot {
+        width:60px!important;
+        min-width:60px!important;
+        max-width:60px!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar {
+        width:100%!important;
+        max-width:none!important;
+        min-width:0!important;
+        min-height:142px!important;
+        height:142px!important;
+        box-sizing:border-box!important;
+        display:flex!important;
+        flex-flow:row nowrap!important;
+        align-items:flex-end!important;
+        justify-content:center!important;
+        gap:clamp(6px,.55vw,9px)!important;
+        padding:8px 6px 7px!important;
+        overflow:hidden!important;
+        scrollbar-width:none!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar::-webkit-scrollbar {
+        display:none!important;
+        width:0!important;
+        height:0!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar .hand-card-wrap {
+        flex:0 1 clamp(76px,5.4vw,90px)!important;
+        width:clamp(76px,5.4vw,90px)!important;
+        min-width:0!important;
+        max-width:90px!important;
+        height:auto!important;
+        margin:0!important;
+        align-self:flex-end!important;
+      }
+      body.pvp-duel-active>.arena-center>.hand-bar .hand-card {
+        display:block!important;
+        width:100%!important;
+        max-width:90px!important;
+        height:auto!important;
+        max-height:126px!important;
+        aspect-ratio:5/7.2!important;
+        object-fit:contain!important;
+        margin:0!important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
