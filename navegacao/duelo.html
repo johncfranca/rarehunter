@@ -9679,6 +9679,57 @@
       }
     }
 
+
+    /* ATK / DEF em formato de botão — somente na versão desktop. */
+    @media (min-width: 901px) {
+      .field-slot-stats {
+        position: absolute !important;
+        left: 50% !important;
+        bottom: 2px !important;
+        transform: translateX(-50%) !important;
+        z-index: 12 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        width: calc(100% - 6px) !important;
+        min-height: 19px !important;
+        padding: 3px 5px !important;
+        border: 1px solid rgba(244, 216, 137, .95) !important;
+        border-radius: 5px !important;
+        background: linear-gradient(180deg, rgba(31, 24, 12, .97), rgba(8, 10, 14, .98)) !important;
+        color: #f8e7b0 !important;
+        box-shadow: 0 2px 7px rgba(0, 0, 0, .72), inset 0 1px rgba(255, 245, 205, .18), 0 0 5px rgba(212, 175, 55, .22) !important;
+        font-size: clamp(8px, .62vw, 10px) !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        pointer-events: none !important;
+      }
+      .field-slot-stats .stat-line {
+        display: inline-flex !important;
+        flex: 1 1 0 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        min-width: 0 !important;
+        color: #f8e7b0 !important;
+      }
+      .field-slot-stats .stat-line strong {
+        color: #fff8df !important;
+        font-size: inherit !important;
+        font-weight: 900 !important;
+        font-variant-numeric: tabular-nums !important;
+        text-shadow: 0 1px 2px #000 !important;
+      }
+      .field-slot-stats .stat-separator {
+        flex: 0 0 auto !important;
+        color: #d6b75d !important;
+        font-weight: 900 !important;
+        opacity: .95 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
