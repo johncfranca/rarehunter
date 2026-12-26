@@ -10198,6 +10198,74 @@
       }
     }
 
+
+    
+    /* Desktop: cartas sem recortes nas zonas; tabuleiro não deixa conteúdo invadir a mão/oponente. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center::before,
+      body.pvp-duel-active > .arena-center::after,
+      body.pvp-duel-active > .arena-center > .arena-main-grid::before,
+      body.pvp-duel-active > .arena-center > .arena-main-grid::after,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes::before,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes::after {
+        content:none !important;
+        display:none !important;
+        background:none !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .field-divider,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col > .field-divider {
+        display:none !important;
+        flex:0 0 0 !important;
+        width:0 !important;
+        height:0 !important;
+        min-height:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        background:none !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        overflow:visible !important;
+        clip-path:none !important;
+        contain:layout style !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        overflow:visible !important;
+        clip-path:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot)::before,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot)::after {
+        display:none !important;
+        content:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        border-color:transparent !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) > .placed-card {
+        overflow:visible !important;
+        clip-path:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        position:relative !important;
+        z-index:2 !important;
+        overflow:hidden !important;
+        isolation:isolate !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        position:relative !important;
+        z-index:1 !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        position:relative !important;
+        z-index:2 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
