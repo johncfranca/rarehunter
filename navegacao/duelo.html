@@ -10782,6 +10782,121 @@
     }
   }
 </style>
+<style id="rh-desktop-duelist-stats-spacing">
+  @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+    /* Os dois duelistas ficam juntos na ponta esquerda, acima do inspetor. */
+    body.pvp-duel-active > .left-hud > #playerProfileCard,
+    body.pvp-duel-active > .left-hud > #enemyProfileCard {
+      width:100% !important;
+      min-width:0 !important;
+      min-height:66px !important;
+      max-height:76px !important;
+      display:flex !important;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:9px !important;
+      padding:7px 9px !important;
+      box-sizing:border-box !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .avatar-frame {
+      order:0 !important;
+      width:43px !important;
+      height:48px !important;
+      flex:0 0 43px !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .duelist-info {
+      order:1 !important;
+      flex:1 1 auto !important;
+      min-width:0 !important;
+      align-items:flex-start !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .duelist-name {
+      width:100% !important;
+      text-align:left !important;
+      font-size:clamp(.66rem,.78vw,.84rem) !important;
+    }
+    body.pvp-duel-active > .left-hud > #enemyProfileCard .hp-pill {
+      width:100% !important;
+      margin-top:3px !important;
+    }
+    /* ATK e DEF voltam para uma pequena faixa ao lado direito da carta. */
+    body.pvp-duel-active .slot > .field-slot-stats {
+      left:calc(100% + 3px) !important;
+      right:auto !important;
+      top:50% !important;
+      bottom:auto !important;
+      transform:translateY(-50%) !important;
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:center !important;
+      justify-content:center !important;
+      gap:3px !important;
+      width:max-content !important;
+      min-width:43px !important;
+      max-width:58px !important;
+      padding:4px 5px !important;
+      border:1px solid rgba(120,160,190,.48) !important;
+      border-radius:4px !important;
+      background:rgba(5,12,22,.94) !important;
+      box-shadow:0 2px 7px rgba(0,0,0,.38) !important;
+      font-size:clamp(9px,.72vw,11px) !important;
+      line-height:1.1 !important;
+      white-space:nowrap !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+      display:flex !important;
+      flex:0 0 auto !important;
+      justify-content:center !important;
+      gap:2px !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-separator {
+      display:none !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-atk::before {
+      content:"ATK" !important;
+      color:#8bdcff !important;
+      font-size:8px !important;
+      font-weight:700 !important;
+    }
+    body.pvp-duel-active .slot > .field-slot-stats .stat-def::before {
+      content:"DEF" !important;
+      color:#c7a0ff !important;
+      font-size:8px !important;
+      font-weight:700 !important;
+    }
+    /* Deck e cemitério maiores e próximos ao tabuleiro. */
+    body.pvp-duel-active > .arena-center > .arena-main-grid {
+      grid-template-columns:minmax(0,1fr) 86px !important;
+      column-gap:2px !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+      width:86px !important;
+      min-width:86px !important;
+      max-width:86px !important;
+      gap:10px !important;
+      padding:3px 0 !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .pile-group {
+      gap:7px !important;
+      padding:2px 0 !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+      width:72px !important;
+      min-width:72px !important;
+      max-width:72px !important;
+      height:101px !important;
+      max-height:101px !important;
+    }
+    /* Mais respiro entre colunas e entre as quatro fileiras do campo. */
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+      gap:14px !important;
+    }
+    body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+      column-gap:clamp(13px,1.15vw,19px) !important;
+    }
+  }
+</style>
 </head>
 <body class="pvp-duel-active">
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
@@ -14714,17 +14829,16 @@
       renderAll();
     }
 
-    // Reposiciona o perfil do oponente junto ao perfil do jogador em telas pequenas.
+    // Mantém os dois perfis na lateral esquerda em desktop e mobile.
     const mobileDuelLayout = window.matchMedia("(max-width: 900px)");
     function syncDuelistProfilesLayout() {
-      if (mobileDuelLayout.matches) {
-        if (el.enemyProfileCard.parentElement !== document.querySelector(".left-hud")) {
-          document.querySelector(".left-hud").appendChild(el.enemyProfileCard);
-        }
-      } else {
-        const rightHud = document.querySelector(".right-hud");
-        if (rightHud && el.enemyProfileCard.parentElement !== rightHud) {
-          rightHud.appendChild(el.enemyProfileCard);
+      const leftHud = document.querySelector(".left-hud");
+      const inspector = el.cardInspector || document.querySelector("#cardInspector");
+      if (leftHud && el.enemyProfileCard) {
+        if (inspector && el.enemyProfileCard.nextElementSibling !== inspector) {
+          leftHud.insertBefore(el.enemyProfileCard, inspector);
+        } else if (!inspector && el.enemyProfileCard.parentElement !== leftHud) {
+          leftHud.appendChild(el.enemyProfileCard);
         }
       }
     }
