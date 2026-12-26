@@ -9132,8 +9132,8 @@
       const centerX=(innerWidth-totalWidth)/2+cardWidth/2;
       const rowY=Math.max(cardHeight*.65,Math.min(innerHeight*.43,innerHeight-cardHeight*.7));
       const gy=getCenter(el.playerGySlot)||{x:innerWidth*.88,y:innerHeight*.52};
-      // A primeira carta fica do lado do cemitério; as seguintes formam a fila atrás dela.
       const direction=gy.x>=innerWidth/2?1:-1;
+      // A primeira carta fica na ponta da fila, do lado do cemitério.
       const stage=validEntries.map((entry,index)=>({
         entry,
         x:centerX+direction*((count-1)/2-index)*step,
@@ -9159,51 +9159,52 @@
       }));
       nodes.forEach((node,index)=>{node.style.transform="translate(-50%,-50%)";node.style.left=stage[index].x+"px";node.style.top=rowY+"px";});
       await esperar(220);
-      const sendVictimToGy=async(index)=>{
+      const discardToGy=async(index)=>{
         const node=nodes[index],fromX=stage[index].x,dx=gy.x-fromX,dy=gy.y-rowY;
-        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" SENDO EMPURRADA";
+        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" INDO PARA O CEMITÉRIO";
         await node.animate([
-          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1) rotateY(0deg)",opacity:1,filter:"brightness(1)"},
-          {transform:"translate(-50%,-50%) translate3d("+(dx*.45)+"px,"+(dy*.25)+"px,0) scale(.88) rotateY("+direction*35+"deg)",opacity:1,filter:"brightness(1.35)",offset:.45},
-          {transform:"translate(-50%,-50%) translate3d("+dx+"px,"+dy+"px,0) scale(.18) rotateY("+direction*155+"deg)",opacity:0,filter:"brightness(2.1)"}
-        ],{duration:620,easing:"cubic-bezier(.35,.02,.72,.38)",fill:"forwards"}).finished.catch(()=>{});
+          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1) rotateZ(0deg)",opacity:1,filter:"brightness(1)"},
+          {transform:"translate(-50%,-50%) translate3d("+(dx*.55)+"px,"+(dy*.4)+"px,0) scale(.78) rotateZ("+direction*8+"deg)",opacity:1,filter:"brightness(1.45)",offset:.55},
+          {transform:"translate(-50%,-50%) translate3d("+dx+"px,"+dy+"px,0) scale(.16) rotateZ("+direction*18+"deg)",opacity:0,filter:"brightness(2.1)"}
+        ],{duration:520,easing:"cubic-bezier(.4,.02,.72,.38)",fill:"forwards"}).finished.catch(()=>{});
         node.remove();
         if(onDiscard)await onDiscard(stage[index].entry);
       };
-      // Cada carta de trás encosta na da frente; a da frente é empurrada ao GY.
-      // Em seguida, a carta que empurrou avança para ocupar o espaço que ficou livre.
+      // Empurrão físico: a fileira inteira desliza junta, mantendo as bordas
+      // das cartas encostadas. A carta da frente só se separa depois do avanço.
       for(let index=1;index<count;index++){
-        const striker=nodes[index],victim=nodes[index-1];
-        const victimX=stage[index-1].x,strikerX=stage[index].x;
-        const contactX=victimX-direction*step;
-        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" EMPURRA "+getCardName(stage[index-1].entry.card).toUpperCase();
-        const approach=striker.animate([
-          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)",filter:"brightness(1)"},
-          {transform:"translate(-50%,-50%) translate3d("+(direction*gap)+"px,0,0) scale(1.035)",filter:"brightness(1.55)"}
-        ],{duration:220,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
-        await approach.finished.catch(()=>{});
+        const victimIndex=index-1;
+        const striker=nodes[index];
+        label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" EMPURRA "+getCardName(stage[victimIndex].entry.card).toUpperCase();
         const impact=document.createElement("div");
-        impact.style.cssText="position:fixed;left:"+victimX+"px;top:"+rowY+"px;width:70px;height:70px;z-index:44;transform:translate(-50%,-50%) scale(.25);border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#ffe6a0 14%,rgba(255,173,71,.5) 35%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
+        impact.style.cssText="position:fixed;left:"+stage[victimIndex].x+"px;top:"+rowY+"px;width:66px;height:66px;z-index:44;transform:translate(-50%,-50%) scale(.25);border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#ffe6a0 14%,rgba(255,173,71,.45) 35%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
         el.fmFxLayer.appendChild(impact);
-        const flash=impact.animate([{transform:"translate(-50%,-50%) scale(.25)",opacity:0},{transform:"translate(-50%,-50%) scale(1.05)",opacity:1,offset:.3},{transform:"translate(-50%,-50%) scale(1.5)",opacity:0}],{duration:210,easing:"ease-out",fill:"forwards"});
-        const victimMove=sendVictimToGy(index-1);
-        await Promise.all([victimMove,flash.finished.catch(()=>{})]);
+        const flash=impact.animate([{transform:"translate(-50%,-50%) scale(.25)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:.9,offset:.3},{transform:"translate(-50%,-50%) scale(1.35)",opacity:0}],{duration:180,easing:"ease-out",fill:"forwards"});
+        const pushMoves=[];
+        for(let j=victimIndex;j<count;j++){
+          const node=nodes[j];
+          pushMoves.push(node.animate([
+            {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)"},
+            {transform:"translate(-50%,-50%) translate3d("+(direction*step*.12)+"px,0,0) scale(1.025)",offset:.18},
+            {transform:"translate(-50%,-50%) translate3d("+(direction*step)+"px,0,0) scale(1)"}
+          ],{duration:430,easing:"cubic-bezier(.18,.72,.22,1)",fill:"forwards"}).finished.catch(()=>{}));
+        }
+        await Promise.all([...pushMoves,flash.finished.catch(()=>{})]);
         impact.remove();
-        // O empurrador desliza para a posição da carta retirada, sem teleportar.
-        const advance=striker.animate([
-          {transform:"translate(-50%,-50%) translate3d("+(direction*gap)+"px,0,0) scale(1)"},
-          {transform:"translate(-50%,-50%) translate3d("+(direction*step)+"px,0,0) scale(1)"}
-        ],{duration:250,easing:"cubic-bezier(.2,.75,.2,1)",fill:"forwards"});
-        await advance.finished.catch(()=>{});
-        stage[index].x=victimX;
-        striker.style.left=victimX+"px";striker.style.transform="translate(-50%,-50%)";
-        await esperar(100);
+        // Consolida a nova posição da fila antes de retirar a carta empurrada.
+        for(let j=victimIndex;j<count;j++){
+          stage[j].x+=direction*step;
+          nodes[j].style.left=stage[j].x+"px";
+          nodes[j].style.transform="translate(-50%,-50%)";
+        }
+        await discardToGy(victimIndex);
+        await esperar(90);
       }
-      if(count===1)await sendVictimToGy(0);
+      if(count===1)await discardToGy(0);
       else{
         const lastIndex=count-1;
         label.textContent=getCardName(stage[lastIndex].entry.card).toUpperCase()+" VAI PARA O CEMITÉRIO";
-        await sendVictimToGy(lastIndex);
+        await discardToGy(lastIndex);
       }
       label.remove();limparCamadaFm();
     }
