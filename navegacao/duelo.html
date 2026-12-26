@@ -9363,12 +9363,15 @@
       state.lastEvent = { message: applied.length
         ? "Equipamentos aplicados em sequência: " + applied.join(" → ") + (failed.length ? ". Alguns equipamentos não eram compatíveis e continuam na mão." : ".")
         : "Nenhum equipamento pôde ser aplicado a este monstro." };
-      renderAll();
       if(batch.entries.length){
         ui.animatingFm = true;
+        ui.animatingEquipZone = targetZone;
+        renderAll();
         enfileirarAnimacaoFm("sequência de equipamentos",()=>animarEquipamentosEmGrupoFm(batch.entries))
           .catch(error=>console.error("Erro na sequência de equipamentos:",error))
-          .finally(()=>{limparCamadaFm();ui.animatingFm=false;renderAll();});
+          .finally(()=>{limparCamadaFm();ui.animatingEquipZone=null;ui.animatingFm=false;renderAll();});
+      } else {
+        renderAll();
       }
       return applied.length > 0;
     }
@@ -9384,32 +9387,24 @@
         card:state.hand[idx],
         sourcePoint:getHandCardCenter(idx)
       })).filter(entry=>entry.card);
+      if (!entries.length) return false;
       const names = entries.map(entry => getCardName(entry.card));
       ui.animatingFm = true;
       state.lastEvent = {
         message: names.length > 1
-          ? `Cartas reunidas no centro; descartando uma a uma: ${names.join(" → ")}.`
-          : `${names[0]} indo ao centro e depois ao cemitério.`
+          ? `Descartando uma a uma: ${names.join(" → ")}.`
+          : `${names[0]} indo para o cemitério.`
       };
+      // Retira as cartas selecionadas de uma só vez. Assim, a mão não se reorganiza
+      // entre os voos e cada carta mantém sua posição inicial real.
+      entries.forEach(entry=>{
+        const index=state.hand.indexOf(entry.card);
+        if(index>=0)state.hand.splice(index,1);
+      });
+      renderAll();
       enfileirarAnimacaoFm("descarte manual", async () => {
-        entries.forEach(entry=>{
-          const index=state.hand.indexOf(entry.card);
-          const handCard=el.handBar?.querySelector(`.hand-card[data-hand-index="${index}"]`);
-          const handWrap=handCard?.closest(".hand-card-wrap");
-          if(handWrap)handWrap.style.visibility="hidden";
-        });
         await animarDescarteGrupoFm(entries,async entry=>{
-          const removeAt=state.hand.indexOf(entry.card);
-          if(removeAt>=0)state.hand.splice(removeAt,1);
           pushCardToPlayerGy(entry.card);
-          renderAll();
-          entries.forEach(pending=>{
-            const pendingIndex=state.hand.indexOf(pending.card);
-            if(pendingIndex<0)return;
-            const pendingNode=el.handBar?.querySelector(`.hand-card[data-hand-index="${pendingIndex}"]`);
-            const pendingWrap=pendingNode?.closest(".hand-card-wrap");
-            if(pendingWrap)pendingWrap.style.visibility="hidden";
-          });
         });
       })
         .catch(error => console.error("Erro na sequência de descarte:", error))
@@ -9829,7 +9824,6 @@
             defBonus:feedback.defBonus||0,
             sourcePoint:ui.equipBatchAnimation.sourcePoints.get(cardBeforePlacement)||sourcePoint
           });
-          renderAll();
           return true;
         }
         const isSetPlacement = String(mode || "").toUpperCase() === "SET";
@@ -9843,6 +9837,7 @@
         // Equipamentos alteram os atributos no motor imediatamente; manter a
         // carta visível durante a animação permite mostrar o bônus sem atraso.
         ui.animatingResultZone = isEquipPlacement ? null : zone;
+        if (isEquipPlacement) ui.animatingEquipZone = zone;
         renderAll();
         let animationTask;
         if (spellAnimationIds.includes(effectIdBefore)) {
@@ -9892,6 +9887,7 @@
           .finally(() => {
             limparCamadaFm();
             ui.animatingResultZone = null;
+            ui.animatingEquipZone = null;
             ui.animatingFm = false;
             renderAll();
           });
@@ -11083,7 +11079,7 @@
 
         slot.appendChild(pc);
         // Equipamentos aplicados permanecem visíveis como mini-cartas anexadas ao monstro.
-        if (z.startsWith("player-m-") && !item.faceDown && Array.isArray(item.equipmentIds) && item.equipmentIds.length) {
+        if (z.startsWith("player-m-") && ui.animatingEquipZone !== z && !item.faceDown && Array.isArray(item.equipmentIds) && item.equipmentIds.length) {
           const equipStack=document.createElement("div");
           equipStack.className="rh-field-equipment-stack";
           equipStack.style.cssText="position:absolute;right:-5px;top:-5px;z-index:8;display:flex;flex-direction:column;gap:2px;pointer-events:none;";
