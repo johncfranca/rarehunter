@@ -9179,33 +9179,36 @@
         node.remove();
         if(onDiscard)await onDiscard(stage[index].entry);
       };
-      // A fileira permanece lado a lado. Cada impacto desloca todas as cartas
-      // restantes exatamente um espaço, sem permitir que uma passe por cima da outra.
+      // As cartas ficam em uma única linha. A carta de trás percorre somente
+      // o espaço livre até encostar na borda da carta da frente (gap), nunca
+      // atravessa a carta. No impacto, a fileira desliza junta um espaço.
       for(let index=1;index<count;index++){
         const victimIndex=index-1;
         const striker=nodes[index];
+        const gap=8;
         label.textContent=getCardName(stage[index].entry.card).toUpperCase()+" EMPURRA "+getCardName(stage[victimIndex].entry.card).toUpperCase();
-        // A carta atacante avança até encostar na carta da frente.
-        const approach=await striker.animate([
-          {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)"},
-          {transform:"translate(-50%,-50%) translate3d("+(direction*step*.88)+"px,0,0) scale(1.02)"}
-        ],{duration:180,easing:"cubic-bezier(.2,.7,.25,1)",fill:"forwards"});
+        // Aproximação curta: apenas fecha o vão entre as bordas das cartas.
+        const approach=striker.animate([
+          {transform:"translate(-50%,-50%) translate3d(0,0,0)"},
+          {transform:"translate(-50%,-50%) translate3d("+(direction*gap)+"px,0,0)"}
+        ],{duration:160,easing:"linear",fill:"forwards"});
         await approach.finished.catch(()=>{});
-        approach.cancel();
-        striker.style.transform="translate(-50%,-50%)";
-        // Impacto: toda a fila avança junta, preservando rigorosamente o espaçamento.
+        // Impacto na lateral, sem deslocamento vertical nem sobreposição.
         const impact=document.createElement("div");
-        impact.style.cssText="position:fixed;left:"+stage[victimIndex].x+"px;top:"+rowY+"px;width:58px;height:58px;z-index:44;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,#fff 0 7%,#ffe6a0 18%,rgba(255,173,71,.55) 42%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
+        impact.style.cssText="position:fixed;left:"+(stage[victimIndex].x-direction*(cardWidth/2))+"px;top:"+rowY+"px;width:44px;height:44px;z-index:44;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,#fff 0 8%,#ffe6a0 22%,rgba(255,173,71,.5) 45%,transparent 72%);mix-blend-mode:screen;pointer-events:none;";
         el.fmFxLayer.appendChild(impact);
-        impact.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:.9,offset:.35},{transform:"translate(-50%,-50%) scale(1.3)",opacity:0}],{duration:140,easing:"ease-out",fill:"forwards"});
+        impact.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:"translate(-50%,-50%) scale(1)",opacity:.9,offset:.35},{transform:"translate(-50%,-50%) scale(1.2)",opacity:0}],{duration:130,easing:"ease-out",fill:"forwards"});
+        // Mantém a aproximação do atacante enquanto a fileira se desloca.
         const moving=[];
         for(let j=victimIndex;j<count;j++){
           const node=nodes[j];
+          const from=j===index?direction*gap:0;
+          const to=direction*step;
           const move=node.animate([
-            {transform:"translate(-50%,-50%) translate3d(0,0,0) scale(1)"},
-            {transform:"translate(-50%,-50%) translate3d("+(direction*step)+"px,0,0) scale(1)"}
+            {transform:"translate(-50%,-50%) translate3d("+from+"px,0,0)"},
+            {transform:"translate(-50%,-50%) translate3d("+to+"px,0,0)"}
           ],{duration:240,easing:"cubic-bezier(.18,.72,.22,1)",fill:"forwards"});
-          moving.push(move.finished.catch(()=>{}).then(()=>{move.cancel();}));
+          moving.push(move.finished.catch(()=>{}).then(()=>move.cancel()));
         }
         await Promise.all(moving);
         impact.remove();
