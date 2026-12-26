@@ -8433,6 +8433,103 @@
       }
     }
 
+
+
+    /* Desktop board calibration: compact footprint with visible zone guides. */
+    @media screen and (min-width:901px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:8px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        flex:0 1 900px !important;
+        width:min(900px,88%) !important;
+        max-width:900px !important;
+        height: min(100%, 560px) !important;
+        min-height:0 !important;
+        margin:auto !important;
+        padding:12px 18px !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        gap:clamp(8px,1.5vh,16px) !important;
+        border:1px solid rgba(126,190,219,.24) !important;
+        border-radius:12px !important;
+        background:rgba(4,16,28,.12) !important;
+        box-shadow:inset 0 0 20px rgba(0,0,0,.13) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        width:100% !important;
+        max-width:100% !important;
+        min-height:0 !important;
+        display:grid !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        justify-items:center !important;
+        align-items:center !important;
+        column-gap:clamp(5px,.7vw,10px) !important;
+        margin:0 auto !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot),
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot):hover,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).occupied,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).has-card-accent {
+        width:min(100%,68px) !important;
+        max-width:68px !important;
+        aspect-ratio:5 / 6.2 !important;
+        height:auto !important;
+        border:1px solid rgba(190,215,231,.42) !important;
+        border-radius:5px !important;
+        outline:1px solid rgba(18,43,61,.5) !important;
+        background:rgba(8,25,40,.17) !important;
+        box-shadow:inset 0 0 9px rgba(125,175,202,.08) !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) > .slot-hint {
+        display:flex !important;
+        visibility:visible !important;
+        align-items:center !important;
+        justify-content:center !important;
+        color:rgba(198,221,234,.46) !important;
+        font-size:7px !important;
+        letter-spacing:.05em !important;
+        text-shadow:0 1px 2px rgba(0,0,0,.9) !important;
+        pointer-events:none !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).occupied > .slot-hint {
+        display:none !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).valid-drop,
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).drag-over {
+        border:2px solid rgba(108,218,245,.9) !important;
+        background:rgba(62,178,211,.14) !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attacker-selected {
+        border:2px solid rgba(91,174,255,.95) !important;
+        background:rgba(54,135,218,.14) !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot).attack-target {
+        border:2px solid rgba(255,92,105,.95) !important;
+        background:rgba(220,55,70,.14) !important;
+      }
+      .field-divider {
+        flex:0 0 12px !important;
+        height:12px !important;
+        border-top:1px solid rgba(190,215,231,.24) !important;
+        border-bottom:1px solid rgba(190,215,231,.12) !important;
+        background:linear-gradient(90deg,transparent,rgba(125,190,220,.08),transparent) !important;
+      }
+      .left-controls #endTurnBtn,
+      .left-controls #surrenderBtn {
+        flex:0 0 34px !important;
+        width:34px !important;
+        padding:0 !important;
+        font-weight:800 !important;
+        letter-spacing:.02em !important;
+      }
+      .left-controls #surrenderBtn { font-size:1rem !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -8462,11 +8559,11 @@
     </div>
 
     <div class="left-controls">
-      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Turn">END TURN</button>
+      <button class="icon-btn action-btn" id="endTurnBtn" title="Encerrar Turno" aria-label="End Phase">EP</button>
       <button class="icon-btn active" id="musicBtn" title="Música" aria-label="Música">♪</button>
       <button class="icon-btn active" id="sfxBtn" title="Efeitos Sonoros" aria-label="Efeitos Sonoros">🔊</button>
       <button class="icon-btn" id="fsBtn" title="Tela Cheia" aria-label="Tela Cheia">⛶</button>
-      <button class="icon-btn action-btn surrender-btn" id="surrenderBtn" title="Render-se" aria-label="Surrender">SURRENDER</button>
+      <button class="icon-btn action-btn surrender-btn" id="surrenderBtn" title="Render-se" aria-label="Surrender">🚩</button>
     </div>
 
     <div class="duelist-box box-player" id="playerProfileCard">
