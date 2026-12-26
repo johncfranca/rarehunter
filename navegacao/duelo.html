@@ -9012,6 +9012,141 @@
       }
     }
 
+
+
+    /* Desktop polish: align piles, guardian values, logo and opponent hand. */
+    @media screen and (min-width:901px) and (hover:hover) and (pointer:fine) {
+      /* Deck/graveyard column follows the exact vertical footprint of the playmat. */
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) 52px !important;
+        align-items:stretch !important;
+        column-gap:0 !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        align-self:stretch !important;
+        height:100% !important;
+        min-height:100% !important;
+        width:52px !important;
+        min-width:52px !important;
+        margin:0 !important;
+        padding:0 1px !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-between !important;
+        align-items:center !important;
+        gap:0 !important;
+        background:transparent !important;
+        border:0 !important;
+        border-radius:0 !important;
+        box-shadow:none !important;
+        filter:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col > .pile-group {
+        flex:1 1 50% !important;
+        width:100% !important;
+        min-height:0 !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        align-items:center !important;
+        gap:5px !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col > .field-divider {
+        flex:0 0 1px !important;
+        width:100% !important;
+        height:1px !important;
+        margin:0 !important;
+        background:rgba(210,190,130,.3) !important;
+        border:0 !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active .owner-piles-col .slot.pile-slot {
+        width:48px !important;
+        min-width:48px !important;
+        max-width:48px !important;
+        height:clamp(76px,10vh,94px) !important;
+        min-height:0 !important;
+        max-height:94px !important;
+        margin:0 !important;
+        box-shadow:none !important;
+        filter:none !important;
+      }
+
+      /* Guardian Stars title above, both values side by side underneath. */
+      body.pvp-duel-active .inspector-gs {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:4px !important;
+      }
+      body.pvp-duel-active .inspector-gs-heading {
+        width:100% !important;
+        text-align:center !important;
+        margin:0 !important;
+      }
+      body.pvp-duel-active .inspector-gs-values {
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:space-evenly !important;
+        gap:8px !important;
+        width:100% !important;
+      }
+      body.pvp-duel-active .inspector-gs-item {
+        display:inline-flex !important;
+        flex:1 1 50% !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:5px !important;
+        white-space:nowrap !important;
+      }
+
+      /* Larger centered logo in the top of the left panel. */
+      body.pvp-duel-active > .left-hud::before {
+        flex:0 0 64px !important;
+        width:100% !important;
+        min-height:64px !important;
+        background-position:center center !important;
+        background-size:contain !important;
+        filter:drop-shadow(0 3px 12px rgba(239,190,74,.34)) !important;
+      }
+
+      /* Show the opponent's hand as complete, slightly larger portrait card backs. */
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek {
+        flex:0 0 78px !important;
+        min-height:78px !important;
+        max-height:78px !important;
+        padding:4px 8px !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:clamp(7px,.8vw,12px) !important;
+        overflow:visible !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek > .peek-card {
+        flex:0 0 48px !important;
+        width:48px !important;
+        min-width:48px !important;
+        height:68px !important;
+        min-height:68px !important;
+        max-height:68px !important;
+        aspect-ratio:5 / 7 !important;
+        border-radius:4px !important;
+        overflow:hidden !important;
+        box-shadow:0 2px 7px rgba(0,0,0,.55) !important;
+      }
+      body.pvp-duel-active > .arena-center > .enemy-hand-peek > .peek-card .card-img-layer {
+        width:100% !important;
+        height:100% !important;
+        object-fit:cover !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
