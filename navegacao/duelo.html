@@ -9205,6 +9205,69 @@
       }
     }
 
+
+
+    /* Desktop final balance: center the playmat, tighten the pile rail and restore slot breathing room. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) clamp(48px,3.4vw,56px) !important;
+        column-gap:0 !important;
+        justify-content:center !important;
+        align-items:stretch !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        width:100% !important;
+        max-width:none !important;
+        margin:0 auto !important;
+        justify-self:stretch !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        width:100% !important;
+        min-width:0 !important;
+        max-width:56px !important;
+        margin:0 !important;
+        padding:0 !important;
+        justify-self:end !important;
+        align-self:stretch !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        align-items:center !important;
+        gap:3px !important;
+        border:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .pile-group {
+        width:100% !important;
+        flex:1 1 50% !important;
+        min-height:0 !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        align-items:center !important;
+        gap:3px !important;
+        margin:0 !important;
+        padding:0 !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        width:min(100%,52px) !important;
+        min-width:0 !important;
+        max-width:52px !important;
+        height:clamp(78px,10.5vh,96px) !important;
+        min-height:0 !important;
+        max-height:96px !important;
+        margin:0 !important;
+      }
+      /* Slightly wider separation between the five card columns, keeping the board centered. */
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        column-gap:clamp(10px,.9vw,16px) !important;
+        justify-items:center !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
