@@ -10161,6 +10161,43 @@
       }
     }
 
+
+    
+    /* Desktop: limpar as divisórias e compactar a grade; pilhas junto às cartas. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .field-divider,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col > .field-divider {
+        display:none !important;
+        height:0 !important;
+        min-height:0 !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        background:none !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        column-gap:clamp(2px,.25vw,4px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(76px,5.8vw,94px)) !important;
+        max-width:94px !important;
+        height:clamp(106px,13.2vh,122px) !important;
+        max-height:122px !important;
+        aspect-ratio:5 / 7 !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) > .placed-card {
+        width:100% !important;
+        height:100% !important;
+        max-width:100% !important;
+        max-height:100% !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        transform:translateX(-200px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
