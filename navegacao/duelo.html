@@ -9269,6 +9269,265 @@
       }
     }
 
+
+
+    /* RARE HUNTER — Egyptian gold desktop skin.
+       Presentation only: all duel state, zones, controls and event handlers remain unchanged. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active {
+        --rh-gold:#f3c85a;
+        --rh-gold-bright:#ffe39a;
+        --rh-gold-dark:#79501b;
+        --rh-stone:#4a260f;
+        --rh-ink:#100904;
+        grid-template-columns:minmax(285px,23vw) minmax(0,1fr) minmax(112px,8vw) !important;
+        gap:8px !important;
+        padding:16px 20px !important;
+        color:#f7e8bd !important;
+        background:
+          radial-gradient(ellipse at 50% 48%,rgba(179,105,35,.32),transparent 58%),
+          repeating-linear-gradient(0deg,rgba(255,205,103,.035) 0 1px,transparent 1px 54px),
+          repeating-linear-gradient(90deg,rgba(255,205,103,.025) 0 1px,transparent 1px 54px),
+          linear-gradient(135deg,#1a0d06 0%,#5a2e12 48%,#1a0d06 100%) !important;
+        position:relative !important;
+      }
+      body.pvp-duel-active::before {
+        content:"☥   ◇   ☀   𓂀   ☥   ◇   ☀   𓂀   ☥   ◇   ☀   𓂀   ☥   ◇   ☀   𓂀";
+        position:fixed !important;
+        z-index:80 !important;
+        pointer-events:none !important;
+        left:9px !important;
+        right:9px !important;
+        top:5px !important;
+        height:22px !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:space-around !important;
+        overflow:hidden !important;
+        color:#f4c45a !important;
+        font:700 15px Georgia,serif !important;
+        letter-spacing:clamp(5px,.9vw,16px) !important;
+        text-shadow:0 0 5px rgba(255,190,65,.65) !important;
+        border-top:2px solid #d69b36 !important;
+        border-bottom:1px solid rgba(255,211,112,.72) !important;
+        background:linear-gradient(180deg,#3a1c0b,#1b0d05) !important;
+        box-shadow:0 2px 8px #000 !important;
+      }
+      body.pvp-duel-active::after {
+        content:"☥  ◇  ☀  𓂀  ☥  ◇  ☀  𓂀  ☥  ◇  ☀  𓂀  ☥  ◇  ☀  𓂀";
+        position:fixed !important;
+        z-index:80 !important;
+        pointer-events:none !important;
+        left:9px !important;
+        right:9px !important;
+        bottom:5px !important;
+        height:22px !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:space-around !important;
+        overflow:hidden !important;
+        color:#f4c45a !important;
+        font:700 15px Georgia,serif !important;
+        letter-spacing:clamp(5px,.9vw,16px) !important;
+        text-shadow:0 0 5px rgba(255,190,65,.65) !important;
+        border-top:1px solid rgba(255,211,112,.72) !important;
+        border-bottom:2px solid #d69b36 !important;
+        background:linear-gradient(180deg,#1b0d05,#3a1c0b) !important;
+        box-shadow:0 -2px 8px #000 !important;
+      }
+
+      /* Left card-information shrine */
+      body.pvp-duel-active > .left-hud {
+        margin:8px 0 !important;
+        padding:12px !important;
+        gap:10px !important;
+        border:2px solid #d69b36 !important;
+        border-radius:10px !important;
+        background:
+          radial-gradient(ellipse at 50% 0%,rgba(193,128,43,.22),transparent 40%),
+          linear-gradient(155deg,#211006,#090603 76%) !important;
+        box-shadow:inset 0 0 0 3px rgba(255,208,102,.12),0 8px 25px rgba(0,0,0,.7) !important;
+      }
+      body.pvp-duel-active #cardInspector {
+        border:2px solid #b77b29 !important;
+        border-radius:8px !important;
+        background:linear-gradient(145deg,#160b04,#050402) !important;
+        box-shadow:inset 0 0 0 2px rgba(255,210,105,.1),0 5px 16px #000 !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-heading {
+        background:linear-gradient(90deg,#5a2d0d,#1b0d05) !important;
+        border-bottom:1px solid #a9782d !important;
+        color:#ffe29a !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-card {
+        background:transparent !important;
+        color:#f5e6c3 !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-card-title {
+        color:#ffdc82 !important;
+        border-color:rgba(218,164,65,.55) !important;
+        font-family:Georgia,serif !important;
+        text-transform:uppercase !important;
+        letter-spacing:.035em !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-art {
+        border:2px solid #d5a044 !important;
+        box-shadow:0 0 0 2px rgba(92,48,13,.9),0 4px 12px #000 !important;
+      }
+      body.pvp-duel-active #cardInspector .inspector-gs,
+      body.pvp-duel-active #cardInspector .inspector-atkdef,
+      body.pvp-duel-active #cardInspector .inspector-description {
+        border-color:#8e6428 !important;
+        background:linear-gradient(135deg,rgba(104,61,18,.32),rgba(8,5,2,.88)) !important;
+        color:#f4e4bd !important;
+      }
+
+      /* Central arena becomes a framed sandstone game board. */
+      body.pvp-duel-active > .arena-center {
+        margin:8px 0 !important;
+        padding:8px !important;
+        gap:8px !important;
+        border:3px solid #c58a32 !important;
+        border-radius:8px !important;
+        background:
+          linear-gradient(90deg,rgba(255,203,100,.07) 1px,transparent 1px) 0 0/46px 46px,
+          linear-gradient(rgba(255,203,100,.055) 1px,transparent 1px) 0 0/46px 46px,
+          radial-gradient(ellipse at 50% 48%,rgba(176,104,37,.22),transparent 65%),
+          linear-gradient(145deg,#603411 0%,#321909 52%,#5a2d10 100%) !important;
+        box-shadow:inset 0 0 0 3px rgba(255,211,117,.16),inset 0 0 45px rgba(0,0,0,.55),0 8px 24px #000 !important;
+        position:relative !important;
+      }
+      body.pvp-duel-active > .arena-center::before {
+        content:"" !important;
+        position:absolute !important;
+        inset:5px !important;
+        z-index:0 !important;
+        pointer-events:none !important;
+        border:1px solid rgba(255,210,110,.36) !important;
+        background:
+          radial-gradient(circle at 50% 50%,rgba(255,209,91,.09),transparent 32%),
+          repeating-linear-gradient(45deg,transparent 0 26px,rgba(255,210,110,.025) 27px 28px) !important;
+      }
+      body.pvp-duel-active .enemy-hand-peek {
+        position:relative !important;
+        z-index:1 !important;
+        border:2px solid #a8752b !important;
+        border-radius:5px !important;
+        background:linear-gradient(180deg,rgba(22,10,4,.94),rgba(69,35,12,.9)) !important;
+        box-shadow:inset 0 0 0 2px rgba(255,213,121,.1),0 3px 10px #000 !important;
+      }
+      body.pvp-duel-active .arena-main-grid {
+        position:relative !important;
+        z-index:1 !important;
+        column-gap:5px !important;
+      }
+      body.pvp-duel-active .board-lanes {
+        padding:10px 8px !important;
+        border:2px solid #b47a2a !important;
+        border-radius:6px !important;
+        background:
+          linear-gradient(90deg,rgba(255,206,112,.055) 1px,transparent 1px) 0 0/25% 100%,
+          linear-gradient(180deg,rgba(255,206,112,.045),transparent 18%,transparent 82%,rgba(255,206,112,.045)),
+          linear-gradient(145deg,#6b3b16,#3b1e0b 48%,#6a3814) !important;
+        box-shadow:inset 0 0 28px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.5) !important;
+      }
+      body.pvp-duel-active .board-lanes .slot:not(.pile-slot) {
+        border:2px solid rgba(232,177,75,.82) !important;
+        border-radius:5px !important;
+        background:
+          linear-gradient(135deg,rgba(255,225,142,.18),transparent 34%),
+          linear-gradient(145deg,#98601f,#58300e 58%,#8a551b) !important;
+        box-shadow:inset 0 0 0 2px rgba(56,25,5,.6),inset 0 0 12px rgba(0,0,0,.38),0 2px 5px rgba(0,0,0,.45) !important;
+      }
+      body.pvp-duel-active .board-lanes .slot[data-zone$="-st-1"]:not(.occupied),
+      body.pvp-duel-active .board-lanes .slot[data-zone$="-st-2"]:not(.occupied),
+      body.pvp-duel-active .board-lanes .slot[data-zone$="-st-3"]:not(.occupied),
+      body.pvp-duel-active .board-lanes .slot[data-zone$="-st-4"]:not(.occupied),
+      body.pvp-duel-active .board-lanes .slot[data-zone$="-st-5"]:not(.occupied) {
+        background:
+          radial-gradient(circle at 50% 50%,rgba(242,201,110,.13),transparent 44%),
+          linear-gradient(145deg,#704015,#3c210c 58%,#88531b) !important;
+      }
+      body.pvp-duel-active .board-lanes .slot.occupied {
+        background:transparent !important;
+        border-color:rgba(244,194,89,.2) !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active .board-lanes .field-divider {
+        height:8px !important;
+        border-top:2px solid rgba(255,211,112,.7) !important;
+        border-bottom:1px solid rgba(65,30,7,.9) !important;
+        background:linear-gradient(90deg,transparent,#e3ad4c 16%,#f9d878 50%,#e3ad4c 84%,transparent) !important;
+        box-shadow:0 1px 5px rgba(0,0,0,.7) !important;
+      }
+
+      /* Deck and graveyard become carved panels attached to the board edge. */
+      body.pvp-duel-active .owner-piles-col {
+        transform:translateX(-50px) !important;
+        gap:10px !important;
+        padding:4px 0 !important;
+      }
+      body.pvp-duel-active .owner-piles-col .pile-group {
+        gap:10px !important;
+        padding:6px 2px !important;
+        border:1px solid rgba(226,169,67,.66) !important;
+        border-radius:6px !important;
+        background:linear-gradient(145deg,rgba(35,16,5,.9),rgba(91,48,15,.72)) !important;
+        box-shadow:inset 0 0 0 2px rgba(255,213,121,.08),0 3px 8px #000 !important;
+      }
+      body.pvp-duel-active .owner-piles-col .slot.pile-slot {
+        border:2px solid #c18a36 !important;
+        border-radius:5px !important;
+        background:linear-gradient(145deg,#291306,#080502) !important;
+        box-shadow:inset 0 0 0 2px rgba(255,214,123,.13),0 2px 7px #000 !important;
+      }
+      body.pvp-duel-active .owner-piles-col .slot.pile-slot.grave-slot {
+        border-color:#d09a43 !important;
+        background:linear-gradient(145deg,#5b3211,#1b0c04) !important;
+      }
+      body.pvp-duel-active .owner-piles-col .grave-icon {
+        filter:sepia(1) saturate(1.8) brightness(1.25) !important;
+      }
+
+      /* Bottom hand and duelists use the same gold/obsidian palette. */
+      body.pvp-duel-active .hand-bar {
+        position:relative !important;
+        z-index:2 !important;
+        border:2px solid #bd842f !important;
+        border-radius:6px !important;
+        background:linear-gradient(180deg,rgba(24,10,3,.96),rgba(73,37,12,.94)) !important;
+        box-shadow:inset 0 0 0 2px rgba(255,210,110,.1),0 -3px 12px rgba(0,0,0,.55) !important;
+      }
+      body.pvp-duel-active .hand-bar .hand-card {
+        border:2px solid #d29a3e !important;
+        border-radius:4px !important;
+        box-shadow:0 3px 10px rgba(0,0,0,.72) !important;
+      }
+      body.pvp-duel-active .duelist-box,
+      body.pvp-duel-active #enemyProfileCard {
+        border:2px solid #c08a38 !important;
+        border-radius:7px !important;
+        background:linear-gradient(145deg,#3c200d,#100803) !important;
+        box-shadow:inset 0 0 0 2px rgba(255,215,130,.08),0 4px 12px rgba(0,0,0,.6) !important;
+      }
+      body.pvp-duel-active .hp-pill.hp-player,
+      body.pvp-duel-active .hp-pill.hp-enemy {
+        border:1px solid #d9a64d !important;
+        border-radius:2px !important;
+      }
+      body.pvp-duel-active .left-controls .icon-btn {
+        border:1px solid #c08a38 !important;
+        border-radius:4px !important;
+        color:#ffdc8b !important;
+        background:linear-gradient(180deg,#603511,#1c0d04) !important;
+        box-shadow:inset 0 1px rgba(255,230,166,.2),0 2px 5px #000 !important;
+      }
+      body.pvp-duel-active .left-controls .surrender-btn {
+        border-color:#a74735 !important;
+        color:#ffaaa0 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
