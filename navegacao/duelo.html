@@ -9070,7 +9070,7 @@
       // Uma esfera luminosa ampla cobre os materiais antes da revelação do resultado.
       const light=document.createElement("div");
       light.setAttribute("aria-hidden","true");
-      const diameter=Math.min(360,Math.max(230,Math.min(innerWidth,innerHeight)*.68));
+      const diameter=Math.min(360,Math.max(230,Math.min(innerWidth,innerHeight)*.68))*.75;
       light.style.cssText=`position:absolute;left:${center.x}px;top:${center.y}px;width:${diameter}px;height:${diameter}px;transform:translate(-50%,-50%) scale(.18);border-radius:50%;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(176,235,255,.98) 18%,rgba(91,177,255,.82) 42%,rgba(71,106,255,.38) 64%,rgba(71,106,255,0) 76%);box-shadow:0 0 28px rgba(137,218,255,.95),0 0 72px rgba(90,135,255,.72);`;
       el.fmFxLayer.appendChild(light);
       const bloom=light.animate([
@@ -9116,11 +9116,23 @@
     async function animarDescarteFm(card, sourcePoint = null) {
       if(!el.fmFxLayer||!card){tocarSfx("click");await esperar(150);return;}
       limparCamadaFm();el.fmFxLayer.classList.add("ativo");
-      const start=sourcePoint||getDefaultHandCenter(),target=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
-      const node=criarCartaFm(card,start.x,start.y,"selecionada");node.style.opacity="1";node.style.zIndex="20";node.style.pointerEvents="none";node.style.willChange="transform";
+      const start=sourcePoint||getDefaultHandCenter(),center={x:innerWidth*.5,y:innerHeight*.455};
+      const node=criarCartaFm(card,start.x,start.y,"selecionada");
+      node.style.opacity="1";node.style.zIndex="20";node.style.pointerEvents="none";node.style.willChange="transform";
       await new Promise(resolve=>requestAnimationFrame(resolve));tocarSfx("click");
-      const anim=node.animate([{transform:"translate(-50%,-50%) scale(.9)",opacity:1},{transform:`translate(-50%,-50%) translate3d(${target.x-start.x}px,${target.y-start.y}px,0) scale(.82)`,opacity:1}],{duration:650,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
-      await anim.finished.catch(()=>{});node.remove();limparCamadaFm();
+      const toCenter=node.animate([
+        {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
+        {transform:`translate(-50%,-50%) translate3d(${center.x-start.x}px,${center.y-start.y}px,0) scale(.9)`,opacity:1}
+      ],{duration:620,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
+      await toCenter.finished.catch(()=>{});
+      await esperar(260);
+      const dissolve=node.animate([
+        {opacity:1,filter:"blur(0px) brightness(1)",transform:"translate(-50%,-50%) scale(.9)"},
+        {opacity:.72,filter:"blur(2px) brightness(1.8)",transform:"translate(-50%,-50%) scale(.72)"},
+        {opacity:0,filter:"blur(8px) brightness(2)",transform:"translate(-50%,-50%) scale(.12) rotate(12deg)"}
+      ],{duration:420,easing:"ease-in",fill:"forwards"});
+      await dissolve.finished.catch(()=>{});
+      node.remove();limparCamadaFm();
     }
 
     async function animarCartaParaCampoFm(card,targetZone,sourcePoint=null,fromFusion=false){
@@ -9134,15 +9146,33 @@
       node.remove();limparCamadaFm();
     }
 
-    async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0){
+    async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0,sourcePoint=null){
       if(!el.fmFxLayer||!equipCard||!monsterCard){await esperar(120);return;}limparCamadaFm();el.fmFxLayer.classList.add("ativo");
-      const rect=el.handBar?.getBoundingClientRect(),start=rect?{x:rect.left+rect.width*.5,y:rect.top+rect.height*.5}:getDefaultHandCenter();
-      const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45},gy=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
-      const node=criarCartaFm(equipCard,start.x,start.y,"selecionada");node.style.opacity="1";node.style.pointerEvents="none";node.style.willChange="transform";
+      const start=sourcePoint||getHandCardCenter(state.hand.indexOf(equipCard))||getDefaultHandCenter();
+      const center={x:innerWidth*.5,y:innerHeight*.455};
+      const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
+      const node=criarCartaFm(equipCard,start.x,start.y,"selecionada");node.style.opacity="1";node.style.zIndex="20";node.style.pointerEvents="none";node.style.willChange="transform";
       await new Promise(resolve=>requestAnimationFrame(resolve));tocarSfx("summon");
-      const dx=gy.x-start.x,dy=gy.y-start.y;
-      const ida=node.animate([{transform:"translate(-50%,-50%) scale(.9)",opacity:1},{transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.82)`,opacity:1}],{duration:650,easing:"cubic-bezier(.35,.05,.65,1)",fill:"forwards"});
-      await ida.finished.catch(()=>{});
+      const toCenter=node.animate([
+        {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
+        {transform:`translate(-50%,-50%) translate3d(${center.x-start.x}px,${center.y-start.y}px,0) scale(.9)`,opacity:1}
+      ],{duration:620,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
+      await toCenter.finished.catch(()=>{});
+      const power=document.createElement("div");
+      power.setAttribute("aria-hidden","true");
+      power.style.cssText=`position:absolute;left:${center.x}px;top:${center.y}px;width:118px;height:150px;transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;z-index:25;border-radius:50% 50% 38% 38%;background:radial-gradient(ellipse at 50% 80%,rgba(125,225,255,.62),rgba(66,160,255,.25) 38%,transparent 72%);filter:drop-shadow(0 0 12px rgba(70,180,255,.9));`;
+      el.fmFxLayer.appendChild(power);
+      const powerAnim=power.animate([
+        {opacity:0,transform:"translate(-50%,-50%) scale(.55)"},
+        {opacity:1,transform:"translate(-50%,-50%) scale(1.12)",offset:.55},
+        {opacity:.25,transform:"translate(-50%,-58%) scale(.9)"}
+      ],{duration:620,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+      await powerAnim.finished.catch(()=>{});power.remove();await esperar(140);
+      const toMonster=node.animate([
+        {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
+        {transform:`translate(-50%,-50%) translate3d(${target.x-center.x}px,${target.y-center.y}px,0) scale(.72)`,opacity:1}
+      ],{duration:560,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
+      await toMonster.finished.catch(()=>{});
       node.remove();
       const aura=document.createElement("div");
       aura.setAttribute("aria-hidden","true");
@@ -9152,9 +9182,7 @@
       el.fmFxLayer.appendChild(aura);
       const stats=document.createElement("div");stats.style.cssText=`position:absolute;left:${target.x}px;top:${target.y-82}px;transform:translate(-50%,-50%);padding:7px 10px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;`;
       stats.textContent=`ATK ${readAtk(monsterCard)} (+${Number(atkBonus)||0}) • DEF ${readDef(monsterCard)} (+${Number(defBonus)||0})`;el.fmFxLayer.appendChild(stats);await esperar(850);
-      // A carta de equipamento não é animada para o cemitério visualmente;
-      // o equipamento permanece representado junto ao monstro após renderAll().
-      node.remove();stats.remove();aura.remove();limparCamadaFm();
+      stats.remove();aura.remove();limparCamadaFm();
     }
 
     function getFusionIndices() {
@@ -9668,7 +9696,7 @@
               await animarEquipamentoFm(
                 normalizeCard(step.equipCard),
                 normalizeCard(step.monsterCard),
-                fusionTargetZone
+                fusionTargetZone, 0, 0, sourcePoints.get(step.equipCard)
               );
             } catch (error) {
               console.error("Erro ao animar equipamento durante a sequência:", error);
@@ -9792,7 +9820,7 @@
           animationTask = () => animarMagiaEspecial(cardBeforePlacement, effectIdBefore, specialSpellTargets, sourcePoint, feedback);
         } else if (feedback.kind === "equip-success") {
           animationTask = async () => {
-            try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone, feedback.atkBonus || 0, feedback.defBonus || 0); }
+            try { await animarEquipamentoFm(feedback.equipCard, feedback.monsterCard, feedback.targetZone, feedback.atkBonus || 0, feedback.defBonus || 0, sourcePoint); }
             finally { commitStagedGy(); }
           };
         } else if (feedback.kind === "field-terrain-change") {
