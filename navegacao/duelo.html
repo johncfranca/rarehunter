@@ -346,7 +346,7 @@
       max-width: 74px;
       aspect-ratio: var(--card-ratio);
       background: transparent;
-      border: 2px solid rgba(150, 165, 180, 0.16);
+      border: 1px solid rgba(150, 165, 180, 0.08);
       border-radius: 5px;
       display: flex;
       align-items: center;
@@ -356,7 +356,7 @@
       transition: 0.14s ease;
       text-align: center;
     }
-    .slot.pile-slot { max-width: 68px; border: 1px solid var(--border-gold); background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), rgba(10, 14, 23, 0.92) 78%); overflow: hidden; }
+    .slot.pile-slot { max-width: 68px; border: 1px solid rgba(150,165,180,.22); background: rgba(10,14,23,.58); overflow: hidden; }
     .slot.pile-slot.grave-slot {
       border-color: rgba(116, 126, 145, .72);
       background:
@@ -10558,6 +10558,25 @@
 
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
+<style>
+  html, body { min-height:100%; }
+  body.pvp-duel-active {
+    background-size:100% 100vh !important;
+    background-position:center center !important;
+    background-repeat:no-repeat !important;
+    background-attachment:fixed !important;
+  }
+  /* Visual neutro: sem molduras douradas permanentes nos slots. */
+  body.pvp-duel-active .slot.has-card-accent,
+  body.pvp-duel-active .slot.has-card-accent:hover {
+    border-color:rgba(150,165,180,.08) !important;
+    box-shadow:none !important;
+    background:transparent !important;
+  }
+  body.pvp-duel-active .slot.valid-drop,
+  body.pvp-duel-active .slot.attacker-selected,
+  body.pvp-duel-active .slot.attack-target { border-width:2px !important; }
+</style>
 </head>
 <body class="pvp-duel-active">
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
@@ -13865,7 +13884,7 @@
           "linear-gradient(rgba(4, 8, 16, .04), rgba(4, 8, 16, .08)), url('" + terrainImage + "')",
           "important"
         );
-        document.body.style.setProperty("background-size", "cover", "important");
+        document.body.style.setProperty("background-size", "100% 100%", "important");
         document.body.style.setProperty("background-position", "center", "important");
         document.body.style.setProperty("background-repeat", "no-repeat", "important");
         document.body.style.setProperty("background-attachment", "fixed", "important");
@@ -13919,11 +13938,7 @@
         if (!item) return;
 
         const fieldCard = normalizeCard(item.card);
-        const frameAccent = getCardFrameAccent(item);
-        if (frameAccent) {
-          slot.style.setProperty("--slot-card-accent", frameAccent);
-          slot.classList.add("has-card-accent");
-        }
+        // Slots ocupados ficam neutros; o destaque aparece somente durante uma ação selecionável.
         slot.classList.add("occupied");
         if (ui.animatingResultZone === z) return;
         if (state.selectedAttackerZone === z) slot.classList.add("attacker-selected");
@@ -13941,9 +13956,12 @@
         const cid = getCardId(fieldCard);
         if (cid !== null && cid !== undefined && !item.faceDown) pc.dataset.cardId = String(cid);
 
-        pc.addEventListener("mouseenter", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
-        pc.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
-        pc.addEventListener("focus", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
+        // Cartas do oponente em posição oculta não podem revelar dados por hover/foco.
+        if (!item.faceDown || z.startsWith("player-")) {
+          pc.addEventListener("mouseenter", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
+          pc.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) hideInlineCard(); });
+          pc.addEventListener("focus", () => showInlineCard(fieldCard, { isPlayerOwned: z.startsWith("player-") }));
+        }
         pc.addEventListener("dragstart", (e) => {
           if (!pc.draggable) return;
           clearFusionSelection();
@@ -13964,7 +13982,8 @@
           event.preventDefault();
           event.stopPropagation();
           if (z.startsWith("enemy-") && !state.selectedAttackerZone) {
-            showInlineCard(fieldCard, { isPlayerOwned: false });
+            if (!item.faceDown) showInlineCard(fieldCard, { isPlayerOwned: false });
+            else hideInlineCard();
             return;
           }
           if (state.selectedSetEquipZone && z.startsWith("player-m-")) {
