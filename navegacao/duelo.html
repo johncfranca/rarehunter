@@ -9113,26 +9113,74 @@
       nodes.forEach(node=>node.remove());limparCamadaFm();playSound("fuse_fail");
     }
 
-    async function animarDescarteFm(card, sourcePoint = null) {
-      if(!el.fmFxLayer||!card){tocarSfx("click");await esperar(150);return;}
+    async function animarOrbitaCartasFm(entries) {
+      if(!el.fmFxLayer||!Array.isArray(entries)||!entries.length)return [];
       limparCamadaFm();el.fmFxLayer.classList.add("ativo");
-      const start=sourcePoint||getDefaultHandCenter(),center={x:innerWidth*.5,y:innerHeight*.455};
-      const node=criarCartaFm(card,start.x,start.y,"selecionada");
-      node.style.opacity="1";node.style.zIndex="20";node.style.pointerEvents="none";node.style.willChange="transform";
-      await new Promise(resolve=>requestAnimationFrame(resolve));tocarSfx("click");
-      const toCenter=node.animate([
-        {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
-        {transform:`translate(-50%,-50%) translate3d(${center.x-start.x}px,${center.y-start.y}px,0) scale(.9)`,opacity:1}
-      ],{duration:620,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
-      await toCenter.finished.catch(()=>{});
-      await esperar(260);
-      const dissolve=node.animate([
-        {opacity:1,filter:"blur(0px) brightness(1)",transform:"translate(-50%,-50%) scale(.9)"},
-        {opacity:.72,filter:"blur(2px) brightness(1.8)",transform:"translate(-50%,-50%) scale(.72)"},
-        {opacity:0,filter:"blur(8px) brightness(2)",transform:"translate(-50%,-50%) scale(.12) rotate(12deg)"}
-      ],{duration:420,easing:"ease-in",fill:"forwards"});
-      await dissolve.finished.catch(()=>{});
-      node.remove();limparCamadaFm();
+      const center={x:innerWidth*.5,y:innerHeight*.455};
+      const radiusX=Math.min(112,Math.max(82,Math.min(innerWidth,innerHeight)*.2));
+      const radiusY=radiusX*.72;
+      const orbit=entries.map((entry,index)=>{
+        const angle=(Math.PI*2*index/entries.length)-Math.PI/2;
+        const card=entry.card||entry.equipCard;
+        const point=entry.sourcePoint||getDefaultHandCenter();
+        const node=criarCartaFm(card,point.x,point.y,"fusao-entrada");
+        node.style.opacity="1";node.style.zIndex="24";node.style.pointerEvents="none";node.style.willChange="left,top,transform";
+        return {node,entry,angle,index};
+      });
+      await new Promise(resolve=>requestAnimationFrame(resolve));renderAll();
+      const start=performance.now(),duration=1080;
+      await new Promise(resolve=>{
+        const tick=now=>{
+          const progress=Math.min(1,(now-start)/duration);
+          const eased=progress<.55?Math.pow(progress/.55,1.15)*.55:.55+((progress-.55)/.45)*.45;
+          const rotation=eased*Math.PI*4,shrink=1-eased*.72;
+          orbit.forEach(({node,angle,index})=>{
+            const a=angle+rotation;
+            const x=center.x+Math.cos(a)*radiusX*shrink;
+            const y=center.y+Math.sin(a)*radiusY*shrink;
+            const tilt=Math.cos(a)*22+(index%2?7:-7);
+            node.style.left=x+"px";node.style.top=y+"px";
+            node.style.transform=`translate(-50%,-50%) rotate(${tilt}deg) scale(${.86-eased*.12})`;
+          });
+          if(progress<1)requestAnimationFrame(tick);else resolve();
+        };
+        requestAnimationFrame(tick);
+      });
+      await esperar(90);
+      return orbit.map(({node,entry,index})=>{
+        const offset=(index-(orbit.length-1)/2)*17;
+        const point={x:center.x+offset,y:center.y+(index%2?8:-8)};
+        node.style.left=point.x+"px";node.style.top=point.y+"px";
+        node.style.transform="translate(-50%,-50%) rotate(0deg) scale(.82)";
+        return {node,entry,point};
+      });
+    }
+
+    async function animarDescarteGrupoFm(entries,onDiscard=null) {
+      if(!Array.isArray(entries)||!entries.length)return;
+      if(!el.fmFxLayer){for(const entry of entries)if(onDiscard)await onDiscard(entry);return;}
+      const floating=await animarOrbitaCartasFm(entries);
+      const target=getCenter(el.playerGySlot)||{x:innerWidth*.12,y:innerHeight*.52};
+      for(const item of floating){
+        const {node,entry,point}=item;
+        const dx=target.x-point.x,dy=target.y-point.y;
+        const move=node.animate([
+          {transform:"translate(-50%,-50%) rotate(0deg) scale(.82)",opacity:1},
+          {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.68)`,opacity:1,offset:.78},
+          {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.5)`,opacity:0}
+        ],{duration:520,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
+        await move.finished.catch(()=>{});
+        node.remove();
+        if(onDiscard)await onDiscard(entry);
+        await esperar(100);
+      }
+      limparCamadaFm();
+    }
+
+    async function animarDescarteFm(card, sourcePoint = null) {
+      if(!card){tocarSfx("click");await esperar(120);return;}
+      tocarSfx("click");
+      await animarDescarteGrupoFm([{card,sourcePoint:sourcePoint||getDefaultHandCenter()}]);
     }
 
     async function animarCartaParaCampoFm(card,targetZone,sourcePoint=null,fromFusion=false){
@@ -9146,43 +9194,47 @@
       node.remove();limparCamadaFm();
     }
 
-    async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0,sourcePoint=null){
-      if(!el.fmFxLayer||!equipCard||!monsterCard){await esperar(120);return;}limparCamadaFm();el.fmFxLayer.classList.add("ativo");
-      const start=sourcePoint||getHandCardCenter(state.hand.indexOf(equipCard))||getDefaultHandCenter();
-      const center={x:innerWidth*.5,y:innerHeight*.455};
+    async function animarEquipamentosEmGrupoFm(entries) {
+      if(!Array.isArray(entries)||!entries.length)return;
+      if(!el.fmFxLayer){await esperar(120);return;}
+      tocarSfx("summon");
+      const floating=await animarOrbitaCartasFm(entries.map(entry=>({
+        equipCard:entry.equipCard,
+        sourcePoint:entry.sourcePoint
+      })));
+      const targetZone=entries[0].targetZone;
       const target=getCenter(getSlotByZone(targetZone))||{x:innerWidth*.5,y:innerHeight*.45};
-      const node=criarCartaFm(equipCard,start.x,start.y,"selecionada");node.style.opacity="1";node.style.zIndex="20";node.style.pointerEvents="none";node.style.willChange="transform";
-      await new Promise(resolve=>requestAnimationFrame(resolve));tocarSfx("summon");
-      const toCenter=node.animate([
-        {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
-        {transform:`translate(-50%,-50%) translate3d(${center.x-start.x}px,${center.y-start.y}px,0) scale(.9)`,opacity:1}
-      ],{duration:620,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
-      await toCenter.finished.catch(()=>{});
-      const power=document.createElement("div");
-      power.setAttribute("aria-hidden","true");
-      power.style.cssText=`position:absolute;left:${center.x}px;top:${center.y}px;width:118px;height:150px;transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;z-index:25;border-radius:50% 50% 38% 38%;background:radial-gradient(ellipse at 50% 80%,rgba(125,225,255,.62),rgba(66,160,255,.25) 38%,transparent 72%);filter:drop-shadow(0 0 12px rgba(70,180,255,.9));`;
-      el.fmFxLayer.appendChild(power);
-      const powerAnim=power.animate([
-        {opacity:0,transform:"translate(-50%,-50%) scale(.55)"},
-        {opacity:1,transform:"translate(-50%,-50%) scale(1.12)",offset:.55},
-        {opacity:.25,transform:"translate(-50%,-58%) scale(.9)"}
-      ],{duration:620,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
-      await powerAnim.finished.catch(()=>{});power.remove();await esperar(140);
-      const toMonster=node.animate([
-        {transform:"translate(-50%,-50%) scale(.9)",opacity:1},
-        {transform:`translate(-50%,-50%) translate3d(${target.x-center.x}px,${target.y-center.y}px,0) scale(.72)`,opacity:1}
-      ],{duration:560,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
-      await toMonster.finished.catch(()=>{});
-      node.remove();
-      const aura=document.createElement("div");
-      aura.setAttribute("aria-hidden","true");
       const targetRect=getSlotByZone(targetZone)?.getBoundingClientRect();
       const auraWidth=targetRect?.width||70,auraHeight=targetRect?.height||100;
-      aura.style.cssText=`position:absolute;left:${target.x}px;top:${target.y}px;width:${auraWidth+8}px;height:${auraHeight+8}px;transform:translate(-50%,-50%);border-radius:6px;border:2px solid rgba(117,220,255,.78);background:linear-gradient(145deg,rgba(112,205,255,.12),rgba(110,150,255,.035));box-shadow:0 0 9px rgba(90,190,255,.48),inset 0 0 8px rgba(130,210,255,.22);z-index:11;pointer-events:none;animation:rhEquipAura 1.15s ease-in-out infinite alternate;`;
-      el.fmFxLayer.appendChild(aura);
-      const stats=document.createElement("div");stats.style.cssText=`position:absolute;left:${target.x}px;top:${target.y-82}px;transform:translate(-50%,-50%);padding:7px 10px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:13;`;
-      stats.textContent=`ATK ${readAtk(monsterCard)} (+${Number(atkBonus)||0}) • DEF ${readDef(monsterCard)} (+${Number(defBonus)||0})`;el.fmFxLayer.appendChild(stats);await esperar(850);
-      stats.remove();aura.remove();limparCamadaFm();
+      for(let index=0;index<floating.length;index++){
+        const item=floating[index],entry=entries[index];
+        const dx=target.x-item.point.x,dy=target.y-item.point.y;
+        const move=item.node.animate([
+          {transform:"translate(-50%,-50%) rotate(0deg) scale(.82)",opacity:1},
+          {transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.72)`,opacity:1}
+        ],{duration:540,easing:"cubic-bezier(.22,.7,.25,1)",fill:"forwards"});
+        await move.finished.catch(()=>{});
+        item.node.remove();
+        const aura=document.createElement("div");
+        aura.setAttribute("aria-hidden","true");
+        aura.style.cssText=`position:absolute;left:${target.x}px;top:${target.y}px;width:${auraWidth+8}px;height:${auraHeight+8}px;transform:translate(-50%,-50%);border-radius:6px;border:2px solid rgba(117,220,255,.82);background:linear-gradient(180deg,rgba(112,205,255,.2),rgba(110,150,255,.025));box-shadow:0 0 12px rgba(90,190,255,.62),inset 0 0 10px rgba(130,210,255,.25);z-index:26;pointer-events:none;`;
+        el.fmFxLayer.appendChild(aura);
+        const stats=document.createElement("div");
+        stats.style.cssText=`position:absolute;left:${target.x}px;top:${target.y-82}px;transform:translate(-50%,-50%);padding:7px 10px;background:rgba(8,22,18,.94);border:1px solid rgba(100,220,150,.72);border-radius:6px;color:#d5ffe3;font-size:11px;font-weight:800;white-space:nowrap;z-index:27;`;
+        stats.textContent=`ATK ${readAtk(entry.monsterCard)} (+${Number(entry.atkBonus)||0}) • DEF ${readDef(entry.monsterCard)} (+${Number(entry.defBonus)||0})`;
+        el.fmFxLayer.appendChild(stats);
+        await esperar(360);
+        aura.remove();stats.remove();
+      }
+      // A carta aplicada continua visível na pilha de equipamentos do monstro.
+      limparCamadaFm();
+    }
+
+    async function animarEquipamentoFm(equipCard,monsterCard,targetZone,atkBonus=0,defBonus=0,sourcePoint=null){
+      await animarEquipamentosEmGrupoFm([{
+        equipCard,monsterCard,targetZone,atkBonus,defBonus,
+        sourcePoint:sourcePoint||getHandCardCenter(state.hand.indexOf(equipCard))||getDefaultHandCenter()
+      }]);
     }
 
     function getFusionIndices() {
@@ -9331,22 +9383,24 @@
       const target = state.field[targetZone];
       if (!target.card || readKind(target.card) !== "MONSTER") return false;
       const selectedCards = state.equipSelection.map(index => state.hand[index]).filter(Boolean);
+      const sourcePoints = new Map(selectedCards.map(card => [card,getHandCardCenter(state.hand.indexOf(card))]));
       state.equipSelection = [];
       state.selectedHand = null;
       state.pendingPlacement = null;
       const applied = [];
       const failed = [];
-      for (const equipCard of selectedCards) {
-        while (ui.animatingFm) await new Promise(resolve => setTimeout(resolve, 40));
-        const currentIndex = state.hand.indexOf(equipCard);
-        if (currentIndex < 0) continue;
-        const ok = engine.placeCard(currentIndex, targetZone, "EQUIP");
-        if (ok) {
-          applied.push(getCardName(equipCard));
-          while (ui.animatingFm) await new Promise(resolve => setTimeout(resolve, 40));
-        } else {
-          failed.push(equipCard);
+      const batch = { entries: [], sourcePoints };
+      ui.equipBatchAnimation = batch;
+      try {
+        for (const equipCard of selectedCards) {
+          const currentIndex = state.hand.indexOf(equipCard);
+          if (currentIndex < 0) continue;
+          const ok = engine.placeCard(currentIndex, targetZone, "EQUIP");
+          if (ok) applied.push(getCardName(equipCard));
+          else failed.push(equipCard);
         }
+      } finally {
+        ui.equipBatchAnimation = null;
       }
       state.equipSelection = failed.map(card => state.hand.indexOf(card)).filter(index => index >= 0);
       state.selectedHand = state.equipSelection[state.equipSelection.length - 1] ?? null;
@@ -9357,6 +9411,12 @@
         ? "Equipamentos aplicados em sequência: " + applied.join(" → ") + (failed.length ? ". Alguns equipamentos não eram compatíveis e continuam na mão." : ".")
         : "Nenhum equipamento pôde ser aplicado a este monstro." };
       renderAll();
+      if(batch.entries.length){
+        ui.animatingFm = true;
+        enfileirarAnimacaoFm("sequência de equipamentos",()=>animarEquipamentosEmGrupoFm(batch.entries))
+          .catch(error=>console.error("Erro na sequência de equipamentos:",error))
+          .finally(()=>{limparCamadaFm();ui.animatingFm=false;renderAll();});
+      }
       return applied.length > 0;
     }
 
@@ -9367,34 +9427,30 @@
           .filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < state.hand.length)
       ));
       if (!validIndices.length) return false;
-      const entries = validIndices.map((idx) => ({ card: state.hand[idx] })).filter(entry => entry.card);
+      const entries = validIndices.map(idx => ({
+        card:state.hand[idx],
+        sourcePoint:getHandCardCenter(idx)
+      })).filter(entry=>entry.card);
       const names = entries.map(entry => getCardName(entry.card));
       ui.animatingFm = true;
       state.lastEvent = {
         message: names.length > 1
-          ? `Descartando uma a uma para o GY: ${names.join(" → ")}.`
-          : `${names[0]} descartada para o cemitério.`
+          ? `Cartas reunidas no centro; descartando uma a uma: ${names.join(" → ")}.`
+          : `${names[0]} indo ao centro e depois ao cemitério.`
       };
-      // Não redesenha a mão aqui: as cartas restantes continuam no DOM e visíveis.
       enfileirarAnimacaoFm("descarte manual", async () => {
-        for (const entry of entries) {
-          const currentIndex = state.hand.indexOf(entry.card);
-          if (currentIndex < 0) continue;
-          const handCard = el.handBar?.querySelector(`.hand-card[data-hand-index="${currentIndex}"]`);
-          const handWrap = handCard?.closest(".hand-card-wrap");
-          const currentStart = getCenter(handCard) || getHandCardCenter(currentIndex);
-          if (handWrap) handWrap.style.visibility = "hidden";
-          try {
-            await animarDescarteFm(entry.card, currentStart);
-          } catch (error) {
-            console.error("Erro ao animar descarte:", error);
-          } finally {
-            const removeAt = state.hand.indexOf(entry.card);
-            if (removeAt >= 0) state.hand.splice(removeAt, 1);
-            pushCardToPlayerGy(entry.card);
-            renderAll();
-          }
-        }
+        entries.forEach(entry=>{
+          const index=state.hand.indexOf(entry.card);
+          const handCard=el.handBar?.querySelector(`.hand-card[data-hand-index="${index}"]`);
+          const handWrap=handCard?.closest(".hand-card-wrap");
+          if(handWrap)handWrap.style.visibility="hidden";
+        });
+        await animarDescarteGrupoFm(entries,async entry=>{
+          const removeAt=state.hand.indexOf(entry.card);
+          if(removeAt>=0)state.hand.splice(removeAt,1);
+          pushCardToPlayerGy(entry.card);
+          renderAll();
+        });
       })
         .catch(error => console.error("Erro na sequência de descarte:", error))
         .finally(() => {
@@ -9803,6 +9859,19 @@
           stagedGyCards.forEach((card) => pushCardToPlayerGy(card));
           if (stagedGyCards.length) renderAll();
         };
+        if (ui.equipBatchAnimation && feedback.kind === "equip-success") {
+          commitStagedGy();
+          ui.equipBatchAnimation.entries.push({
+            equipCard:feedback.equipCard,
+            monsterCard:feedback.monsterCard,
+            targetZone:feedback.targetZone,
+            atkBonus:feedback.atkBonus||0,
+            defBonus:feedback.defBonus||0,
+            sourcePoint:ui.equipBatchAnimation.sourcePoints.get(cardBeforePlacement)||sourcePoint
+          });
+          renderAll();
+          return true;
+        }
         const isSetPlacement = String(mode || "").toUpperCase() === "SET";
         const shouldAnimate = !isSetPlacement && (
           isEquipPlacement || feedback.kind === "field-terrain-change" || feedback.kind === "field-fusion" ||
