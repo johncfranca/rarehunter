@@ -1644,11 +1644,6 @@
     if (targetPos !== "ATK" && targetPos !== "DEF") return false;
     if (unit.position === targetPos) return false;
 
-    if (targetPos === "DEF" && unit.attackedThisTurn) {
-      setEvent("warn", "Este monstro já atacou neste turno e não pode ir para DEF.");
-      return false;
-    }
-
     unit.position = targetPos;
     // Monstros setados permanecem ocultos ao alternar a orientação no campo.
     if (unit.faceDown) {
