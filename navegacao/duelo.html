@@ -1743,7 +1743,7 @@
       .grave-slot::after { border-color:rgba(155,191,207,.08) !important; }
       .grave-icon { opacity:.42 !important;filter:grayscale(1) brightness(.95) !important; }
       .owner-piles-col { gap:6px !important; }
-      .pile-group { gap:3px !important; }
+      .pile-group { gap:10px !important; }
       .pile-sub { color:#83a9bb !important;font:600 .34rem Inter,system-ui,sans-serif !important;letter-spacing:.02em !important; }
       .pile-count { min-width:19px !important;padding:1px 3px !important;font-size:.62rem !important;background:rgba(3,13,23,.78) !important; }
       .field-divider { height:4px !important; }
@@ -9210,7 +9210,7 @@
     /* Desktop final balance: center the playmat, tighten the pile rail and restore slot breathing room. */
     @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
       body.pvp-duel-active > .arena-center > .arena-main-grid {
-        grid-template-columns:minmax(0,1fr) clamp(48px,3.4vw,56px) !important;
+        grid-template-columns:minmax(0,1fr) clamp(48px,4.4vw,70px) !important;
         column-gap:0 !important;
         justify-content:center !important;
         align-items:stretch !important;
@@ -9224,12 +9224,12 @@
       body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
         width:100% !important;
         min-width:0 !important;
-        max-width:56px !important;
+        max-width:70px !important;
         margin:0 !important;
         padding:0 !important;
         justify-self:end !important;
         align-self:stretch !important;
-        transform:translateX(-14px) !important;
+        transform:translateX(-50px) !important;
         display:flex !important;
         flex-direction:column !important;
         justify-content:space-evenly !important;
