@@ -1235,8 +1235,17 @@
     const hasMultiFusion = state.fusionModeActive && fusionEntries.length >= 2 && !state.pendingPlacement;
 
     if (hasMultiFusion) {
+      // Validar todas as condições antes de consumir qualquer material da mão.
+      if (state.monsterPlayedThisTurn) {
+        setEvent("warn", "Você já fez sua invocação de monstro neste turno.");
+        return false;
+      }
       if (!targetZone.startsWith("player-m-")) {
         setEvent("warn", "Fusões de monstros devem ser invocadas na linha MON.");
+        return false;
+      }
+      if (state.field[targetZone]) {
+        setEvent("warn", "Escolha um espaço MON vazio para invocar o resultado da fusão.");
         return false;
       }
 
@@ -1277,10 +1286,6 @@
 
       const survivorCard = fusionOutcome.resultCard;
       if (!survivorCard) return rejectInvalidFusion();
-      if (state.monsterPlayedThisTurn) {
-        setEvent("warn", "Você já fez sua invocação de monstro neste turno.");
-        return false;
-      }
 
       state.field[targetZone] = {
         card: { ...survivorCard },
