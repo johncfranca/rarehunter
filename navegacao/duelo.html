@@ -9047,7 +9047,7 @@
         return {node,angle};
       });
       await new Promise(resolve=>requestAnimationFrame(resolve));renderAll();
-      const start=performance.now(),duration=1550;
+      const start=performance.now(),duration=1120;
       await new Promise(resolve=>{
         const tick=now=>{
           const progress=Math.min(1,(now-start)/duration);
@@ -9065,14 +9065,24 @@
           if(progress<1)requestAnimationFrame(tick);else resolve();
         };requestAnimationFrame(tick);
       });
-      await esperar(100);
+      await esperar(60);
       orbit.forEach(({node})=>node.remove());
-      const flash=document.createElement("i");
-      flash.className="fm-fusion-core";
-      flash.style.left=center.x+"px";flash.style.top=center.y+"px";
-      el.fmFxLayer.appendChild(flash);
+      // Uma esfera luminosa ampla cobre os materiais antes da revelação do resultado.
+      const light=document.createElement("div");
+      light.setAttribute("aria-hidden","true");
+      const diameter=Math.min(360,Math.max(230,Math.min(innerWidth,innerHeight)*.68));
+      light.style.cssText=`position:absolute;left:${center.x}px;top:${center.y}px;width:${diameter}px;height:${diameter}px;transform:translate(-50%,-50%) scale(.18);border-radius:50%;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(176,235,255,.98) 18%,rgba(91,177,255,.82) 42%,rgba(71,106,255,.38) 64%,rgba(71,106,255,0) 76%);box-shadow:0 0 28px rgba(137,218,255,.95),0 0 72px rgba(90,135,255,.72);`;
+      el.fmFxLayer.appendChild(light);
+      const bloom=light.animate([
+        {opacity:0,transform:"translate(-50%,-50%) scale(.18)"},
+        {opacity:1,transform:"translate(-50%,-50%) scale(1.08)",offset:.62},
+        {opacity:1,transform:"translate(-50%,-50%) scale(1)"}
+      ],{duration:420,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
       tocarSfx("fusionFlash");
-      await esperar(380);
+      await bloom.finished.catch(()=>{});
+      await esperar(180);
+      light.animate([{opacity:1},{opacity:0}],{duration:240,easing:"ease-out",fill:"forwards"});
+      await esperar(250);
       limparCamadaFm();
     }
 
@@ -9181,7 +9191,7 @@
         overlay.className = "rh-guardian-choice-overlay";
         overlay.style.cssText = "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);";
         const panel = document.createElement("div");
-        panel.style.cssText = "width:min(390px,100%);max-height:92vh;overflow:auto;padding:18px;border:1px solid #b88a36;border-radius:14px;background:linear-gradient(160deg,#0b1a2a,#050b13);color:#eef5ff;box-shadow:0 18px 55px #000b;font-family:Inter,Arial,sans-serif;";
+        panel.style.cssText = "width:min(420px,100%);max-height:92vh;overflow:auto;padding:16px;border:1px solid #b88a36;border-radius:14px;background:linear-gradient(160deg,#0b1a2a,#050b13);color:#eef5ff;box-shadow:0 18px 55px #000b;font-family:Inter,Arial,sans-serif;";
         const title = document.createElement("div");
         title.textContent = "ESCOLHA A GUARDIAN STAR";
         title.style.cssText = "font-size:13px;font-weight:900;letter-spacing:.08em;color:#f5d27a;margin-bottom:6px;";
@@ -9189,9 +9199,9 @@
         subtitle.textContent = getCardName(card) + " — escolha a estrela ativa desta invocação.";
         subtitle.style.cssText = "font-size:12px;color:#aebdce;margin-bottom:14px;";
         const preview = document.createElement("div");
-        preview.style.cssText = "display:flex;justify-content:center;margin:12px 0 16px;";
+        preview.style.cssText = "display:flex;justify-content:center;align-items:center;margin:12px 0 16px;min-height:210px;";
         const previewCard = document.createElement("div");
-        previewCard.style.cssText = "position:relative;width:min(190px,58vw);aspect-ratio:5/7.2;border:1px solid #e0c16c;border-radius:9px;overflow:hidden;box-shadow:0 12px 32px #000b,0 0 18px rgba(220,177,82,.18);background:#111;";
+        previewCard.style.cssText = "position:relative;flex:0 0 auto;width:min(205px,62vw);aspect-ratio:5/7.2;border:1px solid #e0c16c;border-radius:9px;overflow:hidden;box-shadow:0 12px 32px #000b,0 0 22px rgba(220,177,82,.24);background:#111;";
         const previewLabel = document.createElement("span");
         previewLabel.style.cssText = "position:absolute;left:3px;right:3px;bottom:4px;z-index:2;text-align:center;color:white;font-size:9px;text-shadow:0 1px 4px #000;";
         previewLabel.textContent = getCardName(card);
