@@ -10046,21 +10046,24 @@
       }
     }
 
-    /* Compactar visualmente a coluna Deck/Cemitério junto ao campo — somente PC. */
-    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
-      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col {
-        position:relative!important;
-        left:-118px!important;
-        width:68px!important;
-        min-width:68px!important;
-        max-width:68px!important;
-        margin-right:-118px!important;
-      }
-      body.pvp-duel-active>.arena-center>.arena-main-grid {
+    /* Deck e Cemiterio deslocados para dentro, encostados ao campo no desktop. */
+    @media screen and (min-width:1100px) {
+      body.pvp-duel-active .arena-main-grid {
         grid-template-columns:minmax(0,1fr) 68px!important;
         column-gap:0!important;
       }
-      body.pvp-duel-active>.arena-center>.arena-main-grid>.owner-piles-col>.pile-group {
+      body.pvp-duel-active .arena-main-grid .owner-piles-col {
+        position:relative!important;
+        transform:translateX(-125px)!important;
+        z-index:4!important;
+        width:68px!important;
+        min-width:68px!important;
+        max-width:68px!important;
+        margin-left:0!important;
+        margin-right:0!important;
+        pointer-events:auto!important;
+      }
+      body.pvp-duel-active .arena-main-grid .owner-piles-col .pile-group {
         width:100%!important;
         align-items:center!important;
       }
