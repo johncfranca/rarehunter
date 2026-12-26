@@ -1644,9 +1644,13 @@
     if (targetPos !== "ATK" && targetPos !== "DEF") return false;
     if (unit.position === targetPos) return false;
 
+    const wasFaceDown = !!unit.faceDown;
     unit.position = targetPos;
-    // Monstros setados permanecem ocultos ao alternar a orientação no campo.
-    if (unit.faceDown) {
+    // Virar um monstro setado para ATK revela a carta (flip summon).
+    if (targetPos === "ATK" && wasFaceDown) {
+      unit.faceDown = false;
+      if (unit.card) setEvent("position", unit.card.Name + " foi revelado em posição de ATK.");
+    } else if (wasFaceDown) {
       setEvent("position", "Posição do monstro setado alterada para " + targetPos + ", sem revelar a carta.");
     } else {
       setEvent("position", unit.card.Name + " mudou para " + targetPos + ".");
