@@ -7967,6 +7967,106 @@
       .hand-card.selected { border-color:#75e2f5 !important;box-shadow:0 0 0 1px rgba(117,226,245,.42),0 0 12px rgba(117,226,245,.2) !important; }
     }
 
+
+
+    /* Desktop refinement: more breathing room between rows, tighter columns and squarer card zones. */
+    @media (min-width:901px) {
+      .left-hud {
+        padding-top:10px !important;
+        gap:8px !important;
+      }
+      /* The phase strip keeps turn/history information but no longer consumes a full panel block. */
+      .phase-banner {
+        padding:7px 9px !important;
+        display:flex !important;
+        flex-wrap:wrap !important;
+        align-items:center !important;
+        column-gap:10px !important;
+        row-gap:3px !important;
+      }
+      .phase-top { flex:1 1 auto !important;white-space:nowrap !important; }
+      .phase-sub { flex:0 1 auto !important;margin:0 !important;white-space:nowrap !important; }
+      .duel-log-box { display:none !important; }
+      .duel-log-toggle {
+        flex:0 0 auto !important;width:auto !important;margin:0 !important;
+        padding:5px 7px !important;font-size:.52rem !important;
+      }
+
+      /* Controls in one horizontal strip, freeing the panel for card information. */
+      .left-controls {
+        flex-wrap:nowrap !important;
+        justify-content:space-between !important;
+        gap:5px !important;
+        padding:6px !important;
+      }
+      .left-controls .icon-btn:not(.action-btn) {
+        width:34px !important;height:34px !important;flex:0 0 34px !important;
+      }
+      .left-controls .action-btn {
+        flex:1 1 0 !important;min-width:0 !important;
+        height:34px !important;padding:0 5px !important;
+        font-size:.53rem !important;white-space:nowrap !important;
+      }
+      #cardInspector {
+        position:relative !important;
+        inset:auto !important;
+        left:auto !important;top:auto !important;
+        transform:none !important;
+        width:100% !important;max-width:none !important;
+        max-height:none !important;min-height:0 !important;
+        flex:1 1 auto !important;
+        align-self:stretch !important;
+        margin:0 !important;
+      }
+      #cardInspector.open { transform:none !important; }
+      #cardInspector .inspector-content {
+        grid-template-columns:76px minmax(0,1fr) !important;
+        gap:6px 8px !important;
+      }
+      #cardInspector .inspector-art {
+        width:76px !important;max-width:76px !important;
+      }
+
+      /* Narrower board footprint and less horizontal separation between the five zones. */
+      .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) clamp(48px,4.5vw,60px) !important;
+        column-gap:5px !important;
+      }
+      .board-lanes {
+        padding-left:clamp(18px,2vw,30px) !important;
+        padding-right:clamp(18px,2vw,30px) !important;
+      }
+      .row-5 {
+        width:88% !important;
+        max-width:900px !important;
+        margin-inline:auto !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        column-gap:clamp(2px,.35vw,5px) !important;
+        row-gap:12px !important;
+      }
+
+      /* Slightly squarer slots, while retaining the portrait orientation of the real cards. */
+      .slot:not(.pile-slot) {
+        width:min(100%,clamp(54px,5.4vw,76px)) !important;
+        max-width:76px !important;
+        aspect-ratio:1 / 1.22 !important;
+        border-radius:5px !important;
+      }
+      .field-divider {
+        flex:0 0 26px !important;
+        height:26px !important;
+        margin:0 -2% !important;
+        background:linear-gradient(90deg,transparent,rgba(164,218,237,.07),transparent) !important;
+        border:0 !important;
+        box-shadow:none !important;
+      }
+      .field-divider::after {
+        background:linear-gradient(90deg,transparent,rgba(164,218,237,.25),transparent) !important;
+      }
+      .board-lanes { gap:10px !important; }
+      .hand-bar { gap:clamp(8px,.9vw,14px) !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
