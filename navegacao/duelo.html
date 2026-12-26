@@ -13644,8 +13644,11 @@
         });
       }
 
-      // A seleção para fusão já acontece ao tocar na carta da mão.
-      // Não é necessário um botão extra de fusão no menu.
+      addBtn("=", "Selecionar para fusão", getFusionIndices().includes(idx), () => {
+        toggleFusionOnClick(idx);
+        tocarSfx("click");
+        renderAll();
+      }, "fusion-select-btn");
       addBtn("i", "Informações", false, () => {
         tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
       }, "info-btn");
@@ -13691,7 +13694,12 @@
           e.stopPropagation();
           if (state.duelEnded || ui.animatingFm) return;
           tocarSfx("click");
-          toggleFusionOnClick(idx);
+          // Um toque simples seleciona a carta e abre as ações normais.
+          // A seleção de materiais de fusão fica no botão "=" do menu.
+          clearFusionSelection();
+          state.pendingPlacement = null;
+          state.selectedAttackerZone = null;
+          state.selectedHand = state.selectedHand === idx ? null : idx;
           renderAll();
         });
 
