@@ -8747,10 +8747,7 @@
         meta.className = "duel-log-entry-meta";
         const name = document.createElement("span");
         name.textContent = side === "enemy" ? opponentName : accountName;
-        const sideLabel = document.createElement("span");
-        sideLabel.className = "duel-log-side";
-        sideLabel.textContent = side === "enemy" ? "OPONENTE" : "JOGADOR";
-        meta.append(name, sideLabel);
+        meta.append(name);
         const message = document.createElement("div");
         message.className = "duel-log-entry-message";
         let messageText = String(entry.message || "");
@@ -12207,6 +12204,10 @@
             panel.className = "duel-log-inline";
             panel.innerHTML = '<div class="duel-log-inline-title">HISTÓRICO DO DUELO</div><div class="duel-log-inline-history" id="duelLogInlineHistory"></div>';
             rightHud.appendChild(panel);
+          }
+          // Mantém sempre o perfil do oponente acima do histórico.
+          if (el.enemyProfileCard.parentElement !== rightHud || el.enemyProfileCard.nextElementSibling !== panel) {
+            rightHud.insertBefore(el.enemyProfileCard, panel);
           }
           inlineDuelLogHistory = panel.querySelector("#duelLogInlineHistory");
         }
