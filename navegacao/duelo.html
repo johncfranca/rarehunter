@@ -8099,6 +8099,51 @@
         font-size:9px !important;
       }
     }
+
+    /* RARE HUNTER — refinamento desktop de espaçamento, pilhas e faixa ATK/DEF. */
+    @media (min-width:1100px) {
+      body.pvp-duel-active > .arena-center .board-lanes {
+        gap:clamp(5px,.65vh,9px) !important;
+        padding-top:clamp(6px,.8vh,10px) !important;
+        padding-bottom:clamp(6px,.8vh,10px) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .row-5 {
+        row-gap:clamp(4px,.5vh,7px) !important;
+      }
+      body.pvp-duel-active .slot.pile-slot,
+      body.pvp-duel-active .slot.pile-slot.grave-slot {
+        border:0 !important; outline:0 !important; background:transparent !important;
+        box-shadow:none !important; border-radius:0 !important;
+      }
+      body.pvp-duel-active .slot.pile-slot::before,
+      body.pvp-duel-active .slot.pile-slot::after {
+        display:none !important; content:none !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        left:0 !important; right:0 !important; bottom:-2px !important;
+        width:100% !important; max-width:100% !important; min-width:0 !important;
+        box-sizing:border-box !important; display:flex !important;
+        flex-direction:row !important; align-items:center !important;
+        justify-content:space-between !important; gap:4px !important;
+        padding:3px 5px !important; background:rgba(3,9,17,.96) !important;
+        border:1px solid rgba(212,175,55,.88) !important; border-radius:4px !important;
+        box-shadow:0 2px 7px rgba(0,0,0,.62),inset 0 0 5px rgba(212,175,55,.08) !important;
+        color:#f8fafc !important; text-shadow:0 1px 2px #000 !important; z-index:10 !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        flex:1 1 0 !important; min-width:0 !important; display:flex !important;
+        align-items:center !important; justify-content:center !important; gap:0 !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line strong {
+        font-size:clamp(9px,.72vw,12px) !important; line-height:1.1 !important;
+        font-weight:900 !important; white-space:nowrap !important; color:#fff !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-separator {
+        flex:0 0 1px !important; width:1px !important; height:13px !important;
+        overflow:hidden !important; font-size:0 !important;
+        background:rgba(232,202,120,.9) !important; color:transparent !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
