@@ -12349,8 +12349,13 @@
       clearFusionSelection();
       state.selectedHand = idx;
       const selectedCard = state.hand[idx];
-      const guardianStar = mode === "ATK" || mode === "DEF" ? await showGuardianStarChoice(selectedCard) : null;
-      if ((mode === "ATK" || mode === "DEF") && !guardianStar) return false;
+      const guardianOptions = [selectedCard?.GuardianStarA ?? selectedCard?.gsA, selectedCard?.GuardianStarB ?? selectedCard?.gsB]
+        .map(parseNum).filter((value, index, list) => value && GUARDIAN_STAR_INFO[value] && list.indexOf(value) === index);
+      const needsGuardianChoice = mode === "ATK" || mode === "DEF";
+      const guardianStar = needsGuardianChoice ? await showGuardianStarChoice(selectedCard) : null;
+      // Cartas sem Guardian Stars cadastradas continuam podendo ser invocadas.
+      // Só tratar null como cancelamento quando havia uma opção válida para escolher.
+      if (needsGuardianChoice && guardianOptions.length > 0 && !guardianStar) return false;
       state.pendingPlacement = { handIdx: idx, mode, guardianStar };
       if (typeof engine.preparePlacement === "function") {
         const prepared = engine.preparePlacement(idx, mode);
@@ -12593,8 +12598,11 @@
         state.fusionSelection = [];
         state.selectedHand = singleIdx;
         state.pendingPlacement = { handIdx: singleIdx, mode: "ATK" };
-        const guardianStar = await showGuardianStarChoice(state.hand[singleIdx]);
-        if (!guardianStar) return false;
+        const singleCard = state.hand[singleIdx];
+        const guardianOptions = [singleCard?.GuardianStarA ?? singleCard?.gsA, singleCard?.GuardianStarB ?? singleCard?.gsB]
+          .map(parseNum).filter((value, index, list) => value && GUARDIAN_STAR_INFO[value] && list.indexOf(value) === index);
+        const guardianStar = await showGuardianStarChoice(singleCard);
+        if (guardianOptions.length > 0 && !guardianStar) return false;
         const ok = engine.placeCard(singleIdx, zone, "ATK", guardianStar);
         if (ok) {
           tocarSfx("summon");
@@ -13607,13 +13615,13 @@
 
       if (kind === "MONSTER") {
         addBtn("⚔", "Invocar em ATK", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ATK", () => {
-          selectNormalSummonMode(idx, "ATK"); tocarSfx("click"); renderAll();
+          tocarSfx("click"); selectNormalSummonMode(idx, "ATK").then((ok) => { if (ok) renderAll(); });
         });
         addBtn("🛡", "Invocar em DEF", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "DEF", () => {
-          selectNormalSummonMode(idx, "DEF"); tocarSfx("click"); renderAll();
+          tocarSfx("click"); selectNormalSummonMode(idx, "DEF").then((ok) => { if (ok) renderAll(); });
         });
         addBtn("⬇", "Setar em DEF (virado para baixo)", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
-          selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
+          tocarSfx("click"); selectNormalSummonMode(idx, "SET").then((ok) => { if (ok) renderAll(); });
         });
       } else if (kind === "EQUIP") {
         addBtn("⚙", "Selecionar equipamento", state.equipSelection.includes(idx), () => {
@@ -13625,7 +13633,7 @@
       } else if (kind === "MAGIC" || kind === "RITUAL") {
         const activateLabel = kind === "RITUAL" ? "Ativar ritual" : (isFieldTerrain ? "Ativar magia de campo" : "Ativar magia");
         addBtn("✨", activateLabel, state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "ACTIVATE", () => {
-          selectNormalSummonMode(idx, "ACTIVATE"); tocarSfx("click"); renderAll();
+          tocarSfx("click"); selectNormalSummonMode(idx, "ACTIVATE").then((ok) => { if (ok) renderAll(); });
         }, "activate-card-btn");
         addBtn("⬇", isFieldTerrain ? "Setar carta de campo" : "Setar", state.pendingPlacement?.handIdx === idx && state.pendingPlacement?.mode === "SET", () => {
           selectNormalSummonMode(idx, "SET"); tocarSfx("click"); renderAll();
