@@ -10068,6 +10068,89 @@
         align-items:center!important;
       }
     }
+
+    
+    /* Desktop: ampliar o tabuleiro até as laterais e encaixar as pilhas junto à grade.
+       Não altera o layout mobile nem a lógica das zonas. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        display:grid !important;
+        grid-template-columns:minmax(0,1fr) 72px !important;
+        column-gap:2px !important;
+        width:100% !important;
+        min-width:0 !important;
+        align-items:stretch !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        width:100% !important;
+        min-width:0 !important;
+        max-width:none !important;
+        margin:0 !important;
+        transform:none !important;
+        padding-left:5px !important;
+        padding-right:5px !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        width:100% !important;
+        min-width:0 !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        column-gap:clamp(3px,.35vw,6px) !important;
+        justify-items:center !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(92px,7.1vw,116px)) !important;
+        min-width:0 !important;
+        max-width:116px !important;
+        height:auto !important;
+        aspect-ratio:5 / 7 !important;
+        justify-self:center !important;
+        box-sizing:border-box !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col {
+        position:relative !important;
+        inset:auto !important;
+        transform:none !important;
+        width:72px !important;
+        min-width:72px !important;
+        max-width:72px !important;
+        margin:0 !important;
+        padding:4px 0 !important;
+        justify-self:stretch !important;
+        align-self:stretch !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        align-items:center !important;
+        gap:5px !important;
+        background:transparent !important;
+        border:0 !important;
+        box-shadow:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col > .pile-group {
+        width:100% !important;
+        min-height:0 !important;
+        flex:1 1 0 !important;
+        display:flex !important;
+        flex-direction:column !important;
+        justify-content:space-evenly !important;
+        align-items:center !important;
+        gap:5px !important;
+        margin:0 !important;
+        padding:0 !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .owner-piles-col .slot.pile-slot {
+        width:62px !important;
+        min-width:62px !important;
+        max-width:62px !important;
+        height:auto !important;
+        min-height:0 !important;
+        max-height:none !important;
+        aspect-ratio:5 / 7.2 !important;
+        margin:0 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
