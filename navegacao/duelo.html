@@ -8067,6 +8067,101 @@
       .hand-bar { gap:clamp(8px,.9vw,14px) !important; }
     }
 
+
+
+    /* Desktop final correction: lock the control strip to one row and contain the hand inside the arena. */
+    @media (min-width:901px) {
+      .left-hud {
+        display:flex !important;
+        flex-direction:column !important;
+        min-height:0 !important;
+      }
+      .left-controls {
+        display:grid !important;
+        grid-template-columns:minmax(0,1.55fr) repeat(3,minmax(28px,.72fr)) minmax(0,1.55fr) !important;
+        grid-auto-flow:column !important;
+        grid-auto-columns:minmax(0,1fr) !important;
+        flex:0 0 auto !important;
+        width:100% !important;
+        min-width:0 !important;
+        gap:5px !important;
+        align-items:center !important;
+        justify-items:stretch !important;
+        padding:6px !important;
+        margin:0 !important;
+        box-sizing:border-box !important;
+      }
+      .left-controls > button {
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:100% !important;
+        min-width:0 !important;
+        max-width:none !important;
+        height:34px !important;
+        min-height:34px !important;
+        flex:none !important;
+        margin:0 !important;
+        padding:0 3px !important;
+        box-sizing:border-box !important;
+        white-space:nowrap !important;
+        font-size:clamp(.43rem,.48vw,.55rem) !important;
+        line-height:1 !important;
+      }
+      .left-controls > button.icon-btn:not(.action-btn) {
+        width:100% !important;
+        min-width:0 !important;
+        height:34px !important;
+        padding:0 !important;
+        font-size:.85rem !important;
+      }
+
+      .arena-center {
+        min-height:0 !important;
+        overflow:hidden !important;
+        display:flex !important;
+        flex-direction:column !important;
+      }
+      .arena-main-grid {
+        flex:1 1 0 !important;
+        min-height:0 !important;
+        height:0 !important;
+        overflow:hidden !important;
+      }
+      .hand-bar {
+        flex:0 0 clamp(104px,14vh,120px) !important;
+        height:clamp(104px,14vh,120px) !important;
+        min-height:0 !important;
+        max-height:clamp(104px,14vh,120px) !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-flow:row nowrap !important;
+        align-items:flex-end !important;
+        justify-content:center !important;
+        gap:clamp(7px,.8vw,12px) !important;
+        padding:18px 8px 5px !important;
+        overflow-x:auto !important;
+        overflow-y:hidden !important;
+      }
+      .hand-card-wrap {
+        flex:0 1 clamp(54px,5.2vw,74px) !important;
+        width:clamp(54px,5.2vw,74px) !important;
+        height:100% !important;
+        max-height:100% !important;
+        min-width:0 !important;
+        align-self:flex-end !important;
+      }
+      .hand-card-wrap > .hand-card {
+        width:100% !important;
+        height:auto !important;
+        max-height:100% !important;
+        aspect-ratio:var(--card-ratio) !important;
+      }
+      .hand-card-wrap > .card-action-popover {
+        bottom:calc(100% + 4px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
