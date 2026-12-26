@@ -9037,7 +9037,7 @@
       if (!el.fmFxLayer || !Array.isArray(materials) || materials.length < 2 || !resultCard) { await esperar(120); return; }
       limparCamadaFm(); el.fmFxLayer.classList.add("ativo");
       const center={x:innerWidth*.5,y:innerHeight*.455}, fallback=getDefaultHandCenter();
-      const radiusX=Math.min(150,Math.max(112,Math.min(innerWidth,innerHeight)*.27));
+      const radiusX=Math.min(75,Math.max(56,Math.min(innerWidth,innerHeight)*.135));
       const radiusY=radiusX;
       const orbit=materials.map((card,index)=>{
         const angle=(Math.PI*2*index/materials.length)-Math.PI/2;
