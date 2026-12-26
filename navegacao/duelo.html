@@ -9636,6 +9636,49 @@
       }
     }
 
+
+
+    /* Desktop correction: card art and rotated DEF cards stay strictly inside each slot. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width:min(100%,clamp(68px,5.1vw,82px)) !important;
+        max-width:82px !important;
+        height:auto !important;
+        aspect-ratio:5 / 7 !important;
+        overflow:hidden !important;
+        contain:layout paint !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) > .placed-card {
+        position:absolute !important;
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        max-width:100% !important;
+        max-height:100% !important;
+        overflow:hidden !important;
+        transform-origin:center center !important;
+        border-radius:3px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) > .placed-card.def-rotated {
+        transform:rotate(90deg) scale(.66) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) > .placed-card > .card-img-layer {
+        position:absolute !important;
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        object-fit:contain !important;
+        object-position:center !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) > .placed-card > .placed-stats {
+        left:0 !important;
+        right:0 !important;
+        max-width:100% !important;
+        box-sizing:border-box !important;
+        overflow:hidden !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
