@@ -8623,6 +8623,64 @@
       }
     }
 
+
+
+    /* Desktop-only finishing pass: remove redundant info action and unify board surfaces. */
+    @media screen and (min-width:901px) {
+      /* Card details already live in the left inspector on desktop. */
+      body.pvp-duel-active .card-action-popover .info-btn {
+        display:none !important;
+      }
+
+      /* Deck and graveyard are part of the playmat, not separate HUD tiles. */
+      body.pvp-duel-active .owner-piles-col,
+      body.pvp-duel-active .slot.pile-slot,
+      body.pvp-duel-active .slot.pile-slot.grave-slot {
+        border-color:rgba(190,215,231,.28) !important;
+        border-radius:5px !important;
+        background:rgba(8,25,40,.17) !important;
+        box-shadow:inset 0 0 9px rgba(125,175,202,.07) !important;
+      }
+      body.pvp-duel-active .slot.pile-slot .grave-icon {
+        opacity:.42 !important;
+        filter:grayscale(1) brightness(1.35) !important;
+      }
+
+      /* Keep five columns close together while adding clear vertical separation between rows. */
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        width:min(760px,82%) !important;
+        max-width:760px !important;
+        padding:10px 8px !important;
+        gap:clamp(28px,4.4vh,46px) !important;
+        justify-content:space-between !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        width:78% !important;
+        max-width:600px !important;
+        grid-template-columns:repeat(5,64px) !important;
+        justify-content:space-between !important;
+        column-gap:0 !important;
+        row-gap:0 !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5:nth-of-type(2),
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5:nth-of-type(4) {
+        margin-top:clamp(14px,2.2vh,24px) !important;
+      }
+
+      /* Hand aligns to the board footprint instead of occupying the full arena width. */
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        width:min(760px,82%) !important;
+        max-width:760px !important;
+        align-self:center !important;
+        flex:0 0 clamp(112px,15vh,128px) !important;
+        height:clamp(112px,15vh,128px) !important;
+        max-height:clamp(112px,15vh,128px) !important;
+        padding:25px 8px 7px !important;
+        gap:clamp(8px,1vw,14px) !important;
+        overflow:visible !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
