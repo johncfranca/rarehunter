@@ -8843,6 +8843,137 @@
       }
     }
 
+
+
+    /* Desktop-only final sizing pass: stat overlay, compact hand and flush pile column. */
+    @media screen and (min-width:901px) and (hover:hover) and (pointer:fine) {
+      /* ATK/DEF values overlay the printed stat strip at the bottom of the card. */
+      body.pvp-duel-active .slot > .field-slot-stats {
+        position:absolute !important;
+        left:0 !important;
+        right:0 !important;
+        bottom:3px !important;
+        transform:none !important;
+        width:100% !important;
+        min-width:100% !important;
+        max-width:100% !important;
+        height:15px !important;
+        min-height:15px !important;
+        padding:1px 2px !important;
+        margin:0 !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:space-between !important;
+        gap:1px !important;
+        background:rgba(7,10,18,.78) !important;
+        border-radius:0 0 3px 3px !important;
+        font-size:clamp(7px,.58vw,9px) !important;
+        line-height:1 !important;
+        z-index:12 !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        flex:1 1 50% !important;
+        min-width:0 !important;
+        justify-content:center !important;
+        gap:1px !important;
+        white-space:nowrap !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line span {
+        display:none !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line strong {
+        font-size:inherit !important;
+        line-height:1 !important;
+      }
+
+      /* Position controls sit just outside each card edge. */
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:nth-child(1) {
+        left:-13px !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] .field-pos-icons .pos-icon-btn:nth-child(2) {
+        right:-13px !important;
+      }
+
+      /* Hand uses only the necessary bottom strip, aligned with the playmat width. */
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        flex:0 0 94px !important;
+        height:94px !important;
+        min-height:94px !important;
+        max-height:94px !important;
+        width:min(760px,82%) !important;
+        max-width:760px !important;
+        align-self:center !important;
+        padding:5px 8px 4px !important;
+        gap:clamp(7px,.8vw,12px) !important;
+        overflow:visible !important;
+        align-items:flex-end !important;
+        justify-content:center !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar > .hand-card-wrap {
+        flex:0 1 clamp(54px,5.1vw,72px) !important;
+        width:clamp(54px,5.1vw,72px) !important;
+        max-width:72px !important;
+        height:100% !important;
+        max-height:100% !important;
+      }
+      body.pvp-duel-active .hand-card-wrap > .hand-card {
+        max-height:100% !important;
+        width:100% !important;
+        height:auto !important;
+      }
+
+      /* Bring deck and graveyard into the board edge with no tray, shadow or glow. */
+      body.pvp-duel-active .arena-main-grid {
+        grid-template-columns:minmax(0,1fr) 44px !important;
+        column-gap:0 !important;
+      }
+      body.pvp-duel-active .owner-piles-col {
+        width:44px !important;
+        min-width:44px !important;
+        margin:0 0 0 -3px !important;
+        padding:0 !important;
+        border:0 !important;
+        outline:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        filter:none !important;
+        gap:4px !important;
+      }
+      body.pvp-duel-active .owner-piles-col .pile-group {
+        width:100% !important;
+        margin:0 !important;
+        padding:0 !important;
+        border:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        gap:4px !important;
+      }
+      body.pvp-duel-active .slot.pile-slot,
+      body.pvp-duel-active .slot.pile-slot.grave-slot {
+        width:42px !important;
+        min-width:42px !important;
+        max-width:42px !important;
+        margin:0 auto !important;
+        border:1px solid rgba(190,215,231,.24) !important;
+        border-radius:4px !important;
+        background:rgba(8,25,40,.08) !important;
+        box-shadow:none !important;
+        filter:none !important;
+        outline:0 !important;
+      }
+      body.pvp-duel-active .slot.pile-slot::before,
+      body.pvp-duel-active .slot.pile-slot::after,
+      body.pvp-duel-active .owner-piles-col::before,
+      body.pvp-duel-active .owner-piles-col::after {
+        display:none !important;
+        content:none !important;
+        box-shadow:none !important;
+        filter:none !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
