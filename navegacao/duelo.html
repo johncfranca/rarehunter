@@ -10498,6 +10498,64 @@
       }
     }
 
+
+    /* Ajuste fino do campo: ornamentos encostados à área de jogo, sem molduras. */
+    @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine) {
+      body.pvp-duel-active > .arena-center::before,
+      body.pvp-duel-active > .arena-center::after {
+        display:none !important;
+        content:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes::before,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes::after {
+        position:absolute !important;
+        top:50% !important;
+        z-index:7 !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:30px !important;
+        height:42px !important;
+        padding:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        background:transparent !important;
+        box-shadow:none !important;
+        color:#f4d17a !important;
+        font:700 25px/1 system-ui,sans-serif !important;
+        opacity:.95 !important;
+        pointer-events:none !important;
+        transform:translateY(-50%) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes::before {
+        left:-29px !important;
+        content:"⚔" !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes::after {
+        right:-29px !important;
+        content:"🛡" !important;
+      }
+
+      /* Deixar o cenário dinâmico do duelo aparecer atrás das zonas, sem placas opacas. */
+      body.pvp-duel-active > .arena-center,
+      body.pvp-duel-active > .arena-center > .arena-main-grid,
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        background-color:transparent !important;
+        background-image:none !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        border-color:rgba(108,166,205,.48) !important;
+        box-shadow:inset 0 0 22px rgba(4,13,25,.16) !important;
+      }
+    }
+
+    /* Face-down opponent cards must always use the card back, never the card artwork. */
+    body.pvp-duel-active .slot[data-zone^="enemy-"] > .placed-card.face-down,
+    body.pvp-duel-active .slot[data-zone^="enemy-"] > .placed-card[ data-face-down="true" ] {
+      background:transparent !important;
+      background-image:var(--card-back-image) !important;
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
