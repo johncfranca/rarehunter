@@ -8269,6 +8269,43 @@
       0%,100% { box-shadow:0 0 0 rgba(53,241,138,0); }
       45% { box-shadow:0 0 22px rgba(53,241,138,.85),inset 0 0 12px rgba(53,241,138,.18); }
     }
+
+    /* Desktop: perfil do oponente fixo no topo direito e histórico logo abaixo. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active .right-hud {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        min-height: 0 !important;
+      }
+      body.pvp-duel-active .right-hud #enemyProfileCard {
+        order: 0 !important;
+        position: relative !important;
+        inset: auto !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+      body.pvp-duel-active .right-hud .duel-log-inline {
+        order: 1 !important;
+        position: relative !important;
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 140px !important;
+        max-height: none !important;
+        margin: 0 !important;
+      }
+      body.pvp-duel-active .right-hud .duel-log-inline-history {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
