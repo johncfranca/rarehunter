@@ -1,48 +1,75 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const engine = require("../basededados/engine-node-adapter.cjs");
+const { createDuelEngine } = require("../basededados/engine-node-adapter.cjs");
 
-const cards = Array.from({ length: 40 }, (_, index) => ({
-  Id: 1001 + index,
-  Name: "Test Monster " + (index + 1),
-  Type: index % 7,
-  Attribute: index % 6,
-  Level: 4,
-  Attack: 700 + ((index * 137) % 1800),
-  Defense: 500 + ((index * 113) % 1700),
-  GuardianStarA: (index % 10) + 1,
-  GuardianStarB: ((index + 4) % 10) + 1,
-  Fusions: []
-}));
+function makeCards() {
+  return Array.from({ length: 40 }, (_, index) => ({
+    Id: 1001 + index,
+    Name: "Test Monster " + (index + 1),
+    Type: index % 7,
+    Attribute: index % 6,
+    Level: 4,
+    Attack: 700 + ((index * 137) % 1800),
+    Defense: 500 + ((index * 113) % 1700),
+    GuardianStarA: (index % 10) + 1,
+    GuardianStarB: ((index + 4) % 10) + 1,
+    Fusions: []
+  }));
+}
 
-engine.setCards(cards);
-engine.setCardEffects({});
-engine.setEnemyDeck(cards.slice(0, 30));
-engine.profiles.account = { name: "AUTO DROP TEST", level: 1, hp: 8000 };
-engine.profiles.opponent = { name: "NPC TEST", level: 1, hp: 8000 };
-engine.initDuel();
-
-assert.equal(engine.state.hand.length, 5, "O jogador deve comprar 5 cartas iniciais.");
-assert.equal(engine.state.enemyHandCards.length, 5, "O NPC deve comprar 5 cartas iniciais.");
-assert.equal(engine.state.activeSide, "player");
-assert.equal(engine.state.turn, 1);
+function configure(engine, cards) {
+  engine.setCards(cards);
+  engine.setCardEffects({});
+  engine.setEnemyDeck(cards.slice(0, 30));
+  engine.initDuel();
+}
 
 (async () => {
-  const advanced = await engine.endTurn(true);
+  const cards = makeCards();
+  const first = createDuelEngine({
+    profiles: {
+      account: { name: "AUTO DROP A", level: 1, hp: 8000 },
+      opponent: { name: "NPC A", level: 1, hp: 8000 }
+    }
+  });
+  const second = createDuelEngine({
+    profiles: {
+      account: { name: "AUTO DROP B", level: 1, hp: 8000 },
+      opponent: { name: "NPC B", level: 1, hp: 8000 }
+    }
+  });
+
+  configure(first, cards);
+  configure(second, cards);
+
+  assert.equal(first.state.hand.length, 5, "A partida A deve comprar 5 cartas iniciais.");
+  assert.equal(first.state.enemyHandCards.length, 5, "O NPC A deve comprar 5 cartas iniciais.");
+  assert.equal(second.state.turn, 1);
+  assert.equal(second.state.activeSide, "player");
+
+  const advanced = await first.endTurn(true);
   assert.equal(advanced, true, "O motor deve avançar o turno sem DOM.");
-  assert.equal(engine.state.activeSide, "player", "O turno do NPC deve terminar e devolver a vez ao jogador.");
-  assert.ok(engine.state.npcDiagnostics.some(item => item.phase === "turn"), "A IA real do NPC deve executar uma decisão.");
-  assert.ok(Object.keys(engine.state.field).some(zone => zone.startsWith("enemy-m-")), "O NPC deve conseguir invocar no campo de teste.");
-  assert.equal(engine.state.duelEnded, false);
+  assert.equal(first.state.activeSide, "player", "O turno do NPC deve devolver a vez ao jogador.");
+  assert.ok(first.state.npcDiagnostics.some(item => item.phase === "turn"), "A IA original do NPC deve executar.");
+  assert.ok(Object.keys(first.state.field).some(zone => zone.startsWith("enemy-m-")), "O NPC deve invocar no campo.");
+  assert.equal(first.state.duelEnded, false);
+
+  // A segunda partida permanece intacta após a primeira avançar.
+  assert.equal(second.state.turn, 1, "Partidas simultâneas não podem compartilhar contador de turno.");
+  assert.equal(second.state.activeSide, "player");
+  assert.equal(Object.keys(second.state.field).length, 0, "O campo da partida B deve permanecer independente.");
+
   process.stdout.write(JSON.stringify({
     ok: true,
     engine: "basededados/engine.js",
-    playerOpeningHand: engine.state.hand.length,
+    isolatedDuelInstances: 2,
+    playerOpeningHand: first.state.hand.length,
     enemyOpeningHand: 5,
-    npcSummoned: Object.keys(engine.state.field).filter(zone => zone.startsWith("enemy-m-")).length,
-    activeSideAfterNpcTurn: engine.state.activeSide,
-    turnCounter: engine.state.turn
+    npcSummoned: Object.keys(first.state.field).filter(zone => zone.startsWith("enemy-m-")).length,
+    activeSideAfterNpcTurn: first.state.activeSide,
+    turnCounter: first.state.turn,
+    secondDuelUnchanged: second.state.turn === 1 && Object.keys(second.state.field).length === 0
   }, null, 2) + "\n");
 })().catch(error => {
   console.error(error);
