@@ -8435,6 +8435,110 @@ body.pvp-duel-active{
 }
 </style>
 
+
+<style id="rh-mobile-3d-arena-enhancement">
+/* Profundidade física, luz volumétrica e cartas suspensas — branch novo-campo */
+.arena-center{
+  perspective:1500px;
+  perspective-origin:50% 46%;
+  isolation:isolate;
+}
+.arena-main-grid{
+  position:relative;
+  transform:perspective(1450px) rotateX(16deg) rotateY(-1deg) scale(.975);
+  transform-style:preserve-3d;
+  transform-origin:50% 50%;
+  box-shadow:
+    0 34px 0 -8px #071522,
+    0 42px 0 -9px rgba(3,10,19,.96),
+    0 52px 45px rgba(0,0,0,.78),
+    0 0 28px rgba(45,190,255,.24),
+    inset 0 2px 0 rgba(255,255,255,.24),
+    inset 0 -16px 24px rgba(0,0,0,.36),
+    inset 0 0 36px rgba(55,185,255,.18);
+  filter: drop-shadow(0 16px 18px rgba(0,0,0,.38));
+}
+.arena-main-grid::before{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border-radius:10px;
+  pointer-events:none;
+  z-index:0;
+  background:
+    linear-gradient(110deg,transparent 0 16%,rgba(155,235,255,.11) 30%,transparent 44% 100%),
+    radial-gradient(ellipse at 50% 48%,rgba(65,190,255,.20),transparent 67%);
+  box-shadow:inset 0 0 28px rgba(73,195,255,.22);
+}
+.arena-main-grid::after{
+  content:"";
+  position:absolute;
+  left:5%;right:5%;bottom:-13px;height:14px;
+  pointer-events:none;
+  transform:rotateX(-68deg);
+  transform-origin:top;
+  border-radius:0 0 8px 8px;
+  background:linear-gradient(180deg,#1a4965,#071a2b 72%,#020914);
+  border:1px solid rgba(220,177,83,.65);
+  box-shadow:0 12px 18px rgba(0,0,0,.5);
+}
+.board-lanes,.owner-piles-col{position:relative;z-index:1;transform-style:preserve-3d}
+.slot{
+  transform:translateZ(10px);
+  box-shadow:
+    0 7px 12px rgba(0,0,0,.36),
+    inset 0 0 14px rgba(72,190,255,.13),
+    inset 0 1px rgba(255,255,255,.2);
+}
+.slot.occupied{box-shadow:0 0 15px rgba(48,190,255,.2),inset 0 0 12px rgba(70,185,255,.15)}
+.placed-card{
+  filter:drop-shadow(0 9px 7px rgba(0,0,0,.58)) drop-shadow(0 0 7px rgba(67,198,255,.28));
+  transform:translateZ(22px);
+}
+.placed-card.def-rotated{transform:translateZ(22px) rotate(90deg) scale(.76)}
+.card-hologram-projection{
+  inset:-8px;
+  filter:drop-shadow(0 0 8px rgba(86,220,255,.9)) drop-shadow(0 0 18px rgba(89,170,255,.62)) drop-shadow(0 9px 9px rgba(0,0,0,.42));
+}
+.card-hologram-image{opacity:.52;mix-blend-mode:screen;filter:saturate(1.55) brightness(1.28) contrast(1.12)}
+.card-hologram-projection::before{
+  background:
+    linear-gradient(115deg,transparent 8%,rgba(208,250,255,.55) 26%,transparent 44%),
+    repeating-linear-gradient(0deg,rgba(139,225,255,.2) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(120,220,255,.24),rgba(89,143,255,.08) 65%,rgba(255,214,128,.2));
+}
+.arena-center::before{
+  content:"";
+  position:absolute;inset:4% 1%;
+  pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse,rgba(32,165,255,.18),transparent 68%);
+  filter:blur(18px);
+}
+@media(max-width:900px){
+  .arena-center{perspective:1050px;perspective-origin:50% 44%;padding:7px 4px 15px}
+  .arena-main-grid{
+    transform:perspective(1050px) rotateX(11deg) rotateY(-.6deg) scale(.985);
+    transform-origin:50% 50%;
+    box-shadow:
+      0 19px 0 -5px #081b2b,
+      0 26px 0 -6px rgba(2,9,17,.98),
+      0 34px 27px rgba(0,0,0,.72),
+      0 0 22px rgba(45,190,255,.24),
+      inset 0 2px 0 rgba(255,255,255,.22),
+      inset 0 0 25px rgba(55,185,255,.18);
+  }
+  .arena-main-grid::after{bottom:-9px;height:10px;left:4%;right:4%}
+  .slot{transform:translateZ(7px);box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 0 10px rgba(72,190,255,.16)}
+  .placed-card{filter:drop-shadow(0 6px 5px rgba(0,0,0,.62)) drop-shadow(0 0 6px rgba(67,198,255,.38));transform:translateZ(17px)}
+  .placed-card.def-rotated{transform:translateZ(17px) rotate(90deg) scale(.76)}
+  .card-hologram-projection{inset:-6px;filter:drop-shadow(0 0 8px rgba(86,220,255,.95)) drop-shadow(0 0 15px rgba(89,170,255,.68))}
+  .card-hologram-image{opacity:.58}
+}
+@media(prefers-reduced-motion:reduce){
+  .arena-main-grid,.slot,.placed-card{transition:none!important}
+}
+</style>
+
 </head>
 <body class="pvp-duel-active">
   <svg class="attack-arrow-layer" id="attackArrowSvg" aria-hidden="true">
