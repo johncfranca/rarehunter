@@ -9789,25 +9789,9 @@ body.pvp-duel-active{
 
       img.addEventListener("load", () => {
         if (fallbackNode) fallbackNode.style.display = "none";
-        // A projeção usa a mesma arte carregada, sem interferir nos cards da mão,
-        // miniaturas, deck, cemitério ou telas de recompensa.
-        if (container.classList?.contains("placed-card")) {
-          let projection = container.querySelector(":scope > .card-hologram-projection");
-          if (!projection) {
-            projection = document.createElement("div");
-            container.classList.add("has-card-hologram");
-            projection.className = "card-hologram-projection";
-            const hologramImage = document.createElement("img");
-            hologramImage.className = "card-hologram-image";
-            hologramImage.alt = "";
-            hologramImage.setAttribute("aria-hidden", "true");
-            hologramImage.draggable = false;
-            projection.appendChild(hologramImage);
-            container.appendChild(projection);
-          }
-          const hologramImage = projection.querySelector(".card-hologram-image");
-          if (hologramImage && hologramImage.src !== img.src) hologramImage.src = img.src;
-        }
+        // Holograma temporariamente desativado: a arte integral da carta não deve
+        // ser ampliada como um retângulo. Será reativado usando PNG transparente
+        // recortado do monstro, começando pelo ID 705.
       });
       img.addEventListener("error", next);
       container.prepend(img);
