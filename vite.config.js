@@ -14,7 +14,7 @@ export default defineConfig({
 
           // No StackBlitz, abrir a raiz já leva diretamente ao duelo de teste.
           if (requestUrl === "/" || requestUrl.startsWith("/?")) {
-            req.url = `/navegacao/duelo.html${requestUrl.slice(1)}`;
+            req.url = `/navegacao/duelo-novo.html${requestUrl.slice(1)}`;
           }
 
           next();
