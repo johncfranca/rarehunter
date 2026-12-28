@@ -1,0 +1,22 @@
+name: Duel Engine Node Smoke Test
+
+on:
+  push:
+    branches:
+      - feature/auto-drop-offline-engine
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  engine-node-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run server-side engine smoke test
+        run: node tests/engine-node-smoke.test.cjs
