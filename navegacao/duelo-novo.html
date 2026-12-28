@@ -484,46 +484,59 @@
 
     .card-img-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
-    /* Holograma 3D das cartas abertas no campo — exclusivo desta versão de teste. */
+    /* Projeção do quadro de arte: a carta original permanece plana no slot.
+       A camada elevada recorta somente a janela da ilustração, sem moldura/textos. */
     .placed-card { overflow: visible; isolation: isolate; }
     .placed-card > .card-img-layer { border-radius: 3px; }
     .card-hologram-projection {
-      position: absolute; inset: -6px; z-index: 4; pointer-events: none;
-      border-radius: 5px; overflow: hidden; opacity: 0;
-      transform: perspective(420px) translate3d(0,-7px,13px) rotateX(5deg) scale(1.035);
-      transform-origin: 50% 100%;
-      filter: drop-shadow(0 0 5px rgba(86,220,255,.62)) drop-shadow(0 0 12px rgba(89,170,255,.32));
-      animation: rhHoloAppear .45s ease-out forwards, rhHoloFloat 3.2s ease-in-out .45s infinite;
+      position:absolute; left:-10%; right:-10%; top:-57%; height:100%;
+      z-index:4; pointer-events:none; overflow:visible; opacity:0;
+      transform:perspective(520px) translate3d(0,0,18px) rotateX(7deg) scale(1.08);
+      transform-origin:50% 100%;
+      filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))
+             drop-shadow(0 0 10px rgba(86,220,255,.82))
+             drop-shadow(0 0 22px rgba(89,170,255,.48));
+      animation:rhHoloAppear .45s ease-out forwards,rhHoloFloat 3.2s ease-in-out .45s infinite;
     }
     .card-hologram-image {
-      position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-      opacity:.34; mix-blend-mode:screen; filter:saturate(1.35) brightness(1.18) contrast(1.08);
-      border:1px solid rgba(145,235,255,.72); border-radius:5px;
+      position:absolute; inset:0; width:100%; height:100%; object-fit:fill;
+      /* Janela de arte da carta: remove visualmente moldura, nome, estrelas e ATK/DEF. */
+      clip-path:inset(17% 7% 43% 7% round 3px);
+      opacity:.96; mix-blend-mode:normal;
+      filter:saturate(1.28) brightness(1.12) contrast(1.08);
     }
     .card-hologram-projection::before {
-      content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
-      background:
-        linear-gradient(115deg,transparent 12%,rgba(178,246,255,.34) 28%,transparent 43%),
-        repeating-linear-gradient(0deg,rgba(139,225,255,.13) 0 1px,transparent 1px 4px),
-        linear-gradient(180deg,rgba(120,220,255,.17),rgba(89,143,255,.05) 65%,rgba(255,214,128,.13));
-      background-size:220% 100%,100% 100%,100% 100%;
+      content:""; position:absolute; left:7%; right:7%; top:17%; height:40%;
+      z-index:1; pointer-events:none; border-radius:3px;
+      background:linear-gradient(115deg,transparent 12%,rgba(178,246,255,.24) 30%,transparent 46%),
+        repeating-linear-gradient(0deg,rgba(139,225,255,.10) 0 1px,transparent 1px 4px);
+      background-size:220% 100%,100% 100%;
       animation:rhHoloScan 4.5s linear infinite;
+      box-shadow:inset 0 0 14px rgba(111,222,255,.28);
     }
     .card-hologram-projection::after {
-      content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
-      box-shadow:inset 0 0 12px rgba(111,222,255,.42),inset 0 0 2px 1px rgba(224,250,255,.45);
-      border:1px solid rgba(137,225,255,.5); border-radius:5px;
+      content:""; position:absolute; left:7%; right:7%; top:17%; height:40%;
+      z-index:2; pointer-events:none; border-radius:3px;
+      box-shadow:inset 0 0 12px rgba(111,222,255,.24);
+      border:1px solid rgba(137,225,255,.28);
     }
-    @keyframes rhHoloAppear { from{opacity:0;transform:perspective(420px) translate3d(0,0,0) rotateX(0) scale(.98)} to{opacity:1;transform:perspective(420px) translate3d(0,-7px,13px) rotateX(5deg) scale(1.035)} }
-    @keyframes rhHoloFloat { 0%,100%{translate:0 0} 50%{translate:0 -3px} }
-    @keyframes rhHoloScan { from{background-position:200% 0,0 0,0 0} to{background-position:-20% 0,0 0,0 0} }
+    @keyframes rhHoloAppear {
+      from{opacity:0;transform:perspective(520px) translate3d(0,12px,0) rotateX(0) scale(.94)}
+      to{opacity:1;transform:perspective(520px) translate3d(0,0,18px) rotateX(7deg) scale(1.08)}
+    }
+    @keyframes rhHoloFloat {0%,100%{translate:0 0}50%{translate:0 -5px}}
+    @keyframes rhHoloScan {from{background-position:200% 0,0 0}to{background-position:-20% 0,0 0}}
     @media(max-width:900px) {
-      .card-hologram-projection { inset:-4px; transform:perspective(360px) translate3d(0,-4px,8px) rotateX(4deg) scale(1.025); }
-      .card-hologram-image { opacity:.27; }
+      .card-hologram-projection{left:-12%;right:-12%;top:-55%;height:96%;transform:perspective(420px) translate3d(0,0,15px) rotateX(5deg) scale(1.04)}
+      .card-hologram-image{clip-path:inset(17% 7% 43% 7% round 3px);opacity:1}
+      @keyframes rhHoloAppear {
+        from{opacity:0;transform:perspective(420px) translate3d(0,10px,0) rotateX(0) scale(.94)}
+        to{opacity:1;transform:perspective(420px) translate3d(0,0,15px) rotateX(5deg) scale(1.04)}
+      }
     }
     @media(prefers-reduced-motion:reduce) {
-      .card-hologram-projection,.card-hologram-projection::before { animation:none !important; }
-      .card-hologram-projection { opacity:.72; }
+      .card-hologram-projection,.card-hologram-projection::before{animation:none!important}
+      .card-hologram-projection{opacity:1}
     }
 
 
@@ -9768,6 +9781,7 @@ body.pvp-duel-active{
             hologramImage.className = "card-hologram-image";
             hologramImage.alt = "";
             hologramImage.setAttribute("aria-hidden", "true");
+            hologramImage.draggable = false;
             projection.appendChild(hologramImage);
             container.appendChild(projection);
           }
