@@ -488,6 +488,17 @@
        A camada elevada recorta somente a janela da ilustração, sem moldura/textos. */
     .placed-card { overflow: visible; isolation: isolate; }
     .placed-card > .card-img-layer { border-radius: 3px; }
+    /* Escurece somente a ilustração impressa na carta, deixando moldura e dados legíveis. */
+    .placed-card.has-card-hologram::before {
+      content:"";
+      position:absolute;
+      inset:17% 7% 43% 7%;
+      z-index:2;
+      pointer-events:none;
+      border-radius:3px;
+      background:linear-gradient(180deg,rgba(2,8,18,.82),rgba(3,12,26,.90));
+      box-shadow:inset 0 0 14px rgba(0,0,0,.58);
+    }
     .card-hologram-projection {
       position:absolute; left:-10%; right:-10%; top:-57%; height:100%;
       z-index:4; pointer-events:none; overflow:visible; opacity:0;
@@ -502,8 +513,8 @@
       position:absolute; inset:0; width:100%; height:100%; object-fit:fill;
       /* Janela de arte da carta: remove visualmente moldura, nome, estrelas e ATK/DEF. */
       clip-path:inset(17% 7% 43% 7% round 3px);
-      opacity:.96; mix-blend-mode:normal;
-      filter:saturate(1.28) brightness(1.12) contrast(1.08);
+      opacity:1; mix-blend-mode:normal;
+      filter:saturate(1.42) brightness(1.32) contrast(1.14);
     }
     .card-hologram-projection::before {
       content:""; position:absolute; left:7%; right:7%; top:17%; height:40%;
@@ -9776,6 +9787,7 @@ body.pvp-duel-active{
           let projection = container.querySelector(":scope > .card-hologram-projection");
           if (!projection) {
             projection = document.createElement("div");
+            container.classList.add("has-card-hologram");
             projection.className = "card-hologram-projection";
             const hologramImage = document.createElement("img");
             hologramImage.className = "card-hologram-image";
