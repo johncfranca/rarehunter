@@ -1,8 +1,14 @@
 "use strict";
 
-// Adapter mínimo para executar o motor real do RARE HUNTER em Node.js.
-// Não substitui regras nem implementa um segundo motor: apenas fornece
-// os objetos de ambiente que o arquivo engine.js espera no navegador.
+// Executa o motor de duelo original em um contexto Node isolado por partida.
+// Cada chamada cria estado, armazenamento e perfis próprios: duelos simultâneos
+// não compartilham mão, campo, LP, deck ou cemitério.
+
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ENGINE_SOURCE = fs.readFileSync(path.join(__dirname, "engine.js"), "utf8");
 
 function createMemoryStorage() {
   const values = new Map();
@@ -16,21 +22,31 @@ function createMemoryStorage() {
   };
 }
 
-if (typeof globalThis.window === "undefined") globalThis.window = globalThis;
-if (typeof globalThis.sessionStorage === "undefined") globalThis.sessionStorage = createMemoryStorage();
-if (typeof globalThis.localStorage === "undefined") globalThis.localStorage = createMemoryStorage();
-if (typeof globalThis.location === "undefined") globalThis.location = { search: "" };
-if (!globalThis.DUEL_PROFILES) {
-  globalThis.DUEL_PROFILES = {
-    account: { name: "AUTO DROP TEST", level: 1, hp: 8000 },
-    opponent: { name: "NPC TEST", level: 1, hp: 8000 }
+function createDuelEngine(options = {}) {
+  const context = {
+    console,
+    URLSearchParams,
+    location: { search: String(options.search || "") },
+    sessionStorage: createMemoryStorage(),
+    localStorage: createMemoryStorage(),
+    DUEL_PROFILES: {
+      account: { name: "AUTO DROP", level: 1, hp: 8000 },
+      opponent: { name: "NPC", level: 1, hp: 8000 },
+      ...(options.profiles || {})
+    }
   };
+  context.window = context;
+
+  vm.runInNewContext(ENGINE_SOURCE, context, {
+    filename: "basededados/engine.js",
+    timeout: 5000
+  });
+
+  if (!context.DuelEngine) {
+    throw new Error("O motor original não inicializou DuelEngine no contexto Node.js.");
+  }
+
+  return context.DuelEngine;
 }
 
-require("./engine.js");
-
-if (!globalThis.DuelEngine) {
-  throw new Error("O engine.js não inicializou DuelEngine no ambiente Node.js.");
-}
-
-module.exports = globalThis.DuelEngine;
+module.exports = { createDuelEngine };
