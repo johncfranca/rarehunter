@@ -53,6 +53,7 @@
     if (desired && img.src !== desired) img.src = desired;
   };
   window.RH_APPLY_SUPPORTER_SLEEVE = applySleeve;
+  const applyAllSleeves = () => document.querySelectorAll('.rh-player-back-container').forEach(applySleeve);
   async function load() {
     await supabaseReady;
     if (!window.RH_SUPABASE) return;
@@ -119,6 +120,7 @@
     }
     state.items = state.items.map(x => x.item_code === code ? data : x);
     applyFrame();
+    applyAllSleeves();
     renderInventory();
     document.dispatchEvent(new CustomEvent('rh-supporter-cosmetics-changed', { detail: state }));
   }
