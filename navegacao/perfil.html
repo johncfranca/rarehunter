@@ -1384,5 +1384,21 @@
 (()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
 <script src="menu-global.js?v=20261223"></script>
+
+<script src="../basededados/supabase-client.js?v=apoio-manual-20261229"></script>
+<script>
+(async function(){
+ try{
+  await window.RH_SUPABASE_READY;
+  const {data:{session}}=await window.RH_SUPABASE.auth.getSession();
+  if(!session?.user)return;
+  const {data,error}=await window.RH_SUPABASE.from('player_passes').select('id,expires_at').eq('user_id',session.user.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}).limit(1).maybeSingle();
+  if(error)throw error;
+  const crown=document.getElementById('profile-supporter-crown');
+  if(crown&&data){crown.hidden=false;crown.title='Apoiador — Passe ativo até '+new Date(data.expires_at).toLocaleDateString('pt-BR');crown.setAttribute('aria-label',crown.title);}
+ }catch(error){console.warn('[Rare Hunter] Não foi possível verificar o passe do apoiador:',error);}
+})();
+</script>
+
 </body>
 </html>
