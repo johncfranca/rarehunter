@@ -7,8 +7,23 @@
   window.RH_SUPPORTER_COSMETICS = state;
   const supabaseReady = window.RH_SUPABASE_READY || Promise.resolve();
   const applyFrame = () => {
+    const equipped = state.activePass && state.items.some(x => x.item_code === 'supporter_avatar_frame' && x.equipped);
     const frame = document.getElementById('profile-avatar-frame');
-    if (frame) frame.classList.toggle('rh-supporter-frame-equipped', state.activePass && state.items.some(x => x.item_code === 'supporter_avatar_frame' && x.equipped));
+    if (frame) frame.classList.toggle('rh-supporter-frame-equipped', !!equipped);
+    const name = document.getElementById('profile-display-name');
+    if (name) {
+      let crown = document.getElementById('rh-supporter-name-crown');
+      if (!crown) {
+        crown = document.createElement('span');
+        crown.id = 'rh-supporter-name-crown';
+        crown.className = 'rh-supporter-name-crown';
+        crown.innerHTML = '<i class="fa-solid fa-crown"></i>';
+        crown.title = 'Passe do Apoiador ativo';
+        crown.setAttribute('aria-label', 'Passe do Apoiador ativo');
+        name.insertAdjacentElement('afterend', crown);
+      }
+      crown.hidden = !state.activePass;
+    }
   };
   const applySleeve = node => {
     if (node && state.activePass && state.items.some(x => x.item_code === 'supporter_card_sleeve' && x.equipped)) node.classList.add('rh-supporter-sleeve-equipped');
@@ -79,7 +94,7 @@
   }
   const css = document.createElement('style');
   css.textContent = `
-    .rh-supporter-frame-equipped{border:3px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,linear-gradient(135deg,#fff0a6,#d4af37 48%,#805b12) border-box!important;box-shadow:0 0 0 2px #d4af3766,0 0 20px #d4af3750!important}
+    .rh-supporter-name-crown{display:inline-grid;place-items:center;width:23px;height:23px;margin-left:2px;border:1px solid #ffe58a;border-radius:50%;background:linear-gradient(135deg,#ffe58a,#b88922);color:#201707;font-size:11px;box-shadow:0 2px 9px #000b,0 0 12px #d4af3780;vertical-align:middle}\n    .rh-supporter-name-crown[hidden]{display:none!important}\n    .rh-supporter-frame-equipped{border:3px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,linear-gradient(135deg,#fff0a6,#d4af37 48%,#805b12) border-box!important;box-shadow:0 0 0 2px #d4af3766,0 0 20px #d4af3750!important}
     .rh-supporter-frame-equipped:after{content:'';position:absolute;inset:-5px;border:1px solid #f5d061;border-radius:16px;pointer-events:none}
     .rh-supporter-inventory{margin-top:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,175,55,.24);background:linear-gradient(145deg,rgba(17,25,39,.97),rgba(9,14,24,.97))}
     .rh-supporter-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
