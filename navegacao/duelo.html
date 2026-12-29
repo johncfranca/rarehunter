@@ -9546,6 +9546,7 @@
       container.prepend(img);
       next();
       if (isPlayer) {
+        container.classList.add("rh-player-back-container");
         const applySleeve = () => window.RH_APPLY_SUPPORTER_SLEEVE?.(container);
         if (window.RH_SUPPORTER_COSMETICS && !window.RH_SUPPORTER_COSMETICS.loading) applySleeve();
         else document.addEventListener("rh-supporter-cosmetics-ready", applySleeve, { once: true });
