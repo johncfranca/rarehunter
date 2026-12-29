@@ -11252,7 +11252,7 @@
       renderAvatar(el.enemyAvatar, el.enemyLevelBadge, opponent.avatar, "FOTO");
     }
 
-    function renderPilePreview(slot, card, faceDown = false) {
+    function renderPilePreview(slot, card, faceDown = false, isPlayer = false) {
       if (!slot) return;
       let preview = slot.querySelector(".pile-preview");
       if (!card && !faceDown) {
@@ -11266,7 +11266,7 @@
       }
       preview.innerHTML = "";
       if (faceDown) {
-        attachBackImage(preview);
+        attachBackImage(preview, isPlayer);
       } else {
         const fallback = document.createElement("span");
         fallback.className = "gy-thumb-fallback";
@@ -11313,7 +11313,7 @@
       renderPilePreview(el.playerGySlot, Array.isArray(state.playerGy) ? state.playerGy[state.playerGy.length - 1] : null);
       renderPilePreview(el.enemyGySlot, Array.isArray(state.enemyGy) ? state.enemyGy[state.enemyGy.length - 1] : null);
       // Os decks permanecem com o verso da carta visível enquanto houver cartas.
-      renderPilePreview(el.playerDeckSlot, state.deck.length > 0 ? true : null, state.deck.length > 0);
+      renderPilePreview(el.playerDeckSlot, state.deck.length > 0 ? true : null, state.deck.length > 0, state.deck.length > 0);
       renderPilePreview(el.enemyDeckCount.closest(".pile-slot"), state.enemyDeck > 0 ? true : null, state.enemyDeck > 0);
 
       el.enemyHandPeek.innerHTML = "";
