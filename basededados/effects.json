@@ -635,5 +635,62 @@
         "atkPerCard": 100
       }
     ]
+  },
+  "755": {
+    "displayEffect": "Enquanto \"Umi\" estiver no campo, este card não é afetado por efeitos de Magia e não pode ser escolhido como alvo de ataques, mas isso não impede que seu oponente ataque diretamente."
+  },
+  "756": {
+    "displayEffect": "O nome deste card se torna \"The Legendary Fisherman\" enquanto estiver no campo ou no Cemitério. Enquanto \"Umi\" estiver no campo, este card não é afetado por efeitos de outros monstros. Se este card com a face para cima for destruído em batalha ou deixar o campo devido a um efeito de card do oponente enquanto seu dono o controlar: você pode adicionar 1 monstro de ÁGUA de Nível 7 do seu Deck à sua mão."
+  },
+  "757": {
+    "displayEffect": "Não pode ser Invocado por Invocação-Normal/Baixado. Deve ser Invocado por Invocação-Especial (da sua mão) ao oferecer como Tributo 1 \"The Legendary Fisherman\". Quando este card for Invocado por Invocação-Especial: você pode banir todos os monstros que seu oponente controla e, além disso, este card não pode atacar neste turno. Não pode ser destruído em batalha ou por efeitos de card e não é afetado por efeitos de Magia/Armadilha. Uma vez por turno: você pode devolver tantos cards banidos do seu oponente quanto possível para o Cemitério dele e, se isso acontecer, o primeiro dano de batalha ou de efeito causado ao seu oponente neste turno é dobrado."
+  },
+  "758": {
+    "displayEffect": "Se você controlar um monstro de FOGO, pode Invocar este card por Invocação-Especial da sua mão. Quando fizer isso: escolha 1 monstro de FOGO que você controla; destrua-o. Durante cada uma de suas Fases de Apoio: Invoque por Invocação-Especial 1 \"Ficha de Bola de Fogo\" (Tipo Piro/FOGO/Nível 1/ATK 100/DEF 100) em Posição de Defesa. Você pode oferecer como Tributo 1 outro monstro de FOGO; este card ganha 500 de ATK até a Fase Final."
+  },
+  "759": {
+    "displayEffect": "Se este card atacar um monstro em Posição de Defesa, cause dano de batalha perfurante ao seu oponente. Se este card causar dano de batalha ao seu oponente: compre 1 card."
+  },
+  "762": {
+    "displayEffect": "Este card não pode ser Invocado por Invocação-Normal/Baixado. Só pode ser Invocado por Invocação-Especial ao oferecer como Tributo 1 \"Warrior of Zera\" com a face para cima no seu lado do campo enquanto \"Pandemonium\" estiver no campo. Se \"Pandemonium\" estiver no seu lado do campo quando este card for Invocado por Invocação-Especial, seu oponente descarta 3 cards aleatórios da mão. Se \"Pandemonium\" não estiver no seu lado do campo, este efeito não é aplicado."
+  },
+  "763": {
+    "displayEffect": "Você pode descartar este card para o Cemitério; adicione 1 \"The Sanctuary in the Sky\" do seu Deck à sua mão. Se \"The Sanctuary in the Sky\" não estiver no campo, destrua este card."
+  },
+  "764": {
+    "displayEffect": "Este card não pode ser Invocado por Invocação-Normal/Baixado. Só pode ser Invocado por Invocação-Especial ao oferecer como Tributo 1 \"Warrior of Zera\" com a face para cima no seu lado do campo enquanto \"The Sanctuary in the Sky\" estiver no campo. Se \"The Sanctuary in the Sky\" estiver no seu lado do campo, você pode descartar 1 monstro de LUZ da sua mão para o Cemitério; destrua todos os monstros que seu oponente controla. Se \"The Sanctuary in the Sky\" não estiver no seu lado do campo, este efeito não é aplicado."
+  },
+  "765": {
+    "displayEffect": "Você pode Invocar este card por Invocação-Tributo em Posição de Ataque ao oferecer como Tributo 1 Monstro Normal com 1600 de ATK original. Requisito: nenhum. Efeito: Baixe 1 \"Zera Ritual\" do seu Cemitério na sua Zona de Magias e Armadilhas."
+  },
+  "766": {
+    "displayEffect": "Se este card causar dano de batalha ao seu oponente: declare 1 tipo de card (Monstro, Magia ou Armadilha); seu oponente envia 1 card desse tipo do Deck dele para o Cemitério. Uma vez por turno, durante sua próxima Fase de Apoio após este card em sua posse ser destruído e enviado ao seu Cemitério por um efeito de card do oponente: Invoque este card por Invocação-Especial do Cemitério."
+  },
+  "767": {
+    "displayEffect": "Se um ou mais monstros Zumbi que você controla seriam destruídos em batalha ou por efeito de card, você pode banir este card da sua mão ou Cemitério em vez disso. Se este card for banido da mão ou do Cemitério: você pode Invocá-lo por Invocação-Especial em Posição de Defesa e, depois, pode reduzir seu Nível em 1. Você só pode usar cada efeito de Alghoul Mazera uma vez por turno."
+  },
+  "768": {
+    "displayEffect": "Se este card causar dano de batalha ao seu oponente: declare 1 tipo de card (Monstro, Magia ou Armadilha); seu oponente envia 1 card desse tipo do Deck dele para o Cemitério."
+  },
+  "769": {
+    "displayEffect": "Não pode ser Invocado por Invocação-Normal/Baixado. Deve ser Invocado por Invocação-Especial (da sua mão) ao oferecer como Tributo 1 \"Blue-Eyes Ultimate Dragon\". Ganha 300 de ATK para cada monstro Dragão no seu Cemitério. Quando um card ou efeito for ativado que escolha este card como alvo (Efeito Rápido): você pode negar esse efeito."
+  },
+  "770": {
+    "displayEffect": "Não pode ser Invocado por Invocação-Normal/Baixado. Deve ser Invocado por Invocação-Especial ao banir 1 monstro do Tipo Inseto do seu Cemitério e não pode ser Invocado por outros métodos. Se este card causar dano de batalha ao seu oponente: envie o card do topo do Deck dele para o Cemitério."
+  },
+  "771": {
+    "displayEffect": "Não pode ser Invocado por Invocação-Normal/Baixado. Deve ser Invocado por Invocação-Especial (da sua mão) ao banir 2 monstros Inseto do seu Cemitério. Se este card causar dano de batalha ao seu oponente: envie o card do topo do Deck dele para o Cemitério."
+  },
+  "772": {
+    "displayEffect": "Você pode oferecer 3 monstros como Tributo para Invocar este card por Invocação-Tributo (mas não pode Baixá-lo). Se for Invocado dessa forma: destrua todos os monstros que seu oponente controla."
+  },
+  "773": {
+    "displayEffect": "Quando um card ou efeito for ativado que escolha como alvo um ou mais cards no campo (Efeito Rápido): você pode oferecer como Tributo 1 monstro Planta com a face para cima; negue a ativação e, se isso acontecer, destrua esse card."
+  },
+  "774": {
+    "displayEffect": "Materiais de Sincro: 1 Regulador + 1 ou mais monstros Planta não-Reguladores. Cada duelista deve pagar 1000 PV para cada monstro Invocado por Invocação-Normal ou Especial da própria mão, exceto monstros Planta."
+  },
+  "775": {
+    "displayEffect": "Materiais de Sincro: 1 Regulador de TERRA + 1 ou mais monstros não-Reguladores de TERRA. Quando um efeito de monstro for ativado (Efeito Rápido): você pode enviar 1 Magia da sua mão para o Cemitério; negue a ativação e, se isso acontecer, destrua aquele monstro. Este card deve estar com a face para cima no campo para ativar e resolver este efeito."
   }
 }
