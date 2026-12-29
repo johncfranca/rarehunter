@@ -9,7 +9,22 @@
   const applyFrame = () => {
     const equipped = state.activePass && state.items.some(x => x.item_code === 'supporter_avatar_frame' && x.equipped);
     const frame = document.getElementById('profile-avatar-frame');
-    if (frame) frame.classList.toggle('rh-supporter-frame-equipped', !!equipped);
+    if (frame) {
+      frame.classList.toggle('rh-supporter-frame-equipped', false);
+      const wrap = frame.parentElement;
+      let art = wrap?.querySelector(':scope > .rh-supporter-frame-art');
+      if (equipped && wrap) {
+        if (!art) {
+          art = document.createElement('img');
+          art.className = 'rh-supporter-frame-art';
+          art.src = '../basededados/supporter-frame.svg';
+          art.alt = '';
+          art.setAttribute('aria-hidden','true');
+          wrap.appendChild(art);
+        }
+        art.hidden = false;
+      } else if (art) art.hidden = true;
+    }
     const name = document.getElementById('profile-display-name');
     if (name) {
       let crown = document.getElementById('rh-supporter-name-crown');
@@ -26,7 +41,16 @@
     }
   };
   const applySleeve = node => {
-    if (node && state.activePass && state.items.some(x => x.item_code === 'supporter_card_sleeve' && x.equipped)) node.classList.add('rh-supporter-sleeve-equipped');
+    if (!node) return;
+    const img = node.matches?.('img.card-img-layer') ? node : node.querySelector?.('img.card-img-layer');
+    if (!img) return;
+    if (!img.dataset.rhOriginalBack) img.dataset.rhOriginalBack = img.getAttribute('src') || '';
+    const equipped = state.activePass && state.items.some(x => x.item_code === 'supporter_card_sleeve' && x.equipped);
+    img.classList.toggle('rh-supporter-sleeve-equipped', !!equipped);
+    const sleeveUrl = new URL('../basededados/supporter-sleeve.svg', document.baseURI).href;
+    const original = img.dataset.rhOriginalBack;
+    const desired = equipped ? sleeveUrl : original;
+    if (desired && img.src !== desired) img.src = desired;
   };
   window.RH_APPLY_SUPPORTER_SLEEVE = applySleeve;
   async function load() {
