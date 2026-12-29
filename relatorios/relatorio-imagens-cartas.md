@@ -43,7 +43,6 @@ Essas são **sugestões de associação**, não alterações já aplicadas no ca
 ### Nomes numéricos sem registro no mestre
 
 - `1750.jpeg` — não existe ID 1750 no mestre; o número pode ser um dado de ATK ou nome temporário.
-- `3774.jpg` — não existe ID 3774 no mestre; não tratar como ID sem confirmação.
 - `723.jpeg` e `723.webp` — duas imagens diferentes para o mesmo número; ID 723 não existe no mestre.
 - `724.jpeg` e `724.webp` — duas imagens diferentes para o mesmo número; ID 724 não existe no mestre.
 - `725.jpeg` e `725.webp` — duas imagens diferentes para o mesmo número; ID 725 não existe no mestre.
