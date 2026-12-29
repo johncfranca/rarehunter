@@ -1,0 +1,105 @@
+(()=> {
+  const ITEMS = [
+    { code: 'supporter_avatar_frame', name: 'Moldura Dourada', description: 'Moldura exclusiva para a foto do perfil.', icon: 'fa-crown' },
+    { code: 'supporter_card_sleeve', name: 'Card Sleeve do Apoiador', description: 'Verso especial dourado para suas cartas nos duelos.', icon: 'fa-layer-group' }
+  ];
+  const state = { activePass: false, expiresAt: null, items: [], loading: true };
+  window.RH_SUPPORTER_COSMETICS = state;
+  const supabaseReady = window.RH_SUPABASE_READY || Promise.resolve();
+  const applyFrame = () => {
+    const frame = document.getElementById('profile-avatar-frame');
+    if (frame) frame.classList.toggle('rh-supporter-frame-equipped', state.activePass && state.items.some(x => x.item_code === 'supporter_avatar_frame' && x.equipped));
+  };
+  const applySleeve = node => {
+    if (node && state.activePass && state.items.some(x => x.item_code === 'supporter_card_sleeve' && x.equipped)) node.classList.add('rh-supporter-sleeve-equipped');
+  };
+  window.RH_APPLY_SUPPORTER_SLEEVE = applySleeve;
+  async function load() {
+    await supabaseReady;
+    if (!window.RH_SUPABASE) return;
+    const { data: { session } } = await window.RH_SUPABASE.auth.getSession();
+    if (!session?.user) return;
+    const now = new Date().toISOString();
+    const { data: pass, error: passError } = await window.RH_SUPABASE.from('player_passes')
+      .select('expires_at').eq('user_id', session.user.id).eq('status', 'active').gt('expires_at', now)
+      .order('expires_at', { ascending: false }).limit(1).maybeSingle();
+    if (passError) throw passError;
+    state.activePass = !!pass;
+    state.expiresAt = pass?.expires_at || null;
+    const { data: items, error } = await window.RH_SUPABASE.from('player_supporter_cosmetics')
+      .select('item_code,equipped,acquired_at').eq('user_id', session.user.id);
+    if (error) throw error;
+    state.items = items || [];
+    state.loading = false;
+    applyFrame();
+    document.dispatchEvent(new CustomEvent('rh-supporter-cosmetics-ready', { detail: state }));
+    renderInventory();
+  }
+  function renderInventory() {
+    const main = document.querySelector('main');
+    if (!main || document.getElementById('rh-supporter-inventory')) return;
+    const panel = document.createElement('section');
+    panel.id = 'rh-supporter-inventory';
+    panel.className = 'rh-supporter-inventory';
+    panel.innerHTML = '<div class="rh-supporter-inventory-head"><div><div class="rh-supporter-eyebrow">ITENS EXCLUSIVOS</div><h3>Inventário do Apoiador</h3><p>Equipe ou remova seus cosméticos quando quiser.</p></div><span class="rh-supporter-inventory-icon"><i class="fa-solid fa-gem"></i></span></div><div class="rh-supporter-items"></div><div class="rh-supporter-expiry"></div>';
+    const anchor = main.querySelector('section');
+    if (anchor?.parentNode) anchor.insertAdjacentElement('afterend', panel); else main.prepend(panel);
+    const list = panel.querySelector('.rh-supporter-items');
+    if (!state.activePass) {
+      list.innerHTML = '<div class="rh-supporter-empty">O inventário cosmético fica disponível enquanto seu Passe do Apoiador estiver ativo.</div>';
+    } else {
+      list.innerHTML = ITEMS.map(item => {
+        const owned = state.items.find(x => x.item_code === item.code);
+        return '<article class="rh-supporter-item"><div class="rh-supporter-item-icon"><i class="fa-solid '+item.icon+'"></i></div><div class="rh-supporter-item-copy"><strong>'+item.name+'</strong><span>'+item.description+'</span></div><button type="button" data-code="'+item.code+'" '+(!owned?'disabled':'')+'>'+ (owned?.equipped ? 'Remover' : 'Equipar') +'</button></article>';
+      }).join('');
+      list.querySelectorAll('button[data-code]').forEach(button => button.addEventListener('click', () => toggleItem(button.dataset.code, button)));
+    }
+    panel.querySelector('.rh-supporter-expiry').textContent = state.expiresAt ? 'Passe válido até '+new Date(state.expiresAt).toLocaleDateString('pt-BR') : '';
+  }
+  async function toggleItem(code, button) {
+    if (!state.activePass || !ITEMS.some(x => x.code === code)) return;
+    const item = state.items.find(x => x.item_code === code);
+    if (!item) return;
+    const next = !item.equipped;
+    button.disabled = true;
+    button.textContent = 'Salvando...';
+    const { data, error } = await window.RH_SUPABASE.from('player_supporter_cosmetics')
+      .update({ equipped: next, updated_at: new Date().toISOString() })
+      .eq('user_id', (await window.RH_SUPABASE.auth.getUser()).data.user.id)
+      .eq('item_code', code).select('item_code,equipped,acquired_at').maybeSingle();
+    if (error || !data) {
+      button.disabled = false; button.textContent = item.equipped ? 'Remover' : 'Equipar';
+      alert(error?.message || 'Não foi possível atualizar o cosmético.');
+      return;
+    }
+    state.items = state.items.map(x => x.item_code === code ? data : x);
+    applyFrame();
+    renderInventory();
+    document.dispatchEvent(new CustomEvent('rh-supporter-cosmetics-changed', { detail: state }));
+  }
+  const css = document.createElement('style');
+  css.textContent = `
+    .rh-supporter-frame-equipped{border:3px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,linear-gradient(135deg,#fff0a6,#d4af37 48%,#805b12) border-box!important;box-shadow:0 0 0 2px #d4af3766,0 0 20px #d4af3750!important}
+    .rh-supporter-frame-equipped:after{content:'';position:absolute;inset:-5px;border:1px solid #f5d061;border-radius:16px;pointer-events:none}
+    .rh-supporter-inventory{margin-top:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,175,55,.24);background:linear-gradient(145deg,rgba(17,25,39,.97),rgba(9,14,24,.97))}
+    .rh-supporter-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .rh-supporter-eyebrow{font-size:9px;letter-spacing:.16em;color:#d4af37;font-weight:800}
+    .rh-supporter-inventory h3{font-size:16px;font-weight:800;color:#f8fafc;margin-top:3px}
+    .rh-supporter-inventory-head p{font-size:10px;color:#94a3b8;margin-top:3px}
+    .rh-supporter-inventory-icon,.rh-supporter-item-icon{display:grid;place-items:center;color:#f5d061;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.25);border-radius:12px;width:38px;height:38px;flex-shrink:0}
+    .rh-supporter-items{display:grid;gap:8px}
+    .rh-supporter-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(3,7,18,.48);border:1px solid rgba(148,163,184,.12)}
+    .rh-supporter-item-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+    .rh-supporter-item-copy strong{font-size:12px;color:#f1f5f9}
+    .rh-supporter-item-copy span{font-size:10px;line-height:1.35;color:#94a3b8}
+    .rh-supporter-item button{padding:7px 10px;border-radius:8px;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.45);color:#f5d061;font-size:10px;font-weight:800;white-space:nowrap}
+    .rh-supporter-item button:disabled{opacity:.5}
+    .rh-supporter-empty{padding:13px;border:1px dashed #475569;border-radius:10px;color:#94a3b8;font-size:11px}
+    .rh-supporter-expiry{font-size:9px;color:#64748b;margin-top:10px}
+    .rh-supporter-sleeve-equipped{outline:2px solid #d4af37!important;outline-offset:1px;box-shadow:0 0 8px #d4af3777,inset 0 0 0 2px #f5d061!important;border-radius:5px}
+    .rh-supporter-sleeve-equipped img.card-img-layer{filter:sepia(.18) saturate(1.18) contrast(1.04)}
+  `;
+  document.head.appendChild(css);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => load().catch(e => console.warn('[Rare Hunter] Cosméticos:', e)));
+  else load().catch(e => console.warn('[Rare Hunter] Cosméticos:', e));
+})();
