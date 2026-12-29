@@ -68,7 +68,7 @@
     } else {
       list.innerHTML = ITEMS.filter(item => activeKind === 'frame' ? item.code === 'supporter_avatar_frame' : item.code === 'supporter_card_sleeve').map(item => {
         const owned = state.items.find(x => x.item_code === item.code);
-        return '<article class="rh-supporter-item"><div class="rh-supporter-item-icon"><i class="fa-solid '+item.icon+'"></i></div><div class="rh-supporter-item-copy"><strong>'+item.name+'</strong><span>'+item.description+'</span></div><button type="button" data-code="'+item.code+'" '+(!owned?'disabled':'')+'>'+ (owned?.equipped ? 'Remover' : 'Equipar') +'</button></article>';
+        return '<article class="rh-supporter-item"><div class="rh-supporter-item-preview '+(item.code === 'supporter_avatar_frame' ? 'rh-preview-frame' : 'rh-preview-sleeve')+'"><img src="../basededados/'+(item.code === 'supporter_avatar_frame' ? 'supporter-frame.svg' : 'supporter-sleeve.svg')+'" alt="Prévia de '+item.name+'"></div><div class="rh-supporter-item-copy"><strong>'+item.name+'</strong><span>'+item.description+'</span></div><button type="button" data-code="'+item.code+'" '+(!owned?'disabled':'')+'>'+ (owned?.equipped ? 'Remover' : 'Equipar') +'</button></article>';
       }).join('');
       list.querySelectorAll('button[data-code]').forEach(button => button.addEventListener('click', () => toggleItem(button.dataset.code, button)));
     }
@@ -101,7 +101,7 @@
   const css = document.createElement('style');
   css.textContent = `
     .rh-supporter-name-crown{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 0;color:#f5d061;font-size:16px;line-height:1;filter:drop-shadow(0 1px 2px #d4af3755);vertical-align:middle;flex:0 0 18px}\n    .rh-supporter-name-crown[hidden]{display:none!important}\n    .rh-supporter-frame-equipped{border:3px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,linear-gradient(135deg,#fff0a6,#d4af37 48%,#805b12) border-box!important;box-shadow:0 0 0 2px #d4af3766,0 0 20px #d4af3750!important}
-    .rh-supporter-frame-equipped:after{content:'';position:absolute;inset:-5px;border:1px solid #f5d061;border-radius:16px;pointer-events:none}
+    .rh-supporter-frame-equipped:before{content:'';position:absolute;z-index:5;inset:-12px;background:url('../basededados/supporter-frame.svg') center/100% 100% no-repeat;pointer-events:none}.rh-supporter-frame-equipped:after{content:'';position:absolute;inset:-5px;border:1px solid #f5d061;border-radius:16px;pointer-events:none}
     .rh-supporter-tabs{display:flex;gap:8px;margin:12px 0}.rh-supporter-tabs button{padding:9px 14px;border:1px solid #334155;border-radius:10px;color:#cbd5e1;font-size:11px;font-weight:800;background:#0b1220}.rh-supporter-tabs button.active{border-color:#d4af37;color:#f5d061;background:#d4af3718}\n    .rh-supporter-inventory{margin-top:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,175,55,.24);background:linear-gradient(145deg,rgba(17,25,39,.97),rgba(9,14,24,.97))}
     .rh-supporter-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
     .rh-supporter-eyebrow{font-size:9px;letter-spacing:.16em;color:#d4af37;font-weight:800}
@@ -110,14 +110,14 @@
     .rh-supporter-inventory-icon,.rh-supporter-item-icon{display:grid;place-items:center;color:#f5d061;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.25);border-radius:12px;width:38px;height:38px;flex-shrink:0}
     .rh-supporter-items{display:grid;gap:8px}
     .rh-supporter-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(3,7,18,.48);border:1px solid rgba(148,163,184,.12)}
-    .rh-supporter-item-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+    .rh-supporter-item-preview{width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle,#1b2940,#080d18);overflow:hidden}.rh-supporter-item-preview img{width:100%;height:100%;object-fit:contain}.rh-preview-sleeve img{height:68px;width:auto}\n    .rh-supporter-item-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
     .rh-supporter-item-copy strong{font-size:12px;color:#f1f5f9}
     .rh-supporter-item-copy span{font-size:10px;line-height:1.35;color:#94a3b8}
     .rh-supporter-item button{padding:7px 10px;border-radius:8px;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.45);color:#f5d061;font-size:10px;font-weight:800;white-space:nowrap}
     .rh-supporter-item button:disabled{opacity:.5}
     .rh-supporter-empty{padding:13px;border:1px dashed #475569;border-radius:10px;color:#94a3b8;font-size:11px}
     .rh-supporter-expiry{font-size:9px;color:#64748b;margin-top:10px}
-    .rh-supporter-sleeve-equipped{outline:2px solid #d4af37!important;outline-offset:1px;box-shadow:0 0 8px #d4af3777,inset 0 0 0 2px #f5d061!important;border-radius:5px}
+    .rh-supporter-sleeve-equipped{outline:2px solid #d4af37!important;outline-offset:1px;box-shadow:0 0 8px #d4af3777,inset 0 0 0 2px #f5d061!important;border-radius:5px;position:relative}.rh-supporter-sleeve-equipped:after{content:'';position:absolute;inset:0;background:url('../basededados/supporter-sleeve.svg') center/100% 100% no-repeat;opacity:.22;pointer-events:none;border-radius:5px}
     .rh-supporter-sleeve-equipped img.card-img-layer{filter:sepia(.18) saturate(1.18) contrast(1.04)}
   `;
   document.head.appendChild(css);
