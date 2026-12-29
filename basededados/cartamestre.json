@@ -138415,22 +138415,5 @@
     "AttackDisplay": "?",
     "DefenseDisplay": "?",
     "Published": true
-  },
-  {
-    "Name": "test",
-    "Description": "test",
-    "Id": 3774,
-    "GuardianStarA": 1,
-    "GuardianStarB": 2,
-    "Level": 1,
-    "Type": 0,
-    "Attack": 0,
-    "Defense": 0,
-    "Stars": 0,
-    "CardCode": "",
-    "Fusions": [],
-    "Ritual": null,
-    "Attribute": 0,
-    "Published": true
   }
 ]
