@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — Passe do Apoiador</title>
+<script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="tema-global.css?v=1"><script src="../basededados/supabase-client.js?v=apoio-manual-20261229"></script>
+<style>body{background:radial-gradient(ellipse at 50% -10%,rgba(212,175,55,.12),transparent 50%),#07090e;font-family:Inter,sans-serif;min-height:100vh}.font-display{font-family:Cinzel,serif}.panel{background:linear-gradient(145deg,rgba(19,25,41,.97),rgba(8,12,21,.98));border:1px solid rgba(212,175,55,.2)}.gold{background:linear-gradient(135deg,#ffe58a,#d4af37 55%,#8b6817);color:#171208}</style></head>
+<body class="text-slate-200"><main class="max-w-5xl mx-auto px-4 py-8">
+<header class="flex items-center justify-between mb-7"><div><p class="text-[10px] tracking-[.2em] text-amber-300 uppercase">Rare Hunter • Administração</p><h1 class="font-display text-2xl font-bold text-amber-200 mt-1">Passe do Apoiador</h1></div><a href="configuracoes.html" class="text-xs text-slate-400 hover:text-amber-200"><i class="fa-solid fa-arrow-left mr-1"></i>Painel Mestre</a></header>
+<div id="feedback" class="hidden rounded-xl p-3 mb-4 text-sm"></div>
+<section class="panel rounded-2xl p-5 sm:p-6 mb-5">
+<h2 class="font-display text-lg font-bold text-amber-200">Liberar passe manualmente</h2><p class="text-xs text-slate-400 mt-1">Selecione o duelista e confirme a liberação após conferir o pagamento.</p>
+<div class="grid sm:grid-cols-[1fr_150px_auto] gap-3 mt-5 items-end">
+<label class="text-xs text-slate-300">Conta do jogador<select id="target" class="mt-2 w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm"><option value="">Carregando contas...</option></select></label>
+<label class="text-xs text-slate-300">Duração<select id="days" class="mt-2 w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option></select></label>
+<button id="grant" class="gold rounded-xl px-5 py-3 text-xs font-extrabold" type="button"><i class="fa-solid fa-crown mr-2"></i>LIBERAR PASSE</button>
+</div>
+<p class="text-[11px] text-slate-500 mt-3">Se o jogador já tiver um passe ativo, os novos dias serão adicionados ao final da validade atual.</p>
+</section>
+<section class="panel rounded-2xl p-5 sm:p-6"><div class="flex items-center justify-between gap-3"><div><h2 class="font-display text-lg font-bold text-amber-200">Histórico de passes</h2><p class="text-xs text-slate-400 mt-1">Ativos, expirados e revogados.</p></div><button id="refresh" class="border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-300"><i class="fa-solid fa-rotate mr-1"></i>Atualizar</button></div>
+<div id="passes" class="space-y-2 mt-5"><p class="text-xs text-slate-500">Carregando...</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let players=[];
+function feedback(type,msg){const e=$('feedback');e.className='rounded-xl p-3 mb-4 text-sm '+(type==='error'?'bg-red-950/70 border border-red-500/30 text-red-200':'bg-emerald-950/70 border border-emerald-500/30 text-emerald-200');e.textContent=msg;e.classList.remove('hidden');}
+async function callAdmin(body){const {data,error}=await window.RH_SUPABASE.functions.invoke('admin-test-tools',{body});if(error)throw error;if(data?.error)throw new Error(data.error);return data;}
+async function load(){
+ $('passes').innerHTML='<p class="text-xs text-slate-500">Carregando...</p>';
+ const [users,passData]=await Promise.all([callAdmin({action:'list_players'}),callAdmin({action:'list_support_passes'})]);
+ players=users.users||[];const select=$('target');select.innerHTML='<option value="">Selecione uma conta</option>';
+ players.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.username+(p.email?' — '+p.email:'');select.appendChild(o);});
+ const rows=passData.passes||[];
+ $('passes').innerHTML=rows.length?rows.map(p=>{
+ const active=p.status==='active'&&new Date(p.expires_at)>new Date();
+ const label=active?'Ativo':p.status==='revoked'?'Revogado':'Expirado';
+ return '<article class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><strong class="text-sm text-slate-100">'+escapeHtml(p.username||'Duelista')+'</strong><div class="text-[11px] text-slate-400 mt-1">'+label+' • Até '+new Date(p.expires_at).toLocaleString('pt-BR')+'</div><div class="text-[10px] text-slate-600 mt-1">ID: '+p.user_id+'</div></div><div class="flex items-center gap-2"><span class="text-[10px] uppercase font-bold '+(active?'text-emerald-300':'text-slate-500')+'">'+label+'</span>'+(active?'<button data-revoke="'+p.id+'" data-user="'+p.user_id+'" class="rounded-lg border border-red-500/30 px-3 py-2 text-[11px] text-red-300">Revogar</button>':'')+'</div></article>';
+ }).join(''):'<p class="text-xs text-slate-500">Nenhum passe registrado.</p>';
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('grant').addEventListener('click',async()=>{const target=$('target').value;if(!target)return feedback('error','Selecione uma conta.');if(!confirm('Confirmar liberação do Passe do Apoiador para '+$('target').selectedOptions[0].textContent+'?'))return;
+ $('grant').disabled=true;try{const r=await callAdmin({action:'grant_support_pass',target_user_id:target,days:Number($('days').value)});feedback('success','Passe liberado! Validade até '+new Date(r.pass.expires_at).toLocaleString('pt-BR')+'.');await load();}catch(e){feedback('error',e.message||'Falha ao liberar passe.');}finally{$('grant').disabled=false;}});
+$('passes').addEventListener('click',async e=>{const b=e.target.closest('[data-revoke]');if(!b)return;if(!confirm('Revogar o passe deste jogador?'))return;try{await callAdmin({action:'revoke_support_pass',target_user_id:b.dataset.user,pass_id:b.dataset.revoke});feedback('success','Passe revogado.');await load();}catch(err){feedback('error',err.message||'Falha ao revogar.');}});
+$('refresh').addEventListener('click',()=>load().catch(e=>feedback('error',e.message)));
+(async()=>{try{await window.RH_SUPABASE_READY;const {data:{session}}=await window.RH_SUPABASE.auth.getSession();if(!session)throw new Error('Faça login no Rare Hunter para acessar.');await load();}catch(e){feedback('error',e.message||'Acesso não autorizado.');$('passes').innerHTML='';}})();
+</script></body></html>
