@@ -20,7 +20,7 @@
         crown.innerHTML = '<i class="fa-solid fa-crown"></i>';
         crown.title = 'Passe do Apoiador ativo';
         crown.setAttribute('aria-label', 'Passe do Apoiador ativo');
-        name.insertAdjacentElement('afterend', crown);
+        name.insertAdjacentElement('beforebegin', crown);
       }
       crown.hidden = !state.activePass;
     }
@@ -51,25 +51,31 @@
     renderInventory();
   }
   function renderInventory() {
-    const main = document.querySelector('main');
-    if (!main || document.getElementById('rh-supporter-inventory')) return;
+    const host = document.getElementById('inventory-view');
+    if (!host || document.getElementById('rh-supporter-inventory')) return;
     const panel = document.createElement('section');
     panel.id = 'rh-supporter-inventory';
     panel.className = 'rh-supporter-inventory';
-    panel.innerHTML = '<div class="rh-supporter-inventory-head"><div><div class="rh-supporter-eyebrow">ITENS EXCLUSIVOS</div><h3>Inventário do Apoiador</h3><p>Equipe ou remova seus cosméticos quando quiser.</p></div><span class="rh-supporter-inventory-icon"><i class="fa-solid fa-gem"></i></span></div><div class="rh-supporter-items"></div><div class="rh-supporter-expiry"></div>';
-    const anchor = main.querySelector('section');
-    if (anchor?.parentNode) anchor.insertAdjacentElement('afterend', panel); else main.prepend(panel);
+    panel.innerHTML = '<div class="rh-supporter-inventory-head"><div><div class="rh-supporter-eyebrow">INVENTÁRIO COSMÉTICO</div><h3>Itens do Apoiador</h3><p>Equipe seus itens exclusivos para personalizar o jogo.</p></div><span class="rh-supporter-inventory-icon"><i class="fa-solid fa-gem"></i></span></div><div class="rh-supporter-tabs"><button type="button" data-kind="frame" class="active">Molduras</button><button type="button" data-kind="sleeve">Card Sleeves</button></div><div class="rh-supporter-items"></div><div class="rh-supporter-expiry"></div>';
+    host.innerHTML = '';
+    host.appendChild(panel);
     const list = panel.querySelector('.rh-supporter-items');
+    let activeKind = 'frame';
+    const draw = () => {
+    panel.querySelectorAll('.rh-supporter-tabs button').forEach(b => b.classList.toggle('active', b.dataset.kind === activeKind));
     if (!state.activePass) {
       list.innerHTML = '<div class="rh-supporter-empty">O inventário cosmético fica disponível enquanto seu Passe do Apoiador estiver ativo.</div>';
     } else {
-      list.innerHTML = ITEMS.map(item => {
+      list.innerHTML = ITEMS.filter(item => activeKind === 'frame' ? item.code === 'supporter_avatar_frame' : item.code === 'supporter_card_sleeve').map(item => {
         const owned = state.items.find(x => x.item_code === item.code);
         return '<article class="rh-supporter-item"><div class="rh-supporter-item-icon"><i class="fa-solid '+item.icon+'"></i></div><div class="rh-supporter-item-copy"><strong>'+item.name+'</strong><span>'+item.description+'</span></div><button type="button" data-code="'+item.code+'" '+(!owned?'disabled':'')+'>'+ (owned?.equipped ? 'Remover' : 'Equipar') +'</button></article>';
       }).join('');
       list.querySelectorAll('button[data-code]').forEach(button => button.addEventListener('click', () => toggleItem(button.dataset.code, button)));
     }
     panel.querySelector('.rh-supporter-expiry').textContent = state.expiresAt ? 'Passe válido até '+new Date(state.expiresAt).toLocaleDateString('pt-BR') : '';
+    };
+    panel.querySelectorAll('.rh-supporter-tabs button').forEach(button => button.addEventListener('click', () => { activeKind = button.dataset.kind; draw(); }));
+    draw();
   }
   async function toggleItem(code, button) {
     if (!state.activePass || !ITEMS.some(x => x.code === code)) return;
@@ -94,9 +100,9 @@
   }
   const css = document.createElement('style');
   css.textContent = `
-    .rh-supporter-name-crown{display:inline-grid;place-items:center;width:23px;height:23px;margin-left:2px;border:1px solid #ffe58a;border-radius:50%;background:linear-gradient(135deg,#ffe58a,#b88922);color:#201707;font-size:11px;box-shadow:0 2px 9px #000b,0 0 12px #d4af3780;vertical-align:middle}\n    .rh-supporter-name-crown[hidden]{display:none!important}\n    .rh-supporter-frame-equipped{border:3px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,linear-gradient(135deg,#fff0a6,#d4af37 48%,#805b12) border-box!important;box-shadow:0 0 0 2px #d4af3766,0 0 20px #d4af3750!important}
+    .rh-supporter-name-crown{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-right:7px;color:#f7d66b;font-size:19px;filter:drop-shadow(0 1px 4px #d4af3770);vertical-align:middle;flex:0 0 auto}\n    .rh-supporter-name-crown[hidden]{display:none!important}\n    .rh-supporter-frame-equipped{border:3px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,linear-gradient(135deg,#fff0a6,#d4af37 48%,#805b12) border-box!important;box-shadow:0 0 0 2px #d4af3766,0 0 20px #d4af3750!important}
     .rh-supporter-frame-equipped:after{content:'';position:absolute;inset:-5px;border:1px solid #f5d061;border-radius:16px;pointer-events:none}
-    .rh-supporter-inventory{margin-top:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,175,55,.24);background:linear-gradient(145deg,rgba(17,25,39,.97),rgba(9,14,24,.97))}
+    .rh-supporter-tabs{display:flex;gap:8px;margin:12px 0}.rh-supporter-tabs button{padding:9px 14px;border:1px solid #334155;border-radius:10px;color:#cbd5e1;font-size:11px;font-weight:800;background:#0b1220}.rh-supporter-tabs button.active{border-color:#d4af37;color:#f5d061;background:#d4af3718}\n    .rh-supporter-inventory{margin-top:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,175,55,.24);background:linear-gradient(145deg,rgba(17,25,39,.97),rgba(9,14,24,.97))}
     .rh-supporter-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
     .rh-supporter-eyebrow{font-size:9px;letter-spacing:.16em;color:#d4af37;font-weight:800}
     .rh-supporter-inventory h3{font-size:16px;font-weight:800;color:#f8fafc;margin-top:3px}
