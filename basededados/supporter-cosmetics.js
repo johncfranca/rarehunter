@@ -17,7 +17,7 @@
         if (!art) {
           art = document.createElement('img');
           art.className = 'rh-supporter-frame-art';
-          art.src = '../basededados/supporter-frame.svg';
+          art.src = '../basededados/supporter-frame.png';
           art.alt = '';
           art.setAttribute('aria-hidden','true');
           wrap.appendChild(art);
@@ -47,7 +47,7 @@
     if (!img.dataset.rhOriginalBack) img.dataset.rhOriginalBack = img.getAttribute('src') || '';
     const equipped = state.activePass && state.items.some(x => x.item_code === 'supporter_card_sleeve' && x.equipped);
     img.classList.toggle('rh-supporter-sleeve-equipped', !!equipped);
-    const sleeveUrl = new URL('../basededados/supporter-sleeve.svg', document.baseURI).href;
+    const sleeveUrl = new URL('../basededados/supporter-sleeve.png', document.baseURI).href;
     const original = img.dataset.rhOriginalBack;
     const desired = equipped ? sleeveUrl : original;
     if (desired && img.src !== desired) img.src = desired;
@@ -93,7 +93,7 @@
     } else {
       list.innerHTML = ITEMS.filter(item => activeKind === 'frame' ? item.code === 'supporter_avatar_frame' : item.code === 'supporter_card_sleeve').map(item => {
         const owned = state.items.find(x => x.item_code === item.code);
-        return '<article class="rh-supporter-item"><div class="rh-supporter-item-preview '+(item.code === 'supporter_avatar_frame' ? 'rh-preview-frame' : 'rh-preview-sleeve')+'"><img src="../basededados/'+(item.code === 'supporter_avatar_frame' ? 'supporter-frame.svg' : 'supporter-sleeve.svg')+'" alt="Prévia de '+item.name+'"></div><div class="rh-supporter-item-copy"><strong>'+item.name+'</strong><span>'+item.description+'</span></div><button type="button" data-code="'+item.code+'" '+(!owned?'disabled':'')+'>'+ (owned?.equipped ? 'Remover' : 'Equipar') +'</button></article>';
+        return '<article class="rh-supporter-item"><div class="rh-supporter-item-preview '+(item.code === 'supporter_avatar_frame' ? 'rh-preview-frame' : 'rh-preview-sleeve')+'"><img src="../basededados/'+(item.code === 'supporter_avatar_frame' ? 'supporter-frame.png' : 'supporter-sleeve.png')+'" alt="Prévia de '+item.name+'"></div><div class="rh-supporter-item-copy"><strong>'+item.name+'</strong><span>'+item.description+'</span></div><button type="button" data-code="'+item.code+'" '+(!owned?'disabled':'')+'>'+ (owned?.equipped ? 'Remover' : 'Equipar') +'</button></article>';
       }).join('');
       list.querySelectorAll('button[data-code]').forEach(button => button.addEventListener('click', () => toggleItem(button.dataset.code, button)));
     }
@@ -142,7 +142,7 @@
     .rh-supporter-item button:disabled{opacity:.5}
     .rh-supporter-empty{padding:13px;border:1px dashed #475569;border-radius:10px;color:#94a3b8;font-size:11px}
     .rh-supporter-expiry{font-size:9px;color:#64748b;margin-top:10px}
-    .rh-supporter-sleeve-equipped{outline:2px solid #d4af37!important;outline-offset:1px;box-shadow:0 0 8px #d4af3777,inset 0 0 0 2px #f5d061!important;border-radius:5px;position:relative}.rh-supporter-sleeve-equipped:after{content:'';position:absolute;inset:0;background:url('../basededados/supporter-sleeve.svg') center/100% 100% no-repeat;opacity:.22;pointer-events:none;border-radius:5px}
+    .rh-supporter-sleeve-equipped{outline:2px solid #d4af37!important;outline-offset:1px;box-shadow:0 0 8px #d4af3777,inset 0 0 0 2px #f5d061!important;border-radius:5px;position:relative}.rh-supporter-sleeve-equipped:after{content:'';position:absolute;inset:0;background:url('../basededados/supporter-sleeve.png') center/100% 100% no-repeat;opacity:.22;pointer-events:none;border-radius:5px}
     .rh-supporter-sleeve-equipped img.card-img-layer{filter:sepia(.18) saturate(1.18) contrast(1.04)}
   `;
   document.head.appendChild(css);
