@@ -135,3 +135,34 @@ body.rank-sidebar-hidden #rh-sidebar-reopen{display:grid}
 .rh-sidebar-feature span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rh-sidebar-top{min-width:0}
 #sidebar{box-sizing:border-box}
+
+
+/* Tipografia global — leitura mais leve e consistente em desktop e mobile */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
+body,
+body button,
+body input,
+body select,
+body textarea,
+body .font-display{
+  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+}
+body h1,
+body h2,
+body h3,
+body h4,
+body .page-title,
+body .section-title{
+  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+  letter-spacing:normal;
+}
+body .rh-cinzel,
+body .brand-logo,
+body .game-logo{
+  font-family:'Cinzel',Georgia,serif!important;
+}
+/* Evita que menus, botões e rótulos comuns fiquem gritados em caixa alta. */
+body .uppercase{
+  text-transform:none!important;
+  letter-spacing:normal!important;
+}
