@@ -1575,6 +1575,54 @@
 .rh-summary-card{animation:rhEnter .45s ease-out backwards}
 .rh-summary-card:nth-child(2){animation-delay:.12s}.rh-summary-card:nth-child(3){animation-delay:.24s}
 @media(prefers-reduced-motion:reduce){#booster-pulled-modal *{animation:none!important;transition:none!important}.rh-rays{opacity:.35}}
+
+/* Loja desktop: catálogo compacto com três boosters por linha e arte sem moldura. */
+@media (min-width:1024px){
+  #boosters-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:14px!important;
+    align-items:stretch!important;
+  }
+  #boosters-grid article{
+    padding:12px!important;
+    gap:9px!important;
+    border-radius:14px!important;
+  }
+  #boosters-grid article>div:first-child{
+    flex-direction:column!important;
+    align-items:center!important;
+    text-align:center!important;
+    gap:7px!important;
+  }
+  #boosters-grid article>div:first-child>div:first-child{
+    width:min(100%,124px)!important;
+    max-width:124px!important;
+    height:auto!important;
+    aspect-ratio:5/7.2!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+  }
+  #boosters-grid article>div:first-child>div:first-child img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+    display:block!important;
+  }
+  #boosters-grid article>div:first-child h4{font-size:13px!important;margin-top:4px!important}
+  #boosters-grid article>div:first-child p{font-size:10px!important;min-height:2.4em!important}
+  #boosters-grid article>div:first-child>div:first-child+div{width:100%!important}
+  #boosters-grid article>div:nth-child(2){padding:8px!important}
+}
+@media (min-width:1024px) and (max-width:1250px){
+  #boosters-grid{gap:10px!important}
+  #boosters-grid article{padding:10px!important}
+  #boosters-grid article>div:first-child>div:first-child{width:min(100%,108px)!important;max-width:108px!important}
+}
+
 </style>
 <script>
 (() => {
