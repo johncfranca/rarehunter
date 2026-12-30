@@ -25,6 +25,27 @@
         art.hidden = false;
       } else if (art) art.hidden = true;
     }
+    // A mesma moldura equipada acompanha o avatar da barra global e os retratos do duelo.
+    const sharedTargets = [
+      document.querySelector('#rh-global-player-bar .rh-gpb-avatar-wrap'),
+      document.getElementById('playerAvatar'),
+      document.getElementById('enemyAvatar')
+    ].filter(Boolean);
+    sharedTargets.forEach(wrap => {
+      let art = wrap.querySelector(':scope > .rh-supporter-frame-art');
+      if (equipped && !art) {
+        art = document.createElement('img');
+        art.className = 'rh-supporter-frame-art';
+        art.src = (wrap.id === 'playerAvatar' || wrap.id === 'enemyAvatar')
+          ? '../basededados/supporter-frame.png'
+          : '../basededados/supporter-frame.png';
+        art.alt = '';
+        art.setAttribute('aria-hidden','true');
+        wrap.appendChild(art);
+      }
+      if (art) art.hidden = !equipped;
+      wrap.classList.toggle('rh-supporter-frame-equipped', !!equipped);
+    });
     const name = document.getElementById('profile-display-name');
     if (name) {
       let crown = document.getElementById('rh-supporter-name-crown');
@@ -126,7 +147,7 @@
   }
   const css = document.createElement('style');
   css.textContent = `
-    .rh-supporter-name-crown{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 0;color:#f5d061;font-size:16px;line-height:1;filter:drop-shadow(0 1px 2px #d4af3755);vertical-align:middle;flex:0 0 18px}\n    .rh-supporter-name-crown[hidden]{display:none!important}\n    .rh-supporter-frame-art{position:absolute!important;z-index:20;inset:-13px;width:calc(100% + 26px)!important;height:calc(100% + 26px)!important;max-width:none!important;object-fit:fill!important;pointer-events:none;border:0!important;border-radius:0!important;opacity:1!important}.rh-supporter-frame-art[hidden]{display:none!important}
+    .rh-supporter-name-crown{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 0;color:#f5d061;font-size:16px;line-height:1;filter:drop-shadow(0 1px 2px #d4af3755);vertical-align:middle;flex:0 0 18px}\n    .rh-supporter-name-crown[hidden]{display:none!important}\n    .rh-supporter-frame-art{position:absolute!important;z-index:20;top:-19px!important;left:-13px!important;right:-13px!important;bottom:-13px!important;width:calc(100% + 26px)!important;height:calc(100% + 32px)!important;max-width:none!important;object-fit:fill!important;pointer-events:none;border:0!important;border-radius:0!important;opacity:1!important}.rh-supporter-frame-art[hidden]{display:none!important}
     .rh-supporter-tabs{display:flex;gap:8px;margin:12px 0}.rh-supporter-tabs button{padding:9px 14px;border:1px solid #334155;border-radius:10px;color:#cbd5e1;font-size:11px;font-weight:800;background:#0b1220}.rh-supporter-tabs button.active{border-color:#d4af37;color:#f5d061;background:#d4af3718}\n    .rh-supporter-inventory{margin-top:12px;padding:15px;border-radius:16px;border:1px solid rgba(212,175,55,.24);background:linear-gradient(145deg,rgba(17,25,39,.97),rgba(9,14,24,.97))}
     .rh-supporter-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
     .rh-supporter-eyebrow{font-size:9px;letter-spacing:.16em;color:#d4af37;font-weight:800}
