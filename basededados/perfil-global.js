@@ -167,6 +167,9 @@
     }
     if (!user) return;
     window.RH_CURRENT_USER = user;
+    // Carrega os cosméticos em todas as páginas que exibem a barra global de perfil.
+    try { await loadScript('../basededados/supporter-cosmetics.js?v=20261230-global-avatar-frame'); }
+    catch (error) { console.warn('[Rare Hunter] Não foi possível carregar os cosméticos globais:', error); }
     if (typeof window.RHProfileReady === 'function') window.RHProfileReady(user);
     const profile = read(PROFILE_KEY_PREFIX + user.id) || {};
     const username = user.id === '9ff25bba-6e8d-44f4-9207-6ca80cdb7317' ? 'John' : String(user.username || '');
