@@ -46,6 +46,8 @@
       crown.hidden = !state.activePass;
     }
   };
+  const frameObserver = new MutationObserver(() => applyFrame());
+  if (document.documentElement) frameObserver.observe(document.documentElement, { childList: true, subtree: true });
   const applySleeve = node => {
     if (!node) return;
     const img = node.matches?.('img.card-img-layer') ? node : node.querySelector?.('img.card-img-layer');
