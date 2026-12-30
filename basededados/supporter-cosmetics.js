@@ -1,4 +1,6 @@
 (()=> {
+  if (window.__RH_SUPPORTER_COSMETICS_ACTIVE) return;
+  window.__RH_SUPPORTER_COSMETICS_ACTIVE = true;
   const ITEMS = [
     { code: 'supporter_avatar_frame', name: 'Moldura Dourada', description: 'Moldura exclusiva para a foto do perfil.', icon: 'fa-crown' },
     { code: 'supporter_card_sleeve', name: 'Card Sleeve do Apoiador', description: 'Verso especial dourado para suas cartas nos duelos.', icon: 'fa-layer-group' }
@@ -93,6 +95,12 @@
     state.items = items || [];
     state.loading = false;
     applyFrame();
+    if (!window.__rhSupporterFrameObserver && document.body) {
+      window.__rhSupporterFrameObserver = new MutationObserver(() => {
+        if (document.getElementById('playerAvatar') || document.getElementById('enemyAvatar')) applyFrame();
+      });
+      window.__rhSupporterFrameObserver.observe(document.body, { childList: true, subtree: true });
+    }
     document.dispatchEvent(new CustomEvent('rh-supporter-cosmetics-ready', { detail: state }));
     renderInventory();
   }
