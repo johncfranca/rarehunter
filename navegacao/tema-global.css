@@ -189,3 +189,53 @@ body:has(#sidebar) .custom-scroll{
 @media(min-width:1024px){
   body:has(#sidebar)>.flex-1>main{padding-bottom:40px!important}
 }
+
+
+/* Área útil dos modais — padrão global.
+   Reserva o cabeçalho e a sidebar fixa e mantém respiro em todas as janelas. */
+@media (min-width:1024px){
+  body:has(#sidebar) .fixed.inset-0[role="dialog"],
+  body:has(#sidebar) #opponent-modal,
+  body:has(#sidebar) #booster-contents-modal,
+  body:has(#sidebar) #booster-pulled-modal{
+    inset:76px 0 0 256px!important;
+    width:auto!important;
+    height:auto!important;
+    min-height:0!important;
+    box-sizing:border-box!important;
+    padding:24px 28px 28px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+  }
+  body:has(#sidebar) .fixed.inset-0[role="dialog"]> :first-child,
+  body:has(#sidebar) #opponent-modal> :first-child,
+  body:has(#sidebar) #booster-contents-modal> :first-child,
+  body:has(#sidebar) #booster-pulled-modal> :first-child{
+    max-height:100%!important;
+    min-height:0!important;
+    margin:auto!important;
+  }
+  body:has(#sidebar) #booster-pulled-modal .rh-opening-shell{
+    width:min(100%,620px)!important;
+    max-height:100%!important;
+    padding:20px 24px!important;
+    gap:14px!important;
+  }
+  body:has(#sidebar) #booster-pulled-modal .rh-reveal-stage{
+    min-height:clamp(220px,38vh,390px)!important;
+    padding:8px 0!important;
+    overflow-y:auto!important;
+  }
+  body:has(#sidebar) #booster-pulled-modal .rh-flip-card{
+    width:min(22vw,190px)!important;
+  }
+}
+@media (min-width:1024px) and (max-height:760px){
+  body:has(#sidebar) .fixed.inset-0[role="dialog"],
+  body:has(#sidebar) #opponent-modal,
+  body:has(#sidebar) #booster-contents-modal,
+  body:has(#sidebar) #booster-pulled-modal{padding-top:14px!important;padding-bottom:14px!important}
+  body:has(#sidebar) #booster-pulled-modal .rh-reveal-stage{min-height:190px!important}
+}
