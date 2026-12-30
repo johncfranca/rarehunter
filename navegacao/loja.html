@@ -1623,6 +1623,93 @@
   #boosters-grid article>div:first-child>div:first-child{width:min(100%,108px)!important;max-width:108px!important}
 }
 
+
+/* Visual limpo da abertura: mostrar a arte da carta sem placas ou fundos escuros. */
+#booster-pulled-modal .rh-card-face{
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#booster-pulled-modal .rh-card-front{
+  padding:0!important;
+  background:transparent!important;
+}
+#booster-pulled-modal .rh-card-front img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  background:transparent!important;
+}
+#booster-pulled-modal .rh-summary-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:3px!important;
+}
+#booster-pulled-modal .rh-summary-card img{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#boosters-grid article>div:first-child>div:first-child{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+/* Resumo: as cinco cartas ficam visíveis juntas, sem barra de rolagem interna. */
+@media(min-width:1024px){
+  #booster-pulled-modal .rh-opening-shell{
+    width:min(100%,760px)!important;
+    max-height:calc(100% - 8px)!important;
+    gap:12px!important;
+  }
+  #booster-pulled-modal #pulled-reveal-stage:has(.rh-summary-grid){
+    flex:0 0 auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:0!important;
+  }
+  #booster-pulled-modal .rh-summary-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:10px!important;
+    width:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:0!important;
+    align-items:start!important;
+  }
+  #booster-pulled-modal .rh-summary-card{
+    min-width:0!important;
+    padding:2px!important;
+    text-align:center!important;
+  }
+  #booster-pulled-modal .rh-summary-card img{
+    width:100%!important;
+    height:clamp(120px,20vh,170px)!important;
+    max-height:170px!important;
+    object-fit:contain!important;
+  }
+  #booster-pulled-modal .rh-summary-card strong{
+    display:block!important;
+    font-size:10px!important;
+    line-height:1.2!important;
+    min-height:2.4em!important;
+    overflow-wrap:anywhere!important;
+  }
+  #booster-pulled-modal .rh-summary-card span{
+    font-size:9px!important;
+    line-height:1.2!important;
+  }
+}
+@media(min-width:1024px) and (max-height:760px){
+  #booster-pulled-modal .rh-summary-card img{height:clamp(100px,16vh,125px)!important}
+  #booster-pulled-modal .rh-opening-shell{gap:9px!important;padding:16px 20px!important}
+}
+
 </style>
 <script>
 (() => {
