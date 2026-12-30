@@ -338,7 +338,42 @@
   #boosters-grid article > div:first-child > div:first-child { max-width:150px; }
 }
 
-\n        @media (min-width:1024px) { #booster-pulled-modal .rh-opening-shell { max-height:100%!important; } #booster-pulled-modal .rh-reveal-stage { min-height:clamp(220px,38vh,390px); } }\n    </style>
+\n        @media (min-width:1024px) { #booster-pulled-modal .rh-opening-shell { max-height:100%!important; } #booster-pulled-modal .rh-reveal-stage { min-height:clamp(220px,38vh,390px); } }\n    
+/* Resumo do booster: cinco cartas compactas no desktop, sem rolagem horizontal. */
+@media (min-width:1024px){
+  #booster-pulled-modal .rh-summary-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:8px!important;
+    max-height:min(48vh,390px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    padding:4px!important;
+  }
+  #booster-pulled-modal .rh-summary-card{
+    padding:5px!important;
+    border-radius:8px!important;
+  }
+  #booster-pulled-modal .rh-summary-card img{
+    height:clamp(100px,17vh,145px)!important;
+    max-height:145px!important;
+    object-fit:contain!important;
+  }
+  #booster-pulled-modal .rh-summary-card strong{
+    font-size:10px!important;
+    line-height:1.2!important;
+    min-height:2.4em;
+  }
+  #booster-pulled-modal .rh-summary-card span{
+    font-size:9px!important;
+    line-height:1.2!important;
+  }
+}
+@media (min-width:1024px) and (max-height:760px){
+  #booster-pulled-modal .rh-summary-grid{max-height:42vh!important}
+  #booster-pulled-modal .rh-summary-card img{height:clamp(82px,14vh,110px)!important}
+}
+
+    </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
