@@ -1217,37 +1217,43 @@
         // ===================================================================
         function renderBoostersSection() {
             const grid = document.getElementById('boosters-grid');
-            grid.innerHTML = BOOSTERS_CONFIG.map(booster => {
+            grid.innerHTML = BOOSTERS_CONFIG.map((booster, index) => {
                 const active = booster.id === 'booster_iniciante';
                 const previewNames = booster.pool.slice(0, 3).map(item => getCardInfo(item.cardId).Name).join(', ');
                 const artwork = booster.imagem
-                    ? `<img src="${booster.imagem}" alt="${booster.nome}" class="w-full h-full object-contain">`
-                    : '<div class="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-500"><i class="fa-solid fa-box-open text-xl text-gold-400/70"></i><span class="text-[7px] font-bold tracking-wider">ARTE EM BREVE</span></div>';
+                    ? `<img src="${booster.imagem}" alt="${booster.nome}" loading="lazy" class="rh-store-pack-image">`
+                    : '<div class="rh-store-pack-placeholder"><i class="fa-solid fa-box-open"></i><span>ARTE EM BREVE</span></div>';
+                const tierLabel = ['INICIANTE', 'INTERMEDIÁRIO', 'RARO', 'LENDÁRIO'][index] || 'ESPECIAL';
                 return `
-                    <article class="relic-card rounded-xl p-2.5 sm:p-4 flex flex-col gap-2.5 animate-fade min-w-0 ${active ? "" : "opacity-60"}">
-                        <div class="flex items-start gap-2.5 min-w-0">
-                            <div class="w-[58px] h-[78px] sm:w-[72px] sm:h-[96px] shrink-0 rounded-lg overflow-hidden bg-obsidian-950 border border-gold-500/25 p-1">
-                                ${artwork}
+                    <article class="rh-store-booster ${active ? 'is-available' : 'is-locked'}">
+                        <div class="rh-store-booster-topline">
+                            <span class="rh-store-tier">${tierLabel}</span>
+                            <span class="rh-store-status ${active ? 'available' : 'locked'}">${active ? 'DISPONÍVEL' : 'EM BREVE'}</span>
+                        </div>
+                        <div class="rh-store-art-stage">
+                            <div class="rh-store-art-aura"></div>
+                            ${artwork}
+                        </div>
+                        <div class="rh-store-info">
+                            <h4>${booster.nome}</h4>
+                            <p class="rh-store-subtitle">${booster.subtitulo}</p>
+                            <div class="rh-store-meta">
+                                <span><i class="fa-regular fa-clone"></i> ${booster.cartasPorPacote} CARTAS</span>
+                                <span><i class="fa-solid fa-sparkles"></i> PACOTE ${tierLabel}</span>
                             </div>
-                            <div class="min-w-0 flex-1">
-                                <span class="inline-flex px-2 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold uppercase border ${active ? booster.badgeColor : "text-slate-400 border-slate-600/40 bg-slate-900/70"}">${active ? `${booster.cartasPorPacote} cartas` : "Indisponível"}</span>
-                                <h4 class="font-display font-bold text-[11px] sm:text-sm text-slate-100 leading-snug mt-1.5">${booster.nome}</h4>
-                                <p class="text-[9px] sm:text-[10px] text-slate-400 mt-1 leading-snug">${booster.subtitulo}</p>
-                                <div class="font-mono font-bold text-xs sm:text-sm text-amber-400 mt-2">${booster.precoStars} ★</div>
+                            <div class="rh-store-highlights">
+                                <span>DESTAQUES DO PACOTE</span>
+                                <p>${previewNames || 'Conteúdo em configuração'}</p>
                             </div>
                         </div>
-                        <div class="bg-obsidian-950/80 border border-slate-800/80 rounded-lg p-2 min-w-0">
-                            <span class="text-[8px] uppercase text-slate-500 block mb-0.5">Destaques no pacote</span>
-                            <p class="text-[9px] sm:text-[10px] text-slate-300 leading-snug line-clamp-2">${previewNames || 'Conteúdo em configuração'}</p>
-                        </div>
-                        <div class="grid grid-cols-1 gap-1.5 mt-auto pt-1">
-                            <button onclick="openBoosterContentsModal('${booster.id}')"
-                                class="px-2 py-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[9px] sm:text-[10px] font-semibold text-slate-200 transition">
-                                <i class="fa-solid fa-eye text-blue-400 mr-1"></i> Ver cartas e chances
+                        <div class="rh-store-card-footer">
+                            <div class="rh-store-price"><small>POR PACOTE</small><strong>${booster.precoStars.toLocaleString('pt-BR')} <span>★</span></strong></div>
+                            <button type="button" onclick="openBoosterContentsModal('${booster.id}')" class="rh-store-details-btn" aria-label="Ver cartas e chances de ${booster.nome}">
+                                <i class="fa-solid fa-eye"></i>
                             </button>
-                            <button ${active ? `onclick="openBoosterPack('${booster.id}')"` : "disabled"}
-                                class="${active ? "btn-gold" : "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"} px-2 py-2 rounded-lg font-bold text-[9px] sm:text-[10px] uppercase flex items-center justify-center gap-1.5">
-                                <i class="fa-solid ${active ? "fa-box-open" : "fa-lock"}"></i> ${active ? "Abrir booster" : "Indisponível"}
+                            <button type="button" ${active ? `onclick="openBoosterPack('${booster.id}')"` : 'disabled'} class="rh-store-buy-btn ${active ? 'buy-active' : 'buy-locked'}">
+                                <i class="fa-solid ${active ? 'fa-bag-shopping' : 'fa-lock'}"></i>
+                                ${active ? 'COMPRAR' : 'INDISPONÍVEL'}
                             </button>
                         </div>
                     </article>
@@ -1752,6 +1758,72 @@
   #booster-pulled-modal .rh-reveal-stage{height:clamp(240px,42vh,320px)!important}
   #booster-pulled-modal .rh-flip-card{width:min(205px,25vh)!important}
 }
+
+
+/* Loja premium Rare Hunter: catálogo de boosters com hierarquia visual clara. */
+#boosters-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;
+  align-items:stretch!important;
+}
+.rh-store-booster{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:14px;
+  overflow:hidden;
+  border:1px solid rgba(197,157,57,.3);
+  border-radius:16px;
+  background:linear-gradient(155deg,rgba(15,24,38,.98),rgba(5,10,19,.98) 72%);
+  box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.rh-store-booster:before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,#d6ae4c,transparent);opacity:.75;
+}
+.rh-store-booster.is-available{border-color:rgba(218,177,70,.55)}
+.rh-store-booster:hover{transform:translateY(-2px);border-color:rgba(232,194,91,.75);box-shadow:0 16px 34px rgba(0,0,0,.32),0 0 22px rgba(193,151,52,.08)}
+.rh-store-booster.is-locked{opacity:.86}
+.rh-store-booster-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.rh-store-tier,.rh-store-status{font-size:9px;font-weight:800;letter-spacing:.11em;padding:5px 8px;border-radius:6px}
+.rh-store-tier{color:#e8c66c;background:rgba(177,135,38,.12);border:1px solid rgba(211,173,78,.28)}
+.rh-store-status.available{color:#8ee0b6;background:rgba(22,101,68,.18);border:1px solid rgba(76,190,137,.28)}
+.rh-store-status.locked{color:#a5afbd;background:rgba(100,116,139,.12);border:1px solid rgba(148,163,184,.2)}
+.rh-store-art-stage{
+  height:clamp(150px,22vh,220px);display:flex;align-items:center;justify-content:center;
+  position:relative;margin:7px 0 10px;isolation:isolate;
+}
+.rh-store-art-aura{position:absolute;width:72%;height:70%;border-radius:50%;background:radial-gradient(ellipse,rgba(191,148,54,.14),rgba(191,148,54,.035) 48%,transparent 72%);filter:blur(12px);z-index:-1}
+.rh-store-pack-image{display:block;width:auto;height:100%;max-width:76%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.48));transition:transform .25s ease}
+.rh-store-booster:hover .rh-store-pack-image{transform:translateY(-3px) scale(1.025)}
+.rh-store-pack-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#c7a64f;font-size:10px}
+.rh-store-pack-placeholder i{font-size:30px}
+.rh-store-info{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.rh-store-info h4{font-size:16px;font-weight:800;line-height:1.2;color:#f5f0df;letter-spacing:.015em}
+.rh-store-subtitle{font-size:11px;line-height:1.45;color:#9ba8b8;min-height:32px}
+.rh-store-meta{display:flex;flex-wrap:wrap;gap:7px 12px;color:#b9c2cf;font-size:9px;letter-spacing:.06em}
+.rh-store-meta i{color:#d9b653;margin-right:4px}
+.rh-store-highlights{padding:9px 10px;margin-top:4px;border:1px solid rgba(148,163,184,.13);border-radius:9px;background:rgba(3,8,15,.36)}
+.rh-store-highlights>span{display:block;color:#a88c4a;font-size:8px;font-weight:800;letter-spacing:.1em;margin-bottom:4px}
+.rh-store-highlights p{font-size:10px;line-height:1.4;color:#c5ced9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:28px}
+.rh-store-card-footer{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(148,163,184,.14)}
+.rh-store-price{display:flex;flex-direction:column;gap:2px;min-width:78px;margin-right:auto}
+.rh-store-price small{font-size:8px;letter-spacing:.09em;color:#8793a3;font-weight:700}
+.rh-store-price strong{font-size:19px;line-height:1.1;color:#f0c85e;font-family:ui-monospace,monospace}
+.rh-store-price strong span{font-size:16px}
+.rh-store-details-btn{width:36px;height:36px;flex:0 0 36px;border-radius:9px;border:1px solid rgba(148,163,184,.24);background:rgba(7,13,23,.72);color:#c8d4e2;transition:.2s}
+.rh-store-details-btn:hover{border-color:#d6b354;color:#f4d477}
+.rh-store-buy-btn{min-height:36px;padding:0 12px;border-radius:9px;font-size:10px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:.2s}
+.rh-store-buy-btn.buy-active{color:#17130a;background:linear-gradient(135deg,#f0d16e,#b98a27);box-shadow:0 4px 14px rgba(193,151,52,.16)}
+.rh-store-buy-btn.buy-active:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.rh-store-buy-btn.buy-locked{color:#8792a2;background:#172131;border:1px solid #2b394b;cursor:not-allowed}
+@media(min-width:1024px){#boosters-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}.rh-store-booster{padding:15px}.rh-store-art-stage{height:clamp(160px,23vh,225px)}}
+@media(max-width:640px){#boosters-grid{gap:10px!important}.rh-store-booster{padding:10px;border-radius:12px}.rh-store-art-stage{height:145px;margin:5px 0 8px}.rh-store-info h4{font-size:13px}.rh-store-subtitle{font-size:10px;min-height:42px}.rh-store-meta{font-size:8px;gap:5px}.rh-store-card-footer{flex-wrap:wrap}.rh-store-price{min-width:100%;flex-direction:row;align-items:center;justify-content:space-between}.rh-store-buy-btn{flex:1;padding:0 8px;font-size:9px}.rh-store-details-btn{width:34px;height:34px;flex-basis:34px}}
+@media(max-width:380px){#boosters-grid{grid-template-columns:1fr!important}.rh-store-art-stage{height:180px}}
+@media(prefers-reduced-motion:reduce){.rh-store-booster,.rh-store-pack-image,.rh-store-buy-btn{transition:none}}
 
 </style>
 <script>
