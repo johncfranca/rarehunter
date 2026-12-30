@@ -128,7 +128,11 @@
         body > .flex-1 > main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         #opponent-modal { overscroll-behavior: contain; }
         #opponent-modal > div { min-height: 0; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-        #opponent-modal > div > .custom-scroll { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        #opponent-modal > div { height: min(90dvh, 860px); min-height: 0; }
+        #opponent-modal > div > .custom-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        #opponent-modal > div > div:last-child { flex: 0 0 auto; position: relative; z-index: 1; }
+        #opponent-modal > div > .custom-scroll > * { min-width: 0; }
+
         /* Mantém o modal dentro da área livre entre a barra superior e a navegação inferior. */
         @media (max-width: 699px) {
             #opponent-modal {
