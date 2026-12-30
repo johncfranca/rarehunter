@@ -211,6 +211,12 @@
     if (host) host.insertBefore(bar, host.firstChild);
     else document.body.insertBefore(bar, document.body.firstChild);
     document.getElementById('rh-global-player-fallback')?.remove();
+    // Carrega os cosméticos em todas as páginas autenticadas, inclusive no duelo.
+    if (!window.__rhSupporterCosmeticsLoader && !window.RH_SUPPORTER_COSMETICS) {
+      window.__rhSupporterCosmeticsLoader = true;
+      loadScript('../basededados/supporter-cosmetics.js?v=20261229-global-frame')
+        .catch(error => console.warn('[Rare Hunter] Não foi possível carregar a moldura global:', error));
+    }
     // Mantém o conteúdo abaixo da barra global, usando sua altura real em cada tela.
     // Isso evita sobreposição em páginas com cabeçalhos e estruturas diferentes.
     const syncGlobalLayout = () => {
