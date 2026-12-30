@@ -1,2 +1,4 @@
 /admin /admin/index.html 200
 /admin/ /admin/index.html 200
+/navegacao/doacoes /navegacao/apoio 301
+/navegacao/doacoes.html /navegacao/apoio.html 301
