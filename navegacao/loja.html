@@ -1161,18 +1161,19 @@
         function renderBoostersSection() {
             const grid = document.getElementById('boosters-grid');
             grid.innerHTML = BOOSTERS_CONFIG.map(booster => {
+                const active = booster.id === 'booster_iniciante';
                 const previewNames = booster.pool.slice(0, 3).map(item => getCardInfo(item.cardId).Name).join(', ');
                 const artwork = booster.imagem
                     ? `<img src="${booster.imagem}" alt="${booster.nome}" class="w-full h-full object-contain">`
                     : '<div class="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-500"><i class="fa-solid fa-box-open text-xl text-gold-400/70"></i><span class="text-[7px] font-bold tracking-wider">ARTE EM BREVE</span></div>';
                 return `
-                    <article class="relic-card rounded-xl p-2.5 sm:p-4 flex flex-col gap-2.5 animate-fade min-w-0">
+                    <article class="relic-card rounded-xl p-2.5 sm:p-4 flex flex-col gap-2.5 animate-fade min-w-0 ${active ? "" : "opacity-60"}">
                         <div class="flex items-start gap-2.5 min-w-0">
                             <div class="w-[58px] h-[78px] sm:w-[72px] sm:h-[96px] shrink-0 rounded-lg overflow-hidden bg-obsidian-950 border border-gold-500/25 p-1">
                                 ${artwork}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <span class="inline-flex px-2 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold uppercase border ${booster.badgeColor}">${booster.cartasPorPacote} cartas</span>
+                                <span class="inline-flex px-2 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold uppercase border ${active ? booster.badgeColor : "text-slate-400 border-slate-600/40 bg-slate-900/70"}">${active ? `${booster.cartasPorPacote} cartas` : "Indisponível"}</span>
                                 <h4 class="font-display font-bold text-[11px] sm:text-sm text-slate-100 leading-snug mt-1.5">${booster.nome}</h4>
                                 <p class="text-[9px] sm:text-[10px] text-slate-400 mt-1 leading-snug">${booster.subtitulo}</p>
                                 <div class="font-mono font-bold text-xs sm:text-sm text-amber-400 mt-2">${booster.precoStars} ★</div>
@@ -1187,9 +1188,9 @@
                                 class="px-2 py-2 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[9px] sm:text-[10px] font-semibold text-slate-200 transition">
                                 <i class="fa-solid fa-eye text-blue-400 mr-1"></i> Ver cartas e chances
                             </button>
-                            <button onclick="openBoosterPack('${booster.id}')"
-                                class="btn-gold px-2 py-2 rounded-lg text-obsidian-950 font-bold text-[9px] sm:text-[10px] uppercase flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-box-open"></i> Abrir booster
+                            <button ${active ? `onclick="openBoosterPack('${booster.id}')"` : "disabled"}
+                                class="${active ? "btn-gold" : "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"} px-2 py-2 rounded-lg font-bold text-[9px] sm:text-[10px] uppercase flex items-center justify-center gap-1.5">
+                                <i class="fa-solid ${active ? "fa-box-open" : "fa-lock"}"></i> ${active ? "Abrir booster" : "Indisponível"}
                             </button>
                         </div>
                     </article>
@@ -1199,7 +1200,7 @@
 
         function openBoosterContentsModal(boosterId) {
             const booster = BOOSTERS_CONFIG.find(b => b.id === boosterId);
-            if (!booster) return;
+            if (!booster || booster.id !== 'booster_iniciante') return;
 
             const totalWeight = booster.pool.reduce((sum, item) => sum + item.weight, 0);
             document.getElementById('modal-b-tier').textContent = `${booster.cartasPorPacote} Cartas por Pacote`;
@@ -1265,7 +1266,7 @@
 
         async function openBoosterPack(boosterId) {
             const booster = BOOSTERS_CONFIG.find(b => b.id === boosterId);
-            if (!booster || boosterPurchaseInProgress) return;
+            if (!booster || booster.id !== 'booster_iniciante' || boosterPurchaseInProgress) return;
             boosterPurchaseInProgress = true;
 
             // O servidor cobra as estrelas e sorteia as cartas.
