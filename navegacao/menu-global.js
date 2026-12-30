@@ -1,4 +1,8 @@
-(()=> {\n  const globalCss=document.createElement('link');\n  globalCss.rel='stylesheet';\n  globalCss.href=new URL('tema-global.css?v=20261230-modal-safe',document.currentScript.src).href;\n  document.head.appendChild(globalCss);
+(()=> {
+  const globalCss=document.createElement('link');
+  globalCss.rel='stylesheet';
+  globalCss.href=new URL('tema-global.css?v=20261230-modal-safe',document.currentScript.src).href;
+  document.head.appendChild(globalCss);
   const items = [
     {section:"Principal", links:[["home.html","Home","fa-house"],["news.html","News","fa-newspaper"],["doacoes.html","Apoio Rare Hunter","fa-gem"]]},
     {section:"Modos de Duelo",links:[["historia.html","Modo História","fa-monument"],["freeduel.html","Free Duel","fa-gamepad"],["torneios.html","Torneios","fa-trophy"],["rankings.html","Rankings","fa-ranking-star"]]},
