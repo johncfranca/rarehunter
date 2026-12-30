@@ -1212,11 +1212,18 @@
                 const chancePct = ((item.weight / totalWeight) * 100).toFixed(1);
                 return `
                     <div data-card-id="${card.Id}"
-                        class="flex items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-3 py-2">
-                        <div class="min-w-0">
-                            <span class="font-mono text-[10px] text-gold-400 font-bold mr-1">${String(card.Id).padStart(3, '0')}</span>
-                            <strong class="text-slate-100">${card.Name}</strong>
-                            <span class="text-[10px] text-slate-500 ml-1.5">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</span>
+                        class="flex items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-2.5 py-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-16 sm:w-12 sm:h-[68px] shrink-0 rounded-md overflow-hidden bg-obsidian-900 border border-gold-500/25">
+                                <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy"
+                                    class="w-full h-full object-contain"
+                                    onerror="handleCardFallback(this,${card.Id},${card.CardCode || 0})">
+                            </div>
+                            <div class="min-w-0">
+                                <span class="font-mono text-[10px] text-gold-400 font-bold mr-1">${String(card.Id).padStart(3, '0')}</span>
+                                <strong class="text-slate-100 text-xs">${card.Name}</strong>
+                                <span class="block text-[10px] text-slate-500 mt-1">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</span>
+                            </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button"
@@ -1278,6 +1285,11 @@
                 if (!data?.success) throw new Error('A compra não foi confirmada pelo servidor.');
 
                 pulledIds = data.cards.map(Number);
+                // Embaralha apenas a ordem visual de revelação; as cartas sorteadas e entregues permanecem as mesmas.
+                for (let i = pulledIds.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pulledIds[i], pulledIds[j]] = [pulledIds[j], pulledIds[i]];
+                }
                 currentUser.starChips = Number(data.star_chips);
                 savePlayerStarChips();
                 refreshPlayerHeader();
