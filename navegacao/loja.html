@@ -316,6 +316,28 @@
 .rh-summary-card img{width:100%;height:clamp(115px,28vw,190px);object-fit:contain;background:#0b101a;border-radius:6px}
 @media(min-width:600px){.rh-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rh-reveal-stage{min-height:430px}.rh-flip-card{width:230px}}
 @media(prefers-reduced-motion:reduce){.rh-flip-card,.rh-pack-progress>span{transition:none}.rh-reveal-glow{animation:none}}
+
+/* Loja: boosters e cartas com leitura ampliada */
+#boosters-grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items:stretch; gap:12px; }
+#boosters-grid article { padding:12px; gap:12px; }
+#boosters-grid article > div:first-child { flex-direction:column; align-items:center; text-align:center; gap:9px; }
+#boosters-grid article > div:first-child > div:first-child { width:100%; height:auto; max-width:190px; aspect-ratio:5/7.2; padding:5px; }
+#boosters-grid article > div:first-child h4 { font-size:clamp(11px,2.2vw,15px); }
+#boosters-grid article > div:first-child p { min-height:2.5em; }
+#modal-b-list > [data-card-id] { min-width:0; }
+#modal-b-list > [data-card-id] img { max-height:250px; }
+@media(min-width:640px) {
+  #boosters-grid { gap:18px; }
+  #boosters-grid article { padding:16px; }
+  #boosters-grid article > div:first-child > div:first-child { max-width:210px; }
+  #modal-b-list > [data-card-id] { padding:12px; }
+}
+@media(max-width:380px) {
+  #boosters-grid { gap:8px; }
+  #boosters-grid article { padding:8px; }
+  #boosters-grid article > div:first-child > div:first-child { max-width:150px; }
+}
+
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -495,7 +517,7 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-4 overflow-y-auto custom-scroll space-y-2 text-xs" id="modal-b-list">
+            <div class="p-4 overflow-y-auto custom-scroll grid grid-cols-2 gap-3 text-xs" id="modal-b-list">
                 <!-- Preenchido via JS -->
             </div>
             <div class="px-5 py-3 bg-obsidian-950/90 border-t border-slate-800 flex items-center justify-between">
@@ -606,7 +628,7 @@
         const BOOSTERS_CONFIG = [
             {
                 id: 'booster_iniciante',
-                imagem: '', // Preencher quando a arte do booster estiver pronta.
+                imagem: '../imagens/boosters/booster-iniciante.webp',
                 nome: 'Booster Iniciante',
                 subtitulo: 'Focado em monstros base e fusões iniciais',
                 precoStars: 100,
@@ -667,7 +689,7 @@
             },
             {
                 id: 'booster_intermediario',
-                imagem: '', // Preencher quando a arte do booster estiver pronta.
+                imagem: '../imagens/boosters/booster-intermediario.webp',
                 nome: 'Booster Intermediário',
                 subtitulo: 'Monstros mais fortes, equipamentos e fusões médias',
                 precoStars: 500,
@@ -685,7 +707,7 @@
             },
             {
                 id: 'booster_raro',
-                imagem: '', // Preencher quando a arte do booster estiver pronta.
+                imagem: '../imagens/boosters/booster-raro.webp',
                 nome: 'Booster Raro',
                 subtitulo: 'Cartas especiais e combinações avançadas',
                 precoStars: 1000,
@@ -702,7 +724,7 @@
             },
             {
                 id: 'booster_lendario',
-                imagem: '', // Preencher quando a arte do booster estiver pronta.
+                imagem: '../imagens/boosters/booster-lendario.webp',
                 nome: 'Booster Lendário',
                 subtitulo: 'Cartas icônicas e de alto poder do Forbidden Memories',
                 precoStars: 5000,
@@ -1212,27 +1234,21 @@
                 const chancePct = ((item.weight / totalWeight) * 100).toFixed(1);
                 return `
                     <div data-card-id="${card.Id}"
-                        class="flex items-center justify-between gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-xl px-2.5 py-2">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-11 h-16 sm:w-12 sm:h-[68px] shrink-0 rounded-md overflow-hidden bg-obsidian-900 border border-gold-500/25">
-                                <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy"
-                                    class="w-full h-full object-contain"
-                                    onerror="handleCardFallback(this,${card.Id},${card.CardCode || 0})">
-                            </div>
-                            <div class="min-w-0">
-                                <span class="font-mono text-[10px] text-gold-400 font-bold mr-1">${String(card.Id).padStart(3, '0')}</span>
-                                <strong class="text-slate-100 text-xs">${card.Name}</strong>
-                                <span class="block text-[10px] text-slate-500 mt-1">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</span>
-                            </div>
+                        class="flex flex-col gap-2 bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-2 min-w-0">
+                        <button type="button" onclick="openCardInfoModal(${card.Id})" title="Ver informações da carta"
+                            class="w-full rounded-lg overflow-hidden bg-obsidian-900 border border-gold-500/25 p-1">
+                            <img src="${getCardImageUrl(card)}" alt="${card.Name}" loading="lazy"
+                                class="w-full aspect-[5/7.2] object-contain"
+                                onerror="handleCardFallback(this,${card.Id},${card.CardCode || 0})">
+                        </button>
+                        <div class="min-w-0">
+                            <span class="font-mono text-[9px] text-gold-400 font-bold">${String(card.Id).padStart(3, '0')}</span>
+                            <strong class="block text-slate-100 text-[11px] leading-tight mt-0.5 line-clamp-2">${card.Name}</strong>
+                            <span class="block text-[9px] text-slate-500 mt-1">ATK ${card.Attack ?? 0} / DEF ${card.Defense ?? 0}</span>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button"
-                                onclick="event.stopPropagation(); openCardInfoModal(${card.Id});"
-                                title="Informações da carta"
-                                class="w-5 h-5 rounded bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 border border-slate-700 text-slate-300 text-[10px] font-bold flex items-center justify-center transition">
-                                i
-                            </button>
-                            <span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[11px]">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[9px] text-slate-500">Chance</span>
+                            <span class="px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[10px]">
                                 ${chancePct}%
                             </span>
                         </div>
