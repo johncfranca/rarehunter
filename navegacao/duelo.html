@@ -8986,6 +8986,27 @@
     }
 
 
+
+    /* Posiciona o indicador ATK/DEF sobre a faixa inferior impressa da carta. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active .slot > .field-slot-stats {
+        bottom: 17px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: calc(100% - 2px) !important;
+        min-width: 0 !important;
+        max-width: calc(100% - 2px) !important;
+        box-sizing: border-box !important;
+        z-index: 20 !important;
+        padding: 3px 4px !important;
+        border: 1px solid rgba(212,175,55,.88) !important;
+        border-radius: 2px !important;
+        background: rgba(3,9,17,.97) !important;
+        box-shadow: 0 1px 5px rgba(0,0,0,.8) !important;
+      }
+    }
+
     /* RARE HUNTER — cartas um pouco maiores, mais respiro horizontal e atributo conforme postura. */
     @media (min-width: 901px) {
       body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 {
