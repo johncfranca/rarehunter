@@ -8306,6 +8306,121 @@
         overflow-y: auto !important;
       }
     }
+
+    /* RARE HUNTER — refinamento visual desktop do campo de duelo.
+       Apenas apresentação: zonas, mão, inspetor e molduras; sem tocar no motor. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > .arena-center > .arena-main-grid {
+        grid-template-columns: minmax(0, 1fr) 62px !important;
+        column-gap: 5px !important;
+        row-gap: 5px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        row-gap: 6px !important;
+        padding: 8px 5px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        grid-template-columns: repeat(5, minmax(0, 86px)) !important;
+        justify-content: center !important;
+        column-gap: clamp(7px, .65vw, 11px) !important;
+        row-gap: 6px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid .slot:not(.pile-slot) {
+        width: 100% !important;
+        max-width: 86px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid .field-divider {
+        height: 7px !important;
+      }
+
+      /* A mão fica integrada ao tabuleiro: somente as cartas, sem uma bandeja escura. */
+      body.pvp-duel-active > .arena-center > .hand-bar {
+        min-height: clamp(142px, 17vh, 160px) !important;
+        max-height: 166px !important;
+        padding: 16px 4px 5px !important;
+        gap: clamp(5px, .55vw, 9px) !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        overflow: visible !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar .hand-card-wrap {
+        flex: 0 1 clamp(88px, 6.6vw, 104px) !important;
+        max-width: 104px !important;
+        filter: drop-shadow(0 5px 9px rgba(0,0,0,.34)) !important;
+      }
+      body.pvp-duel-active > .arena-center > .hand-bar .hand-card {
+        border-color: rgba(224, 190, 111, .58) !important;
+        box-shadow: 0 3px 9px rgba(0,0,0,.22) !important;
+      }
+
+      /* Arte da carta maior e com proporção preservada no inspetor lateral. */
+      body.pvp-duel-active > .left-hud > #cardInspector .inspector-content {
+        grid-template-columns: 166px minmax(0, 1fr) !important;
+        gap: 8px 10px !important;
+      }
+      body.pvp-duel-active > .left-hud > #cardInspector .inspector-art {
+        width: 166px !important;
+        min-width: 166px !important;
+        max-width: 166px !important;
+        aspect-ratio: 5 / 7.2 !important;
+        height: auto !important;
+        border: 1px solid rgba(232, 198, 117, .62) !important;
+        border-radius: 7px !important;
+        box-shadow: 0 5px 16px rgba(0,0,0,.42), 0 0 12px rgba(212,175,55,.10) !important;
+      }
+      body.pvp-duel-active > .left-hud > #cardInspector .inspector-art img {
+        object-fit: contain !important;
+      }
+
+      /* Moldura premium do avatar: acabamento externo sem cortar a foto. */
+      body.pvp-duel-active #playerProfileCard .avatar-frame,
+      body.pvp-duel-active #enemyProfileCard .avatar-frame {
+        position: relative !important;
+        overflow: visible !important;
+        border: 1px solid rgba(255, 224, 151, .88) !important;
+        border-radius: 8px !important;
+        background: linear-gradient(145deg, #6f531d, #171b24 48%, #b58a37) !important;
+        box-shadow: 0 0 0 2px rgba(8,12,19,.95), 0 0 0 3px rgba(212,175,55,.56),
+          0 4px 12px rgba(0,0,0,.48) !important;
+        isolation: isolate !important;
+      }
+      body.pvp-duel-active #playerProfileCard .avatar-frame::before,
+      body.pvp-duel-active #enemyProfileCard .avatar-frame::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: -4px !important;
+        border: 1px solid rgba(245,208,97,.72) !important;
+        border-radius: 10px !important;
+        box-shadow: inset 0 0 7px rgba(245,208,97,.14), 0 0 8px rgba(212,175,55,.16) !important;
+        pointer-events: none !important;
+        z-index: 3 !important;
+      }
+      body.pvp-duel-active #playerProfileCard .avatar-frame img,
+      body.pvp-duel-active #enemyProfileCard .avatar-frame img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 6px !important;
+      }
+      body.pvp-duel-active #playerProfileCard .lvl-badge,
+      body.pvp-duel-active #enemyProfileCard .lvl-badge {
+        right: -7px !important;
+        bottom: -7px !important;
+        min-width: 19px !important;
+        min-height: 19px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 1px 4px !important;
+        border: 1px solid #f5d061 !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,.7) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
