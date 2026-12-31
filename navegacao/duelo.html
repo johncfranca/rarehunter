@@ -9240,6 +9240,59 @@
         pointer-events: auto !important;
       }
     }
+
+    /* Ajustes de interação e espaçamento — campo desktop. */
+    @media (min-width: 901px) {
+      /* Afasta um pouco as linhas de monstros e magias/armadilhas. */
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes {
+        gap: clamp(13px, 1.55vh, 18px) !important;
+      }
+
+      /* Controles de posição ficam abaixo da faixa de ATK/DEF, não nas laterais. */
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons {
+        top: auto !important;
+        bottom: -31px !important;
+        left: 50% !important;
+        right: auto !important;
+        width: auto !important;
+        height: auto !important;
+        transform: translateX(-50%) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        pointer-events: none !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons .pos-icon-btn {
+        position: static !important;
+        width: 25px !important;
+        min-width: 25px !important;
+        height: 23px !important;
+        padding: 0 !important;
+        border-radius: 5px !important;
+        pointer-events: auto !important;
+      }
+
+      /* Botão padrão ATIVAR, sem ícone decorativo duplicado. */
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions .pos-icon-btn {
+        min-width: 66px !important;
+        width: auto !important;
+        height: 27px !important;
+        padding: 3px 10px !important;
+        font-size: 10px !important;
+        font-weight: 900 !important;
+        letter-spacing: .04em !important;
+        background: linear-gradient(180deg, #164a37, #09271d) !important;
+        color: #a8ffd1 !important;
+        border: 1px solid rgba(100,245,170,.9) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 0 10px rgba(60,235,145,.35) !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions .pos-icon-btn::after {
+        content: none !important;
+        display: none !important;
+      }
+    }
     </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -12803,7 +12856,7 @@
             const actionBtn = document.createElement("button");
             actionBtn.type = "button";
             actionBtn.className = "pos-icon-btn";
-            actionBtn.textContent = fieldKind === "MAGIC" ? "✨" : "⚙";
+            actionBtn.textContent = fieldKind === "MAGIC" ? "ATIVAR" : "⚙";
             actionBtn.title = fieldKind === "MAGIC" ? "Ativar magia setada" : "Selecionar equipamento setado";
             actionBtn.addEventListener("click", (event) => {
               event.stopPropagation();
