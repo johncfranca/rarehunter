@@ -8546,6 +8546,72 @@
       }
     }
 
+
+    /* RARE HUNTER — campo minimalista: remove linhas-guia e molduras de zonas (desktop). */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > .arena-center,
+      body.pvp-duel-active > .arena-center > .arena-main-grid,
+      body.pvp-duel-active > .arena-center .board-lanes {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+
+      /* Apaga os contornos das zonas vazias sem interferir nos estados de seleção. */
+      body.pvp-duel-active > .arena-center .board-lanes .slot:not(.pile-slot) {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes .slot:not(.pile-slot)::before,
+      body.pvp-duel-active > .arena-center .board-lanes .slot:not(.pile-slot)::after {
+        display: none !important;
+        content: none !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes .slot-hint {
+        opacity: 0 !important;
+      }
+
+      /* Remove a linha horizontal que separa os lados do tabuleiro. */
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider,
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider::before,
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider::after {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        content: none !important;
+      }
+
+      /* Limpa linhas residuais dos trilhos laterais e da faixa da mão. */
+      body.pvp-duel-active > .arena-center .enemy-hand-peek,
+      body.pvp-duel-active > .arena-center .hand-bar,
+      body.pvp-duel-active > .arena-center .owner-piles-col,
+      body.pvp-duel-active > .arena-center .owner-piles-col > .field-divider {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      /* Mantém as bordas reais das cartas na mão e das cartas dos decks. */
+      body.pvp-duel-active > .arena-center .hand-card {
+        border: 1px solid rgba(212, 184, 119, .58) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
