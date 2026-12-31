@@ -9594,6 +9594,40 @@
       color: #35f18a !important;
       -webkit-text-stroke: 1px rgba(255,255,255,.24) !important;
     }
+
+    /* Profundidade 3D das cartas no duelo: sombra projetada sem alterar dimensões ou regras. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active .placed-card {
+        filter:
+          drop-shadow(0 3px 2px rgba(0, 0, 0, .62))
+          drop-shadow(0 8px 7px rgba(0, 0, 0, .48))
+          drop-shadow(0 13px 11px rgba(0, 0, 0, .24));
+        transform: translateY(-2px);
+        will-change: filter, transform;
+      }
+      body.pvp-duel-active .placed-card.def-rotated {
+        transform: rotate(90deg) scale(.76) translateY(-2px);
+      }
+      body.pvp-duel-active .hand-card {
+        filter:
+          drop-shadow(0 3px 2px rgba(0, 0, 0, .58))
+          drop-shadow(0 8px 7px rgba(0, 0, 0, .42))
+          drop-shadow(0 12px 10px rgba(0, 0, 0, .22));
+        transition: transform .18s ease, filter .18s ease, border-color .16s ease;
+      }
+      body.pvp-duel-active .hand-card:hover {
+        filter:
+          drop-shadow(0 5px 3px rgba(0, 0, 0, .62))
+          drop-shadow(0 12px 9px rgba(0, 0, 0, .48))
+          drop-shadow(0 17px 13px rgba(0, 0, 0, .25));
+      }
+      body.pvp-duel-active .placed-card:hover {
+        filter:
+          drop-shadow(0 4px 3px rgba(0, 0, 0, .65))
+          drop-shadow(0 10px 9px rgba(0, 0, 0, .5))
+          drop-shadow(0 15px 12px rgba(0, 0, 0, .28));
+      }
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
