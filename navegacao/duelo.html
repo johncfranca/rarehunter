@@ -13484,8 +13484,16 @@
         const payload = e.dataTransfer.getData("text/plain") || "";
         if ((payload.startsWith("attack:") || ui.dragAttackFrom) && z.startsWith("enemy-m-")) {
           const atkZone = ui.dragAttackFrom || payload.replace("attack:", "");
+          const enemyMonsterZones = ["enemy-m-1", "enemy-m-2", "enemy-m-3", "enemy-m-4", "enemy-m-5"]
+            .filter((zone) => state.field[zone]?.card);
+          const targetZone = state.field[z]?.card
+            ? z
+            : enemyMonsterZones.length === 1
+              ? enemyMonsterZones[0]
+              : enemyMonsterZones[0] || null;
           ui.dragAttackFrom = null;
-          animatePlayerAttack(z, atkZone);
+          updateAttackArrow();
+          animatePlayerAttack(targetZone, atkZone);
           return;
         }
         const fusionList = getFusionIndices();
