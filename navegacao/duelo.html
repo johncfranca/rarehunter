@@ -8765,6 +8765,40 @@
       }
     }
 
+
+    /* RARE HUNTER — mão sem qualquer contorno externo; mantém a sombra natural. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card:hover,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card.selected,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card.fusion-queued,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card.equip-queued {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+      }
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card::before,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card::after,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card > .card-img-layer {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+      }
+      /* A sombra fica no invólucro, sem desenhar uma moldura ao redor da carta. */
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card-wrap {
+        filter: drop-shadow(0 7px 8px rgba(0,0,0,.42))
+                drop-shadow(0 2px 3px rgba(0,0,0,.28)) !important;
+      }
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card:hover,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card.selected,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card.fusion-queued,
+      body.pvp-duel-active > main.arena-center .hand-bar .hand-card.equip-queued {
+        border-color: transparent !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
