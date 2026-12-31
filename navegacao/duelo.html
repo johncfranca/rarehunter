@@ -88,6 +88,14 @@
 
     .fm-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; display: none; }
     .fm-fx-layer.ativo { display: block; }
+    /* A camada de animação não pode aplicar véu, filtro ou escurecimento sobre a arena. */
+    body.pvp-duel-active > .fm-fx-layer,
+    body.pvp-duel-active > .fm-fx-layer.ativo {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+    }
 
     .fm-fusion-orbit{position:fixed;left:0;top:0;width:190px;height:190px;z-index:8;pointer-events:none;border:2px solid rgba(236,210,139,.72);border-radius:50%;box-shadow:0 0 24px rgba(220,190,115,.3),inset 0 0 24px rgba(220,190,115,.22);opacity:0;transform:translate(-50%,-50%) scale(.35) rotateX(62deg);animation:fmFusionOrbit 1.05s ease-in-out forwards}
     .fm-fusion-orbit:before,.fm-fusion-orbit:after{content:"";position:absolute;inset:13px;border:1px solid rgba(255,255,255,.5);border-radius:50%;transform:rotate(55deg) scaleX(.55)}
@@ -13497,6 +13505,31 @@
           if (!ui.animatingFm) renderAll();
         }
       });
+    });
+
+    // Permite soltar o atacante em qualquer ponto da metade do campo adversário.
+    // Se houver um único monstro, ele é escolhido automaticamente; sem monstros, o ataque é direto.
+    const enemyBoardArea = document.querySelector(".board-lanes");
+    enemyBoardArea?.addEventListener("dragover", (e) => {
+      if (state.duelEnded || ui.animatingFm || !ui.dragAttackFrom) return;
+      e.preventDefault();
+    });
+    enemyBoardArea?.addEventListener("drop", (e) => {
+      if (state.duelEnded || ui.animatingFm || !ui.dragAttackFrom) return;
+      const droppedZone = e.target.closest?.("[data-zone]")?.dataset.zone || "";
+      if (droppedZone.startsWith("player-")) return;
+      e.preventDefault();
+      const enemyMonsterZones = ["enemy-m-1", "enemy-m-2", "enemy-m-3", "enemy-m-4", "enemy-m-5"]
+        .filter((zone) => state.field[zone]?.card);
+      const targetZone = droppedZone.startsWith("enemy-m-")
+        ? droppedZone
+        : enemyMonsterZones.length === 1
+          ? enemyMonsterZones[0]
+          : enemyMonsterZones[0] || null;
+      const attackerZone = ui.dragAttackFrom;
+      ui.dragAttackFrom = null;
+      updateAttackArrow();
+      animatePlayerAttack(targetZone, attackerZone);
     });
 
     el.playerGySlot.addEventListener("click", (e) => { e.stopPropagation(); tocarSfx("click"); openGraveyardModal("player"); });
