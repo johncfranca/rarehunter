@@ -1570,7 +1570,9 @@
     finishFusionMode();
     state.selectedHand = null;
     state.pendingPlacement = null;
-    markCardPlayedThisTurn(kind);
+    // Setar uma magia não consome a ativação do turno; ela pode ser ativada depois de setada.
+    // Armadilhas continuam setadas e não recebem ativação imediata.
+    if (!(kind === "MAGIC" && isFaceDown)) markCardPlayedThisTurn(kind);
 
     pushAnimFeedback({ kind: "card-play-out", card, targetZone });
 
