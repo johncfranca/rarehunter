@@ -559,9 +559,9 @@
     }
     .placed-card.def-rotated { transform: rotate(90deg) scale(0.76); }
 
-    .field-pos-icons { position: absolute; top: auto; bottom: -34px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
-    .pos-icon-btn { appearance: none; width: 31px; height: 29px; padding: 4px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.58); background: linear-gradient(160deg, rgba(17, 29, 45, .98), rgba(5, 11, 20, .98)); color: #dbeafe; box-shadow: 0 3px 9px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
-    .pos-icon-btn svg { display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+    .field-pos-icons { position: absolute; top: auto; bottom: -25px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+    .pos-icon-btn { appearance: none; width: 34px; height: 31px; padding: 3px; border-radius: 8px; border: 1px solid rgba(232, 190, 77, .82); background: linear-gradient(155deg, #26364b 0%, #0b1422 55%, #060b13 100%); color: #f6d77c; box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2), 0 0 7px rgba(225,170,47,.15); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .pos-icon-btn svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.75)); }
     .pos-icon-btn:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 4px 12px rgba(0,0,0,.55), 0 0 9px rgba(212,175,55,.25); }
     .pos-icon-btn.active-atk { border-color: #38bdf8; color: #7dd3fc; background: linear-gradient(160deg, rgba(9, 65, 91, .98), rgba(5, 20, 34, .98)); box-shadow: 0 0 11px rgba(56,189,248,.3); }
     .pos-icon-btn.active-def { border-color: #f59e0b; color: #fcd34d; background: linear-gradient(160deg, rgba(91, 55, 8, .98), rgba(30, 20, 8, .98)); box-shadow: 0 0 11px rgba(245,158,11,.28); }
@@ -13088,7 +13088,7 @@
           const atkBtn = Object.assign(document.createElement("button"), {
             type: "button",
             className: "pos-icon-btn" + (item.position === "ATK" ? " active-atk" : ""),
-            innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 18.5 1.5 22.5 5.5 18.5 9.5"/><path d="m13.5 6.5 4 4L8 20l-4 1 1-4 8.5-10.5Z"/><path d="m4.5 16.5 3 3"/></svg>',
+            innerHTML: '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="rhSwordBlade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".38" stop-color="#b9d9f5"/><stop offset=".72" stop-color="#5c91c8"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient><linearGradient id="rhSwordGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".5" stop-color="#d79a25"/><stop offset="1" stop-color="#7a4a0d"/></linearGradient></defs><path d="M22.8 3.1 28 2l-1.1 5.2L12.2 22l-3.7-3.7L22.8 3.1Z" fill="url(#rhSwordBlade)" stroke="#eaf5ff" stroke-width="1.1"/><path d="m8.4 17.2 6.4 6.4-2.4 2.1-6.1-6.1 2.1-2.4Z" fill="url(#rhSwordGold)" stroke="#fff0b5" stroke-width="1"/><path d="m5.7 21.1 5.2 5.2-3.3 3.3-5.2-5.2 3.3-3.3Z" fill="#7b4b17" stroke="#f6d77c" stroke-width="1"/><path d="m23.2 4.3 2.2-.5-.5 2.2-13.5 13.5-1.7-1.7L23.2 4.3Z" fill="#fff" opacity=".75"/></svg>',
             title: "Modo ATK / Atacar"
           });
           atkBtn.addEventListener("click", (e) => {
@@ -13108,7 +13108,7 @@
           const defBtn = Object.assign(document.createElement("button"), {
             type: "button",
             className: "pos-icon-btn" + (item.position === "DEF" ? " active-def" : ""),
-            innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v5.8c0 5-3.4 8.4-8 10.2-4.6-1.8-8-5.2-8-10.2V5.5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>',
+            innerHTML: '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="rhShieldGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2a8"/><stop offset=".48" stop-color="#d99b27"/><stop offset="1" stop-color="#75440d"/></linearGradient><linearGradient id="rhShieldBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a9ddd"/><stop offset="1" stop-color="#102e5b"/></linearGradient></defs><path d="M16 2.2 27.5 6v8.2c0 7.2-4.7 12.2-11.5 15.4C9.2 26.4 4.5 21.4 4.5 14.2V6L16 2.2Z" fill="url(#rhShieldGold)" stroke="#fff0b5" stroke-width="1.2"/><path d="M16 5.2 24.5 8v6.1c0 5.6-3.4 9.5-8.5 12.2-5.1-2.7-8.5-6.6-8.5-12.2V8L16 5.2Z" fill="url(#rhShieldBlue)" stroke="#ffe6a0" stroke-width="1"/><path d="m16 8 2.2 5 5.3.4-4 3.4 1.3 5.1-4.8-2.7-4.8 2.7 1.3-5.1-4-3.4 5.3-.4L16 8Z" fill="#f8d77b" stroke="#fff2c5" stroke-width=".8"/></svg>',
             title: "Modo DEF",
             disabled: false
           });
@@ -13185,7 +13185,7 @@
               <span class="stat-mode-icon" aria-hidden="true">
                 ${isDefensePosition
                   ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 1.4 21 4.8v6.1c0 5.5-3.6 9.4-9 11.7-5.4-2.3-9-6.2-9-11.7V4.8l9-3.4Z" fill="#e9b94f" stroke="#fff0b7" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 3.7 18.7 6v4.9c0 4.2-2.6 7.4-6.7 9.4-4.1-2-6.7-5.2-6.7-9.4V6L12 3.7Z" fill="#174b83" stroke="#7fc5ff" stroke-width=".9" stroke-linejoin="round"/><path d="m8.4 10.1 3.6-2.4 3.6 2.4-.7 4.4-2.9 2.2-2.9-2.2-.7-4.4Z" fill="#2e78bd" stroke="#d7ecff" stroke-width=".8" stroke-linejoin="round"/></svg>'
-                  : '<svg viewBox="0 0 24 24" focusable="false"><g stroke-linejoin="round" stroke-linecap="round"><path d="M4 2.2 6.7 3.1 19.8 18.8 18.7 21 16.8 20.3 3.2 4.4Z" fill="#e9f3ff" stroke="#7897b8" stroke-width=".8"/><path d="m4.1 2.3 2.5 1 1.1 2.5-2.5-1Z" fill="#fff"/><path d="m18.7 20.8 1.9-2-1.1-1.5-2.1 2.1Z" fill="#d7a83e" stroke="#fff0b7" stroke-width=".7"/><path d="M20 2.2 17.3 3.1 4.2 18.8 5.3 21 7.2 20.3 20.8 4.4Z" fill="#f5d77b" stroke="#946b28" stroke-width=".8"/><path d="m19.9 2.3-2.5 1-1.1 2.5 2.5-1Z" fill="#fff4c8"/><path d="m5.3 20.8-1.9-2 1.1-1.5 2.1 2.1Z" fill="#d7a83e" stroke="#fff0b7" stroke-width=".7"/><path d="m9.1 10.2 5.8 3.7M14.9 10.2l-5.8 3.7" stroke="#fff4d1" stroke-width="1.1"/></g></svg>'}
+                  : '<svg viewBox="0 0 24 24" focusable="false"><defs><linearGradient id="rhStatBlade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9fc8ed"/><stop offset="1" stop-color="#4d78a7"/></linearGradient></defs><path d="M19.8 2.1 22 1.5l-.6 2.2L9.1 18.8l-3.8-3.8L19.8 2.1Z" fill="url(#rhStatBlade)" stroke="#eaf5ff" stroke-width=".8"/><path d="m4.5 13.8 5.7 5.7-1.7 1.7-5.7-5.7 1.7-1.7Z" fill="#e4ad42" stroke="#fff0b8" stroke-width=".7"/><path d="m3.2 18.2 2.6-2.6 3.2 3.2-2.6 2.6-3.2-3.2Z" fill="#805018" stroke="#f8d67a" stroke-width=".7"/></svg>'}
               </span>
               <strong>${statValue}</strong>
             </div>`;
