@@ -1327,6 +1327,7 @@
         let boosterOpeningState = null;
 
         let boosterPurchaseInProgress = false;
+        let pendingNewCards = new Set();
 
         async function openBoosterPack(boosterId) {
             const booster = BOOSTERS_CONFIG.find(b => b.id === boosterId);
@@ -1350,6 +1351,9 @@
                 currentUser.starChips = Number(data.star_chips);
                 savePlayerStarChips();
                 refreshPlayerHeader();
+                // Marca as cartas que ainda não estavam no Baú (antes de somar as novas).
+                const chestBefore = JSON.parse(localStorage.getItem(getAccountStorageKey()) || '{}').chest || {};
+                pendingNewCards = new Set(pulledIds.map((cid, i) => (!chestBefore[cid] && pulledIds.indexOf(cid) === i) ? i : -1));
                 pulledIds.forEach(cid => addCardToPlayerChest(cid, 1));
 
                 const globalStars = document.querySelector('#rh-global-player-bar .rh-gpb-stats span:nth-child(3)');
@@ -1362,7 +1366,7 @@
                 boosterPurchaseInProgress = false;
             }
 
-            boosterOpeningState = { booster, cards: pulledIds, index: 0, revealed: false, summary: false };
+            boosterOpeningState = { booster, cards: pulledIds, novas: pendingNewCards, index: 0, revealed: false, summary: false };
             renderBoosterOpening();
             const modal = document.getElementById('booster-pulled-modal');
             modal.classList.remove('hidden');
@@ -1580,6 +1584,15 @@
 .rh-flip-card.is-revealed .rh-card-front{border-color:var(--aura);box-shadow:0 0 26px var(--aura)}
 .rh-summary-card{animation:rhEnter .45s ease-out backwards}
 .rh-summary-card:nth-child(2){animation-delay:.12s}.rh-summary-card:nth-child(3){animation-delay:.24s}
+.rh-pack i{clip-path:polygon(0 14%,5% 0,10% 14%,15% 0,20% 14%,25% 0,30% 14%,35% 0,40% 14%,45% 0,50% 14%,55% 0,60% 14%,65% 0,70% 14%,75% 0,80% 14%,85% 0,90% 14%,95% 0,100% 14%,100% 100%,0 100%)}
+.rh-pack b{flex-direction:column;gap:18px;clip-path:polygon(0 0,100% 0,100% 96%,95% 100%,90% 96%,85% 100%,80% 96%,75% 100%,70% 96%,65% 100%,60% 96%,55% 100%,50% 96%,45% 100%,40% 96%,35% 100%,30% 96%,25% 100%,20% 96%,15% 100%,10% 96%,5% 100%,0 96%)}
+.rh-seal{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;border:4px double currentColor;font:900 34px Cinzel,serif;background:#fff3}
+.rh-pack[data-pack="booster_iniciante"] :is(i,b){background-image:linear-gradient(115deg,#0d3b2e,#2fae7d 38%,#d5ffe9 48%,#17785a 60%,#06241b)}
+.rh-pack[data-pack="booster_intermediario"] :is(i,b){background-image:linear-gradient(115deg,#0c2350,#3b7ff0 38%,#dbe9ff 48%,#1d4fa8 60%,#071433)}
+.rh-pack[data-pack="booster_raro"] :is(i,b){background-image:linear-gradient(115deg,#2c0b4a,#9b4de0 38%,#f0dcff 48%,#5b2396 60%,#190530)}
+.rh-new{position:absolute;top:8px;right:8px;z-index:3;background:#ef4444;color:#fff;font:800 13px sans-serif;padding:4px 10px;border-radius:20px;box-shadow:0 0 14px #ef4444;animation:rhEnter .4s .5s backwards}
+.rh-summary-card{position:relative}
+.rh-flip-card.rh-suspense{animation:rhShake .28s linear infinite;filter:drop-shadow(0 0 28px var(--aura))!important}
 @media(prefers-reduced-motion:reduce){#booster-pulled-modal *{animation:none!important;transition:none!important}.rh-rays{opacity:.35}}
 
 /* Loja desktop: catálogo compacto com três boosters por linha e arte sem moldura. */
@@ -1864,12 +1877,18 @@
         const stage = document.getElementById('pulled-reveal-stage');
 
         if (!state.opened) {
-            stage.innerHTML = `<button type="button" class="rh-pack" aria-label="Rasgar o pacote" onclick="revealCurrentBoosterCard()"><i></i><b>${state.booster.nome}</b></button>`;
+            stage.innerHTML = `<button type="button" class="rh-pack" data-pack="${state.booster.id}" style="--capa:url('../imagens/boosters/${state.booster.id.replace('_','-')}.webp')" aria-label="Rasgar o pacote" onclick="revealCurrentBoosterCard()"><i></i><b></b></button>`;
             document.getElementById('pulled-card-caption').innerHTML = '<p class="text-xs font-semibold text-slate-200">Toque no pacote para rasgar.</p>';
             document.getElementById('pulled-reveal-btn').innerHTML = 'Rasgar pacote';
             return;
         }
-        if (state.summary || !state.revealed) return;
+        if (state.summary) {
+            document.querySelectorAll('#booster-pulled-modal .rh-summary-card').forEach((el, i) => {
+                if (state.novas?.has(i)) el.insertAdjacentHTML('beforeend', '<span class="rh-new">NOVA!</span>');
+            });
+            return;
+        }
+        if (!state.revealed) return;
 
         const card = getCardInfo(state.cards[state.index]);
         const t = tier(card);
@@ -1883,6 +1902,7 @@
         void flip.offsetWidth;
         flip.classList.add('is-revealed');
 
+        if (state.novas?.has(state.index)) stage.insertAdjacentHTML('beforeend', '<span class="rh-new">NOVA!</span>');
         if (t.rays) stage.insertAdjacentHTML('afterbegin', '<div class="rh-rays"></div>');
         burst(stage, t);
     };
@@ -1890,7 +1910,21 @@
     revealCurrentBoosterCard = function () {
         const state = boosterOpeningState;
         if (!state) return;
-        if (state.opened) return reveal();
+        if (state.opened) {
+            if (state.suspense) return;
+            if (!state.revealed && !state.summary && !still) {
+                const t = tier(getCardInfo(state.cards[state.index]));
+                if (t.rays) {
+                    state.suspense = true;
+                    const stage = document.getElementById('pulled-reveal-stage');
+                    stage.style.setProperty('--aura', t.color);
+                    stage.querySelector('.rh-flip-card')?.classList.add('rh-suspense');
+                    setTimeout(() => { state.suspense = false; if (boosterOpeningState === state) reveal(); }, 1100);
+                    return;
+                }
+            }
+            return reveal();
+        }
         if (state.tearing) return;
         state.tearing = true;
         document.querySelector('#pulled-reveal-stage .rh-pack')?.classList.add('torn');
@@ -1901,5 +1935,18 @@
     };
 })();
 </script>
+<style id="rh-capas">
+/* Capas próprias no pacote e verso próprio nas cartas. */
+#booster-pulled-modal .rh-pack{width:min(58vw,220px);aspect-ratio:2/3;overflow:visible}
+#booster-pulled-modal .rh-pack i,#booster-pulled-modal .rh-pack b{position:absolute;inset:0;height:auto;border:0;border-radius:10px;padding:0;background:var(--capa) center/106% 104% no-repeat;animation-name:none}
+#booster-pulled-modal .rh-pack i{clip-path:inset(0 0 88% 0)}
+#booster-pulled-modal .rh-pack b{clip-path:inset(12% 0 0 0)}
+#booster-pulled-modal .rh-pack.torn i{animation:rhTear .6s .3s ease-in forwards}
+#booster-pulled-modal .rh-pack.torn b{animation:rhDrop .5s .55s ease-in forwards}
+#booster-pulled-modal .rh-card-face.rh-card-back{background:url('../imagens/cartas/verso1.png') center/cover no-repeat!important;border:0!important;padding:0}
+#booster-pulled-modal .rh-card-back>*{display:none}
+#booster-pulled-modal .rh-card-back::before,#booster-pulled-modal .rh-card-back::after{display:none}
+#booster-pulled-modal .rh-summary-grid,#booster-pulled-modal #pulled-reveal-stage>div:has(>.rh-summary-card){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+</style>
 </body>
 </html>
