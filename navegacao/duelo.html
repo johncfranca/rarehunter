@@ -8680,6 +8680,53 @@
       }
     }
 
+
+    /* RARE HUNTER — remoção definitiva das molduras das zonas do tabuleiro (desktop). */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot),
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot):hover,
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot).occupied,
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot).valid-drop,
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot).drag-over,
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot).has-card-accent {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot)::before,
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 > .slot[data-zone]:not(.pile-slot)::after {
+        content: none !important;
+        display: none !important;
+        border: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .field-divider {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+      }
+      /* A arte e a borda da carta real permanecem; somente o slot invisível é limpo. */
+      body.pvp-duel-active > main.arena-center .slot[data-zone]:not(.pile-slot) > .placed-card {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
