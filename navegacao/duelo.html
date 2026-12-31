@@ -8727,6 +8727,44 @@
       }
     }
 
+
+    /* RARE HUNTER — cartas sem moldura extra na mão e no inspetor (desktop). */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > .arena-center .hand-card,
+      body.pvp-duel-active > .arena-center .hand-card:hover,
+      body.pvp-duel-active > .arena-center .hand-card.selected,
+      body.pvp-duel-active > .arena-center .hand-card.fusion-queued,
+      body.pvp-duel-active > .arena-center .hand-card.equip-queued {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card:hover,
+      body.pvp-duel-active > .arena-center .hand-card.selected {
+        box-shadow: 0 10px 20px rgba(0,0,0,.42) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card.fusion-queued,
+      body.pvp-duel-active > .arena-center .hand-card.equip-queued {
+        box-shadow: 0 10px 20px rgba(0,0,0,.42) !important;
+      }
+
+      /* Remove somente a moldura extra em volta da arte ampliada no painel lateral. */
+      body.pvp-duel-active > .left-hud > #cardInspector .inspector-art {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      body.pvp-duel-active > .left-hud > #cardInspector .inspector-art img {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
