@@ -127,7 +127,60 @@
       "icon": "☀️"
     }
   ],
-  "rules": [],
+  "rules": [
+    {
+      "priority": 1200,
+      "materials": [
+        {
+          "cardId": 1
+        },
+        {
+          "attribute": 0
+        }
+      ],
+      "resultId": 769
+    },
+    {
+      "priority": 1200,
+      "materials": [
+        {
+          "type": 3,
+          "maxAtk": 2799
+        },
+        {
+          "cardId": 337
+        }
+      ],
+      "resultId": 772
+    },
+    {
+      "priority": 1200,
+      "materials": [
+        {
+          "type": 9,
+          "maxAtk": 1899
+        },
+        {
+          "type": 7,
+          "maxAtk": 1899
+        }
+      ],
+      "resultId": 770
+    },
+    {
+      "priority": 1200,
+      "materials": [
+        {
+          "cardId": 770
+        },
+        {
+          "type": 18,
+          "maxAtk": 2799
+        }
+      ],
+      "resultId": 771
+    }
+  ],
   "ruleSchema": {
     "materials": [
       {
