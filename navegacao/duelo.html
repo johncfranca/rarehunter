@@ -12631,7 +12631,7 @@
               event.stopPropagation();
               if (state.duelEnded || ui.animatingFm) return;
               if (fieldKind === "MAGIC") {
-                if (engine.activateSetMagic(z)) tocarSfx("click");
+                if (engine.activateSetMagic(z)) { tocarSfx("click"); state.selectedSetMagicZone = null; }
               } else {
                 state.selectedSetEquipZone = state.selectedSetEquipZone === z ? null : z;
                 state.selectedHand = null;
