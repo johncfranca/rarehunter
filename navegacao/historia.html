@@ -385,11 +385,6 @@
                             <i class="fa-solid fa-khanda"></i>
                             <span>Iniciar Duelo</span>
                         </button>
-                        <button onclick="completeCurrentChapterDemo()" id="btn-sim-win"
-                            class="px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/40 text-emerald-300 font-semibold text-xs transition"
-                            title="Simula vitória no capítulo atual e entrega as recompensas configuradas na tabela central">
-                            <i class="fa-solid fa-trophy mr-1"></i> Simular Vitória
-                        </button>
                     </div>
                 </div>
 
@@ -1120,20 +1115,37 @@
             }, 300);
         }
 
-        function applyChapterVictoryRewards(chapterId, showBanner = true) {
+        let storyClaimInProgress = false;
+
+        async function applyChapterVictoryRewards(chapterId, showBanner = true) {
             const chapter = getChapterById(chapterId);
             const drops = getChapterDropsConfig(chapter.id);
             const firstTime = !isChapterCompleted(chapter.id);
-            const rolledDrop = rollDropPool(drops.dropPool || []);
+            let granted = { stars: 0, cards: [] };
+
+            // O servidor sorteia, grava as cartas e soma as estrelas (uma vez por capítulo).
+            if (firstTime) {
+                if (storyClaimInProgress) return;
+                storyClaimInProgress = true;
+                try {
+                    const { data, error } = await window.RH_SUPABASE.rpc('claim_story_reward', { p_chapter_id: chapter.id });
+                    if (error) throw error;
+                    granted = { stars: Number(data.stars) || 0, cards: (data.cards || []).map(Number) };
+                    if (data.star_chips != null) currentUser.starChips = Number(data.star_chips);
+                } catch (error) {
+                    console.error('[História] Falha ao receber o prêmio:', error);
+                    renderAllStoryUI();
+                    showFeedback('error', 'Não foi possível salvar o prêmio. Verifique a conexão e recarregue esta página.');
+                    return false;
+                } finally {
+                    storyClaimInProgress = false;
+                }
+            }
 
             if (firstTime) {
                 storyState.completedIds.push(chapter.id);
-                currentUser.starChips = (currentUser.starChips ?? 0) + (drops.recompensaStars || 0);
                 currentUser.score = (currentUser.score ?? 9999) + 200;
-                (drops.recompensaCartas || []).forEach(cid => addCardToPlayerChest(cid, 1));
-                if (rolledDrop?.cardId) {
-                    addCardToPlayerChest(rolledDrop.cardId, rolledDrop.qtd || 1);
-                }
+                granted.cards.forEach(cid => addCardToPlayerChest(cid, 1));
                 savePlayerCurrency();
                 persistStoryState();
             }
@@ -1144,14 +1156,11 @@
             renderAllStoryUI();
 
             if (showBanner) {
-                const cardNames = (drops.recompensaCartas || []).map(id => getCardInfo(id).Name).join(', ');
-                const dropText = rolledDrop?.cardId
-                    ? ` • Drop sorteado: ${getCardInfo(rolledDrop.cardId).Name}`
-                    : '';
+                const cardNames = granted.cards.map(id => getCardInfo(id).Name).join(', ');
                 if (firstTime) {
                     showFeedback(
                         'success',
-                        `Vitória em "${chapter.titulo}"! Você ganhou +${drops.recompensaStars} ★ e enviou para o Baú: ${cardNames || 'nenhuma carta'}${dropText}.`
+                        `Vitória em "${chapter.titulo}"! Você ganhou +${granted.stars} ★ e enviou para o Baú: ${cardNames || 'nenhuma carta'}.`
                     );
                 } else {
                     showFeedback('info', `"${chapter.titulo}" já estava concluído. Exibindo cena pós-duelo.`);
@@ -1159,11 +1168,8 @@
             }
         }
 
-        function completeCurrentChapterDemo() {
-            applyChapterVictoryRewards(storyState.currentChapterId, true);
-        }
 
-        function checkReturnedStoryDuelResult() {
+        async function checkReturnedStoryDuelResult() {
             const params = new URLSearchParams(window.location.search);
             const chapterParam = params.get('storyChapter');
             const resultParam = params.get('result');
@@ -1178,7 +1184,7 @@
             if (targetChapterId && STORY_CHAPTERS_CONFIG.some(c => c.id === targetChapterId)) {
                 storyState.currentChapterId = targetChapterId;
                 if (resultParam === 'win' || resultParam === 'victory') {
-                    applyChapterVictoryRewards(targetChapterId, true);
+                    if (await applyChapterVictoryRewards(targetChapterId, true) === false) return;
                 } else if (resultParam === 'loss' || resultParam === 'defeat') {
                     renderAllStoryUI();
                     showFeedback('error', `Você foi derrotado em "${getChapterById(targetChapterId).titulo}". Prepare seu Deck e tente novamente!`);
