@@ -9129,19 +9129,19 @@
     }
 
     /* Magias setadas: o comando só aparece ao passar o mouse ou selecionar a carta. */
-    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons {
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
       transition: opacity .16s ease, visibility .16s ease !important;
     }
-    body.pvp-duel-active .slot[data-zone^="player-st-"]:hover > .field-pos-icons,
-    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.field-actions-selected {
+    body.pvp-duel-active .slot[data-zone^="player-st-"]:hover > .field-pos-icons.set-magic-actions,
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions.field-actions-selected {
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
     }
-    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons .pos-icon-btn {
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions .pos-icon-btn {
       min-width: 26px !important;
       width: auto !important;
       padding: 0 6px !important;
@@ -9153,16 +9153,16 @@
       font-weight: 900 !important;
       box-shadow: 0 0 10px rgba(55,235,145,.25) !important;
     }
-    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons .pos-icon-btn::after {
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions .pos-icon-btn::after {
       content: " ATIVAR" !important;
     }
     @media (hover: none), (max-width: 900px) {
-      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons {
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
       }
-      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.field-actions-selected {
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions.field-actions-selected {
         opacity: 1 !important;
         visibility: visible !important;
         pointer-events: auto !important;
@@ -12621,7 +12621,7 @@
           const fieldKind = readKind(fieldCard);
           if (fieldKind === "MAGIC" || fieldKind === "EQUIP") {
             const actionBar = document.createElement("div");
-            actionBar.className = "field-pos-icons" + (state.selectedSetMagicZone === z ? " field-actions-selected" : "");
+            actionBar.className = "field-pos-icons" + (fieldKind === "MAGIC" ? " set-magic-actions" : " set-equip-actions") + (state.selectedSetMagicZone === z ? " field-actions-selected" : "");
             const actionBtn = document.createElement("button");
             actionBtn.type = "button";
             actionBtn.className = "pos-icon-btn";
