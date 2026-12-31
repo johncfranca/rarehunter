@@ -9294,10 +9294,10 @@
       }
     }
 
-    /* Ajuste fino do campo: separar Guardian Stars dos controles e manter hover contínuo. */
+    /* Ajuste fino do campo: controles próximos à carta e mais respiro até a fileira de magias. */
     @media (min-width: 901px) {
       body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes {
-        row-gap: clamp(16px, 2vh, 23px) !important;
+        row-gap: clamp(18px, 2.4vh, 27px) !important;
         overflow: visible !important;
       }
 
@@ -9306,14 +9306,14 @@
         isolation: isolate !important;
       }
 
-      /* Os comandos ficam abaixo da carta e da faixa de ATK/DEF, sem invadir a Guardian Star. */
+      /* Controles logo abaixo da carta, sem encostar na fileira de magias. */
       body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons {
         top: auto !important;
-        bottom: -34px !important;
+        bottom: -29px !important;
         left: 50% !important;
         right: auto !important;
         width: max-content !important;
-        height: 29px !important;
+        height: 26px !important;
         transform: translateX(-50%) !important;
         display: flex !important;
         align-items: center !important;
@@ -9338,14 +9338,19 @@
         box-shadow: 0 2px 8px rgba(0,0,0,.7), 0 0 7px rgba(215,184,91,.22) !important;
       }
 
-      /* Ponte invisível entre a carta e os botões: o hover não desaparece ao mover o cursor. */
+      /* Reserva espaço extra entre monstros do jogador e magias/armadilhas. */
+      body.pvp-duel-active .board-lanes > .row-5:has([data-zone="player-m-1"]) {
+        margin-bottom: clamp(18px, 2.2vh, 25px) !important;
+      }
+
+      /* Ponte invisível para o cursor alcançar os controles sem perder o hover. */
       body.pvp-duel-active .slot[data-zone^="player-m-"]::after {
         content: "";
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -38px;
-        height: 42px;
+        left: -4px;
+        right: -4px;
+        bottom: -32px;
+        height: 35px;
         background: transparent;
         pointer-events: auto;
         z-index: 35;
