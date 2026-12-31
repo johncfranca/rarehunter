@@ -559,13 +559,19 @@
     }
     .placed-card.def-rotated { transform: rotate(90deg) scale(0.76); }
 
-    .field-pos-icons { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; gap: 2px; white-space: nowrap; }
-    .pos-icon-btn { appearance: none; width: 19px; height: 19px; border-radius: 3px; border: 1px solid rgba(212, 175, 55, 0.5); background: rgba(10, 14, 23, 0.94); color: #9ba7bc; font-size: 0.62rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .pos-icon-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .pos-icon-btn.active-atk { border-color: #38bdf8; color: #38bdf8; }
-    .pos-icon-btn.active-def { border-color: #f59e0b; color: #fbbf24; }
+    .field-pos-icons { position: absolute; top: auto; bottom: -34px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+    .pos-icon-btn { appearance: none; width: 31px; height: 29px; padding: 4px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.58); background: linear-gradient(160deg, rgba(17, 29, 45, .98), rgba(5, 11, 20, .98)); color: #dbeafe; box-shadow: 0 3px 9px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .pos-icon-btn svg { display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+    .pos-icon-btn:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 4px 12px rgba(0,0,0,.55), 0 0 9px rgba(212,175,55,.25); }
+    .pos-icon-btn.active-atk { border-color: #38bdf8; color: #7dd3fc; background: linear-gradient(160deg, rgba(9, 65, 91, .98), rgba(5, 20, 34, .98)); box-shadow: 0 0 11px rgba(56,189,248,.3); }
+    .pos-icon-btn.active-def { border-color: #f59e0b; color: #fcd34d; background: linear-gradient(160deg, rgba(91, 55, 8, .98), rgba(30, 20, 8, .98)); box-shadow: 0 0 11px rgba(245,158,11,.28); }
     .pos-icon-btn.info-btn { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; font-style: italic; font-family: Georgia, serif; }
     .pos-icon-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    @media (max-width: 899px), (hover: none), (pointer: coarse) {
+      .field-pos-icons { top: -11px; bottom: auto; gap: 2px; }
+      .pos-icon-btn { width: 19px; height: 19px; padding: 1px; border-radius: 3px; }
+      .pos-icon-btn svg { width: 13px; height: 13px; }
+    }
 
     .card-img-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
@@ -10841,6 +10847,7 @@
       const card = normalizeCard(attacker.card);
       const defenderBefore = targetZone ? state.field[targetZone] : null;
       const defenderCard = defenderBefore?.card ? normalizeCard(defenderBefore.card) : null;
+      const lpFeedbackSeqBefore = state.lpFeedback?.seq ?? null;
       const start = getCenter(getSlotByZone(attackerZone));
       const target = getCenter(getSlotByZone(targetZone)) || (!targetZone ? (getCenter(el.enemyProfileCard) || {x:innerWidth*.5,y:innerHeight*.18}) : null);
       if (!start || !target) {
@@ -10850,6 +10857,23 @@
       }
       const ok = engine.attack(targetZone, attackerZone);
       if (!ok) return false;
+      // Exibe o feedback de LP imediatamente após a resolução do ataque, sem depender
+      // do próximo ciclo de renderização para que o dano não passe despercebido.
+      const attackLpFeedback = state.lpFeedback;
+      if (attackLpFeedback && attackLpFeedback.seq !== lpFeedbackSeqBefore) {
+        ui.lastLpSeq = attackLpFeedback.seq;
+        showLpPopup(attackLpFeedback.delta, attackLpFeedback.kind);
+        const feedbackBox = attackLpFeedback.target === "enemy" ? el.enemyProfileCard : el.playerProfileCard;
+        if (attackLpFeedback.kind === "damage") {
+          feedbackBox?.classList.remove("shake");
+          void feedbackBox?.offsetWidth;
+          feedbackBox?.classList.add("shake");
+        } else {
+          feedbackBox?.classList.remove("heal-flash");
+          void feedbackBox?.offsetWidth;
+          feedbackBox?.classList.add("heal-flash");
+        }
+      }
       const attackerStillPresent = state.field[attackerZone]?.card?.Id === card.Id;
       const defenderStillPresent = targetZone ? state.field[targetZone]?.card?.Id === defenderCard?.Id : false;
       const attackerDestroyed = !attackerStillPresent;
@@ -13064,7 +13088,7 @@
           const atkBtn = Object.assign(document.createElement("button"), {
             type: "button",
             className: "pos-icon-btn" + (item.position === "ATK" ? " active-atk" : ""),
-            textContent: "⚔",
+            innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 18.5 1.5 22.5 5.5 18.5 9.5"/><path d="m13.5 6.5 4 4L8 20l-4 1 1-4 8.5-10.5Z"/><path d="m4.5 16.5 3 3"/></svg>',
             title: "Modo ATK / Atacar"
           });
           atkBtn.addEventListener("click", (e) => {
@@ -13084,7 +13108,7 @@
           const defBtn = Object.assign(document.createElement("button"), {
             type: "button",
             className: "pos-icon-btn" + (item.position === "DEF" ? " active-def" : ""),
-            textContent: "🛡",
+            innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v5.8c0 5-3.4 8.4-8 10.2-4.6-1.8-8-5.2-8-10.2V5.5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>',
             title: "Modo DEF",
             disabled: false
           });
