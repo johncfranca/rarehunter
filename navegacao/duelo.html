@@ -8985,6 +8985,50 @@
       }
     }
 
+
+    /* RARE HUNTER — cartas um pouco maiores, mais respiro horizontal e atributo conforme postura. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 {
+        grid-template-columns: repeat(5, 64px) !important;
+        column-gap: clamp(16px, 1.2vw, 21px) !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes .slot:not(.pile-slot) {
+        width: 64px !important;
+        max-width: 64px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats {
+        left: 50% !important;
+        right: auto !important;
+        bottom: -10px !important;
+        transform: translateX(-50%) !important;
+        width: max-content !important;
+        min-width: 64px !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 3px 7px !important;
+        gap: 0 !important;
+        white-space: nowrap !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-mode-label {
+        display: inline-block !important;
+        font-size: 8px !important;
+        font-weight: 900 !important;
+        letter-spacing: .04em !important;
+        color: #e8d59a !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-separator { display: none !important; }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -12574,12 +12618,15 @@
         // Assim ATK/DEF permanecem lado a lado e na mesma posição em qualquer postura.
         if (!item.faceDown && readKind(fieldCard) === "MONSTER") {
           const stats = document.createElement("div");
+          const isDefensePosition = item.position === "DEF";
+          const statLabel = isDefensePosition ? "DEF" : "ATK";
+          const statValue = isDefensePosition ? readDef(fieldCard) : readAtk(fieldCard);
           stats.className = "placed-stats field-slot-stats";
-          stats.setAttribute("aria-label", `ATK ${readAtk(fieldCard)} / DEF ${readDef(fieldCard)}`);
+          stats.setAttribute("aria-label", `${statLabel} ${statValue}`);
           stats.innerHTML = `
-            <div class="stat-line stat-atk" title="ATK"><strong>${readAtk(fieldCard)}</strong></div>
-            <span class="stat-separator">/</span>
-            <div class="stat-line stat-def" title="DEF"><strong>${readDef(fieldCard)}</strong></div>`;
+            <div class="stat-line ${isDefensePosition ? "stat-def" : "stat-atk"}" title="${statLabel}">
+              <span class="stat-mode-label">${statLabel}</span><strong>${statValue}</strong>
+            </div>`;
           slot.appendChild(stats);
         }
       });
