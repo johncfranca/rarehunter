@@ -1110,7 +1110,7 @@
       position:absolute !important; z-index:2; top:0; left:0; flex:none !important;
       width:clamp(24px,4.2vw,42px); height:clamp(126px,20vw,184px);
       overflow:visible; transform-origin:50% 14%;
-      filter:brightness(1.75) saturate(1.35) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(226,255,190,.98)) drop-shadow(0 0 17px rgba(173,255,110,.92)) drop-shadow(0 0 28px rgba(116,255,92,.62));
+      filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(174,255,160,.9)) drop-shadow(0 0 15px rgba(105,255,95,.58));
       animation:revealingSwordFloat 2.5s ease-in-out infinite;
     }
     .revealing-swords-overlay .light-sword:nth-of-type(2) { animation-delay:-.45s; }
@@ -7008,10 +7008,7 @@
       padding-right: 12% !important;
     }
     body.pvp-duel-active .revealing-swords-overlay .light-sword {
-      filter: brightness(1.9) saturate(1.8) hue-rotate(58deg)
-        drop-shadow(0 0 4px #f4fff0)
-        drop-shadow(0 0 10px rgba(180,255,160,.98))
-        drop-shadow(0 0 22px rgba(105,255,95,.9)) !important;
+      filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(174,255,160,.9)) drop-shadow(0 0 15px rgba(105,255,95,.58)) !important;
     }
 
     /* Mobile interaction and board proportions. */
@@ -9153,59 +9150,79 @@
       <div class="board-lanes">
         <div class="revealing-swords-overlay" id="revealingSwordsOverlay" aria-hidden="true">
           <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
-            <defs><linearGradient id="classicSwordBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b9d45"/><stop offset=".2" stop-color="#caffb8"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#8cff72"/><stop offset="1" stop-color="#176b2b"/></linearGradient><linearGradient id="classicSwordGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2ff9a"/><stop offset=".48" stop-color="#55d94b"/><stop offset="1" stop-color="#176b27"/></linearGradient></defs>
-            <g transform="rotate(180 32 110)">
-            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade)" stroke="#d6ffd0" stroke-width="1.7"/>
-            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
-            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold)" stroke="#b9ff9e" stroke-width="1.5"/>
-            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold)" stroke="#b9ff9e" stroke-width="1.4"/>
-            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#14551e" stroke-width="2"/>
-            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eaffdc" stroke="#fff" stroke-width="1"/>
-            </g>
+            <defs>
+              <linearGradient id="classicLightBlade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#a4ff9b"/>
+                <stop offset=".28" stop-color="#f4fff0"/>
+                <stop offset=".52" stop-color="#ffffff"/>
+                <stop offset=".76" stop-color="#efffee"/>
+                <stop offset="1" stop-color="#7cff83"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 3 L35 51 L41 61 L62 72 L41 83 L35 94 L35 193 L32 217 L29 193 L29 94 L23 83 L2 72 L23 61 L29 51 Z"
+              fill="url(#classicLightBlade)" stroke="#a8ffad" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M32 9 L33.5 57 L36 68 L36 190 L32 207 L30.5 190 L30.5 68 L28 57 Z"
+              fill="#ffffff" opacity=".92"/>
           </svg>
           <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
-            <defs><linearGradient id="classicSwordBlade2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b9d45"/><stop offset=".2" stop-color="#caffb8"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#8cff72"/><stop offset="1" stop-color="#176b2b"/></linearGradient><linearGradient id="classicSwordGold2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2ff9a"/><stop offset=".48" stop-color="#55d94b"/><stop offset="1" stop-color="#176b27"/></linearGradient></defs>
-            <g transform="rotate(180 32 110)">
-            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade2)" stroke="#d6ffd0" stroke-width="1.7"/>
-            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
-            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold2)" stroke="#b9ff9e" stroke-width="1.5"/>
-            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold2)" stroke="#b9ff9e" stroke-width="1.4"/>
-            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#14551e" stroke-width="2"/>
-            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eaffdc" stroke="#fff" stroke-width="1"/>
-            </g>
+            <defs>
+              <linearGradient id="classicLightBlade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#a4ff9b"/>
+                <stop offset=".28" stop-color="#f4fff0"/>
+                <stop offset=".52" stop-color="#ffffff"/>
+                <stop offset=".76" stop-color="#efffee"/>
+                <stop offset="1" stop-color="#7cff83"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 3 L35 51 L41 61 L62 72 L41 83 L35 94 L35 193 L32 217 L29 193 L29 94 L23 83 L2 72 L23 61 L29 51 Z"
+              fill="url(#classicLightBlade)" stroke="#a8ffad" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M32 9 L33.5 57 L36 68 L36 190 L32 207 L30.5 190 L30.5 68 L28 57 Z"
+              fill="#ffffff" opacity=".92"/>
           </svg>
           <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
-            <defs><linearGradient id="classicSwordBlade3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b9d45"/><stop offset=".2" stop-color="#caffb8"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#8cff72"/><stop offset="1" stop-color="#176b2b"/></linearGradient><linearGradient id="classicSwordGold3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2ff9a"/><stop offset=".48" stop-color="#55d94b"/><stop offset="1" stop-color="#176b27"/></linearGradient></defs>
-            <g transform="rotate(180 32 110)">
-            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade3)" stroke="#d6ffd0" stroke-width="1.7"/>
-            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
-            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold3)" stroke="#b9ff9e" stroke-width="1.5"/>
-            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold3)" stroke="#b9ff9e" stroke-width="1.4"/>
-            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#14551e" stroke-width="2"/>
-            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eaffdc" stroke="#fff" stroke-width="1"/>
-            </g>
+            <defs>
+              <linearGradient id="classicLightBlade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#a4ff9b"/>
+                <stop offset=".28" stop-color="#f4fff0"/>
+                <stop offset=".52" stop-color="#ffffff"/>
+                <stop offset=".76" stop-color="#efffee"/>
+                <stop offset="1" stop-color="#7cff83"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 3 L35 51 L41 61 L62 72 L41 83 L35 94 L35 193 L32 217 L29 193 L29 94 L23 83 L2 72 L23 61 L29 51 Z"
+              fill="url(#classicLightBlade)" stroke="#a8ffad" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M32 9 L33.5 57 L36 68 L36 190 L32 207 L30.5 190 L30.5 68 L28 57 Z"
+              fill="#ffffff" opacity=".92"/>
           </svg>
           <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
-            <defs><linearGradient id="classicSwordBlade4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b9d45"/><stop offset=".2" stop-color="#caffb8"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#8cff72"/><stop offset="1" stop-color="#176b2b"/></linearGradient><linearGradient id="classicSwordGold4" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2ff9a"/><stop offset=".48" stop-color="#55d94b"/><stop offset="1" stop-color="#176b27"/></linearGradient></defs>
-            <g transform="rotate(180 32 110)">
-            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade4)" stroke="#d6ffd0" stroke-width="1.7"/>
-            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
-            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold4)" stroke="#b9ff9e" stroke-width="1.5"/>
-            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold4)" stroke="#b9ff9e" stroke-width="1.4"/>
-            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#14551e" stroke-width="2"/>
-            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eaffdc" stroke="#fff" stroke-width="1"/>
-            </g>
+            <defs>
+              <linearGradient id="classicLightBlade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#a4ff9b"/>
+                <stop offset=".28" stop-color="#f4fff0"/>
+                <stop offset=".52" stop-color="#ffffff"/>
+                <stop offset=".76" stop-color="#efffee"/>
+                <stop offset="1" stop-color="#7cff83"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 3 L35 51 L41 61 L62 72 L41 83 L35 94 L35 193 L32 217 L29 193 L29 94 L23 83 L2 72 L23 61 L29 51 Z"
+              fill="url(#classicLightBlade)" stroke="#a8ffad" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M32 9 L33.5 57 L36 68 L36 190 L32 207 L30.5 190 L30.5 68 L28 57 Z"
+              fill="#ffffff" opacity=".92"/>
           </svg>
           <svg class="light-sword" viewBox="0 0 64 220" aria-hidden="true">
-            <defs><linearGradient id="classicSwordBlade5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b9d45"/><stop offset=".2" stop-color="#caffb8"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".8" stop-color="#8cff72"/><stop offset="1" stop-color="#176b2b"/></linearGradient><linearGradient id="classicSwordGold5" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2ff9a"/><stop offset=".48" stop-color="#55d94b"/><stop offset="1" stop-color="#176b27"/></linearGradient></defs>
-            <g transform="rotate(180 32 110)">
-            <path d="M32 7 L43 34 L39 151 L32 177 L25 151 L21 34 Z" fill="url(#classicSwordBlade5)" stroke="#d6ffd0" stroke-width="1.7"/>
-            <path d="M32 12 L34 151 L32 166 L30 151 Z" fill="#fff" opacity=".82"/>
-            <path d="M17 151 Q32 143 47 151 L54 163 Q32 157 10 163 Z" fill="url(#classicSwordGold5)" stroke="#b9ff9e" stroke-width="1.5"/>
-            <path d="M28 161 L36 161 L37 199 L32 211 L27 199 Z" fill="url(#classicSwordGold5)" stroke="#b9ff9e" stroke-width="1.4"/>
-            <path d="M25 176 L39 176 M26 184 L38 184 M27 192 L37 192" stroke="#14551e" stroke-width="2"/>
-            <path d="M32 3 L35 11 L32 18 L29 11 Z" fill="#eaffdc" stroke="#fff" stroke-width="1"/>
-            </g>
+            <defs>
+              <linearGradient id="classicLightBlade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#a4ff9b"/>
+                <stop offset=".28" stop-color="#f4fff0"/>
+                <stop offset=".52" stop-color="#ffffff"/>
+                <stop offset=".76" stop-color="#efffee"/>
+                <stop offset="1" stop-color="#7cff83"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 3 L35 51 L41 61 L62 72 L41 83 L35 94 L35 193 L32 217 L29 193 L29 94 L23 83 L2 72 L23 61 L29 51 Z"
+              fill="url(#classicLightBlade)" stroke="#a8ffad" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M32 9 L33.5 57 L36 68 L36 190 L32 207 L30.5 190 L30.5 68 L28 57 Z"
+              fill="#ffffff" opacity=".92"/>
           </svg>
           <span class="swords-counter" id="revealingSwordsCounter">3 turnos de proteção</span>
         </div>
