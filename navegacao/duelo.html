@@ -8648,6 +8648,38 @@
       }
     }
 
+
+    /* RARE HUNTER — elevação consistente das cartas da mão no desktop. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > .arena-center .hand-card {
+        transform: translateY(0) !important;
+        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+        will-change: transform;
+      }
+      body.pvp-duel-active > .arena-center .hand-card:hover,
+      body.pvp-duel-active > .arena-center .hand-card.selected,
+      body.pvp-duel-active > .arena-center .hand-card.fusion-queued,
+      body.pvp-duel-active > .arena-center .hand-card.equip-queued {
+        transform: translateY(-10px) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card:hover,
+      body.pvp-duel-active > .arena-center .hand-card.selected {
+        border-color: #ffe29a !important;
+        box-shadow: 0 0 0 1px rgba(255,224,151,.42),
+                    0 10px 20px rgba(0,0,0,.42) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card.fusion-queued {
+        border-color: #9bdcff !important;
+        box-shadow: 0 0 0 1px rgba(94,190,255,.38),
+                    0 10px 20px rgba(0,0,0,.42) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card.equip-queued {
+        border-color: #9de5bb !important;
+        box-shadow: 0 0 0 1px rgba(93,214,151,.36),
+                    0 10px 20px rgba(0,0,0,.42) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -11722,9 +11754,6 @@
 
       // A seleção para fusão já acontece ao tocar na carta da mão.
       // Não é necessário um botão extra de fusão no menu.
-      addBtn("i", "Informações", false, () => {
-        tocarSfx("click"); openCardInfo(card,{isPlayerOwned:true});
-      }, "info-btn");
       return pop;
     }
 
