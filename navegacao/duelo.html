@@ -9462,7 +9462,50 @@
         z-index: 46 !important;
       }
     }
-    </style>
+    
+    /* Ajuste final desktop: comandos sobre as cartas, sem invadir a fileira inferior. */
+    @media (min-width: 901px) {
+      /* Espada e escudo ficam acima da carta de monstro. */
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons {
+        top: -25px !important;
+        bottom: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: max-content !important;
+        height: 25px !important;
+        gap: 3px !important;
+        z-index: 48 !important;
+      }
+
+      /* ATIVAR centralizado sobre a carta de magia/armadilha setada. */
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions {
+        top: 50% !important;
+        bottom: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translate(-50%, -50%) !important;
+        width: max-content !important;
+        height: auto !important;
+        z-index: 52 !important;
+      }
+
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.set-magic-actions .pos-icon-btn {
+        min-width: 68px !important;
+        min-height: 29px !important;
+        padding: 4px 11px !important;
+        font-size: 11px !important;
+      }
+
+      /* Mais distância vertical entre monstros e magias/armadilhas. */
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes {
+        row-gap: clamp(54px, 6vh, 68px) !important;
+      }
+      body.pvp-duel-active .board-lanes > .row-5:has([data-zone="player-m-1"]) {
+        margin-bottom: clamp(42px, 4.8vh, 52px) !important;
+      }
+    }
+</style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
 <body class="pvp-duel-active">
