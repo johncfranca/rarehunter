@@ -8912,6 +8912,78 @@
       }
     }
 
+
+    /* RARE HUNTER — organização do tabuleiro inspirada na referência aprovada (desktop). */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows:
+          minmax(0, 1fr)
+          minmax(0, 1fr)
+          clamp(34px, 6vh, 58px)
+          minmax(0, 1fr)
+          minmax(0, 1fr) !important;
+        align-content: stretch !important;
+        justify-content: stretch !important;
+        align-items: stretch !important;
+        gap: clamp(7px, 1.1vh, 12px) !important;
+        padding: 12px clamp(8px, 1vw, 16px) !important;
+        min-height: 0 !important;
+        box-sizing: border-box !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .row-5 {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        justify-content: center !important;
+        justify-items: center !important;
+        align-items: center !important;
+        column-gap: clamp(12px, 1.45vw, 22px) !important;
+        row-gap: 0 !important;
+        margin: 0 !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .field-divider {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes > .field-divider::after {
+        display: none !important;
+        content: none !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes .slot:not(.pile-slot) {
+        width: min(100%, 56px) !important;
+        max-width: 56px !important;
+        aspect-ratio: 5 / 7.1 !important;
+        height: auto !important;
+        align-self: center !important;
+        justify-self: center !important;
+      }
+      /* As pilhas laterais continuam alinhadas com o tabuleiro, sem ocupar a área central. */
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid {
+        align-items: stretch !important;
+      }
+      body.pvp-duel-active > main.arena-center > section.arena-main-grid > .owner-piles-col {
+        justify-content: space-between !important;
+        align-self: stretch !important;
+      }
+      /* Mão permanece em uma faixa própria, centralizada abaixo do campo. */
+      body.pvp-duel-active > main.arena-center > .hand-bar {
+        justify-content: center !important;
+        align-items: flex-end !important;
+        min-height: 118px !important;
+        padding-top: 22px !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
