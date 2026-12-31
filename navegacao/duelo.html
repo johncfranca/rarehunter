@@ -9080,7 +9080,96 @@
       body.pvp-duel-active .slot > .field-slot-stats .stat-separator { display: none !important; }
     }
 
-</style>
+
+    /* RARE HUNTER — ícone ATK/DEF visível e faixa alinhada sobre os dados impressos. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active .slot > .field-slot-stats {
+        left: 50% !important;
+        right: auto !important;
+        bottom: 3px !important;
+        transform: translateX(-50%) !important;
+        width: calc(100% - 4px) !important;
+        max-width: calc(100% - 4px) !important;
+        box-sizing: border-box !important;
+        min-height: 22px !important;
+        padding: 2px 3px !important;
+        gap: 3px !important;
+        justify-content: center !important;
+        border: 1px solid rgba(220,184,83,.9) !important;
+        border-radius: 3px !important;
+        background: rgba(4,9,18,.96) !important;
+        box-shadow: 0 1px 5px rgba(0,0,0,.72) !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line .stat-mode-icon {
+        display: inline-flex !important;
+        flex: 0 0 12px !important;
+        width: 12px !important;
+        height: 12px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #f8d66b !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line .stat-mode-icon svg {
+        display: block !important;
+        width: 12px !important;
+        height: 12px !important;
+      }
+      body.pvp-duel-active .slot > .field-slot-stats .stat-line strong {
+        color: #fff !important;
+        font-size: clamp(9px, .82vw, 11px) !important;
+        line-height: 1 !important;
+        font-weight: 900 !important;
+      }
+    }
+
+    /* Magias setadas: o comando só aparece ao passar o mouse ou selecionar a carta. */
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity .16s ease, visibility .16s ease !important;
+    }
+    body.pvp-duel-active .slot[data-zone^="player-st-"]:hover > .field-pos-icons,
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.field-actions-selected {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons .pos-icon-btn {
+      min-width: 26px !important;
+      width: auto !important;
+      padding: 0 6px !important;
+      border: 1px solid rgba(78,231,157,.85) !important;
+      border-radius: 999px !important;
+      background: rgba(4,24,20,.96) !important;
+      color: #8affc3 !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 10px rgba(55,235,145,.25) !important;
+    }
+    body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons .pos-icon-btn::after {
+      content: " ATIVAR" !important;
+    }
+    @media (hover: none), (max-width: 900px) {
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      body.pvp-duel-active .slot[data-zone^="player-st-"] > .field-pos-icons.field-actions-selected {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+      }
+    }
+
+    </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
 <body class="pvp-duel-active">
@@ -9413,6 +9502,7 @@
       lastVictoryDrops: []
     };
     state.selectedSetEquipZone = null;
+    state.selectedSetMagicZone = null;
 
     const $ = (id) => document.getElementById(id);
     const el = {
@@ -12480,6 +12570,13 @@
             if (!item.faceDown) showInlineCard(fieldCard, { isPlayerOwned: false });
             return;
           }
+          if (z.startsWith("player-st-") && item.faceDown && readKind(fieldCard) === "MAGIC") {
+            state.selectedSetMagicZone = state.selectedSetMagicZone === z ? null : z;
+            state.selectedHand = null;
+            state.pendingPlacement = null;
+            renderAll();
+            return;
+          }
           if (state.selectedSetEquipZone && z.startsWith("player-m-")) {
             const equipped = engine.equipSetCard(state.selectedSetEquipZone, z);
             if (equipped) state.selectedSetEquipZone = null;
@@ -12524,7 +12621,7 @@
           const fieldKind = readKind(fieldCard);
           if (fieldKind === "MAGIC" || fieldKind === "EQUIP") {
             const actionBar = document.createElement("div");
-            actionBar.className = "field-pos-icons";
+            actionBar.className = "field-pos-icons" + (state.selectedSetMagicZone === z ? " field-actions-selected" : "");
             const actionBtn = document.createElement("button");
             actionBtn.type = "button";
             actionBtn.className = "pos-icon-btn";
