@@ -9554,6 +9554,46 @@
         margin-bottom: clamp(48px, 5.2vh, 58px) !important;
       }
     }
+
+    /* Feedback de LP sempre visível no centro real da arena. */
+    body.pvp-duel-active > .center-lp-popup {
+      position: fixed !important;
+      inset: auto !important;
+      top: 50% !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      display: block !important;
+      width: max-content !important;
+      max-width: 90vw !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 8px 20px !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      font-size: clamp(3rem, 7vw, 6rem) !important;
+      font-weight: 1000 !important;
+      line-height: 1 !important;
+      opacity: 0 !important;
+      visibility: visible !important;
+      pointer-events: none !important;
+      z-index: 3000 !important;
+      transform: translate(-50%, -50%) scale(.72) !important;
+      text-shadow: 0 4px 8px rgba(0,0,0,.98), 0 0 22px currentColor, 0 0 44px currentColor !important;
+      transition: opacity .16s ease, transform .22s cubic-bezier(.18,.8,.25,1) !important;
+    }
+    body.pvp-duel-active > .center-lp-popup.show {
+      opacity: 1 !important;
+      transform: translate(-50%, -50%) scale(1.12) !important;
+    }
+    body.pvp-duel-active > .center-lp-popup.damage {
+      color: #ff3038 !important;
+      -webkit-text-stroke: 1px rgba(255,255,255,.28) !important;
+    }
+    body.pvp-duel-active > .center-lp-popup.heal {
+      color: #35f18a !important;
+      -webkit-text-stroke: 1px rgba(255,255,255,.24) !important;
+    }
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
@@ -12118,7 +12158,7 @@
       void el.centerLpPopup.offsetWidth;
       el.centerLpPopup.classList.add("show");
       clearTimeout(ui.popupTimer);
-      ui.popupTimer = setTimeout(() => el.centerLpPopup.classList.remove("show"), 1200);
+      ui.popupTimer = setTimeout(() => el.centerLpPopup.classList.remove("show"), 1800);
     }
 
     function updateLpBars() {
