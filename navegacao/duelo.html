@@ -8799,6 +8799,53 @@
       }
     }
 
+
+    /* RARE HUNTER — refinamento aprovado: lápide condicional, cinco espadas e campo mais espaçado. */
+    @media (min-width: 901px) {
+      /* A lápide aparece somente quando o cemitério está vazio. */
+      body.pvp-duel-active .owner-piles-col .grave-slot .grave-icon {
+        display: block !important;
+      }
+      body.pvp-duel-active .owner-piles-col .grave-slot.has-gy-cards .grave-icon {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
+
+      /* As cinco lâminas ficam visíveis e ocupam melhor a largura do campo. */
+      body.pvp-duel-active .revealing-swords-overlay {
+        justify-content: space-between !important;
+        padding-left: 3% !important;
+        padding-right: 3% !important;
+      }
+      body.pvp-duel-active .revealing-swords-overlay .light-sword:nth-of-type(1),
+      body.pvp-duel-active .revealing-swords-overlay .light-sword:nth-of-type(5) {
+        display: block !important;
+      }
+      body.pvp-duel-active .revealing-swords-overlay .light-sword {
+        flex: 0 1 15% !important;
+        width: 15% !important;
+        max-width: 64px !important;
+      }
+
+      /* Cartas de campo um pouco menores, com mais distância entre os lados. */
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes {
+        row-gap: clamp(15px, 2.1vh, 22px) !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 {
+        row-gap: clamp(10px, 1.4vh, 15px) !important;
+        column-gap: clamp(8px, .8vw, 13px) !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid .slot:not(.pile-slot) {
+        max-width: 76px !important;
+      }
+      body.pvp-duel-active > .arena-center > .arena-main-grid > .board-lanes > .row-5 > .slot:not(.pile-slot) {
+        width: min(100%, 76px) !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
