@@ -11,6 +11,13 @@
     "./basededados/cartamestre.json"
   ];
 
+  const FUSION_TYPES_CANDIDATES = [
+    `${rootPrefix}basededados/fusoes.json`,
+    "../basededados/fusoes.json",
+    "../../basededados/fusoes.json",
+    "./basededados/fusoes.json"
+  ];
+
   const EFFECTS_CANDIDATES = [
     `${rootPrefix}basededados/effects.json`,
     "../basededados/effects.json",
@@ -58,6 +65,8 @@
   let loadingPromise = null;
   let effectsCache = null;
   let effectsLoadingPromise = null;
+  let fusionTypesCache = null;
+  let fusionTypesLoadingPromise = null;
 
   function parseNum(val) {
     if (typeof val === "number" && Number.isFinite(val)) return val;
@@ -135,6 +144,28 @@
       return (effectsCache = {});
     })();
     return effectsLoadingPromise;
+  }
+
+  async function ensureFusionTypesLoaded() {
+    if (fusionTypesCache) return fusionTypesCache;
+    if (fusionTypesLoadingPromise) return fusionTypesLoadingPromise;
+    fusionTypesLoadingPromise = (async () => {
+      for (const url of FUSION_TYPES_CANDIDATES) {
+        try {
+          const response = await fetch(url, { cache: "default" });
+          if (!response.ok) continue;
+          const data = await response.json();
+          if (Array.isArray(data?.types)) {
+            fusionTypesCache = new Map(data.types.map((type) => [Number(type.id), type]));
+            return fusionTypesCache;
+          }
+        } catch {}
+      }
+      return (fusionTypesCache = new Map());
+    })();
+    const result = await fusionTypesLoadingPromise;
+    fusionTypesLoadingPromise = null;
+    return result;
   }
 
   function injectStyles() {
@@ -331,6 +362,15 @@
         background: rgba(30, 41, 59, 0.85);
         border: 1px solid rgba(148, 163, 184, 0.2);
         color: #cbd5e1;
+      }
+      .ygo-cim-tag.monster-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .ygo-cim-tag.monster-type .monster-type-icon {
+        font-size: 1rem;
+        line-height: 1;
       }
       .ygo-cim-tag.attr-dark { background: rgba(88, 28, 135, 0.35); border-color: rgba(192, 132, 252, 0.35); color: #e9d5ff; }
       .ygo-cim-tag.attr-light { background: rgba(161, 98, 7, 0.28); border-color: rgba(250, 204, 21, 0.4); color: #fef08a; }
@@ -635,7 +675,9 @@
 
     const attrNum = parseNum(card.Attribute ?? card.attribute);
     const attrLabel = (card.AttributeName || ATTRIBUTE_MAP[attrNum] || (isMonster ? "TREVAS" : "")).toUpperCase();
-    const subtypeLabel = (card.Race || card.MonsterType || card.SubType || (isMonster ? "GUERREIRO" : isSpell ? "MAGIA" : "ARMADILHA")).toUpperCase();
+    const fusionType = isMonster ? fusionTypesCache?.get(typeNum) : null;
+    const subtypeLabel = fusionType?.name || (card.Race || card.MonsterType || card.SubType || (isMonster ? "GUERREIRO" : isSpell ? "MAGIA" : "ARMADILHA"));
+    const subtypeIcon = fusionType?.icon || "";
     const rarityInfo = getRareHunterRarity(card);
     const rarityLabel = rarityInfo.label;
 
@@ -648,7 +690,7 @@
       tags.push(`<span class="ygo-cim-tag ${attrClass}">${attrLabel}</span>`);
     }
     if (subtypeLabel) {
-      tags.push(`<span class="ygo-cim-tag">${subtypeLabel}</span>`);
+      tags.push(`<span class="ygo-cim-tag ${isMonster ? "monster-type" : ""}">${isMonster && subtypeIcon ? `<span class="monster-type-icon" aria-hidden="true">${subtypeIcon}</span>` : ""}<span>${String(subtypeLabel).toUpperCase()}</span></span>`);
     }
     tags.push(`<span class="ygo-cim-tag rarity ${rarityInfo.cls}" title="${rarityInfo.label}">${rarityInfo.code === "EX" ? "🧩 EXODIA" : rarityInfo.code + " · " + rarityLabel}</span>`);
     tagsEl.innerHTML = tags.join("");
@@ -740,7 +782,7 @@
   async function openModal(cardOrId, opts = {}) {
     injectStyles();
     injectModalDom();
-    await Promise.all([ensureCardsLoaded(), ensureEffectsLoaded()]);
+    await Promise.all([ensureCardsLoaded(), ensureEffectsLoaded(), ensureFusionTypesLoaded()]);
 
     let cardObj = null;
     if (cardOrId && typeof cardOrId === "object") {
