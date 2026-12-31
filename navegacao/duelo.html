@@ -8612,6 +8612,42 @@
       }
     }
 
+
+    /* RARE HUNTER — sombras suaves sob as cartas, mantendo o campo sem linhas. */
+    @media (min-width: 901px) {
+      body.pvp-duel-active > .arena-center .hand-card-wrap {
+        filter: drop-shadow(0 7px 8px rgba(0,0,0,.42))
+                drop-shadow(0 2px 3px rgba(0,0,0,.28)) !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card {
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > .arena-center .hand-card:hover {
+        filter: brightness(1.04) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes .slot.occupied {
+        filter: drop-shadow(0 6px 7px rgba(0,0,0,.42))
+                drop-shadow(0 2px 3px rgba(0,0,0,.24)) !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes .slot.occupied .card-img-layer {
+        box-shadow: none !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes .slot:not(.pile-slot) {
+        border: 0 !important;
+        outline: 0 !important;
+        background: transparent !important;
+      }
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider,
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider::before,
+      body.pvp-duel-active > .arena-center .board-lanes > .field-divider::after {
+        display: none !important;
+        content: none !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+    }
+
 </style>
     <script src="../basededados/card-art.js?v=20261224-pending-art-fallback"></script>
 </head>
