@@ -9294,39 +9294,41 @@
       }
     }
 
-    /* Ajuste fino do campo: mais distância entre fileiras e controles acessíveis no hover. */
+    /* Ajuste fino do campo: separar Guardian Stars dos controles e manter hover contínuo. */
     @media (min-width: 901px) {
       body.pvp-duel-active > main.arena-center > section.arena-main-grid > .board-lanes {
         row-gap: clamp(16px, 2vh, 23px) !important;
         overflow: visible !important;
       }
 
-      /* Os botões ficam acima da carta e encostados nela, formando uma área contínua de hover. */
       body.pvp-duel-active .slot[data-zone^="player-m-"] {
         overflow: visible !important;
         isolation: isolate !important;
       }
+
+      /* Os comandos ficam abaixo da carta e da faixa de ATK/DEF, sem invadir a Guardian Star. */
       body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons {
-        top: -27px !important;
+        top: auto !important;
+        bottom: -34px !important;
         left: 50% !important;
         right: auto !important;
-        bottom: auto !important;
         width: max-content !important;
-        height: 27px !important;
+        height: 29px !important;
         transform: translateX(-50%) !important;
         display: flex !important;
-        align-items: flex-end !important;
+        align-items: center !important;
         justify-content: center !important;
-        gap: 7px !important;
-        z-index: 40 !important;
+        gap: 8px !important;
+        z-index: 45 !important;
         pointer-events: none !important;
       }
+
       body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons .pos-icon-btn {
         position: static !important;
         flex: 0 0 27px !important;
         width: 27px !important;
         min-width: 27px !important;
-        height: 25px !important;
+        height: 26px !important;
         margin: 0 !important;
         padding: 0 !important;
         border-radius: 6px !important;
@@ -9335,13 +9337,31 @@
         pointer-events: auto !important;
         box-shadow: 0 2px 8px rgba(0,0,0,.7), 0 0 7px rgba(215,184,91,.22) !important;
       }
-      /* Expande a zona de hover sob a carta para que o cursor não perca a seleção ao alcançar os controles. */
+
+      /* Ponte invisível entre a carta e os botões: o hover não desaparece ao mover o cursor. */
+      body.pvp-duel-active .slot[data-zone^="player-m-"]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -38px;
+        height: 42px;
+        background: transparent;
+        pointer-events: auto;
+        z-index: 35;
+      }
+
       body.pvp-duel-active .slot[data-zone^="player-m-"]:hover > .field-pos-icons,
       body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons:hover,
       body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons.field-actions-selected {
         opacity: 1 !important;
         visibility: visible !important;
         pointer-events: auto !important;
+      }
+
+      body.pvp-duel-active .slot[data-zone^="player-m-"] > .field-pos-icons .pos-icon-btn {
+        position: relative !important;
+        z-index: 46 !important;
       }
     }
     </style>
