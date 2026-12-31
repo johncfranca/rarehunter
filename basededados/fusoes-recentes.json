@@ -149,6 +149,66 @@
           "caption": "Material 2"
         }
       ]
+    },
+    {
+      "order": 11,
+      "title": "Blue-eyes White Dragon + monstro LUZ",
+      "resultId": 769,
+      "materials": [
+        {
+          "cardId": 1,
+          "caption": "Blue-eyes White Dragon · ID 1"
+        },
+        {
+          "cardId": 358,
+          "caption": "Monstro LUZ · exemplo"
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "title": "Guerreiro até 2799 ATK + Raigeki",
+      "resultId": 772,
+      "materials": [
+        {
+          "cardId": 12,
+          "caption": "Guerreiro · ATK 1800"
+        },
+        {
+          "cardId": 337,
+          "caption": "Raigeki"
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "title": "Inseto até 1899 ATK + Demônio até 1899 ATK",
+      "resultId": 770,
+      "materials": [
+        {
+          "cardId": 49,
+          "caption": "Inseto · ATK 1200"
+        },
+        {
+          "cardId": 5,
+          "caption": "Demônio · ATK 1000"
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "title": "Aztekipede + Rocha até 2799 ATK",
+      "resultId": 771,
+      "materials": [
+        {
+          "cardId": 770,
+          "caption": "Aztekipede · ID 770"
+        },
+        {
+          "cardId": 28,
+          "caption": "Rocha · ATK 800"
+        }
+      ]
     }
   ]
 }
