@@ -104,14 +104,14 @@
         .campaign-eyebrow { color:#d4af37; font-size:10px; font-weight:800; letter-spacing:.28em; }
         .campaign-progress { display:flex; align-items:center; gap:9px; border:1px solid rgba(212,175,55,.3); background:rgba(12,16,26,.85); padding:10px 14px; border-radius:12px; color:#d4af37; font-size:10px; letter-spacing:.1em; }
         .campaign-progress strong { color:#f8fafc; font:700 17px monospace; margin-left:4px; }
-        .campaign-layout { display:grid; grid-template-columns:minmax(245px,.72fr) minmax(520px,1.8fr) minmax(245px,.72fr); gap:14px; align-items:stretch; }
+        .campaign-layout { display:grid; grid-template-columns:minmax(225px,270px) minmax(0,1fr) minmax(225px,270px); gap:12px; align-items:stretch; width:100%; }
         .campaign-panel,.campaign-map-panel { min-width:0; border:1px solid rgba(212,175,55,.2); border-radius:16px; background:linear-gradient(155deg,rgba(17,24,39,.96),rgba(7,10,17,.98)); box-shadow:0 18px 40px rgba(0,0,0,.35); overflow:hidden; }
         .campaign-panel-heading { display:flex; align-items:center; justify-content:space-between; padding:14px 15px; color:#f5d061; font-size:10px; font-weight:800; letter-spacing:.14em; border-bottom:1px solid rgba(148,163,184,.12); }
         .campaign-panel-heading small { color:#64748b; font-size:9px; letter-spacing:.08em; }
-        .campaign-act-filters { display:flex; gap:5px; padding:10px; overflow-x:auto; border-bottom:1px solid rgba(148,163,184,.1); }
-        .campaign-filter { flex:0 0 auto; padding:5px 8px; border-radius:7px; border:1px solid #263247; color:#94a3b8; font-size:9px; }
+        .campaign-act-filters { display:flex; flex-wrap:wrap; gap:5px; padding:9px; overflow:visible; border-bottom:1px solid rgba(148,163,184,.1); }
+        .campaign-filter { flex:1 1 auto; min-width:42px; padding:6px 7px; border-radius:7px; border:1px solid #263247; color:#94a3b8; font-size:9px; }
         .campaign-filter.active { color:#f5d061; border-color:#a88428; background:#292313; }
-        .campaign-chapter-list { max-height:640px; overflow:auto; padding:8px; display:flex; flex-direction:column; gap:6px; }
+        .campaign-chapter-list { max-height:540px; overflow:auto; padding:8px; display:flex; flex-direction:column; gap:6px; }
         .campaign-chapter-list article { display:block; padding:9px 10px; border-radius:10px; background:rgba(5,9,17,.7); border:1px solid rgba(71,85,105,.25); }
         .campaign-chapter-list article .campaign-chapter-top { display:flex; justify-content:space-between; gap:6px; align-items:center; }
         .campaign-chapter-list article h4 { font:700 11px Inter,sans-serif; margin-top:5px; color:#e2e8f0; }
@@ -121,12 +121,15 @@
         .campaign-chapter-list article .campaign-chapter-info small { display:block; color:#64748b; font-size:9px; }
         .campaign-chapter-list article .campaign-chapter-select { width:100%; margin-top:8px; padding:6px; border-radius:7px; font-size:9px; font-weight:800; text-transform:uppercase; }
         .campaign-map-panel { display:flex; flex-direction:column; }
-        .campaign-map { position:relative; min-height:560px; flex:1; overflow:hidden; isolation:isolate; background:linear-gradient(135deg,#092638 0%,#0b3447 48%,#082231 100%); }
-        .campaign-map:before { content:""; position:absolute; inset:0; opacity:.35; background-image:linear-gradient(rgba(94,190,210,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(94,190,210,.12) 1px,transparent 1px); background-size:28px 28px; mask-image:linear-gradient(to bottom,#000,transparent 96%); }
+        .campaign-map { position:relative; min-height:540px; flex:1; overflow:hidden; isolation:isolate; background:linear-gradient(145deg,#b99a62 0%,#8e7549 42%,#4b583f 100%); }
+        .campaign-map:before { content:""; position:absolute; inset:0; opacity:.2; background-image:radial-gradient(#f4dfad 1px,transparent 1px); background-size:17px 17px; }
         .campaign-map:after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.23; background:radial-gradient(ellipse at 48% 50%,transparent 20%,#020b16 100%); }
-        .map-continent { position:absolute; inset:7% 5%; opacity:.22; background:radial-gradient(ellipse at 22% 32%,#5aa6b4 0 13%,transparent 13.5%),radial-gradient(ellipse at 39% 55%,#5aa6b4 0 19%,transparent 19.5%),radial-gradient(ellipse at 66% 37%,#5aa6b4 0 15%,transparent 15.5%),radial-gradient(ellipse at 79% 68%,#5aa6b4 0 12%,transparent 12.5%); filter:blur(1px); }
+        .map-continent { position:absolute; inset:0; opacity:.58; background:radial-gradient(ellipse at 16% 28%,#d7c18e 0 12%,transparent 12.5%),radial-gradient(ellipse at 78% 30%,#c9ae76 0 18%,transparent 18.5%),radial-gradient(ellipse at 48% 78%,#d7c18e 0 20%,transparent 20.5%); filter:blur(2px); }
+        .map-pyramids { position:absolute; z-index:1; left:7%; top:12%; color:#59452a; font-size:clamp(34px,5vw,64px); opacity:.72; text-shadow:0 3px 2px #e4cf9e; }
+        .map-temple-art { position:absolute; z-index:1; right:7%; bottom:12%; color:#5e4829; font-size:clamp(32px,4vw,54px); opacity:.65; }
+        .map-nile { position:absolute; z-index:1; left:39%; top:-12%; width:23%; height:125%; border:24px solid rgba(46,126,139,.72); border-left-color:transparent; border-right-color:transparent; border-radius:48%; transform:rotate(13deg); filter:drop-shadow(0 0 8px rgba(34,103,115,.45)); }
         .map-network { position:absolute; inset:0; width:100%; height:100%; z-index:1; overflow:visible; }
-        .map-network path { fill:none; stroke:#a6f45d; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:.88; filter:drop-shadow(0 0 5px #9cf65b); }
+        .map-network path { fill:none; stroke:#f5e6b5; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; opacity:.9; filter:drop-shadow(0 1px 2px #4c3a22); }
         .map-network path.secondary { stroke:#4aa7c2; stroke-width:1.5; opacity:.3; filter:none; }
         .map-sun { position:absolute; width:180px; height:180px; border-radius:50%; right:8%; top:8%; background:radial-gradient(circle,rgba(246,201,111,.26),transparent 68%); }
         .map-river { position:absolute; width:42%; height:120%; left:42%; top:-10%; border-radius:50%; border:22px solid rgba(74,144,157,.28); transform:rotate(23deg); filter:blur(3px); }
@@ -134,24 +137,24 @@
         .map-landmark { position:absolute; display:flex; flex-direction:column; align-items:center; gap:3px; color:rgba(245,208,97,.42); font-size:22px; text-shadow:0 3px 8px #000; }
         .map-landmark span { font-size:8px; letter-spacing:.16em; font-weight:800; }
         .landmark-temple { left:12%; top:18%; }.landmark-pyramid { right:10%; top:43%; }.landmark-palace { left:18%; bottom:18%; }
-        .campaign-map-pin { position:absolute; z-index:3; width:34px; height:34px; border-radius:9px; clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%); border:0; color:#c8f8ff; background:#123d50; font:700 10px monospace; box-shadow:0 0 0 2px #55b8cf,0 3px 12px #000; transform:translate(-50%,-50%); transition:transform .15s,background .15s; }
+        .campaign-map-pin { position:absolute; z-index:3; width:31px; height:31px; border-radius:50%; clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%); border:0; color:#fff4d1; background:#65502f; font:700 10px monospace; box-shadow:0 0 0 2px #d7bd83,0 3px 10px #4c3a22; transform:translate(-50%,-50%); transition:transform .15s,background .15s; }
         .campaign-map-pin:hover { transform:translate(-50%,-50%) scale(1.16); }
-        .campaign-map-pin.available { color:#09202a; background:#9cf65b; box-shadow:0 0 0 2px #d5ffad,0 0 18px #9cf65b; }
-        .campaign-map-pin.completed { color:#d9fff3; background:#087c70; box-shadow:0 0 0 2px #5eead4; }
-        .campaign-map-pin.locked { opacity:.72; color:#7fa7b4; background:#0b2a3a; box-shadow:0 0 0 2px #39778a; }
-        .campaign-map-pin.selected { width:43px; height:43px; color:#09202a; background:#d9ff9c; box-shadow:0 0 0 3px #f4ffd8,0 0 0 8px #9cf65b33,0 0 28px #9cf65b; }
+        .campaign-map-pin.available { color:#34220b; background:#f4d36d; box-shadow:0 0 0 2px #fff0bd,0 0 18px #f4d36d; }
+        .campaign-map-pin.completed { color:#fff; background:#28765a; box-shadow:0 0 0 2px #a8d5a2; }
+        .campaign-map-pin.locked { opacity:.8; color:#e5d7b4; background:#665b49; box-shadow:0 0 0 2px #bca77e; }
+        .campaign-map-pin.selected { width:39px; height:39px; color:#34220b; background:#fff0a8; box-shadow:0 0 0 3px #fff7d7,0 0 0 8px #f4d36d44,0 0 24px #f4d36d; }
         .map-caption { position:absolute; left:15px; bottom:14px; z-index:4; display:flex; align-items:center; gap:9px; padding:8px 12px; border:1px solid rgba(91,190,213,.35); border-radius:10px; background:rgba(4,22,34,.88); }
         .map-caption>span { color:#a6f45d; font-size:24px; }.map-caption strong,.map-caption small { display:block; }.map-caption strong { color:#c8f8ff; font-size:9px; letter-spacing:.12em; }.map-caption small { color:#83aebc; font-size:9px; }
         .map-legend { display:flex; gap:14px; padding:11px 14px; color:#94a3b8; font-size:9px; background:#081b28; }
         .map-legend span { display:flex; align-items:center; gap:5px; }.legend-dot { width:7px;height:7px;border-radius:50%;background:#a8791b; }.legend-dot.locked { background:#64748b; }.legend-dot.completed { background:#10b981; }
         .duelist-feature { padding:18px 16px 12px; text-align:center; }
-        .duelist-feature .story-portrait { width:100%; height:230px; max-width:210px; margin:0 auto 12px; border-radius:13px; }
+        .duelist-feature .story-portrait { width:100%; height:175px; max-width:160px; margin:0 auto 10px; border-radius:11px; }
         .duelist-feature h2 { color:#f8fafc; font:700 19px Cinzel,serif; }.duelist-feature p { color:#94a3b8; font-size:10px; line-height:1.5; margin-top:6px; }
         .duelist-reward { margin:0 14px 12px; padding:12px; display:flex; align-items:center; justify-content:space-between; border:1px solid rgba(212,175,55,.22); border-radius:10px; background:rgba(5,9,17,.75); }
         .duelist-reward span { font-size:9px; color:#94a3b8; letter-spacing:.1em; }.duelist-reward strong { color:#f5d061; font:700 17px monospace; }
         .campaign-duel-button { display:block; width:calc(100% - 28px); margin:0 14px 14px; padding:12px; border-radius:10px; color:#17120a; background:linear-gradient(135deg,#f5d061,#aa8822); font-size:11px; font-weight:900; letter-spacing:.12em; }
-        @media(max-width:1180px) { .campaign-layout { grid-template-columns:minmax(220px,.8fr) minmax(300px,1.2fr); }.campaign-duelist { grid-column:1/-1; }.duelist-feature { display:flex; align-items:center; gap:14px; text-align:left; }.duelist-feature .story-portrait { width:110px;height:130px;margin:0;flex:0 0 auto; } }
-        @media(max-width:700px) { .campaign-layout { display:flex; flex-direction:column; }.campaign-map { min-height:330px; }.campaign-chapter-list { max-height:360px; }.campaign-heading { align-items:start; flex-direction:column; }.campaign-progress { align-self:flex-start; }.duelist-feature .story-portrait { width:90px;height:110px; } }
+        @media(max-width:1180px) { .campaign-layout { grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr); }.campaign-duelist { grid-column:1/-1; }.duelist-feature { display:flex; align-items:center; gap:14px; text-align:left; }.duelist-feature .story-portrait { width:110px;height:130px;margin:0;flex:0 0 auto; } }
+        @media(max-width:700px) { .campaign-layout { display:flex; flex-direction:column; }.campaign-map { min-height:390px; }.campaign-chapter-list { max-height:360px; }.campaign-heading { align-items:start; flex-direction:column; }.campaign-progress { align-self:flex-start; }.duelist-feature .story-portrait { width:90px;height:110px; } }
 
         .ps1-dialogue-text {
             font-family: 'VT323', monospace;
@@ -349,8 +352,8 @@
                 <div class="campaign-heading">
                     <div>
                         <span class="campaign-eyebrow">A JORNADA DO FARAÓ</span>
-                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-gold-400">FORBIDDEN MEMORIES</h1>
-                        <p class="text-xs text-slate-400 mt-1">Explore o Egito antigo, avance pelos capítulos e enfrente os duelistas.</p>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-gold-400">PELAS TERRAS DO EGITO</h1>
+                        <p class="text-xs text-slate-400 mt-1">Atravesse o deserto, descubra templos e enfrente os guardiões do faraó.</p>
                     </div>
                     <div class="campaign-progress"><i class="fa-solid fa-scroll"></i><span>PROGRESSO</span><strong id="campaign-progress-number">0/26</strong></div>
                 </div>
@@ -370,7 +373,7 @@
                     <section class="campaign-map-panel">
                         <div class="campaign-panel-heading map-heading"><span><i class="fa-solid fa-map"></i> MAPA DA JORNADA</span><small>ANTIGO EGITO</small></div>
                         <div class="campaign-map">
-                            <div class="map-continent"></div>
+                            <div class="map-continent"></div><div class="map-nile"></div><div class="map-pyramids"><i class="fa-solid fa-mountain-sun"></i></div><div class="map-temple-art"><i class="fa-solid fa-landmark-dome"></i></div>
                             <svg class="map-network" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><g id="campaign-map-routes"></g></svg>
                             <div id="campaign-map-pins"></div>
                             <div class="map-caption"><span>𓂀</span><div><strong>O DESTINO DO FARAÓ</strong><small>Uma jornada através do tempo</small></div></div>
