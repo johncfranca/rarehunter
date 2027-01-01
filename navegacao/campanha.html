@@ -1,39 +1,2257 @@
+            document.getElementById('story-stage-portrait').innerHTML = getStoryPortraitMarkup(chapter, 'story-stage-avatar');
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RARE HUNTER — Modo Campanha</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{font-family:Inter, sans-serif;background:#070b12;color:#e5e7eb}.gold{color:#e8c66f}.campaign-hero{background:linear-gradient(110deg,rgba(5,13,20,.96),rgba(8,25,32,.76)),url('../imagens/campos/forest/horizontal.webp') center/cover;border:1px solid #80652c}.map-world{position:relative;min-height:560px;overflow:hidden;border:1px solid rgba(220,181,91,.38);border-radius:22px;background:linear-gradient(180deg,rgba(10,38,48,.28),rgba(7,19,25,.7)),url('../imagens/campos/mountain/horizontal.webp') center/cover,#173b40}.map-world:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,transparent 10%,rgba(2,9,13,.48) 100%);pointer-events:none}.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.location{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:7px;min-width:110px;background:none;border:0;color:#fff}.location .pin{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#536f70,#152c34);border:3px solid #b99750;box-shadow:0 8px 20px #0009,inset 0 2px 8px #ffffff30}.location.active .pin{background:linear-gradient(145deg,#d7b75d,#805b24);border-color:#fff0b4;box-shadow:0 0 0 6px #e9c86b25,0 0 28px #e9c86b80}.location.locked{opacity:.55;filter:grayscale(.5)}.location small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:#07131beF;border:1px solid #c5a65b88;border-radius:6px;padding:5px 8px;white-space:nowrap}.detail{background:linear-gradient(150deg,#102a32,#09151e);border:1px solid #9d7b3e88}.campaign-title{font-family:Cinzel,serif}.side-nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:#cbd5e1}.side-nav a:hover{background:#17212d;color:#e8c66f}@media(max-width:800px){.map-world{min-height:500px}.location .pin{width:48px;height:48px}.location small{font-size:8px}.campaign-grid{grid-template-columns:1fr!important}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RARE HUNTER — Modo Campanha (Forbidden Memories)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel, VT323 & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                        ps1: ['VT323', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07090e',
+                            900: '#0c101a',
+                            800: '#131929',
+                            700: '#1c253b',
+                        },
+                        gold: {
+                            400: '#f5d061',
+                            500: '#d4af37',
+                            600: '#aa8822',
+                        },
+                        mystic: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .relic-card {
+            background: rgba(12, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .ps1-stage {
+            position: relative;
+            background: linear-gradient(180deg, #1b130d 0%, #2d1e12 48%, #110e0c 100%);
+            overflow: hidden;
+        }
+
+        .ps1-stone-frame {
+            position: relative;
+            background:
+                linear-gradient(180deg, rgba(24, 28, 38, 0.96) 0%, rgba(12, 15, 22, 0.99) 100%);
+            border: 10px solid #475569;
+            border-image-source: url('../imagens/historia/moldura-pedra.png');
+            border-image-slice: 24 fill;
+            border-image-width: 14px;
+            border-image-repeat: round;
+            box-shadow:
+                inset 0 0 0 2px rgba(15, 23, 42, 0.85),
+                0 18px 40px rgba(0, 0, 0, 0.85);
+        }
+
+        .story-portrait { position: relative; overflow: hidden; flex: 0 0 auto; border: 2px solid rgba(212,175,55,.72); background: linear-gradient(145deg,#273449,#090d16); box-shadow: 0 10px 24px rgba(0,0,0,.55), inset 0 0 18px rgba(212,175,55,.12); }
+        .story-portrait img { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; }
+        .story-card-avatar { width:64px; height:76px; border-radius:12px; }
+        .story-stage-avatar { width:clamp(112px,16vw,190px); height:clamp(142px,21vw,238px); border-radius:16px 16px 5px 5px; }
+        .story-portrait-fallback { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:5px; color:#f5d061; text-align:center; background:radial-gradient(circle at 50% 30%,#475569,#111827 72%); }
+        .story-portrait-fallback span { font-family:'Cinzel',serif; font-size:25px; font-weight:800; }
+        .story-portrait-fallback small { font-size:9px; line-height:1.15; color:#cbd5e1; }
+        .story-portrait-fallback.hidden { display:none; }
+        @media (max-width:640px) { .story-stage-avatar { width:94px; height:124px; } .story-card-avatar { width:52px; height:64px; } }
+
+
+        .campaign-dashboard { display:flex; flex-direction:column; gap:16px; }
+        .campaign-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; padding:4px 2px 10px; }
+        .campaign-eyebrow { color:#d4af37; font-size:10px; font-weight:800; letter-spacing:.28em; }
+        .campaign-progress { display:flex; align-items:center; gap:9px; border:1px solid rgba(212,175,55,.3); background:rgba(12,16,26,.85); padding:10px 14px; border-radius:12px; color:#d4af37; font-size:10px; letter-spacing:.1em; }
+        .campaign-progress strong { color:#f8fafc; font:700 17px monospace; margin-left:4px; }
+        .campaign-layout { display:grid; grid-template-columns:minmax(230px, .78fr) minmax(360px,1.55fr) minmax(230px,.78fr); gap:14px; align-items:stretch; }
+        .campaign-panel,.campaign-map-panel { min-width:0; border:1px solid rgba(212,175,55,.2); border-radius:16px; background:linear-gradient(155deg,rgba(17,24,39,.96),rgba(7,10,17,.98)); box-shadow:0 18px 40px rgba(0,0,0,.35); overflow:hidden; }
+        .campaign-panel-heading { display:flex; align-items:center; justify-content:space-between; padding:14px 15px; color:#f5d061; font-size:10px; font-weight:800; letter-spacing:.14em; border-bottom:1px solid rgba(148,163,184,.12); }
+        .campaign-panel-heading small { color:#64748b; font-size:9px; letter-spacing:.08em; }
+        .campaign-act-filters { display:flex; gap:5px; padding:10px; overflow-x:auto; border-bottom:1px solid rgba(148,163,184,.1); }
+        .campaign-filter { flex:0 0 auto; padding:5px 8px; border-radius:7px; border:1px solid #263247; color:#94a3b8; font-size:9px; }
+        .campaign-filter.active { color:#f5d061; border-color:#a88428; background:#292313; }
+        .campaign-chapter-list { max-height:640px; overflow:auto; padding:8px; display:flex; flex-direction:column; gap:6px; }
+        .campaign-chapter-list article { display:block; padding:9px 10px; border-radius:10px; background:rgba(5,9,17,.7); border:1px solid rgba(71,85,105,.25); }
+        .campaign-chapter-list article .campaign-chapter-top { display:flex; justify-content:space-between; gap:6px; align-items:center; }
+        .campaign-chapter-list article h4 { font:700 11px Inter,sans-serif; margin-top:5px; color:#e2e8f0; }
+        .campaign-chapter-list article .story-portrait { width:35px; height:40px; border-radius:6px; }
+        .campaign-chapter-list article .campaign-chapter-info { display:flex; align-items:center; gap:8px; margin-top:7px; }
+        .campaign-chapter-list article .campaign-chapter-info p { font-size:10px; color:#d4af37; }
+        .campaign-chapter-list article .campaign-chapter-info small { display:block; color:#64748b; font-size:9px; }
+        .campaign-chapter-list article .campaign-chapter-select { width:100%; margin-top:8px; padding:6px; border-radius:7px; font-size:9px; font-weight:800; text-transform:uppercase; }
+        .campaign-map-panel { display:flex; flex-direction:column; }
+        .campaign-map { position:relative; min-height:500px; flex:1; overflow:hidden; background:radial-gradient(ellipse at 50% 45%,rgba(183,139,61,.22),transparent 56%),linear-gradient(135deg,#27372e,#17251f 45%,#4b3822); }
+        .campaign-map:before { content:""; position:absolute; inset:0; opacity:.22; background-image:radial-gradient(#e7c77c 1px,transparent 1px); background-size:18px 18px; }
+        .map-sun { position:absolute; width:180px; height:180px; border-radius:50%; right:8%; top:8%; background:radial-gradient(circle,rgba(246,201,111,.26),transparent 68%); }
+        .map-river { position:absolute; width:42%; height:120%; left:42%; top:-10%; border-radius:50%; border:22px solid rgba(74,144,157,.28); transform:rotate(23deg); filter:blur(3px); }
+        .map-route { position:absolute; inset:13% 12%; border:2px dashed rgba(246,208,97,.52); border-left-color:transparent; border-radius:48% 38% 45% 35%; transform:rotate(-12deg); }
+        .map-landmark { position:absolute; display:flex; flex-direction:column; align-items:center; gap:3px; color:rgba(245,208,97,.42); font-size:22px; text-shadow:0 3px 8px #000; }
+        .map-landmark span { font-size:8px; letter-spacing:.16em; font-weight:800; }
+        .landmark-temple { left:12%; top:18%; }.landmark-pyramid { right:10%; top:43%; }.landmark-palace { left:18%; bottom:18%; }
+        .campaign-map-pin { position:absolute; z-index:2; width:30px; height:30px; border-radius:50%; border:2px solid #d4af37; color:#fff; background:#111827; font:700 10px monospace; box-shadow:0 3px 12px #000; transform:translate(-50%,-50%); }
+        .campaign-map-pin.available { background:#a8791b; }.campaign-map-pin.completed { background:#047857; border-color:#6ee7b7; }.campaign-map-pin.locked { opacity:.48; filter:grayscale(1); }
+        .campaign-map-pin.selected { width:39px; height:39px; border:3px solid #fff0b0; box-shadow:0 0 0 5px rgba(212,175,55,.2),0 0 24px #d4af37; }
+        .map-caption { position:absolute; left:15px; bottom:14px; display:flex; align-items:center; gap:9px; padding:8px 12px; border:1px solid rgba(212,175,55,.3); border-radius:10px; background:rgba(5,9,17,.82); }
+        .map-caption>span { color:#f5d061; font-size:24px; }.map-caption strong,.map-caption small { display:block; }.map-caption strong { color:#f5d061; font-size:9px; letter-spacing:.12em; }.map-caption small { color:#94a3b8; font-size:9px; }
+        .map-legend { display:flex; gap:14px; padding:11px 14px; color:#94a3b8; font-size:9px; }
+        .map-legend span { display:flex; align-items:center; gap:5px; }.legend-dot { width:7px;height:7px;border-radius:50%;background:#a8791b; }.legend-dot.locked { background:#64748b; }.legend-dot.completed { background:#10b981; }
+        .duelist-feature { padding:18px 16px 12px; text-align:center; }
+        .duelist-feature .story-portrait { width:100%; height:230px; max-width:210px; margin:0 auto 12px; border-radius:13px; }
+        .duelist-feature h2 { color:#f8fafc; font:700 19px Cinzel,serif; }.duelist-feature p { color:#94a3b8; font-size:10px; line-height:1.5; margin-top:6px; }
+        .duelist-reward { margin:0 14px 12px; padding:12px; display:flex; align-items:center; justify-content:space-between; border:1px solid rgba(212,175,55,.22); border-radius:10px; background:rgba(5,9,17,.75); }
+        .duelist-reward span { font-size:9px; color:#94a3b8; letter-spacing:.1em; }.duelist-reward strong { color:#f5d061; font:700 17px monospace; }
+        .campaign-duel-button { display:block; width:calc(100% - 28px); margin:0 14px 14px; padding:12px; border-radius:10px; color:#17120a; background:linear-gradient(135deg,#f5d061,#aa8822); font-size:11px; font-weight:900; letter-spacing:.12em; }
+        @media(max-width:1100px) { .campaign-layout { grid-template-columns:minmax(220px,.8fr) minmax(300px,1.2fr); }.campaign-duelist { grid-column:1/-1; }.duelist-feature { display:flex; align-items:center; gap:14px; text-align:left; }.duelist-feature .story-portrait { width:110px;height:130px;margin:0;flex:0 0 auto; } }
+        @media(max-width:700px) { .campaign-layout { display:flex; flex-direction:column; }.campaign-map { min-height:330px; }.campaign-chapter-list { max-height:360px; }.campaign-heading { align-items:start; flex-direction:column; }.campaign-progress { align-self:flex-start; }.duelist-feature .story-portrait { width:90px;height:110px; } }
+
+        .ps1-dialogue-text {
+            font-family: 'VT323', monospace;
+            letter-spacing: 0.06em;
+            line-height: 1.18;
+            text-shadow: 2px 2px 0px #000000;
+        }
+
+        @keyframes blinkArrow {
+            0%, 49% { opacity: 1; transform: translateY(0px); }
+            50%, 100% { opacity: 0.25; transform: translateY(3px); }
+        }
+
+        .ps1-next-arrow {
+            animation: blinkArrow 0.95s infinite;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8822 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f5d061 0%, #c59f27 100%);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-scroll::-webkit-scrollbar,
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track,
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb,
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #1c253b;
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+    </style>
+
+<link rel="stylesheet" href="tema-global.css?v=1">
+    <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../basededados/supabase-client.js?v=player-mode-20261220s-20261217"></script>
 </head>
-<body class="min-h-screen">
-<header class="h-20 border-b border-amber-500/20 bg-[#090e17] flex items-center justify-between px-5 sticky top-0 z-20">
-<a href="home.html" class="flex items-center gap-3"><img src="../imagens/logo/rare-hunters.webp" class="w-12 h-12 object-contain" alt="Rare Hunter"><span class="font-bold text-xl">RARE HUNTER <span class="gold">TCG</span></span></a>
-<div class="flex items-center gap-3 text-sm"><span class="text-slate-400 hidden sm:inline">MODO CAMPANHA</span><a href="home.html" class="rounded-lg border border-slate-700 px-3 py-2 hover:border-amber-400">Voltar à Home</a></div>
-</header>
-<div class="flex min-h-[calc(100vh-80px)]">
-<aside class="hidden lg:block w-60 shrink-0 border-r border-slate-800 bg-[#0a101a] p-4"><div class="text-[10px] uppercase tracking-widest text-slate-500 px-3 py-3">Navegação</div><nav class="side-nav"><a href="home.html"><i class="fa-solid fa-house w-4"></i>Home</a><a href="campanha.html" class="bg-slate-800 gold"><i class="fa-solid fa-map-location-dot w-4"></i>Modo Campanha</a><a href="freeduel.html"><i class="fa-solid fa-gamepad w-4"></i>Free Duel</a><a href="decks.html"><i class="fa-solid fa-layer-group w-4"></i>Decks</a><a href="catalogo.html"><i class="fa-solid fa-book-open w-4"></i>Catálogo</a></nav></aside>
-<main class="flex-1 min-w-0 p-4 sm:p-7 max-w-[1500px] mx-auto w-full">
-<section class="campaign-hero rounded-2xl p-6 sm:p-9 mb-6"><div class="text-[10px] uppercase tracking-[.3em] gold font-bold mb-3">Uma nova jornada começa</div><h1 class="campaign-title text-3xl sm:text-5xl font-bold text-white">Modo Campanha</h1><p class="text-slate-300 max-w-2xl mt-3 text-sm sm:text-base">Explore terras esquecidas, encontre duelistas lendários e conquiste seu caminho até os maiores desafios do Reino.</p><div class="flex flex-wrap gap-3 mt-6"><span class="rounded-full bg-black/40 border border-amber-300/30 px-3 py-1.5 text-xs"><i class="fa-solid fa-compass gold mr-2"></i>Mapa de aventura</span><span class="rounded-full bg-black/40 border border-amber-300/30 px-3 py-1.5 text-xs"><i class="fa-solid fa-lock gold mr-2"></i>Desenvolvimento inicial</span></div></section>
-<div class="campaign-grid grid gap-5" style="grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr)">
-<section><div class="flex items-end justify-between mb-3"><div><div class="text-[10px] uppercase tracking-[.22em] gold font-bold">Mundo conhecido</div><h2 class="campaign-title text-xl font-bold mt-1">Terras do Reino</h2></div><span class="text-xs text-slate-500">Prólogo · Região 01</span></div>
-<div class="map-world" aria-label="Mapa inicial da campanha">
-<svg class="route" viewBox="0 0 800 560" preserveAspectRatio="none"><path d="M120 430 C170 380 210 390 260 320 S360 260 405 300 S500 380 555 280 S650 190 690 120" fill="none" stroke="#e6c36b" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 10" opacity=".8"/></svg>
-<button class="location active" style="left:15%;top:77%" data-place="Vila Inicial" data-desc="O começo da sua jornada. Prepare seu deck e conheça os primeiros desafios." data-status="Disponível"><span class="pin"><i class="fa-solid fa-house"></i></span><small>Vila Inicial</small></button>
-<button class="location locked" style="left:33%;top:57%" data-place="Floresta dos Sussurros" data-desc="Uma floresta antiga guarda duelistas e segredos ainda não revelados." data-status="Bloqueado"><span class="pin"><i class="fa-solid fa-tree"></i></span><small>Floresta</small></button>
-<button class="location locked" style="left:51%;top:55%" data-place="Ruínas Antigas" data-desc="Ruínas de uma civilização esquecida. Desafios desta região serão anunciados." data-status="Bloqueado"><span class="pin"><i class="fa-solid fa-landmark"></i></span><small>Ruínas Antigas</small></button>
-<button class="location locked" style="left:70%;top:38%" data-place="Templo do Deserto" data-desc="Um templo protegido por guardiões aguarda os duelistas mais preparados." data-status="Bloqueado"><span class="pin"><i class="fa-solid fa-torii-gate"></i></span><small>Templo</small></button>
-<button class="location locked" style="left:86%;top:20%" data-place="Palácio do Faraó" data-desc="O destino final desta primeira jornada. O caminho ainda está sendo construído." data-status="Bloqueado"><span class="pin"><i class="fa-solid fa-crown"></i></span><small>Palácio</small></button>
-</div></section>
-<aside class="detail rounded-2xl p-5 sm:p-6 flex flex-col"><div class="text-[10px] uppercase tracking-[.2em] gold font-bold">Local selecionado</div><h3 id="place-title" class="campaign-title text-2xl font-bold mt-3">Vila Inicial</h3><p id="place-desc" class="text-sm text-slate-300 leading-relaxed mt-3">O começo da sua jornada. Prepare seu deck e conheça os primeiros desafios.</p><div class="mt-5 border-t border-amber-200/10 pt-4"><div class="text-[10px] uppercase tracking-widest text-slate-500">Estado da região</div><div id="place-status" class="text-sm gold font-semibold mt-2"><i class="fa-solid fa-circle-check mr-2"></i>Disponível</div></div><div class="mt-auto pt-7"><button id="place-action" disabled class="w-full rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 px-4 py-3 text-sm font-bold cursor-not-allowed">A jornada será liberada em breve</button><p class="text-[10px] text-slate-500 text-center mt-3">Estamos construindo a campanha por etapas. Seu progresso será integrado ao sistema de duelos.</p></div></aside>
-</div>
-<section class="mt-6 rounded-xl border border-slate-800 bg-slate-900/50 p-4 flex gap-3 items-start"><i class="fa-solid fa-hammer gold mt-1"></i><div><strong class="text-sm">Área em construção</strong><p class="text-xs text-slate-400 mt-1">Esta é a primeira estrutura visual do novo Modo Campanha. Nenhuma progressão ou recompensa foi ativada ainda.</p></div></section>
-</main></div>
-<script>
-document.querySelectorAll('.location').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.location').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('place-title').textContent=btn.dataset.place;document.getElementById('place-desc').textContent=btn.dataset.desc;const available=btn.dataset.status==='Disponível';document.getElementById('place-status').innerHTML=available?'<i class="fa-solid fa-circle-check mr-2"></i>Disponível':'<i class="fa-solid fa-lock mr-2"></i>Bloqueado';document.getElementById('place-action').textContent=available?'Em breve: iniciar jornada':'Região bloqueada';}));
-</script>
-</body></html>
+<body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
+
+    <!-- OVERLAY MOBILE DA SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. COLUNA LATERAL (PADRÃO DO SITE)                                    -->
+    <!-- ===================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-obsidian-950/95 lg:bg-obsidian-900/75 border-r border-slate-800/80 backdrop-blur-md flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out h-dvh max-h-dvh overflow-hidden">
+
+        <div class="rh-sidebar-top"><a href="ranqueada.html" class="btn-gold rh-sidebar-feature"><i class="fa-solid fa-swords"></i><span>RANQUEADA (PVP)</span></a><button type="button" class="rh-sidebar-toggle" aria-label="Ocultar menu" title="Ocultar menu"><i class="fa-solid fa-angles-left"></i></button></div>
+
+        <nav class="min-h-0 flex-1 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-1 text-xs">
+            <a href="home.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-house w-4 text-center text-slate-400"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="news.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-newspaper w-4 text-center text-slate-400"></i>
+                <span>News</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
+
+            <a href="historia.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold bg-obsidian-800 text-gold-400 border border-gold-500/30 transition">
+                <i class="fa-solid fa-monument w-4 text-center"></i>
+                <span>Modo História</span>
+            </a>
+
+            <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i>
+                <span>Free Duel</span>
+            </a>
+
+            <a href="torneios.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-trophy w-4 text-center text-slate-400"></i>
+                <span>Torneios</span>
+            </a>
+
+            <a href="rankings.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+                <span>Rankings</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cartas & Coleção</div>
+
+            <a href="decks.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i>
+                <span>Decks</span>
+            </a>
+<a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open w-4 text-center text-slate-400"></i><span>Livraria</span></a>
+<a href="livraria.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition"><i class="fa-solid fa-book-open-reader w-4 text-center text-slate-400"></i><span>Livraria</span></a>
+
+
+            <a href="banlist.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-ban w-4 text-center text-slate-400"></i>
+                <span>Banlist</span>
+            </a>
+
+            <a href="loja.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i>
+                <span>Loja</span>
+            </a>
+
+            <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Comunidade & Conta</div>
+
+            <a href="clan.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+                <span>Clan</span>
+            </a>
+
+            <a href="recrutamento.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-user-plus w-4 text-center text-slate-400"></i>
+                <span>Recrutamento</span>
+            </a>
+
+            <a href="doacoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gem w-4 text-center text-slate-400"></i>
+                <span>Doações</span>
+            </a>
+
+            <a href="configuracoes.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
+                <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="p-3 shrink-0 border-t border-slate-800/80 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-950/40 border border-transparent hover:border-red-500/30 transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair da Conta</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ÁREA PRINCIPAL DO MODO HISTÓRIA                                    -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="w-full border-b border-slate-800/80 bg-obsidian-950/70 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-slate-300 hover:text-gold-400">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
+                        <i class="fa-solid fa-monument text-sm"></i>
+                        <span>MODO HISTÓRIA — FORBIDDEN MEMORIES</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Saga completa do início ao chefe final • Drops centralizados em um único lugar</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs">
+                <div class="bg-obsidian-900/90 border border-slate-800 rounded-xl px-3 py-1.5 hidden sm:flex items-center gap-1.5">
+                    <i class="fa-solid fa-scroll text-mystic-500 text-[11px]"></i>
+                    <span class="text-slate-400">Capítulos:</span>
+                    <strong id="story-progress-badge" class="text-slate-100 font-mono font-bold">0/0</strong>
+                </div>
+
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+            <!-- Banner de Feedback -->
+            <div id="feedback-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade">
+                <div class="flex items-center gap-2">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                    <span id="feedback-text" class="font-medium"></span>
+                </div>
+                <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- CENTRAL DA CAMPANHA: LISTA, MAPA E DUELISTA -->
+            <section class="campaign-dashboard">
+                <div class="campaign-heading">
+                    <div>
+                        <span class="campaign-eyebrow">A JORNADA DO FARAÓ</span>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-gold-400">FORBIDDEN MEMORIES</h1>
+                        <p class="text-xs text-slate-400 mt-1">Explore o Egito antigo, avance pelos capítulos e enfrente os duelistas.</p>
+                    </div>
+                    <div class="campaign-progress"><i class="fa-solid fa-scroll"></i><span>PROGRESSO</span><strong id="campaign-progress-number">0/26</strong></div>
+                </div>
+                <div class="campaign-layout">
+                    <aside class="campaign-panel campaign-chapters">
+                        <div class="campaign-panel-heading"><span>CAPÍTULOS</span><small>26 CONFRONTOS</small></div>
+                        <div class="campaign-act-filters">
+                            <button onclick="setActFilter('ALL')" id="filter-act-ALL" class="campaign-filter active">Todos</button>
+                            <button onclick="setActFilter('ATO I — EGITO ANTIGO')" id="filter-act-ATO I — EGITO ANTIGO" class="campaign-filter">Ato I</button>
+                            <button onclick="setActFilter('ATO II — PORTAL & PRESENTE')" id="filter-act-ATO II — PORTAL & PRESENTE" class="campaign-filter">Ato II</button>
+                            <button onclick="setActFilter('ATO III — OS 5 MAGOS & SETO')" id="filter-act-ATO III — OS 5 MAGOS & SETO" class="campaign-filter">Ato III</button>
+                            <button onclick="setActFilter('ATO IV — A TRAIÇÃO DE SETO')" id="filter-act-ATO IV — A TRAIÇÃO DE SETO" class="campaign-filter">Ato IV</button>
+                            <button onclick="setActFilter('ATO V — O FIM DA PROFECIA')" id="filter-act-ATO V — O FIM DA PROFECIA" class="campaign-filter">Ato V</button>
+                        </div>
+                        <div id="chapters-grid" class="campaign-chapter-list"></div>
+                    </aside>
+                    <section class="campaign-map-panel">
+                        <div class="campaign-panel-heading map-heading"><span><i class="fa-solid fa-map"></i> MAPA DA JORNADA</span><small>ANTIGO EGITO</small></div>
+                        <div class="campaign-map">
+                            <div class="map-sun"></div><div class="map-river"></div>
+                            <div class="map-route"></div>
+                            <div class="map-landmark landmark-temple"><i class="fa-solid fa-landmark-dome"></i><span>TEMPLO</span></div>
+                            <div class="map-landmark landmark-pyramid"><i class="fa-solid fa-mountain-sun"></i><span>DESERTO</span></div>
+                            <div class="map-landmark landmark-palace"><i class="fa-solid fa-chess-rook"></i><span>PALÁCIO</span></div>
+                            <div id="campaign-map-pins"></div>
+                            <div class="map-caption"><span>𓂀</span><div><strong>O DESTINO DO FARAÓ</strong><small>Uma jornada através do tempo</small></div></div>
+                        </div>
+                        <div class="map-legend"><span><i class="legend-dot available"></i> Disponível</span><span><i class="legend-dot locked"></i> Bloqueado</span><span><i class="legend-dot completed"></i> Concluído</span></div>
+                    </section>
+                    <aside class="campaign-panel campaign-duelist">
+                        <div class="campaign-panel-heading"><span>DUELISTA SELECIONADO</span><i class="fa-solid fa-crown text-gold-400"></i></div>
+                        <div id="campaign-duelist-card" class="duelist-feature"></div>
+                        <div class="duelist-reward"><span>RECOMPENSA DO CAPÍTULO</span><strong id="campaign-duelist-reward">+40 ★</strong></div>
+                        <button onclick="startChapterDuel()" class="campaign-duel-button"><i class="fa-solid fa-swords"></i> INICIAR DUELO</button>
+                        <p class="text-[10px] text-slate-500 text-center mt-2">Os confrontos seguem a ordem da campanha.</p>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- SEÇÃO A: PALCO DE CENA + CAIXA DE PEDRA ESTILO FM (PS1)         -->
+            <!-- =============================================================== -->
+            <section class="relic-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <span id="scene-chapter-tag" class="text-[10px] font-bold uppercase tracking-wider text-gold-400">
+                            Capítulo 01 • Pré-Duelo
+                        </span>
+                        <h3 id="scene-chapter-title" class="font-display font-bold text-base sm:text-lg text-slate-100 mt-0.5">
+                            O Tesouro Proibido dos Feiticeiros Antigos
+                        </h3>
+                        <p id="scene-location-line" class="text-[11px] text-slate-400">
+                            Local: Templo do Faraó • Oponente: Sacerdote das Sombras
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="switchSceneMode('preDuel')" id="btn-mode-pre"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-[11px] font-semibold text-gold-300 transition">
+                            Pré-Duelo
+                        </button>
+                        <button onclick="switchSceneMode('postDuel')" id="btn-mode-post"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">
+                            Pós-Duelo
+                        </button>
+                        <button onclick="replayCurrentScene()" class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Rever Cena
+                        </button>
+                        <button onclick="toggleUnlockAllPreview()" id="btn-toggle-unlock"
+                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-amber-300 transition"
+                            title="Alterna entre progressão normal ou modo teste para inspecionar todos os capítulos até o chefe final">
+                            <i class="fa-solid fa-flask mr-1"></i> <span id="unlock-mode-label">Modo Teste: OFF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tela estilo FM: Cena em cima + Caixa de Pedra Entalhada embaixo -->
+                <div class="rounded-2xl overflow-hidden border border-gold-500/35 bg-obsidian-950 shadow-2xl">
+                    <div id="ps1-stage" class="ps1-stage h-56 sm:h-72 md:h-80 flex items-end justify-center relative select-none">
+                        <img id="scene-bg-img" src="" alt=""
+                             onerror="handleStageBgFallback(this)"
+                             onload="handleStageBgLoad(this)"
+                             class="w-full h-full object-cover object-center transition-opacity duration-300">
+
+                        <div id="story-stage-portrait" class="absolute right-4 bottom-3 z-10 pointer-events-none"></div>
+
+                        <div id="scene-art-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center pointer-events-none">
+                            <div class="px-3 py-1 rounded-full bg-black/65 border border-gold-500/40 text-[10px] uppercase tracking-widest text-gold-300 mb-2">
+                                <i class="fa-solid fa-image mr-1"></i> Arte de Cena Pronta para Encaixar
+                            </div>
+                            <p id="scene-art-hint" class="font-display text-sm sm:text-base text-amber-100/95 max-w-xl drop-shadow">
+                                Imagem esperada: <code class="text-gold-300">../imagens/historia/cena-01-sacerdote-reliquia.png</code>
+                            </p>
+                            <span id="scene-art-subhint" class="text-[11px] text-amber-200/70 mt-1 max-w-lg">
+                                Quando você salvar a imagem nesse caminho, ela aparece aqui automaticamente.
+                            </span>
+                        </div>
+
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                            <span id="scene-phase-pill" class="px-2.5 py-1 rounded-lg bg-black/70 border border-gold-500/35 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                                Cena em Português
+                            </span>
+                            <span id="dialogue-counter" class="px-2.5 py-1 rounded-lg bg-black/70 border border-slate-700 text-[11px] font-mono text-slate-200">
+                                Fala 1/4
+                            </span>
+                        </div>
+                    </div>
+
+                    <div onclick="handleDialogueBoxClick()" class="ps1-stone-frame p-4 sm:p-5 cursor-pointer select-none">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span id="speaker-name" class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-gold-400">
+                                Narrador
+                            </span>
+                            <span class="text-[10px] text-slate-400 hidden sm:inline">
+                                Clique na caixa ou use o botão para avançar
+                            </span>
+                        </div>
+
+                        <div class="relative pr-6 min-h-[3.75rem] flex items-center">
+                            <p id="dialogue-text" class="ps1-dialogue-text text-xl sm:text-2xl md:text-[26px] text-slate-100 w-full">
+                                ...
+                            </p>
+
+                            <span id="ps1-next-indicator" class="ps1-next-arrow absolute right-0 bottom-0.5 text-red-500 text-base sm:text-lg" title="Próxima fala">
+                                <i class="fa-solid fa-caret-down"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Ações da Cena e Duelo -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="advanceDialogue()" id="btn-next-dialogue"
+                            class="btn-gold px-4 py-2 rounded-xl text-obsidian-950 font-bold text-xs uppercase tracking-wide flex items-center gap-1.5">
+                            <span id="btn-next-dialogue-label">Avançar Fala</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                        <button onclick="skipToDuelReady()" id="btn-skip-dialogue"
+                            class="px-3 py-2 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-xs font-medium text-slate-300 transition">
+                            Pular Cena
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="startChapterDuel()" id="btn-start-duel"
+                            class="px-4 py-2 rounded-xl bg-mystic-600 hover:bg-mystic-500 text-white font-bold text-xs uppercase tracking-wide flex items-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-khanda"></i>
+                            <span>Iniciar Duelo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carta-Chave & Recompensas / Drops do Capítulo Selecionado -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 pt-1">
+                    <div class="lg:col-span-5 bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-3 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-lg bg-obsidian-900 border border-slate-800 overflow-hidden shrink-0">
+                            <img id="chapter-key-card-img" src="" alt="" data-fallback-step="0"
+                                 onerror="handleCardFallback(this, Number(this.dataset.cardId), Number(this.dataset.cardCode))"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[9px] uppercase tracking-wider text-gold-400 font-bold block">Carta em Destaque do Capítulo</span>
+                            <strong id="chapter-key-card-name" class="text-xs sm:text-sm font-display text-slate-100 block truncate">Carregando...</strong>
+                            <span id="chapter-key-card-stats" class="text-[11px] font-mono text-slate-400">ATK --- / DEF ---</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-obsidian-950/90 border border-slate-800/90 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-bold block">Drops & Recompensas (Tabela Central)</span>
+                            <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                                <span id="reward-stars-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-950/70 border border-amber-500/30 text-amber-300 font-mono font-bold">
+                                    +0 ★
+                                </span>
+                                <span id="reward-cards-list" class="text-slate-300"></span>
+                            </div>
+                        </div>
+                        <span id="chapter-status-pill" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border self-start sm:self-center shrink-0">
+                            Disponível
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+  </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'ygo_rh_active_session';
+        const STORAGE_ACCOUNT_DATA_PREFIX = 'ygo_rh_account_data_';
+        const CURRENT_MATCH_KEY = 'ygo_rh_current_match';
+        const STORY_CONTEXT_KEY = 'ygo_rh_story_duel_context';
+
+        // ===================================================================
+        // BLOCO 0: TABELA CENTRAL DE DROPS & RECOMPENSAS DO MODO HISTÓRIA
+        // ===================================================================
+        const STORY_DROPS_TABLE = {
+            cap_01: {
+                duelistaId: 'simon_muran',
+                cartaDestaqueId: 17,
+                recompensaStars: 40,
+                recompensaCartas: [21, 14],
+                dropPool: [
+                    { cardId: 21, chance: 0.45, qtd: 1 },
+                    { cardId: 14, chance: 0.45, qtd: 1 },
+                    { cardId: 58, chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_02: {
+                duelistaId: 'jono',
+                cartaDestaqueId: 1,
+                recompensaStars: 65,
+                recompensaCartas: [58, 29],
+                dropPool: [
+                    { cardId: 58, chance: 0.45, qtd: 1 },
+                    { cardId: 29, chance: 0.45, qtd: 1 },
+                    { cardId: 1,  chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_03: {
+                duelistaId: 'teana',
+                cartaDestaqueId: 11,
+                recompensaStars: 90,
+                recompensaCartas: [227, 22],
+                dropPool: [
+                    { cardId: 227, chance: 0.45, qtd: 1 },
+                    { cardId: 22,  chance: 0.45, qtd: 1 },
+                    { cardId: 11,  chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_04: {
+                duelistaId: 'seto',
+                cartaDestaqueId: 134,
+                recompensaStars: 115,
+                recompensaCartas: [42, 74],
+                dropPool: [
+                    { cardId: 42,  chance: 0.45, qtd: 1 },
+                    { cardId: 74,  chance: 0.45, qtd: 1 },
+                    { cardId: 134, chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_05: {
+                duelistaId: 'heishin',
+                cartaDestaqueId: 3,
+                recompensaStars: 140,
+                recompensaCartas: [134, 197],
+                dropPool: [
+                    { cardId: 134, chance: 0.45, qtd: 1 },
+                    { cardId: 197, chance: 0.45, qtd: 1 },
+                    { cardId: 3,   chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_06: {
+                duelistaId: 'jono_2nd',
+                cartaDestaqueId: 380,
+                recompensaStars: 165,
+                recompensaCartas: [17, 11],
+                dropPool: [
+                    { cardId: 17,  chance: 0.45, qtd: 1 },
+                    { cardId: 11,  chance: 0.45, qtd: 1 },
+                    { cardId: 380, chance: 0.10, qtd: 1 }
+                ]
+            },
+            cap_07: {
+                duelistaId: 'teana_2',
+                cartaDestaqueId: 17,
+                recompensaStars: 200,
+                recompensaCartas: [58, 134],
+                dropPool: [
+                    { cardId: 58,  chance: 0.40, qtd: 1 },
+                    { cardId: 134, chance: 0.40, qtd: 1 },
+                    { cardId: 17,  chance: 0.20, qtd: 1 }
+                ]
+            },
+            cap_08: {
+                duelistaId: 'mage_soldier',
+                cartaDestaqueId: 1,
+                recompensaStars: 235,
+                recompensaCartas: [3, 1],
+                dropPool: [
+                    { cardId: 3, chance: 0.45, qtd: 1 },
+                    { cardId: 1, chance: 0.55, qtd: 1 }
+                ]
+            },
+            cap_09: {
+                duelistaId: 'ocean_mage',
+                cartaDestaqueId: 1,
+                recompensaStars: 275,
+                recompensaCartas: [17, 1],
+                dropPool: [
+                    { cardId: 17,  chance: 0.40, qtd: 1 },
+                    { cardId: 1,   chance: 0.40, qtd: 1 },
+                    { cardId: 380, chance: 0.20, qtd: 1 }
+                ]
+            },
+            cap_10: {
+                duelistaId: 'high_mage_secmeton',
+                cartaDestaqueId: 380,
+                recompensaStars: 400,
+                recompensaCartas: [17, 3, 1],
+                dropPool: [
+                    { cardId: 380, chance: 0.40, qtd: 1 },
+                    { cardId: 1,   chance: 0.35, qtd: 1 },
+                    { cardId: 17,  chance: 0.25, qtd: 1 }
+                ]
+            }
+        };
+
+        function getChapterDropsConfig(chapterId) {
+            const chapter = STORY_CHAPTERS_CONFIG.find(c => c.id === chapterId);
+            const configured = STORY_DROPS_TABLE[chapterId] || {
+                duelistaId: chapter?.duelistaId || 'simon_muran',
+                cartaDestaqueId: 17,
+                recompensaStars: Math.min(500, 40 + ((chapter?.numero || 1) - 1) * 15),
+                recompensaCartas: [21, 14],
+                dropPool: [{ cardId: 21 }, { cardId: 14 }, { cardId: 58 }]
+            };
+            return sanitizeStoryDropConfig(configured);
+        }
+
+        const STORY_ELIGIBLE_DROP_IDS = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,34,36,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,58,59,60,61,62,63,64,65,66,68,70,71,72,73,74,75,76,77,78,79,80,81,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,218,219,220,221,222,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,351,352,353,354,355,357,359,361,362,363,366,368,369,375,376,377,378,379,381,382,383,384,386,387,388,389,393,394,395,396,397,398,399,400,402,403,404,405,406,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,428,429,430,431,432,433,434,435,436,437,438,439,440,441,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,466,468,469,470,473,474,475,476,477,478,479,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,495,496,497,498,499,500,501,502,503,504,505,506,507,508,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,530,532,533,534,535,536,537,538,539,540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,566,567,568,569,570,573,574,575,576,577,578,579,580,581,582,583,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,600,601,602,603,604,605,606,607,608,609,610,611,612,614,615,616,617,618,619,620,621,622,623,624,625,626,627,628,629,630,631,632,633,634,635,636,637,638,639,640,641,642,643,644,645,646,647,648,649,650,701,702,712,715,719,720,998,1000]);
+        function sanitizeStoryDropConfig(config) {
+            const safe = { ...config };
+            safe.recompensaCartas = (safe.recompensaCartas || []).filter(id => STORY_ELIGIBLE_DROP_IDS.has(Number(id)));
+            safe.dropPool = (safe.dropPool || []).filter(item => STORY_ELIGIBLE_DROP_IDS.has(Number(item.cardId)));
+            return safe;
+        }
+
+        // Todos os drops do duelo têm a mesma probabilidade.
+        // O campo "chance" legado é ignorado para não diferenciar POW/TEC ou desempenho.
+        function rollDropPool(dropPool = []) {
+            if (!Array.isArray(dropPool) || dropPool.length === 0) return null;
+            return dropPool[Math.floor(Math.random() * dropPool.length)];
+        }
+
+        // ===================================================================
+        // BLOCO 1: SAGA COMPLETA DO FORBIDDEN MEMORIES
+        // ===================================================================
+        const STORY_CHAPTERS_CONFIG = [
+    {
+        "id": "cap_01",
+        "numero": 1,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "O conselho de Simon",
+        "local": "Templo Real • Antigo Egito",
+        "oponente": "Simon Muran",
+        "duelistaId": "simon_muran",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Simon Muran",
+                "text": "Simon testa o príncipe e apresenta os primeiros segredos das cartas."
+            },
+            {
+                "speaker": "Simon Muran",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Simon Muran",
+                "text": "Sou Simon Muran. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Simon Muran",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Simon Muran após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_02",
+        "numero": 2,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "O desafio de Jono",
+        "local": "Pátio do Palácio • Antigo Egito",
+        "oponente": "Jono",
+        "duelistaId": "jono",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Jono",
+                "text": "Jono, amigo de infância, desafia o príncipe em um duelo amistoso."
+            },
+            {
+                "speaker": "Jono",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Jono",
+                "text": "Sou Jono. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Jono",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Jono após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_03",
+        "numero": 3,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "Teana e o príncipe",
+        "local": "Jardins do Palácio • Antigo Egito",
+        "oponente": "Teana",
+        "duelistaId": "teana",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Teana",
+                "text": "Teana acompanha a jornada e demonstra sua habilidade no duelo."
+            },
+            {
+                "speaker": "Teana",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Teana",
+                "text": "Sou Teana. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Teana",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Teana após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_04",
+        "numero": 4,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "O primeiro confronto com Seto",
+        "local": "Salão Real • Antigo Egito",
+        "oponente": "Seto",
+        "duelistaId": "seto",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Seto",
+                "text": "Seto observa o poder do príncipe e deixa clara sua ambição."
+            },
+            {
+                "speaker": "Seto",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Seto",
+                "text": "Sou Seto. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Seto",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Seto após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_05",
+        "numero": 5,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "A invasão de Heishin",
+        "local": "Palácio Real • Antigo Egito",
+        "oponente": "Heishin",
+        "duelistaId": "heishin",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Heishin",
+                "text": "Heishin invade o palácio e dá início à tragédia do reino."
+            },
+            {
+                "speaker": "Heishin",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Heishin",
+                "text": "Sou Heishin. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Heishin",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Heishin após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_06",
+        "numero": 6,
+        "ato": "ATO II — O RETORNO",
+        "titulo": "O retorno ao Egito",
+        "local": "Vila • Antigo Egito",
+        "oponente": "Jono 2nd",
+        "duelistaId": "jono_2nd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Jono 2nd",
+                "text": "O príncipe desperta em um Egito dominado e reencontra Jono."
+            },
+            {
+                "speaker": "Jono 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Jono 2nd",
+                "text": "Sou Jono 2nd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Jono 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Jono 2nd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_07",
+        "numero": 7,
+        "ato": "ATO II — O RETORNO",
+        "titulo": "O reencontro com Teana",
+        "local": "Vila • Antigo Egito",
+        "oponente": "Teana 2",
+        "duelistaId": "teana_2",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Teana 2",
+                "text": "Teana ajuda a orientar o caminho para libertar o reino."
+            },
+            {
+                "speaker": "Teana 2",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Teana 2",
+                "text": "Sou Teana 2. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Teana 2",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Teana 2 após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_08",
+        "numero": 8,
+        "ato": "ATO II — O RETORNO",
+        "titulo": "O soldado dos Magos",
+        "local": "Posto de Guarda • Antigo Egito",
+        "oponente": "Mage Soldier",
+        "duelistaId": "mage_soldier",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Mage Soldier",
+                "text": "Um soldado dos Magos bloqueia a passagem para as regiões sagradas."
+            },
+            {
+                "speaker": "Mage Soldier",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Mage Soldier",
+                "text": "Sou Mage Soldier. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Mage Soldier",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Mage Soldier após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_09",
+        "numero": 9,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião do oceano",
+        "local": "Santuário do Oceano • Antigo Egito",
+        "oponente": "Ocean Mage",
+        "duelistaId": "ocean_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Ocean Mage",
+                "text": "O primeiro guardião elemental protege o caminho dos santuários."
+            },
+            {
+                "speaker": "Ocean Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Ocean Mage",
+                "text": "Sou Ocean Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Ocean Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Ocean Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_10",
+        "numero": 10,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago da Água",
+        "local": "Santuário do Oceano • Antigo Egito",
+        "oponente": "High Mage Secmeton",
+        "duelistaId": "high_mage_secmeton",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Secmeton",
+                "text": "Secmeton, um dos Cinco Altos Magos, defende sua relíquia."
+            },
+            {
+                "speaker": "High Mage Secmeton",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Secmeton",
+                "text": "Sou High Mage Secmeton. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Secmeton",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Secmeton após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_11",
+        "numero": 11,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião da floresta",
+        "local": "Santuário da Floresta • Antigo Egito",
+        "oponente": "Forest Mage",
+        "duelistaId": "forest_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Forest Mage",
+                "text": "A trilha pela floresta leva a outro guardião dos poderes antigos."
+            },
+            {
+                "speaker": "Forest Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Forest Mage",
+                "text": "Sou Forest Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Forest Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Forest Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_12",
+        "numero": 12,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago da Floresta",
+        "local": "Santuário da Floresta • Antigo Egito",
+        "oponente": "High Mage Anubisius",
+        "duelistaId": "high_mage_anubisius",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Anubisius",
+                "text": "Anubisius protege o santuário e a relíquia sob seu domínio."
+            },
+            {
+                "speaker": "High Mage Anubisius",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Anubisius",
+                "text": "Sou High Mage Anubisius. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Anubisius",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Anubisius após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_13",
+        "numero": 13,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião da montanha",
+        "local": "Santuário da Montanha • Antigo Egito",
+        "oponente": "Mountain Mage",
+        "duelistaId": "mountain_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Mountain Mage",
+                "text": "A passagem montanhosa é protegida por um mago poderoso."
+            },
+            {
+                "speaker": "Mountain Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Mountain Mage",
+                "text": "Sou Mountain Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Mountain Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Mountain Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_14",
+        "numero": 14,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago da Montanha",
+        "local": "Santuário da Montanha • Antigo Egito",
+        "oponente": "High Mage Atenza",
+        "duelistaId": "high_mage_atenza",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Atenza",
+                "text": "Atenza coloca à prova a força do príncipe."
+            },
+            {
+                "speaker": "High Mage Atenza",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Atenza",
+                "text": "Sou High Mage Atenza. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Atenza",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Atenza após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_15",
+        "numero": 15,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião do deserto",
+        "local": "Santuário do Deserto • Antigo Egito",
+        "oponente": "Desert Mage",
+        "duelistaId": "desert_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Desert Mage",
+                "text": "O deserto esconde mais uma defesa dos Magos Supremos."
+            },
+            {
+                "speaker": "Desert Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Desert Mage",
+                "text": "Sou Desert Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Desert Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Desert Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_16",
+        "numero": 16,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago do Deserto",
+        "local": "Santuário do Deserto • Antigo Egito",
+        "oponente": "High Mage Martis",
+        "duelistaId": "high_mage_martis",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Martis",
+                "text": "Martis protege a relíquia e tenta impedir o avanço."
+            },
+            {
+                "speaker": "High Mage Martis",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Martis",
+                "text": "Sou High Mage Martis. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Martis",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Martis após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_17",
+        "numero": 17,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião dos campos",
+        "local": "Santuário dos Campos • Antigo Egito",
+        "oponente": "Meadow Mage",
+        "duelistaId": "meadow_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Meadow Mage",
+                "text": "O último caminho elemental conduz ao santuário final."
+            },
+            {
+                "speaker": "Meadow Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Meadow Mage",
+                "text": "Sou Meadow Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Meadow Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Meadow Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_18",
+        "numero": 18,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago dos Campos",
+        "local": "Santuário dos Campos • Antigo Egito",
+        "oponente": "High Mage Kepura",
+        "duelistaId": "high_mage_kepura",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Kepura",
+                "text": "Kepura é o último dos Cinco Altos Magos a proteger sua relíquia."
+            },
+            {
+                "speaker": "High Mage Kepura",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Kepura",
+                "text": "Sou High Mage Kepura. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Kepura",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Kepura após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_19",
+        "numero": 19,
+        "ato": "ATO IV — A TRAIÇÃO DE SETO",
+        "titulo": "O labirinto e o resgate",
+        "local": "Grande Labirinto • Antigo Egito",
+        "oponente": "Labyrinth Mage",
+        "duelistaId": "labyrinth_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Labyrinth Mage",
+                "text": "O labirinto guarda o caminho para Teana e para o confronto decisivo."
+            },
+            {
+                "speaker": "Labyrinth Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Labyrinth Mage",
+                "text": "Sou Labyrinth Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Labyrinth Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Labyrinth Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_20",
+        "numero": 20,
+        "ato": "ATO IV — A TRAIÇÃO DE SETO",
+        "titulo": "A traição de Seto",
+        "local": "Câmara do Palácio • Antigo Egito",
+        "oponente": "Seto 2nd",
+        "duelistaId": "seto_2nd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Seto 2nd",
+                "text": "Seto revela sua verdadeira lealdade e desafia o príncipe novamente."
+            },
+            {
+                "speaker": "Seto 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Seto 2nd",
+                "text": "Sou Seto 2nd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Seto 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Seto 2nd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_21",
+        "numero": 21,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O guardião Sebek",
+        "local": "Templo das Relíquias • Antigo Egito",
+        "oponente": "Guardian Sebek",
+        "duelistaId": "guardian_sebek",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Guardian Sebek",
+                "text": "Sebek protege a entrada para o confronto com Heishin."
+            },
+            {
+                "speaker": "Guardian Sebek",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Guardian Sebek",
+                "text": "Sou Guardian Sebek. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Guardian Sebek",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Guardian Sebek após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_22",
+        "numero": 22,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O guardião Neku",
+        "local": "Templo das Relíquias • Antigo Egito",
+        "oponente": "Guardian Neku",
+        "duelistaId": "guardian_neku",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Guardian Neku",
+                "text": "Neku é a última barreira antes de Heishin."
+            },
+            {
+                "speaker": "Guardian Neku",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Guardian Neku",
+                "text": "Sou Guardian Neku. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Guardian Neku",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Guardian Neku após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_23",
+        "numero": 23,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O confronto com Heishin",
+        "local": "Santuário de Heishin • Antigo Egito",
+        "oponente": "Heishin 2nd",
+        "duelistaId": "heishin_2nd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Heishin 2nd",
+                "text": "Heishin tenta impedir que o príncipe recupere o poder do Milênio."
+            },
+            {
+                "speaker": "Heishin 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Heishin 2nd",
+                "text": "Sou Heishin 2nd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Heishin 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Heishin 2nd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_24",
+        "numero": 24,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O duelo final com Seto",
+        "local": "Santuário Proibido • Antigo Egito",
+        "oponente": "Seto 3rd",
+        "duelistaId": "seto_3rd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Seto 3rd",
+                "text": "Seto encara o príncipe pela última vez e revela o alcance de sua ambição."
+            },
+            {
+                "speaker": "Seto 3rd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Seto 3rd",
+                "text": "Sou Seto 3rd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Seto 3rd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Seto 3rd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_25",
+        "numero": 25,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O poder proibido",
+        "local": "Altar das Sombras • Antigo Egito",
+        "oponente": "DarkNite",
+        "duelistaId": "darknite",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: DarkNite",
+                "text": "A força proibida desperta e ameaça consumir o reino."
+            },
+            {
+                "speaker": "DarkNite",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de DarkNite",
+                "text": "Sou DarkNite. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "DarkNite",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "DarkNite após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_26",
+        "numero": 26,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "A batalha derradeira",
+        "local": "Santuário Final • Antigo Egito",
+        "oponente": "NiteMare",
+        "duelistaId": "nitemare",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: NiteMare",
+                "text": "O destino do Egito será decidido no duelo contra NiteMare."
+            },
+            {
+                "speaker": "NiteMare",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de NiteMare",
+                "text": "Sou NiteMare. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "NiteMare",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "NiteMare após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    }
+];
+
+        // ===================================================================
+        // BLOCO 2: SESSÃO, PROGRESSO DA HISTÓRIA, BAÚ E BANCO DE CARTAS
+        // ===================================================================
+        let currentUser = { username: 'admin', score: 9999, starChips: 500 };
+        let authenticatedUserId = null;
+        let masterCardsMap = new Map();
+        let activeActFilter = 'ALL';
+        let storyState = {
+            completedIds: [],
+            currentChapterId: STORY_CHAPTERS_CONFIG[0].id,
+            sceneMode: 'preDuel',
+            dialogueIndex: 0,
+            unlockAllPreview: false
+        };
+
+        function getAccountStorageKey() {
+            return STORAGE_ACCOUNT_DATA_PREFIX + (authenticatedUserId || (currentUser.username || 'admin').toLowerCase());
+        }
+
+        function readAccountData() {
+            try {
+                const raw = localStorage.getItem(getAccountStorageKey());
+                return raw ? JSON.parse(raw) : { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+            } catch {
+                return { chest: {}, decks: [], activeDeckId: null, selectedDeckId: null };
+            }
+        }
+
+        function getActivePlayerDeckCards() {
+            const acc = readAccountData();
+            const decks = Array.isArray(acc.decks) ? acc.decks : [];
+            const chosen = decks.find(d => d.id === acc.activeDeckId)
+                || decks.find(d => d.id === acc.selectedDeckId)
+                || null;
+
+            if (chosen && Array.isArray(chosen.cards) && chosen.cards.length > 0) {
+                return {
+                    id: chosen.id || 'story-deck',
+                    name: chosen.name || 'Deck Ativo',
+                    cards: chosen.cards.slice(),
+                    cardEditions: Array.isArray(chosen.cardEditions) ? chosen.cardEditions.slice() : []
+                };
+            }
+
+            return null;
+        }
+
+        function loadSessionAndStoryState() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+                if (raw) currentUser = JSON.parse(raw);
+            } catch (e) {}
+
+            if (typeof currentUser.starChips !== 'number') currentUser.starChips = 500;
+            if (typeof currentUser.score !== 'number') currentUser.score = 9999;
+
+            const acc = readAccountData();
+            if (acc.story && Array.isArray(acc.story.completedIds)) {
+                storyState.completedIds = acc.story.completedIds;
+            }
+
+            if (!STORY_CHAPTERS_CONFIG.some(c => c.id === storyState.currentChapterId)) {
+                storyState.currentChapterId = STORY_CHAPTERS_CONFIG[0].id;
+            }
+
+            refreshPlayerHeader();
+        }
+
+        function persistStoryState() {
+            try {
+                const key = getAccountStorageKey();
+                const acc = readAccountData();
+                acc.story = {
+                    completedIds: storyState.completedIds,
+                    lastUpdated: new Date().toISOString()
+                };
+                localStorage.setItem(key, JSON.stringify(acc));
+            } catch (e) {}
+        }
+
+        function refreshPlayerHeader() {
+            document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
+            document.getElementById('player-stars').textContent = (currentUser.starChips ?? 0).toLocaleString('pt-BR');
+            const progressText = `${storyState.completedIds.length}/${STORY_CHAPTERS_CONFIG.length}`;
+            const legacyProgress = document.getElementById('story-progress-badge');
+            if (legacyProgress) legacyProgress.textContent = progressText;
+            const campaignProgress = document.getElementById('campaign-progress-number');
+            if (campaignProgress) campaignProgress.textContent = progressText;
+        }
+
+        function savePlayerCurrency() {
+            try {
+                const payload = JSON.stringify(currentUser);
+                sessionStorage.setItem(STORAGE_SESSION_KEY, payload);
+                if (localStorage.getItem(STORAGE_SESSION_KEY)) {
+                    localStorage.setItem(STORAGE_SESSION_KEY, payload);
+                }
+            } catch (e) {}
+            refreshPlayerHeader();
+        }
+
+        function addCardToPlayerChest(cardId, qty = 1) {
+            const key = getAccountStorageKey();
+            try {
+                const acc = readAccountData();
+                acc.chest = acc.chest || {};
+                acc.chest[cardId] = (acc.chest[cardId] || 0) + qty;
+                localStorage.setItem(key, JSON.stringify(acc));
+            } catch (e) {}
+        }
+
+        function openCardsIDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('YgoRareHunterDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('masterData')) db.createObjectStore('masterData');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadMasterCards() {
+            let cardsArray = null;
+            try {
+                const resp = await fetch('../basededados/cartamestre.json');
+                if (resp.ok) cardsArray = await resp.json();
+            } catch (e) {}
+
+            if (!cardsArray) {
+                try {
+                    const db = await openCardsIDB();
+                    cardsArray = await new Promise((resolve) => {
+                        const tx = db.transaction('masterData', 'readonly');
+                        const req = tx.objectStore('masterData').get('cartamestre');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {}
+            }
+
+            if (Array.isArray(cardsArray)) {
+                cardsArray.forEach(c => masterCardsMap.set(c.Id, c));
+            }
+        }
+
+        function getCardInfo(cardId) {
+            return masterCardsMap.get(Number(cardId)) || {
+                Id: Number(cardId),
+                Name: `Carta ${cardId}`,
+                Attack: 0,
+                Defense: 0,
+                Stars: 25,
+                CardCode: 0
+            };
+        }
+
+        function getCardImageUrl(card) {
+            const id = Number(card && card.Id);
+            const imageId = id;
+            return window.RHCardArt?.candidates(imageId, card?.CardCode)[0] || `../imagens/cartas/${imageId}.png`;
+        }
+
+        function handleCardFallback(imgEl, cardId, cardCode) {
+            if (window.RHCardArt) {
+                imgEl.dataset.rhFailedSrc = imgEl.currentSrc || imgEl.src || '';
+                window.RHCardArt.load(imgEl, cardId, cardCode, imgEl.nextElementSibling);
+                return;
+            }
+            imgEl.classList.add('hidden');
+        }
+
+        // ===================================================================
+        // BLOCO 3: CONTROLE DE CAPÍTULOS, DIÁLOGOS, DUELO E RECOMPENSAS
+        // ===================================================================
+        function getChapterById(chapterId) {
+            return STORY_CHAPTERS_CONFIG.find(c => c.id === chapterId) || STORY_CHAPTERS_CONFIG[0];
+        }
+
+        function isChapterUnlocked(chapter) {
+            if (storyState.unlockAllPreview) return true;
+            if (chapter.numero === 1) return true;
+            const prevChapter = STORY_CHAPTERS_CONFIG.find(c => c.numero === chapter.numero - 1);
+            return prevChapter ? storyState.completedIds.includes(prevChapter.id) : false;
+        }
+
+        function isChapterCompleted(chapterId) {
+            return storyState.completedIds.includes(chapterId);
+        }
+
+        function setActFilter(actKey) {
+            activeActFilter = actKey;
+            const allKeys = [
+                'ALL',
+                'ATO I — EGITO ANTIGO',
+                'ATO II — PORTAL & PRESENTE',
+                'ATO III — OS 5 MAGOS & SETO',
+                'ATO IV — FARAÓ & CHEFE FINAL'
+            ];
+            allKeys.forEach(k => {
+                const btn = document.getElementById(`filter-act-${k}`);
+                if (!btn) return;
+                if (k === actKey) {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-semibold transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition';
+                }
+            });
+            renderChaptersGrid();
+        }
+
+        function switchSceneMode(mode) {
+            if (mode !== 'preDuel' && mode !== 'postDuel') return;
+            storyState.sceneMode = mode;
+            storyState.dialogueIndex = 0;
+            renderDialogueBox();
+            updateSceneModeButtons();
+        }
+
+        function updateSceneModeButtons() {
+            const preBtn = document.getElementById('btn-mode-pre');
+            const postBtn = document.getElementById('btn-mode-post');
+            if (storyState.sceneMode === 'preDuel') {
+                preBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-[11px] font-semibold text-gold-300 transition';
+                postBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition';
+            } else {
+                postBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-[11px] font-semibold text-gold-300 transition';
+                preBtn.className = 'px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-semibold text-slate-300 transition';
+            }
+        }
+
+        function selectChapter(chapterId) {
+            const chapter = getChapterById(chapterId);
+            if (!isChapterUnlocked(chapter)) {
+                showFeedback('error', `Conclua o capítulo anterior para desbloquear "${chapter.titulo}".`);
+                return;
+            }
+            storyState.currentChapterId = chapter.id;
+            storyState.sceneMode = isChapterCompleted(chapter.id) ? 'postDuel' : 'preDuel';
+            storyState.dialogueIndex = 0;
+            renderAllStoryUI();
+        }
+
+        function replayCurrentScene() {
+            storyState.dialogueIndex = 0;
+            renderDialogueBox();
+        }
+
+        function getActiveDialogues(chapter) {
+            const list = chapter[storyState.sceneMode];
+            if (Array.isArray(list) && list.length > 0) return list;
+            return chapter.preDuel || [];
+        }
+
+        function handleDialogueBoxClick() {
+            advanceDialogue();
+        }
+
+        function advanceDialogue() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const lines = getActiveDialogues(chapter);
+            if (storyState.dialogueIndex < lines.length - 1) {
+                storyState.dialogueIndex += 1;
+                renderDialogueBox();
+            } else if (storyState.sceneMode === 'preDuel') {
+                showFeedback('info', `Cena concluída! Clique em "Iniciar Duelo" para enfrentar ${chapter.oponente}.`);
+            } else {
+                const nextChapter = STORY_CHAPTERS_CONFIG.find(c => c.numero === chapter.numero + 1);
+                if (nextChapter && isChapterUnlocked(nextChapter)) {
+                    selectChapter(nextChapter.id);
+                } else {
+                    showFeedback('success', `Você concluiu as cenas de "${chapter.titulo}".`);
+                }
+            }
+        }
+
+        function skipToDuelReady() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const lines = getActiveDialogues(chapter);
+            storyState.dialogueIndex = Math.max(0, lines.length - 1);
+            renderDialogueBox();
+        }
+
+        let storyOpponentsPromise = null;
+        async function getStoryOpponent(duelistId) {
+            if (!storyOpponentsPromise) storyOpponentsPromise = fetch('../basededados/decksoponentes.json').then(r => { if (!r.ok) throw new Error('Não foi possível carregar os duelistas.'); return r.json(); }).then(data => data.oponentes || []);
+            const list = await storyOpponentsPromise;
+            const opponent = list.find(o => o.id === duelistId);
+            if (!opponent || !Array.isArray(opponent.deck) || opponent.deck.length !== 40) throw new Error('Deck oficial não encontrado para '+duelistId+'.');
+            return opponent;
+        }
+        function buildOpponentDeckForChapter(chapter, drops, officialOpponent) { return officialOpponent.deck.slice(); }
+
+        async function startChapterDuel() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const playerDeck = getActivePlayerDeckCards();
+            if (!playerDeck || !Array.isArray(playerDeck.cards) || playerDeck.cards.length !== 40) {
+                showFeedback('error', 'Seu Deck ativo não está disponível ou não possui 40 cartas. Vá até Decks, ative o deck desejado e tente novamente.');
+                return;
+            }
+            let officialOpponent;
+            try { officialOpponent = await getStoryOpponent(drops.duelistaId); }
+            catch (error) { showFeedback('error', error.message || 'Falha ao carregar duelista.'); return; }
+            const enemyDeck = buildOpponentDeckForChapter(chapter, drops, officialOpponent);
+
+            const storyContext = {
+                chapterId: chapter.id,
+                chapterNumber: chapter.numero,
+                duelistaId: drops.duelistaId,
+                opponentName: chapter.oponente,
+                rewardStars: drops.recompensaStars,
+                rewardCards: drops.recompensaCartas,
+                dropPool: drops.dropPool || []
+            };
+
+            const matchPayload = {
+                mode: 'story',
+                chapterId: chapter.id,
+                chapterNumber: chapter.numero,
+                playerDeck,
+                opponent: {
+                    id: drops.duelistaId,
+                    nome: officialOpponent.nome,
+                    tier: officialOpponent.tier || Math.max(1, Math.min(10, chapter.numero)),
+                    dificuldade: officialOpponent.dificuldade,
+                    ace_card_id: officialOpponent.ace_card_id,
+                    descricao: officialOpponent.descricao,
+                    deck: enemyDeck,
+                    dropPool: drops.dropPool || [],
+                    rewardStars: drops.recompensaStars,
+                    rewardCards: drops.recompensaCartas || []
+                }
+            };
+
+            try {
+                sessionStorage.setItem(STORY_CONTEXT_KEY, JSON.stringify(storyContext));
+                sessionStorage.setItem(CURRENT_MATCH_KEY, JSON.stringify(matchPayload));
+                localStorage.setItem(CURRENT_MATCH_KEY, JSON.stringify(matchPayload));
+            } catch (e) {}
+
+            const duelUrl = `./duelo.html?storyChapter=${encodeURIComponent(chapter.id)}&duelist=${encodeURIComponent(drops.duelistaId)}`;
+            showFeedback('info', `Preparando duelo contra ${chapter.oponente} (${chapter.titulo})...`);
+            setTimeout(() => {
+                window.location.href = duelUrl;
+            }, 300);
+        }
+
+        let storyClaimInProgress = false;
+
+        async function applyChapterVictoryRewards(chapterId, showBanner = true) {
+            const chapter = getChapterById(chapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const firstTime = !isChapterCompleted(chapter.id);
+            let granted = { stars: 0, cards: [] };
+
+            // O servidor sorteia, grava as cartas e soma as estrelas (uma vez por capítulo).
+            if (firstTime) {
+                if (storyClaimInProgress) return;
+                storyClaimInProgress = true;
+                try {
+                    const { data, error } = await window.RH_SUPABASE.rpc('claim_story_reward', { p_chapter_id: chapter.id });
+                    if (error) throw error;
+                    granted = { stars: Number(data.stars) || 0, cards: (data.cards || []).map(Number) };
+                    if (data.star_chips != null) currentUser.starChips = Number(data.star_chips);
+                } catch (error) {
+                    console.error('[História] Falha ao receber o prêmio:', error);
+                    renderAllStoryUI();
+                    showFeedback('error', 'Não foi possível salvar o prêmio. Verifique a conexão e recarregue esta página.');
+                    return false;
+                } finally {
+                    storyClaimInProgress = false;
+                }
+            }
+
+            if (firstTime) {
+                storyState.completedIds.push(chapter.id);
+                currentUser.score = (currentUser.score ?? 9999) + 200;
+                granted.cards.forEach(cid => addCardToPlayerChest(cid, 1));
+                savePlayerCurrency();
+                persistStoryState();
+            }
+
+            storyState.currentChapterId = chapter.id;
+            storyState.sceneMode = 'postDuel';
+            storyState.dialogueIndex = 0;
+            renderAllStoryUI();
+
+            if (showBanner) {
+                const cardNames = granted.cards.map(id => getCardInfo(id).Name).join(', ');
+                if (firstTime) {
+                    showFeedback(
+                        'success',
+                        `Vitória em "${chapter.titulo}"! Você ganhou +${granted.stars} ★ e enviou para o Baú: ${cardNames || 'nenhuma carta'}.`
+                    );
+                } else {
+                    showFeedback('info', `"${chapter.titulo}" já estava concluído. Exibindo cena pós-duelo.`);
+                }
+            }
+        }
+
+
+        async function checkReturnedStoryDuelResult() {
+            const params = new URLSearchParams(window.location.search);
+            const chapterParam = params.get('storyChapter');
+            const resultParam = params.get('result');
+
+            let ctx = null;
+            try {
+                const rawCtx = sessionStorage.getItem(STORY_CONTEXT_KEY);
+                if (rawCtx) ctx = JSON.parse(rawCtx);
+            } catch {}
+
+            const targetChapterId = chapterParam || ctx?.chapterId;
+            if (targetChapterId && STORY_CHAPTERS_CONFIG.some(c => c.id === targetChapterId)) {
+                storyState.currentChapterId = targetChapterId;
+                if (resultParam === 'win' || resultParam === 'victory') {
+                    if (await applyChapterVictoryRewards(targetChapterId, true) === false) return;
+                } else if (resultParam === 'loss' || resultParam === 'defeat') {
+                    renderAllStoryUI();
+                    showFeedback('error', `Você foi derrotado em "${getChapterById(targetChapterId).titulo}". Prepare seu Deck e tente novamente!`);
+                }
+            }
+
+            try {
+                sessionStorage.removeItem(STORY_CONTEXT_KEY);
+            } catch {}
+        }
+
+        function toggleUnlockAllPreview() {
+            storyState.unlockAllPreview = !storyState.unlockAllPreview;
+            document.getElementById('unlock-mode-label').textContent =
+                `Modo Teste: ${storyState.unlockAllPreview ? 'ON' : 'OFF'}`;
+            renderChaptersGrid();
+            showFeedback(
+                'info',
+                storyState.unlockAllPreview
+                    ? 'Modo Teste ativado: todos os 10 capítulos até o chefe final liberados para inspeção.'
+                    : 'Modo Teste desativado: progressão padrão restaurada.'
+            );
+        }
+
+        // ===================================================================
+        // BLOCO 4: RENDERIZAÇÃO DA CENA, RECOMPENSAS E GRADE DE CAPÍTULOS
+        // ===================================================================
+        function handleStageBgLoad(imgEl) {
+            if (imgEl.naturalWidth > 0) {
+                imgEl.classList.remove('hidden');
+                document.getElementById('scene-art-placeholder').classList.add('hidden');
+            }
+        }
+
+        function handleStageBgFallback(imgEl) {
+            imgEl.classList.add('hidden');
+            document.getElementById('scene-art-placeholder').classList.remove('hidden');
+        }
+
+        // Retratos reutilizados do Free Duel; variantes da campanha apontam para a arte-base existente.
+        const STORY_PORTRAIT_ALIASES = {
+            jono_2nd: 'jono', teana_2: 'teana', seto_2nd: 'seto',
+            seto_3rd: 'seto', heishin_2nd: 'heishin'
+        };
+        function getStoryPortraitId(chapter) {
+            const id = chapter?.duelistaId || '';
+            return STORY_PORTRAIT_ALIASES[id] || id;
+        }
+        function getStoryPortraitMarkup(chapter, extraClass = '') {
+            const portraitId = getStoryPortraitId(chapter);
+            const label = chapter?.oponente || 'Duelista';
+            const safeLabel = String(label).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const initials = safeLabel.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+            return `<div class="story-portrait ${extraClass}" title="${safeLabel}">
+                <img src="../imagens/oponentes/${portraitId}.png" alt="Retrato de ${safeLabel}" loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')">
+                <div class="story-portrait-fallback hidden"><span>${initials || 'RH'}</span><small>${safeLabel}</small></div>
+            </div>`;
+        }
+
+        function renderDialogueBox() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const lines = getActiveDialogues(chapter);
+            const line = lines[storyState.dialogueIndex] || lines[0];
+
+            document.getElementById('scene-chapter-tag').textContent =
+                `Capítulo ${String(chapter.numero).padStart(2, '0')} • ${chapter.ato} • ${storyState.sceneMode === 'postDuel' ? 'Pós-Duelo' : 'Pré-Duelo'}`;
+            document.getElementById('scene-chapter-title').textContent = chapter.titulo;
+            document.getElementById('scene-location-line').textContent =
+                `Local: ${chapter.local} • Oponente: ${chapter.oponente}`;
+
+            document.getElementById('scene-phase-pill').textContent =
+                chapter.numero === 10 ? 'Clímax Final • Chefe Final' : 'Cena em Português';
+
+            document.getElementById('speaker-name').textContent = line.speaker;
+            document.getElementById('dialogue-counter').textContent =
+                `Fala ${storyState.dialogueIndex + 1}/${lines.length}`;
+            document.getElementById('dialogue-text').textContent = line.text;
+
+            const bgImg = document.getElementById('scene-bg-img');
+            document.getElementById('scene-art-hint').innerHTML =
+                `Imagem esperada: <code class="text-gold-300">${line.sceneBg || '../imagens/historia/cena-01-sacerdote-reliquia.png'}</code>`;
+            document.getElementById('scene-art-subhint').textContent =
+                line.artHint || 'Quando você salvar a imagem nesse caminho, ela aparece aqui automaticamente.';
+
+            const targetSrc = line.sceneBg || '';
+            if (!targetSrc) {
+                handleStageBgFallback(bgImg);
+            } else {
+                bgImg.src = targetSrc;
+                if (bgImg.complete && bgImg.naturalWidth > 0) {
+                    handleStageBgLoad(bgImg);
+                }
+            }
+
+            const isLastLine = storyState.dialogueIndex >= lines.length - 1;
+            document.getElementById('btn-next-dialogue-label').textContent =
+                isLastLine && storyState.sceneMode === 'preDuel'
+                    ? 'Fim da Cena'
+                    : isLastLine && storyState.sceneMode === 'postDuel'
+                        ? 'Próximo Capítulo'
+                        : 'Avançar Fala';
+
+            updateSceneModeButtons();
+        }
+
+        function renderChapterDetailsAndRewards() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const keyCard = getCardInfo(drops.cartaDestaqueId);
+
+            const keyImg = document.getElementById('chapter-key-card-img');
+            keyImg.classList.remove('hidden');
+            keyImg.dataset.fallbackStep = '0';
+            keyImg.dataset.cardId = keyCard.Id;
+            keyImg.dataset.cardCode = keyCard.CardCode || 0;
+            keyImg.src = getCardImageUrl(keyCard);
+
+            document.getElementById('chapter-key-card-name').textContent =
+                `${String(keyCard.Id).padStart(3, '0')} ${keyCard.Name}`;
+            document.getElementById('chapter-key-card-stats').textContent =
+                `ATK ${keyCard.Attack ?? 0} / DEF ${keyCard.Defense ?? 0}`;
+
+            document.getElementById('reward-stars-badge').textContent = `+${drops.recompensaStars} ★`;
+
+            const rewardCardItems = (drops.recompensaCartas || []).map(cid => {
+                const c = getCardInfo(cid);
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-[11px] text-slate-200 mr-1 mb-1">${String(c.Id).padStart(3, '0')} ${c.Name}</span>`;
+            });
+            document.getElementById('reward-cards-list').innerHTML =
+                rewardCardItems.length > 0 ? rewardCardItems.join('') : '<span class="text-slate-500 text-xs">Sem cartas extras</span>';
+
+            const pill = document.getElementById('chapter-status-pill');
+            if (isChapterCompleted(chapter.id)) {
+                pill.textContent = 'Concluído';
+                pill.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-emerald-950/70 text-emerald-300 border-emerald-500/40 shrink-0';
+            } else {
+                pill.textContent = 'Em Andamento';
+                pill.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-amber-950/70 text-amber-300 border-amber-500/40 shrink-0';
+            }
+        }
+
+        function renderCampaignMap() {
+            const host = document.getElementById('campaign-map-pins');
+            if (!host) return;
+            host.innerHTML = STORY_CHAPTERS_CONFIG.map((chapter, index) => {
+                const unlocked = isChapterUnlocked(chapter);
+                const completed = isChapterCompleted(chapter.id);
+                const selected = chapter.id === storyState.currentChapterId;
+                const angle = (-150 + index * 19.2) * Math.PI / 180;
+                const x = 50 + Math.cos(angle) * (index < 13 ? 34 : 28);
+                const y = 50 + Math.sin(angle) * 34;
+                const stateClass = completed ? 'completed' : unlocked ? 'available' : 'locked';
+                return `<button class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${Math.max(8,Math.min(92,x))}%;top:${Math.max(10,Math.min(88,y))}%" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="selectChapter('${chapter.id}')">${chapter.numero}</button>`;
+            }).join('');
+        }
+
+        function renderCampaignDuelist() {
+            const chapter = getChapterById(storyState.currentChapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const host = document.getElementById('campaign-duelist-card');
+            if (!host) return;
+            const description = `Duelista do ${chapter.ato.toLowerCase()}, pronto para enfrentar o príncipe.`;
+            host.innerHTML = `
+                ${getStoryPortraitMarkup(chapter, 'campaign-duelist-avatar')}
+                <h2>${chapter.oponente}</h2>
+                <p>${chapter.titulo}<br>${chapter.local}</p>
+                <p class="mt-2 text-amber-200/80">${description}</p>
+            `;
+            document.getElementById('campaign-duelist-reward').textContent = `+${drops.recompensaStars} ★`;
+        }
+
+        function renderChaptersGrid() {
+            const grid = document.getElementById('chapters-grid');
+            if (!grid) return;
+            const filtered = activeActFilter === 'ALL'
+                ? STORY_CHAPTERS_CONFIG
+                : STORY_CHAPTERS_CONFIG.filter(c => c.ato === activeActFilter);
+            grid.innerHTML = filtered.map(chapter => {
+                const unlocked = isChapterUnlocked(chapter);
+                const completed = isChapterCompleted(chapter.id);
+                const selected = chapter.id === storyState.currentChapterId;
+                const status = completed ? 'CONCLUÍDO' : unlocked ? 'DISPONÍVEL' : 'BLOQUEADO';
+                const stateClass = completed ? 'text-emerald-400' : unlocked ? 'text-amber-300' : 'text-slate-500';
+                return `
+                    <article class="${selected ? 'border-gold-500/70 ring-1 ring-gold-500/30' : ''}">
+                        <div class="campaign-chapter-top">
+                            <span class="text-[9px] font-mono font-bold text-gold-400">CAP. ${String(chapter.numero).padStart(2,'0')}</span>
+                            <span class="text-[8px] font-extrabold ${stateClass}">${completed ? '<i class="fa-solid fa-check"></i> ' : unlocked ? '' : '<i class="fa-solid fa-lock"></i> '}${status}</span>
+                        </div>
+                        <div class="campaign-chapter-info">
+                            ${getStoryPortraitMarkup(chapter, 'story-card-avatar')}
+                            <div class="min-w-0"><p class="truncate">${chapter.oponente}</p><small class="truncate">${chapter.titulo}</small></div>
+                        </div>
+                        <button class="campaign-chapter-select ${selected ? 'btn-gold text-obsidian-950' : 'bg-obsidian-800 text-slate-300 border border-slate-700'}" onclick="selectChapter('${chapter.id}')" ${!unlocked ? 'disabled' : ''}>${selected ? 'Selecionado' : 'Ver capítulo'}</button>
+                    </article>
+                `;
+            }).join('');
+            renderCampaignMap();
+            renderCampaignDuelist();
+        }
+
+        function renderAllStoryUI() {
+            refreshPlayerHeader();
+            renderDialogueBox();
+            renderChapterDetailsAndRewards();
+            renderChaptersGrid();
+        }
+
+        // ===================================================================
+        // FEEDBACK, SIDEBAR E LOGOUT
+        // ===================================================================
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedback-banner');
+            const text = document.getElementById('feedback-text');
+            const icon = document.getElementById('feedback-icon');
+
+            banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between border animate-fade';
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/40', 'text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400';
+            } else if (type === 'info') {
+                banner.classList.add('bg-blue-950/80', 'border-blue-500/40', 'text-blue-200');
+                icon.className = 'fa-solid fa-circle-info text-blue-400';
+            } else {
+                banner.classList.add('bg-emerald-950/80', 'border-emerald-500/40', 'text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+            text.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            window.location.href = '../index.html';
+        }
+
+        (async function bootstrapStory() {
+            try {
+                const authResult = await window.RH_SUPABASE?.auth?.getUser?.();
+                authenticatedUserId = authResult?.data?.user?.id || null;
+            } catch (error) {
+                console.warn('[Rare Hunter História] Não foi possível identificar a conta autenticada; usando sessão local.', error);
+            }
+            loadSessionAndStoryState();
+            await loadMasterCards();
+            renderAllStoryUI();
+            checkReturnedStoryDuelResult();
+        })();
+    </script>
+
+<script src="../basededados/perfil-global.js?v=account-isolation-20261220-v1"></script>
+<!-- Modo História liberado para visualização e testes de interface. -->
+<script>(()=>{const init=()=>{const s=document.getElementById('sidebar');if(!s||s.dataset.rhNavReady)return;s.dataset.rhNavReady='1';const mob=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>document.body.classList.toggle(mob()?'rank-sidebar-open':'rank-sidebar-hidden');s.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let b=document.getElementById('rh-sidebar-reopen');if(!b){b=document.createElement('button');b.id='rh-sidebar-reopen';b.type='button';b.title='Mostrar menu';b.setAttribute('aria-label','Mostrar menu');b.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(b);}b.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mob())document.body.classList.add('rank-sidebar-open');});s.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script><script src="menu-global.js?v=20261223"></script>
+<script src="menu-global.js?v=20261223"></script>
+</body>
+</html>
