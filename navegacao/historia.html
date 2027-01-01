@@ -342,7 +342,7 @@
                         <h1 class="font-display text-2xl sm:text-3xl font-bold text-gold-400">FORBIDDEN MEMORIES</h1>
                         <p class="text-xs text-slate-400 mt-1">Explore o Egito antigo, avance pelos capítulos e enfrente os duelistas.</p>
                     </div>
-                    <div class="campaign-progress"><i class="fa-solid fa-scroll"></i><span>PROGRESSO</span><strong id="story-progress-badge">0/26</strong></div>
+                    <div class="campaign-progress"><i class="fa-solid fa-scroll"></i><span>PROGRESSO</span><strong id="campaign-progress-number">0/26</strong></div>
                 </div>
                 <div class="campaign-layout">
                     <aside class="campaign-panel campaign-chapters">
@@ -2147,8 +2147,7 @@
             const drops = getChapterDropsConfig(chapter.id);
             const host = document.getElementById('campaign-duelist-card');
             if (!host) return;
-            const opponent = getStoryOpponent ? getStoryOpponent(chapter.duelistaId) : null;
-            const description = opponent?.descricao || `Duelista do ${chapter.ato.toLowerCase()}, pronto para enfrentar o príncipe.`;
+            const description = `Duelista do ${chapter.ato.toLowerCase()}, pronto para enfrentar o príncipe.`;
             host.innerHTML = `
                 ${getStoryPortraitMarkup(chapter, 'campaign-duelist-avatar')}
                 <h2>${chapter.oponente}</h2>
