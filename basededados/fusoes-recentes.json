@@ -157,11 +157,11 @@
       "materials": [
         {
           "cardId": 1,
-          "caption": "Blue-eyes White Dragon · ID 1"
+          "caption": "Blue-Eyes White Dragon"
         },
         {
-          "cardId": 358,
-          "caption": "Monstro LUZ · exemplo"
+          "attribute": 0,
+          "label": "Monstro de atributo LUZ"
         }
       ]
     },
@@ -171,8 +171,9 @@
       "resultId": 772,
       "materials": [
         {
-          "cardId": 12,
-          "caption": "Guerreiro · ATK 1800"
+          "type": 3,
+          "maxAtk": 2799,
+          "label": "Tipo Guerreiro · até 2799 ATK"
         },
         {
           "cardId": 337,
@@ -186,12 +187,14 @@
       "resultId": 770,
       "materials": [
         {
-          "cardId": 49,
-          "caption": "Inseto · ATK 1200"
+          "type": 9,
+          "maxAtk": 1899,
+          "label": "Tipo Inseto · até 1899 ATK"
         },
         {
-          "cardId": 5,
-          "caption": "Demônio · ATK 1000"
+          "type": 7,
+          "maxAtk": 1899,
+          "label": "Tipo Demônio · até 1899 ATK"
         }
       ]
     },
@@ -202,11 +205,12 @@
       "materials": [
         {
           "cardId": 770,
-          "caption": "Aztekipede · ID 770"
+          "caption": "Aztekipede"
         },
         {
-          "cardId": 28,
-          "caption": "Rocha · ATK 800"
+          "type": 18,
+          "maxAtk": 2799,
+          "label": "Tipo Rocha · até 2799 ATK"
         }
       ]
     }
