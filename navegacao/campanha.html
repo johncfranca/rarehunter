@@ -112,7 +112,7 @@
         .campaign-dashboard { max-width:1100px; margin:0 auto; }
         .campaign-heading { max-width:1100px; margin:0 auto; }
         .campaign-map-panel { min-height:0; }
-        .campaign-map { height:clamp(480px,68vh,650px); min-height:480px; background-image:linear-gradient(rgba(24,13,4,.12),rgba(24,13,4,.22)),url('../imagens/historia/mapa-deserto-campanha.svg'); background-size:cover; background-position:center; }
+        .campaign-map { height:clamp(480px,68vh,650px); min-height:480px; background-image:linear-gradient(rgba(24,13,4,.12),rgba(24,13,4,.22)),url('/imagens/historia/mapa-deserto-campanha.svg'); background-size:cover; background-position:center; }
         .campaign-map:before,.map-continent,.map-nile,.map-pyramids,.map-temple-art { display:none !important; }
         .campaign-map-pin { width:48px; height:48px; border-radius:50%; clip-path:none; padding:2px; background:#24170d; border:2px solid #d9b45c; box-shadow:0 3px 12px #120900,0 0 0 2px #5b3c19; overflow:visible; }
         .campaign-map-pin .story-portrait { display:block; width:100%; height:100%; margin:0; border:0; border-radius:50%; overflow:hidden; }
@@ -2335,9 +2335,19 @@
             }
             loadSessionAndStoryState();
             await loadMasterCards();
-            renderAllStoryUI();
-            renderCampaignMap();
-            console.info('[Rare Hunter Campanha] Pontos do mapa:', document.querySelectorAll('#campaign-map-pins .campaign-map-pin').length);
+            // O mapa é a tela principal: renderize os 26 nós antes dos componentes legados.
+            try {
+                renderCampaignMap();
+                console.info('[Rare Hunter Campanha] Pontos do mapa:', document.querySelectorAll('#campaign-map-pins .campaign-map-pin').length);
+            } catch (mapError) {
+                console.error('[Rare Hunter Campanha] Falha ao montar os pontos do mapa:', mapError);
+            }
+            try {
+                renderAllStoryUI();
+            } catch (uiError) {
+                console.error('[Rare Hunter Campanha] Falha em componente secundário:', uiError);
+                renderCampaignMap();
+            }
             checkReturnedStoryDuelResult();
         })();
     </script>
