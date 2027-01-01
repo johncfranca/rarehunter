@@ -10177,7 +10177,7 @@
         empty.textContent = "Aguardando eventos do duelo...";
         el.duelLogHistory.appendChild(empty);
       }
-      const accountName = String(engine.profiles?.account?.name || el.playerNameLabel?.textContent || "JOGADOR").trim();
+      const accountName = String(el.playerNameLabel?.textContent || engine.profiles?.account?.name || "JOGADOR").trim();
       const opponentName = String(engine.profiles?.opponent?.name || el.enemyNameLabel?.textContent || "OPONENTE").trim();
       let previousTurn = null;
       entries.forEach((entry) => {
