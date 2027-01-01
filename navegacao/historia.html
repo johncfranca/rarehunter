@@ -1,3 +1,4 @@
+            document.getElementById('story-stage-portrait').innerHTML = getStoryPortraitMarkup(chapter, 'story-stage-avatar');
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -84,6 +85,16 @@
                 inset 0 0 0 2px rgba(15, 23, 42, 0.85),
                 0 18px 40px rgba(0, 0, 0, 0.85);
         }
+
+        .story-portrait { position: relative; overflow: hidden; flex: 0 0 auto; border: 2px solid rgba(212,175,55,.72); background: linear-gradient(145deg,#273449,#090d16); box-shadow: 0 10px 24px rgba(0,0,0,.55), inset 0 0 18px rgba(212,175,55,.12); }
+        .story-portrait img { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; }
+        .story-card-avatar { width:64px; height:76px; border-radius:12px; }
+        .story-stage-avatar { width:clamp(112px,16vw,190px); height:clamp(142px,21vw,238px); border-radius:16px 16px 5px 5px; }
+        .story-portrait-fallback { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:5px; color:#f5d061; text-align:center; background:radial-gradient(circle at 50% 30%,#475569,#111827 72%); }
+        .story-portrait-fallback span { font-family:'Cinzel',serif; font-size:25px; font-weight:800; }
+        .story-portrait-fallback small { font-size:9px; line-height:1.15; color:#cbd5e1; }
+        .story-portrait-fallback.hidden { display:none; }
+        @media (max-width:640px) { .story-stage-avatar { width:94px; height:124px; } .story-card-avatar { width:52px; height:64px; } }
 
         .ps1-dialogue-text {
             font-family: 'VT323', monospace;
@@ -320,6 +331,8 @@
                              onerror="handleStageBgFallback(this)"
                              onload="handleStageBgLoad(this)"
                              class="w-full h-full object-cover object-center transition-opacity duration-300">
+
+                        <div id="story-stage-portrait" class="absolute right-4 bottom-3 z-10 pointer-events-none"></div>
 
                         <div id="scene-art-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center pointer-events-none">
                             <div class="px-3 py-1 rounded-full bg-black/65 border border-gold-500/40 text-[10px] uppercase tracking-widest text-gold-300 mb-2">
@@ -1958,6 +1971,27 @@
             document.getElementById('scene-art-placeholder').classList.remove('hidden');
         }
 
+        // Retratos reutilizados do Free Duel; variantes da campanha apontam para a arte-base existente.
+        const STORY_PORTRAIT_ALIASES = {
+            jono_2nd: 'jono', teana_2: 'teana', seto_2nd: 'seto',
+            seto_3rd: 'seto', heishin_2nd: 'heishin'
+        };
+        function getStoryPortraitId(chapter) {
+            const id = chapter?.duelistaId || '';
+            return STORY_PORTRAIT_ALIASES[id] || id;
+        }
+        function getStoryPortraitMarkup(chapter, extraClass = '') {
+            const portraitId = getStoryPortraitId(chapter);
+            const label = chapter?.oponente || 'Duelista';
+            const safeLabel = String(label).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const initials = safeLabel.split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+            return `<div class="story-portrait ${extraClass}" title="${safeLabel}">
+                <img src="../imagens/oponentes/${portraitId}.png" alt="Retrato de ${safeLabel}" loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')">
+                <div class="story-portrait-fallback hidden"><span>${initials || 'RH'}</span><small>${safeLabel}</small></div>
+            </div>`;
+        }
+
         function renderDialogueBox() {
             const chapter = getChapterById(storyState.currentChapterId);
             const lines = getActiveDialogues(chapter);
@@ -2081,7 +2115,13 @@
                                 ${statusBadge}
                             </div>
 
-                            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-0.5">${chapter.ato}</span>
+                            <div class="flex items-center gap-3 mb-3">
+                                ${getStoryPortraitMarkup(chapter, 'story-card-avatar')}
+                                <div class="min-w-0">
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-0.5">${chapter.ato}</span>
+                                    <p class="text-xs font-semibold text-gold-300 truncate">${chapter.oponente}</p>
+                                </div>
+                            </div>
                             <h4 class="font-display font-bold text-base text-slate-100">${chapter.titulo}</h4>
                             <p class="text-[11px] text-slate-400 mt-0.5">
                                 <i class="fa-solid fa-location-dot text-slate-500 mr-1"></i>${chapter.local}
