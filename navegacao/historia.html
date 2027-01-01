@@ -96,6 +96,53 @@
         .story-portrait-fallback.hidden { display:none; }
         @media (max-width:640px) { .story-stage-avatar { width:94px; height:124px; } .story-card-avatar { width:52px; height:64px; } }
 
+
+        .campaign-dashboard { display:flex; flex-direction:column; gap:16px; }
+        .campaign-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; padding:4px 2px 10px; }
+        .campaign-eyebrow { color:#d4af37; font-size:10px; font-weight:800; letter-spacing:.28em; }
+        .campaign-progress { display:flex; align-items:center; gap:9px; border:1px solid rgba(212,175,55,.3); background:rgba(12,16,26,.85); padding:10px 14px; border-radius:12px; color:#d4af37; font-size:10px; letter-spacing:.1em; }
+        .campaign-progress strong { color:#f8fafc; font:700 17px monospace; margin-left:4px; }
+        .campaign-layout { display:grid; grid-template-columns:minmax(230px, .78fr) minmax(360px,1.55fr) minmax(230px,.78fr); gap:14px; align-items:stretch; }
+        .campaign-panel,.campaign-map-panel { min-width:0; border:1px solid rgba(212,175,55,.2); border-radius:16px; background:linear-gradient(155deg,rgba(17,24,39,.96),rgba(7,10,17,.98)); box-shadow:0 18px 40px rgba(0,0,0,.35); overflow:hidden; }
+        .campaign-panel-heading { display:flex; align-items:center; justify-content:space-between; padding:14px 15px; color:#f5d061; font-size:10px; font-weight:800; letter-spacing:.14em; border-bottom:1px solid rgba(148,163,184,.12); }
+        .campaign-panel-heading small { color:#64748b; font-size:9px; letter-spacing:.08em; }
+        .campaign-act-filters { display:flex; gap:5px; padding:10px; overflow-x:auto; border-bottom:1px solid rgba(148,163,184,.1); }
+        .campaign-filter { flex:0 0 auto; padding:5px 8px; border-radius:7px; border:1px solid #263247; color:#94a3b8; font-size:9px; }
+        .campaign-filter.active { color:#f5d061; border-color:#a88428; background:#292313; }
+        .campaign-chapter-list { max-height:640px; overflow:auto; padding:8px; display:flex; flex-direction:column; gap:6px; }
+        .campaign-chapter-list article { display:block; padding:9px 10px; border-radius:10px; background:rgba(5,9,17,.7); border:1px solid rgba(71,85,105,.25); }
+        .campaign-chapter-list article .campaign-chapter-top { display:flex; justify-content:space-between; gap:6px; align-items:center; }
+        .campaign-chapter-list article h4 { font:700 11px Inter,sans-serif; margin-top:5px; color:#e2e8f0; }
+        .campaign-chapter-list article .story-portrait { width:35px; height:40px; border-radius:6px; }
+        .campaign-chapter-list article .campaign-chapter-info { display:flex; align-items:center; gap:8px; margin-top:7px; }
+        .campaign-chapter-list article .campaign-chapter-info p { font-size:10px; color:#d4af37; }
+        .campaign-chapter-list article .campaign-chapter-info small { display:block; color:#64748b; font-size:9px; }
+        .campaign-chapter-list article .campaign-chapter-select { width:100%; margin-top:8px; padding:6px; border-radius:7px; font-size:9px; font-weight:800; text-transform:uppercase; }
+        .campaign-map-panel { display:flex; flex-direction:column; }
+        .campaign-map { position:relative; min-height:500px; flex:1; overflow:hidden; background:radial-gradient(ellipse at 50% 45%,rgba(183,139,61,.22),transparent 56%),linear-gradient(135deg,#27372e,#17251f 45%,#4b3822); }
+        .campaign-map:before { content:""; position:absolute; inset:0; opacity:.22; background-image:radial-gradient(#e7c77c 1px,transparent 1px); background-size:18px 18px; }
+        .map-sun { position:absolute; width:180px; height:180px; border-radius:50%; right:8%; top:8%; background:radial-gradient(circle,rgba(246,201,111,.26),transparent 68%); }
+        .map-river { position:absolute; width:42%; height:120%; left:42%; top:-10%; border-radius:50%; border:22px solid rgba(74,144,157,.28); transform:rotate(23deg); filter:blur(3px); }
+        .map-route { position:absolute; inset:13% 12%; border:2px dashed rgba(246,208,97,.52); border-left-color:transparent; border-radius:48% 38% 45% 35%; transform:rotate(-12deg); }
+        .map-landmark { position:absolute; display:flex; flex-direction:column; align-items:center; gap:3px; color:rgba(245,208,97,.42); font-size:22px; text-shadow:0 3px 8px #000; }
+        .map-landmark span { font-size:8px; letter-spacing:.16em; font-weight:800; }
+        .landmark-temple { left:12%; top:18%; }.landmark-pyramid { right:10%; top:43%; }.landmark-palace { left:18%; bottom:18%; }
+        .campaign-map-pin { position:absolute; z-index:2; width:30px; height:30px; border-radius:50%; border:2px solid #d4af37; color:#fff; background:#111827; font:700 10px monospace; box-shadow:0 3px 12px #000; transform:translate(-50%,-50%); }
+        .campaign-map-pin.available { background:#a8791b; }.campaign-map-pin.completed { background:#047857; border-color:#6ee7b7; }.campaign-map-pin.locked { opacity:.48; filter:grayscale(1); }
+        .campaign-map-pin.selected { width:39px; height:39px; border:3px solid #fff0b0; box-shadow:0 0 0 5px rgba(212,175,55,.2),0 0 24px #d4af37; }
+        .map-caption { position:absolute; left:15px; bottom:14px; display:flex; align-items:center; gap:9px; padding:8px 12px; border:1px solid rgba(212,175,55,.3); border-radius:10px; background:rgba(5,9,17,.82); }
+        .map-caption>span { color:#f5d061; font-size:24px; }.map-caption strong,.map-caption small { display:block; }.map-caption strong { color:#f5d061; font-size:9px; letter-spacing:.12em; }.map-caption small { color:#94a3b8; font-size:9px; }
+        .map-legend { display:flex; gap:14px; padding:11px 14px; color:#94a3b8; font-size:9px; }
+        .map-legend span { display:flex; align-items:center; gap:5px; }.legend-dot { width:7px;height:7px;border-radius:50%;background:#a8791b; }.legend-dot.locked { background:#64748b; }.legend-dot.completed { background:#10b981; }
+        .duelist-feature { padding:18px 16px 12px; text-align:center; }
+        .duelist-feature .story-portrait { width:100%; height:230px; max-width:210px; margin:0 auto 12px; border-radius:13px; }
+        .duelist-feature h2 { color:#f8fafc; font:700 19px Cinzel,serif; }.duelist-feature p { color:#94a3b8; font-size:10px; line-height:1.5; margin-top:6px; }
+        .duelist-reward { margin:0 14px 12px; padding:12px; display:flex; align-items:center; justify-content:space-between; border:1px solid rgba(212,175,55,.22); border-radius:10px; background:rgba(5,9,17,.75); }
+        .duelist-reward span { font-size:9px; color:#94a3b8; letter-spacing:.1em; }.duelist-reward strong { color:#f5d061; font:700 17px monospace; }
+        .campaign-duel-button { display:block; width:calc(100% - 28px); margin:0 14px 14px; padding:12px; border-radius:10px; color:#17120a; background:linear-gradient(135deg,#f5d061,#aa8822); font-size:11px; font-weight:900; letter-spacing:.12em; }
+        @media(max-width:1100px) { .campaign-layout { grid-template-columns:minmax(220px,.8fr) minmax(300px,1.2fr); }.campaign-duelist { grid-column:1/-1; }.duelist-feature { display:flex; align-items:center; gap:14px; text-align:left; }.duelist-feature .story-portrait { width:110px;height:130px;margin:0;flex:0 0 auto; } }
+        @media(max-width:700px) { .campaign-layout { display:flex; flex-direction:column; }.campaign-map { min-height:330px; }.campaign-chapter-list { max-height:360px; }.campaign-heading { align-items:start; flex-direction:column; }.campaign-progress { align-self:flex-start; }.duelist-feature .story-portrait { width:90px;height:110px; } }
+
         .ps1-dialogue-text {
             font-family: 'VT323', monospace;
             letter-spacing: 0.06em;
@@ -287,6 +334,52 @@
                 <button onclick="hideFeedback()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
+            <!-- CENTRAL DA CAMPANHA: LISTA, MAPA E DUELISTA -->
+            <section class="campaign-dashboard">
+                <div class="campaign-heading">
+                    <div>
+                        <span class="campaign-eyebrow">A JORNADA DO FARAÓ</span>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-gold-400">FORBIDDEN MEMORIES</h1>
+                        <p class="text-xs text-slate-400 mt-1">Explore o Egito antigo, avance pelos capítulos e enfrente os duelistas.</p>
+                    </div>
+                    <div class="campaign-progress"><i class="fa-solid fa-scroll"></i><span>PROGRESSO</span><strong id="story-progress-badge">0/26</strong></div>
+                </div>
+                <div class="campaign-layout">
+                    <aside class="campaign-panel campaign-chapters">
+                        <div class="campaign-panel-heading"><span>CAPÍTULOS</span><small>26 CONFRONTOS</small></div>
+                        <div class="campaign-act-filters">
+                            <button onclick="setActFilter('ALL')" id="filter-act-ALL" class="campaign-filter active">Todos</button>
+                            <button onclick="setActFilter('ATO I — EGITO ANTIGO')" id="filter-act-ATO I — EGITO ANTIGO" class="campaign-filter">Ato I</button>
+                            <button onclick="setActFilter('ATO II — PORTAL & PRESENTE')" id="filter-act-ATO II — PORTAL & PRESENTE" class="campaign-filter">Ato II</button>
+                            <button onclick="setActFilter('ATO III — OS 5 MAGOS & SETO')" id="filter-act-ATO III — OS 5 MAGOS & SETO" class="campaign-filter">Ato III</button>
+                            <button onclick="setActFilter('ATO IV — A TRAIÇÃO DE SETO')" id="filter-act-ATO IV — A TRAIÇÃO DE SETO" class="campaign-filter">Ato IV</button>
+                            <button onclick="setActFilter('ATO V — O FIM DA PROFECIA')" id="filter-act-ATO V — O FIM DA PROFECIA" class="campaign-filter">Ato V</button>
+                        </div>
+                        <div id="chapters-grid" class="campaign-chapter-list"></div>
+                    </aside>
+                    <section class="campaign-map-panel">
+                        <div class="campaign-panel-heading map-heading"><span><i class="fa-solid fa-map"></i> MAPA DA JORNADA</span><small>ANTIGO EGITO</small></div>
+                        <div class="campaign-map">
+                            <div class="map-sun"></div><div class="map-river"></div>
+                            <div class="map-route"></div>
+                            <div class="map-landmark landmark-temple"><i class="fa-solid fa-landmark-dome"></i><span>TEMPLO</span></div>
+                            <div class="map-landmark landmark-pyramid"><i class="fa-solid fa-mountain-sun"></i><span>DESERTO</span></div>
+                            <div class="map-landmark landmark-palace"><i class="fa-solid fa-chess-rook"></i><span>PALÁCIO</span></div>
+                            <div id="campaign-map-pins"></div>
+                            <div class="map-caption"><span>𓂀</span><div><strong>O DESTINO DO FARAÓ</strong><small>Uma jornada através do tempo</small></div></div>
+                        </div>
+                        <div class="map-legend"><span><i class="legend-dot available"></i> Disponível</span><span><i class="legend-dot locked"></i> Bloqueado</span><span><i class="legend-dot completed"></i> Concluído</span></div>
+                    </section>
+                    <aside class="campaign-panel campaign-duelist">
+                        <div class="campaign-panel-heading"><span>DUELISTA SELECIONADO</span><i class="fa-solid fa-crown text-gold-400"></i></div>
+                        <div id="campaign-duelist-card" class="duelist-feature"></div>
+                        <div class="duelist-reward"><span>RECOMPENSA DO CAPÍTULO</span><strong id="campaign-duelist-reward">+40 ★</strong></div>
+                        <button onclick="startChapterDuel()" class="campaign-duel-button"><i class="fa-solid fa-swords"></i> INICIAR DUELO</button>
+                        <p class="text-[10px] text-slate-500 text-center mt-2">Os confrontos seguem a ordem da campanha.</p>
+                    </aside>
+                </div>
+            </section>
+
             <!-- =============================================================== -->
             <!-- SEÇÃO A: PALCO DE CENA + CAIXA DE PEDRA ESTILO FM (PS1)         -->
             <!-- =============================================================== -->
@@ -433,47 +526,7 @@
                 </div>
             </section>
 
-            <!-- =============================================================== -->
-            <!-- SEÇÃO B: MAPA DE CAPÍTULOS COM FILTRO POR ATO / FASE            -->
-            <!-- =============================================================== -->
-            <section class="space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h3 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
-                            <i class="fa-solid fa-map-location-dot text-sm"></i>
-                            <span id="chapters-section-heading">CAMPANHA — YU-GI-OH! FORBIDDEN MEMORIES</span>
-                        </h3>
-                        <p class="text-[11px] text-slate-400">
-                            Enfrente os duelistas na sequência da jornada original, usando os decks oficiais do Free Duel.
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <button onclick="setActFilter('ALL')" id="filter-act-ALL"
-                            class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-500/40 text-gold-300 font-semibold transition">
-                            Todos
-                        </button>
-                        <button onclick="setActFilter('ATO I — EGITO ANTIGO')" id="filter-act-ATO I — EGITO ANTIGO"
-                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
-                            Ato I
-                        </button>
-                        <button onclick="setActFilter('ATO II — PORTAL & PRESENTE')" id="filter-act-ATO II — PORTAL & PRESENTE"
-                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
-                            Ato II
-                        </button>
-                        <button onclick="setActFilter('ATO III — OS 5 MAGOS & SETO')" id="filter-act-ATO III — OS 5 MAGOS & SETO"
-                            class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">
-                            Ato III
-                        </button>
-                        <button onclick="setActFilter('ATO IV — A TRAIÇÃO DE SETO')" id="filter-act-ATO IV — A TRAIÇÃO DE SETO" class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">Ato IV</button>
-                        <button onclick="setActFilter('ATO V — O FIM DA PROFECIA')" id="filter-act-ATO V — O FIM DA PROFECIA" class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 font-medium transition">Ato V</button>
-                    </div>
-                </div>
-
-                <div id="chapters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Renderizado via JS a partir de STORY_CHAPTERS_CONFIG + STORY_DROPS_TABLE -->
-                </div>
-            </section>
+  </section>
 
         </main>
     </div>
