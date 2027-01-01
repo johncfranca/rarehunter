@@ -19,6 +19,30 @@
 .entry{padding:12px 10px}
 .fusion-result-open{display:inline-flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;padding:0;cursor:pointer;border-radius:9px}.fusion-result-open:focus-visible{outline:2px solid #f5d061;outline-offset:5px}.fusion-result-open .card-chip{width:100%;max-width:100px}.fusion-result-open .card-chip-art{width:78px}.fusion-result-hint{font-size:9px;color:#f5d061;font-weight:700;letter-spacing:.03em}
 @media(min-width:600px){.card-chip-art{width:min(100%,96px)}.entry{padding:16px}.recipe{gap:10px}.fusion-result-open .card-chip-art{width:88px}}.symbol{color:#f5d061;font-weight:900;font-size:18px}.pill{font-size:10px;padding:3px 7px;border:1px solid #475569;border-radius:99px;color:#cbd5e1}.notice{background:#201b0c;border:1px solid rgba(234,179,8,.28);color:#fef3c7;border-radius:10px;padding:11px;font-size:11px;line-height:1.5}
+
+/* Alinhamento uniforme das cartas e materiais de tipagem nas receitas */
+.recipe{display:grid;grid-template-columns:76px 16px 76px 16px 76px;align-items:start;justify-content:center;column-gap:7px;row-gap:10px}
+.recipe>.symbol{align-self:start;justify-self:center;padding-top:38px;line-height:1}
+.recipe>.card-chip,.recipe>.type-chip{align-self:start;width:76px;max-width:76px;min-width:76px}
+.recipe>.card-chip{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0;height:auto}
+.recipe>.card-chip .card-chip-art{display:block;width:76px;height:106px;max-width:76px;aspect-ratio:auto;object-fit:contain}
+.recipe>.card-chip span{display:block;min-height:30px;width:100%;font-size:10px;line-height:1.2;text-align:center}
+.recipe>.card-chip small{font-size:9px}
+.recipe>.type-chip{height:106px;min-height:106px}
+.recipe>.fusion-result-open{align-self:start;justify-self:center;width:76px;max-width:76px;min-width:76px;gap:5px}
+.recipe>.fusion-result-open .card-chip{width:76px;max-width:76px;min-width:76px;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0}
+.recipe>.fusion-result-open .card-chip-art{width:76px;height:106px;max-width:76px;aspect-ratio:auto;object-fit:contain}
+.recipe>.fusion-result-open .card-chip span{min-height:30px;font-size:10px;line-height:1.2;text-align:center}
+.recipe>.fusion-result-open .fusion-result-hint{width:max-content;max-width:105px;text-align:center;line-height:1.2}
+@media(min-width:600px){
+ .recipe{grid-template-columns:96px 18px 96px 18px 96px;column-gap:10px}
+ .recipe>.symbol{padding-top:48px}
+ .recipe>.card-chip,.recipe>.type-chip,.recipe>.fusion-result-open{width:96px;max-width:96px;min-width:96px}
+ .recipe>.card-chip .card-chip-art,.recipe>.fusion-result-open .card-chip-art{width:96px;height:133px;max-width:96px}
+ .recipe>.type-chip{height:133px;min-height:133px}
+ .recipe>.fusion-result-open .card-chip{width:96px;max-width:96px;min-width:96px}
+ .recipe>.card-chip span,.recipe>.fusion-result-open .card-chip span{font-size:12px;min-height:34px}
+}
 </style><script src="../basededados/card-art.js?v=20261222-ritual-layout-equals"></script></head><body>
 <div class="max-w-6xl mx-auto px-4 pt-4"><a href="home.html" class="text-sm muted"><i class="fa-solid fa-arrow-left mr-2"></i>Voltar ao início</a></div>
 <main class="max-w-6xl mx-auto px-4 py-6">
