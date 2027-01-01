@@ -109,8 +109,14 @@
         .campaign-map-panel { width:100%; min-height:calc(100vh - 330px); }
         .campaign-map { min-height:calc(100vh - 410px); height:clamp(520px,68vh,820px); }
         .campaign-panel-heading.map-heading { padding:12px 18px; }
-        .campaign-dashboard { max-width:1500px; margin:0 auto; }
-        .campaign-heading { max-width:1500px; margin:0 auto; }
+        .campaign-dashboard { max-width:1100px; margin:0 auto; }
+        .campaign-heading { max-width:1100px; margin:0 auto; }
+        .campaign-map-panel { min-height:0; }
+        .campaign-map { height:clamp(480px,68vh,650px); min-height:480px; }
+        .campaign-map:before { opacity:.12; background-image:linear-gradient(rgba(91,67,35,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(91,67,35,.16) 1px,transparent 1px); background-size:32px 32px; }
+        .map-continent { opacity:.16; background:radial-gradient(ellipse at 18% 30%,#6c5838 0 16%,transparent 16.5%),radial-gradient(ellipse at 76% 28%,#6c5838 0 19%,transparent 19.5%),radial-gradient(ellipse at 50% 78%,#6c5838 0 22%,transparent 22.5%); }
+        .map-nile { opacity:.72; }
+        .map-pyramids,.map-temple-art { opacity:.38; }
         .campaign-panel,.campaign-map-panel { min-width:0; border:1px solid rgba(212,175,55,.2); border-radius:16px; background:linear-gradient(155deg,rgba(17,24,39,.96),rgba(7,10,17,.98)); box-shadow:0 18px 40px rgba(0,0,0,.35); overflow:hidden; }
         .campaign-panel-heading { display:flex; align-items:center; justify-content:space-between; padding:14px 15px; color:#f5d061; font-size:10px; font-weight:800; letter-spacing:.14em; border-bottom:1px solid rgba(148,163,184,.12); }
         .campaign-panel-heading small { color:#64748b; font-size:9px; letter-spacing:.08em; }
@@ -2192,9 +2198,9 @@
             const host = document.getElementById('campaign-map-pins');
             if (!host) return;
             const positions = [
-                [9,28],[17,43],[25,29],[32,17],[39,34],[47,23],[55,39],[64,27],[73,17],[82,30],
-                [90,45],[81,57],[70,68],[59,57],[49,73],[38,62],[27,75],[17,62],[10,82],[31,47],
-                [43,13],[53,17],[61,12],[72,31],[84,43],[92,62]
+                [8,26],[15,42],[23,30],[30,17],[37,34],[44,22],[52,39],[60,26],[68,16],[77,29],
+                [87,43],[80,57],[70,69],[60,56],[50,75],[40,62],[29,76],[19,62],[10,82],[27,47],
+                [40,13],[50,17],[59,12],[69,31],[80,43],[90,62]
             ];
             const routes = document.getElementById('campaign-map-routes');
             if (routes) {
@@ -2205,6 +2211,10 @@
                     const p=positions[a],q=positions[b];
                     return `<path d="M${p[0]*10} ${p[1]*6} L${q[0]*10} ${q[1]*6}"/>`;
                 }).join('');
+            }
+            if (!Array.isArray(STORY_CHAPTERS_CONFIG) || STORY_CHAPTERS_CONFIG.length === 0) {
+                console.error('[Rare Hunter Campanha] Lista de capítulos não carregada.');
+                return;
             }
             host.innerHTML = STORY_CHAPTERS_CONFIG.map((chapter, index) => {
                 const unlocked = isChapterUnlocked(chapter);
@@ -2316,6 +2326,7 @@
             loadSessionAndStoryState();
             await loadMasterCards();
             renderAllStoryUI();
+            renderCampaignMap();
             checkReturnedStoryDuelResult();
         })();
     </script>
