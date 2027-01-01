@@ -138,7 +138,7 @@
 <button id="detail-next" aria-label="Próxima carta">Próxima<i class="fa-solid fa-chevron-right ml-2"></i></button>
 </div></div></div>
 <script>
-let allCards=[],visibleCards=[],page=1,selectedIndex=-1,cardEffects={},recentFusionRules=[],showOnlyEffectMonsters=false,showOnlyFavorites=false;
+let allCards=[],visibleCards=[],page=1,selectedIndex=-1,cardEffects={},recentFusionRules=[],fusionTypeIcons=new Map(),showOnlyEffectMonsters=false,showOnlyFavorites=false;
 const FAVORITES_STORAGE_KEY='rare-hunter-catalog-favorites-v1';
 let favoriteCardIds=new Set();
 try{favoriteCardIds=new Set((JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY)||'[]')||[]).map(Number).filter(Number.isFinite));}catch(error){favoriteCardIds=new Set();}
@@ -378,8 +378,7 @@ function renderCardDetails(c,index){
  if(!description&&!effectText)content+='<section><h3 class="text-xs font-bold tracking-widest text-amber-300 mb-2">DESCRIÇÃO</h3><p class="text-sm leading-relaxed text-slate-300">Nenhuma informação cadastrada.</p></section>';
 
  const recipeButton=(id,name,caption='')=>'<button type="button" class="recipe-card recipe-card-button" data-open-card-id="'+Number(id)+'" aria-label="Abrir detalhes de '+esc(name)+'"><img class="recipe-thumb" data-card-id="'+Number(id)+'" alt="'+esc(name)+'"><strong>'+esc(name)+'</strong>'+(caption?'<small class="recipe-caption">'+esc(caption)+'</small>':'')+'</button>';
- const fusionTypeIcons={0:'🐉',1:'🧙',2:'💀',3:'⚔️',4:'🐅',5:'🐾',6:'🦅',7:'👹',8:'🧚',9:'🪲',10:'🦖',11:'🐍',12:'🐟',13:'🌊',14:'🤖',15:'⚡',16:'💧',17:'🔥',18:'🪨',19:'🌿',20:'📘',21:'🪤',22:'🔮',23:'🗡️',24:'☀️'};
- const recipeMaterialView=(material,id,name)=>{if(material?.type!==undefined){const type=Number(material.type);return '<div class="recipe-card recipe-type-card"><span class="recipe-type-icon">'+(fusionTypeIcons[type]||'◆')+'</span><strong>Tipo '+esc(TYPES[type]||'Monstro')+'</strong></div>';}if(material?.attribute!==undefined){const attr=Number(material.attribute);return '<div class="recipe-card recipe-type-card"><span class="recipe-type-icon">'+(fusionTypeIcons[attr]||'◆')+'</span><strong>Atributo '+esc(ATTR[attr]||'')+'</strong></div>';}return recipeButton(id,name);};
+ const recipeMaterialView=(material,id,name)=>{if(material?.type!==undefined){const type=Number(material.type),info=fusionTypeIcons.get(type);return '<div class="recipe-card recipe-type-card"><span class="recipe-type-icon">'+esc(info?.icon||'◆')+'</span><strong>Tipo '+esc(info?.name||TYPES[type]||'Monstro')+'</strong></div>';}if(material?.attribute!==undefined){const attr=Number(material.attribute);return '<div class="recipe-card recipe-type-card"><span class="recipe-type-icon">'+(fusionTypeIcons[attr]||'◆')+'</span><strong>Atributo '+esc(ATTR[attr]||'')+'</strong></div>';}return recipeButton(id,name);};
  if(hasFusionRecipes){
   content+='<section class="fusion-section"><details class="fusion-disclosure"><summary><span class="detail-section-label text-amber-300"><i class="fa-solid fa-wand-magic-sparkles"></i>COMO CRIAR — FUSÃO</span><span class="fusion-toggle-hint">Ver receita</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+fusionRecipes.map(r=>{const m0=r.materials?.[0],m1=r.materials?.[1];return '<div class="recipe-row">'+(r.special?recipeMaterialView(m0,r.ids[0],r.names[0]):recipeButton(r.ids[0],r.names[0],r.captions?.[0]||''))+'<span class="recipe-symbol">+</span>'+(r.special?recipeMaterialView(m1,r.ids[1],r.names[1]):recipeButton(r.ids[1],r.names[1],r.captions?.[1]||''))+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+'</div>'+(r.allCombinations?.length?'<details class="fusion-disclosure mt-3"><summary><span class="detail-section-label text-amber-300">VER TODAS AS '+r.allCombinations.length+' COMBINAÇÕES</span><span class="fusion-toggle-hint">Expandir lista</span></summary><div class="fusion-disclosure-content"><div class="recipe-list">'+r.allCombinations.map(pair=>'<div class="recipe-row">'+recipeButton(pair.ids[0],pair.names[0])+'<span class="recipe-symbol">+</span>'+recipeButton(pair.ids[1],pair.names[1])+'<span class="recipe-symbol">=</span>'+recipeButton(c.Id,c.Name,'Resultado')+'</div>').join('')+'</div></div></details>':'');}).join('')+'</div></div></details></section>';
  }
@@ -483,6 +482,7 @@ async function init(){
    const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error('Base de cartas vazia ou inválida');
    allCards=data.filter(c=>Number(c.Id)>=1);
+   try{const typeResponse=await fetch('../basededados/fusoes.json',{cache:'no-cache'});if(typeResponse.ok){const typeData=await typeResponse.json();fusionTypeIcons=new Map((Array.isArray(typeData.types)?typeData.types:[]).map(t=>[Number(t.id),t]));}else fusionTypeIcons=new Map();}catch(typeError){fusionTypeIcons=new Map();console.warn('[Catálogo] Não foi possível carregar fusoes.json:',typeError);}
    try{
     const fusionResponse=await fetch('../basededados/fusoes-recentes.json',{cache:'no-cache'});
     if(fusionResponse.ok){const fusionData=await fusionResponse.json();recentFusionRules=Array.isArray(fusionData.fusions)?fusionData.fusions:[];}
