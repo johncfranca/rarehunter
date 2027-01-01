@@ -112,7 +112,17 @@
         .campaign-dashboard { max-width:1100px; margin:0 auto; }
         .campaign-heading { max-width:1100px; margin:0 auto; }
         .campaign-map-panel { min-height:0; }
-        .campaign-map { height:clamp(480px,68vh,650px); min-height:480px; }
+        .campaign-map { height:clamp(480px,68vh,650px); min-height:480px; background-image:linear-gradient(rgba(24,13,4,.12),rgba(24,13,4,.22)),url('../imagens/historia/mapa-deserto-campanha.webp'); background-size:cover; background-position:center; }
+        .campaign-map:before,.map-continent,.map-nile,.map-pyramids,.map-temple-art { display:none !important; }
+        .campaign-map-pin { width:48px; height:48px; border-radius:50%; clip-path:none; padding:2px; background:#24170d; border:2px solid #d9b45c; box-shadow:0 3px 12px #120900,0 0 0 2px #5b3c19; overflow:visible; }
+        .campaign-map-pin .story-portrait { display:block; width:100%; height:100%; margin:0; border:0; border-radius:50%; overflow:hidden; }
+        .campaign-map-pin .story-portrait img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+        .campaign-map-pin .story-portrait-fallback { width:100%; height:100%; border-radius:50%; font-size:8px; }
+        .campaign-map-pin .map-pin-number { position:absolute; right:-7px; bottom:-7px; display:grid; place-items:center; width:18px; height:18px; border-radius:50%; background:#201509; color:#fff1c6; border:1px solid #f1d48a; font:800 9px monospace; box-shadow:0 2px 5px #000; }
+        .campaign-map-pin.available { background:#4b3214; border-color:#f6d477; }
+        .campaign-map-pin.completed { background:#164c36; border-color:#9bd5a2; }
+        .campaign-map-pin.locked { opacity:.72; filter:saturate(.55); }
+        .campaign-map-pin.selected { width:58px; height:58px; border:3px solid #fff0a8; box-shadow:0 0 0 5px #f4d36d55,0 0 25px #f4d36d; }
         .campaign-map:before { opacity:.12; background-image:linear-gradient(rgba(91,67,35,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(91,67,35,.16) 1px,transparent 1px); background-size:32px 32px; }
         .map-continent { opacity:.16; background:radial-gradient(ellipse at 18% 30%,#6c5838 0 16%,transparent 16.5%),radial-gradient(ellipse at 76% 28%,#6c5838 0 19%,transparent 19.5%),radial-gradient(ellipse at 50% 78%,#6c5838 0 22%,transparent 22.5%); }
         .map-nile { opacity:.72; }
@@ -2222,7 +2232,7 @@
                 const selected = chapter.id === storyState.currentChapterId;
                 const [x,y] = positions[index] || [50,50];
                 const stateClass = completed ? 'completed' : unlocked ? 'available' : 'locked';
-                return `<button class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${x}%;top:${y}%" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="openCampaignDuelist('${chapter.id}')">${chapter.numero}</button>`;
+                return `<button class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${x}%;top:${y}%" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="openCampaignDuelist('${chapter.id}')">${getStoryPortraitMarkup(chapter, 'campaign-pin-portrait')}<span class="map-pin-number">${chapter.numero}</span></button>`;
             }).join('');
         }
 
@@ -2327,6 +2337,7 @@
             await loadMasterCards();
             renderAllStoryUI();
             renderCampaignMap();
+            console.info('[Rare Hunter Campanha] Pontos do mapa:', document.querySelectorAll('#campaign-map-pins .campaign-map-pin').length);
             checkReturnedStoryDuelResult();
         })();
     </script>
