@@ -1652,8 +1652,11 @@
         function refreshPlayerHeader() {
             document.getElementById('player-score').textContent = (currentUser.score ?? 9999).toLocaleString('pt-BR');
             document.getElementById('player-stars').textContent = (currentUser.starChips ?? 0).toLocaleString('pt-BR');
-            document.getElementById('story-progress-badge').textContent =
-                `${storyState.completedIds.length}/${STORY_CHAPTERS_CONFIG.length}`;
+            const progressText = `${storyState.completedIds.length}/${STORY_CHAPTERS_CONFIG.length}`;
+            const legacyProgress = document.getElementById('story-progress-badge');
+            if (legacyProgress) legacyProgress.textContent = progressText;
+            const campaignProgress = document.getElementById('campaign-progress-number');
+            if (campaignProgress) campaignProgress.textContent = progressText;
         }
 
         function savePlayerCurrency() {
