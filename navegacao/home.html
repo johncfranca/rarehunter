@@ -135,10 +135,10 @@
 
             <div class="pt-2 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Modos de Duelo</div>
 
-            <a href="historia.html" 
+            <a href="campanha.html" 
                 class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition">
-                <i class="fa-solid fa-monument w-4 text-center text-slate-400"></i>
-                <span>Modo História</span>
+                <i class="fa-solid fa-map-location-dot w-4 text-center text-slate-400"></i>
+                <span>Modo Campanha</span>
             </a>
 
             <a href="freeduel.html" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-slate-300 hover:bg-obsidian-800/70 hover:text-gold-400 border border-transparent transition text-left"><i class="fa-solid fa-gamepad w-4 text-center text-slate-400"></i><span>Free Duel</span></a>
@@ -242,18 +242,18 @@
             <!-- Grid Slim de Atalhos Diretos (3 Cards Essenciais) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 
-                <!-- Card 1: Modo História -->
-                <a href="historia.html" 
+                <!-- Card 1: Modo Campanha -->
+                <a href="campanha.html" 
                     class="relic-card rounded-2xl p-4 cursor-pointer hover:border-gold-500/50 transition group block">
                     <div class="flex items-center justify-between mb-3">
                         <span class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
-                            <i class="fa-solid fa-monument"></i>
+                            <i class="fa-solid fa-map-location-dot"></i>
                         </span>
                         <span class="text-[11px] text-slate-400 group-hover:text-gold-400 transition">Jogar <i class="fa-solid fa-arrow-right ml-1"></i></span>
                     </div>
-                    <h3 class="font-display font-bold text-base text-slate-100">Modo História</h3>
+                    <h3 class="font-display font-bold text-base text-slate-100">Modo Campanha</h3>
                     <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                        Avance pela campanha clássica e desbloqueie novos duelistas para o Free Duel.
+                        Explore regiões, encontre duelistas e avance por uma nova jornada.
                     </p>
                 </a>
 
@@ -395,10 +395,9 @@
 <script>
 (()=>{const init=()=>{const side=document.getElementById('sidebar');if(!side||side.dataset.rhNavReady)return;side.dataset.rhNavReady='1';const mobile=()=>matchMedia('(max-width:1023px)').matches;const toggle=()=>{if(mobile()){document.body.classList.toggle('rank-sidebar-open');}else{document.body.classList.toggle('rank-sidebar-hidden');}sync();};const sync=()=>{const b=side.querySelector('.rh-sidebar-toggle');if(b){b.innerHTML='<i class="fa-solid fa-angles-left"></i>';b.title='Ocultar menu';b.setAttribute('aria-label','Ocultar menu');}};side.querySelector('.rh-sidebar-toggle')?.addEventListener('click',toggle);let reopen=document.getElementById('rh-sidebar-reopen');if(!reopen){reopen=document.createElement('button');reopen.id='rh-sidebar-reopen';reopen.type='button';reopen.title='Mostrar menu';reopen.setAttribute('aria-label','Mostrar menu');reopen.innerHTML='<i class="fa-solid fa-angles-right"></i>';document.body.appendChild(reopen);}reopen.addEventListener('click',()=>{document.body.classList.remove('rank-sidebar-hidden');if(mobile())document.body.classList.add('rank-sidebar-open');});side.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('rank-sidebar-open')));sync();};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
-<script src="menu-global.js?v=20261223"></script>
-<script src="menu-global.js?v=20261223"></script>
+<script src="menu-global.js?v=20270101-campanha"></script>
 <script>
-(async()=>{const card=document.querySelector('a[href="historia.html"].relic-card');if(!card)return;card.style.display='none';try{const {data,error}=await window.RH_SUPABASE.auth.getUser();if(!error&&data?.user?.id==='9ff25bba-6e8d-44f4-9207-6ca80cdb7317')card.style.display='';}catch(e){console.warn('[RH home] Acesso ao Modo História não validado.',e);}})();
+(async()=>{const card=document.querySelector('a[href="campanha.html"].relic-card');if(!card)return;card.style.display='none';try{const {data,error}=await window.RH_SUPABASE.auth.getUser();if(!error&&data?.user?.id==='9ff25bba-6e8d-44f4-9207-6ca80cdb7317')card.style.display='';}catch(e){console.warn('[RH home] Acesso ao Modo Campanha não validado.',e);}})();
 </script>
 </body>
 </html>
