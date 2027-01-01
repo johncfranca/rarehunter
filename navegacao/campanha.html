@@ -99,10 +99,12 @@
         .campaign-legacy-scene { display:none !important; }
         .campaign-dashboard { display:flex; flex-direction:column; gap:16px; }
         .campaign-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; padding:4px 2px 10px; }
+        .campaign-heading h1 { letter-spacing:.02em; }
+        .campaign-heading p { max-width:560px; }
         .campaign-eyebrow { color:#d4af37; font-size:10px; font-weight:800; letter-spacing:.28em; }
         .campaign-progress { display:flex; align-items:center; gap:9px; border:1px solid rgba(212,175,55,.3); background:rgba(12,16,26,.85); padding:10px 14px; border-radius:12px; color:#d4af37; font-size:10px; letter-spacing:.1em; }
         .campaign-progress strong { color:#f8fafc; font:700 17px monospace; margin-left:4px; }
-        .campaign-layout { display:grid; grid-template-columns:minmax(230px, .78fr) minmax(360px,1.55fr) minmax(230px,.78fr); gap:14px; align-items:stretch; }
+        .campaign-layout { display:grid; grid-template-columns:minmax(245px,.72fr) minmax(520px,1.8fr) minmax(245px,.72fr); gap:14px; align-items:stretch; }
         .campaign-panel,.campaign-map-panel { min-width:0; border:1px solid rgba(212,175,55,.2); border-radius:16px; background:linear-gradient(155deg,rgba(17,24,39,.96),rgba(7,10,17,.98)); box-shadow:0 18px 40px rgba(0,0,0,.35); overflow:hidden; }
         .campaign-panel-heading { display:flex; align-items:center; justify-content:space-between; padding:14px 15px; color:#f5d061; font-size:10px; font-weight:800; letter-spacing:.14em; border-bottom:1px solid rgba(148,163,184,.12); }
         .campaign-panel-heading small { color:#64748b; font-size:9px; letter-spacing:.08em; }
@@ -119,20 +121,28 @@
         .campaign-chapter-list article .campaign-chapter-info small { display:block; color:#64748b; font-size:9px; }
         .campaign-chapter-list article .campaign-chapter-select { width:100%; margin-top:8px; padding:6px; border-radius:7px; font-size:9px; font-weight:800; text-transform:uppercase; }
         .campaign-map-panel { display:flex; flex-direction:column; }
-        .campaign-map { position:relative; min-height:500px; flex:1; overflow:hidden; background:radial-gradient(ellipse at 50% 45%,rgba(183,139,61,.22),transparent 56%),linear-gradient(135deg,#27372e,#17251f 45%,#4b3822); }
-        .campaign-map:before { content:""; position:absolute; inset:0; opacity:.22; background-image:radial-gradient(#e7c77c 1px,transparent 1px); background-size:18px 18px; }
+        .campaign-map { position:relative; min-height:560px; flex:1; overflow:hidden; isolation:isolate; background:linear-gradient(135deg,#092638 0%,#0b3447 48%,#082231 100%); }
+        .campaign-map:before { content:""; position:absolute; inset:0; opacity:.35; background-image:linear-gradient(rgba(94,190,210,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(94,190,210,.12) 1px,transparent 1px); background-size:28px 28px; mask-image:linear-gradient(to bottom,#000,transparent 96%); }
+        .campaign-map:after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.23; background:radial-gradient(ellipse at 48% 50%,transparent 20%,#020b16 100%); }
+        .map-continent { position:absolute; inset:7% 5%; opacity:.22; background:radial-gradient(ellipse at 22% 32%,#5aa6b4 0 13%,transparent 13.5%),radial-gradient(ellipse at 39% 55%,#5aa6b4 0 19%,transparent 19.5%),radial-gradient(ellipse at 66% 37%,#5aa6b4 0 15%,transparent 15.5%),radial-gradient(ellipse at 79% 68%,#5aa6b4 0 12%,transparent 12.5%); filter:blur(1px); }
+        .map-network { position:absolute; inset:0; width:100%; height:100%; z-index:1; overflow:visible; }
+        .map-network path { fill:none; stroke:#a6f45d; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; opacity:.88; filter:drop-shadow(0 0 5px #9cf65b); }
+        .map-network path.secondary { stroke:#4aa7c2; stroke-width:1.5; opacity:.3; filter:none; }
         .map-sun { position:absolute; width:180px; height:180px; border-radius:50%; right:8%; top:8%; background:radial-gradient(circle,rgba(246,201,111,.26),transparent 68%); }
         .map-river { position:absolute; width:42%; height:120%; left:42%; top:-10%; border-radius:50%; border:22px solid rgba(74,144,157,.28); transform:rotate(23deg); filter:blur(3px); }
         .map-route { position:absolute; inset:13% 12%; border:2px dashed rgba(246,208,97,.52); border-left-color:transparent; border-radius:48% 38% 45% 35%; transform:rotate(-12deg); }
         .map-landmark { position:absolute; display:flex; flex-direction:column; align-items:center; gap:3px; color:rgba(245,208,97,.42); font-size:22px; text-shadow:0 3px 8px #000; }
         .map-landmark span { font-size:8px; letter-spacing:.16em; font-weight:800; }
         .landmark-temple { left:12%; top:18%; }.landmark-pyramid { right:10%; top:43%; }.landmark-palace { left:18%; bottom:18%; }
-        .campaign-map-pin { position:absolute; z-index:2; width:30px; height:30px; border-radius:50%; border:2px solid #d4af37; color:#fff; background:#111827; font:700 10px monospace; box-shadow:0 3px 12px #000; transform:translate(-50%,-50%); }
-        .campaign-map-pin.available { background:#a8791b; }.campaign-map-pin.completed { background:#047857; border-color:#6ee7b7; }.campaign-map-pin.locked { opacity:.48; filter:grayscale(1); }
-        .campaign-map-pin.selected { width:39px; height:39px; border:3px solid #fff0b0; box-shadow:0 0 0 5px rgba(212,175,55,.2),0 0 24px #d4af37; }
-        .map-caption { position:absolute; left:15px; bottom:14px; display:flex; align-items:center; gap:9px; padding:8px 12px; border:1px solid rgba(212,175,55,.3); border-radius:10px; background:rgba(5,9,17,.82); }
-        .map-caption>span { color:#f5d061; font-size:24px; }.map-caption strong,.map-caption small { display:block; }.map-caption strong { color:#f5d061; font-size:9px; letter-spacing:.12em; }.map-caption small { color:#94a3b8; font-size:9px; }
-        .map-legend { display:flex; gap:14px; padding:11px 14px; color:#94a3b8; font-size:9px; }
+        .campaign-map-pin { position:absolute; z-index:3; width:34px; height:34px; border-radius:9px; clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%); border:0; color:#c8f8ff; background:#123d50; font:700 10px monospace; box-shadow:0 0 0 2px #55b8cf,0 3px 12px #000; transform:translate(-50%,-50%); transition:transform .15s,background .15s; }
+        .campaign-map-pin:hover { transform:translate(-50%,-50%) scale(1.16); }
+        .campaign-map-pin.available { color:#09202a; background:#9cf65b; box-shadow:0 0 0 2px #d5ffad,0 0 18px #9cf65b; }
+        .campaign-map-pin.completed { color:#d9fff3; background:#087c70; box-shadow:0 0 0 2px #5eead4; }
+        .campaign-map-pin.locked { opacity:.72; color:#7fa7b4; background:#0b2a3a; box-shadow:0 0 0 2px #39778a; }
+        .campaign-map-pin.selected { width:43px; height:43px; color:#09202a; background:#d9ff9c; box-shadow:0 0 0 3px #f4ffd8,0 0 0 8px #9cf65b33,0 0 28px #9cf65b; }
+        .map-caption { position:absolute; left:15px; bottom:14px; z-index:4; display:flex; align-items:center; gap:9px; padding:8px 12px; border:1px solid rgba(91,190,213,.35); border-radius:10px; background:rgba(4,22,34,.88); }
+        .map-caption>span { color:#a6f45d; font-size:24px; }.map-caption strong,.map-caption small { display:block; }.map-caption strong { color:#c8f8ff; font-size:9px; letter-spacing:.12em; }.map-caption small { color:#83aebc; font-size:9px; }
+        .map-legend { display:flex; gap:14px; padding:11px 14px; color:#94a3b8; font-size:9px; background:#081b28; }
         .map-legend span { display:flex; align-items:center; gap:5px; }.legend-dot { width:7px;height:7px;border-radius:50%;background:#a8791b; }.legend-dot.locked { background:#64748b; }.legend-dot.completed { background:#10b981; }
         .duelist-feature { padding:18px 16px 12px; text-align:center; }
         .duelist-feature .story-portrait { width:100%; height:230px; max-width:210px; margin:0 auto 12px; border-radius:13px; }
@@ -140,7 +150,7 @@
         .duelist-reward { margin:0 14px 12px; padding:12px; display:flex; align-items:center; justify-content:space-between; border:1px solid rgba(212,175,55,.22); border-radius:10px; background:rgba(5,9,17,.75); }
         .duelist-reward span { font-size:9px; color:#94a3b8; letter-spacing:.1em; }.duelist-reward strong { color:#f5d061; font:700 17px monospace; }
         .campaign-duel-button { display:block; width:calc(100% - 28px); margin:0 14px 14px; padding:12px; border-radius:10px; color:#17120a; background:linear-gradient(135deg,#f5d061,#aa8822); font-size:11px; font-weight:900; letter-spacing:.12em; }
-        @media(max-width:1100px) { .campaign-layout { grid-template-columns:minmax(220px,.8fr) minmax(300px,1.2fr); }.campaign-duelist { grid-column:1/-1; }.duelist-feature { display:flex; align-items:center; gap:14px; text-align:left; }.duelist-feature .story-portrait { width:110px;height:130px;margin:0;flex:0 0 auto; } }
+        @media(max-width:1180px) { .campaign-layout { grid-template-columns:minmax(220px,.8fr) minmax(300px,1.2fr); }.campaign-duelist { grid-column:1/-1; }.duelist-feature { display:flex; align-items:center; gap:14px; text-align:left; }.duelist-feature .story-portrait { width:110px;height:130px;margin:0;flex:0 0 auto; } }
         @media(max-width:700px) { .campaign-layout { display:flex; flex-direction:column; }.campaign-map { min-height:330px; }.campaign-chapter-list { max-height:360px; }.campaign-heading { align-items:start; flex-direction:column; }.campaign-progress { align-self:flex-start; }.duelist-feature .story-portrait { width:90px;height:110px; } }
 
         .ps1-dialogue-text {
@@ -307,7 +317,7 @@
                 <div>
                     <h2 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
                         <i class="fa-solid fa-monument text-sm"></i>
-                        <span>MODO HISTÓRIA — FORBIDDEN MEMORIES</span>
+                        <span>MODO CAMPANHA — FORBIDDEN MEMORIES</span>
                     </h2>
                     <p class="text-[11px] text-slate-400">Saga completa do início ao chefe final • Drops centralizados em um único lugar</p>
                 </div>
@@ -360,11 +370,8 @@
                     <section class="campaign-map-panel">
                         <div class="campaign-panel-heading map-heading"><span><i class="fa-solid fa-map"></i> MAPA DA JORNADA</span><small>ANTIGO EGITO</small></div>
                         <div class="campaign-map">
-                            <div class="map-sun"></div><div class="map-river"></div>
-                            <div class="map-route"></div>
-                            <div class="map-landmark landmark-temple"><i class="fa-solid fa-landmark-dome"></i><span>TEMPLO</span></div>
-                            <div class="map-landmark landmark-pyramid"><i class="fa-solid fa-mountain-sun"></i><span>DESERTO</span></div>
-                            <div class="map-landmark landmark-palace"><i class="fa-solid fa-chess-rook"></i><span>PALÁCIO</span></div>
+                            <div class="map-continent"></div>
+                            <svg class="map-network" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><g id="campaign-map-routes"></g></svg>
                             <div id="campaign-map-pins"></div>
                             <div class="map-caption"><span>𓂀</span><div><strong>O DESTINO DO FARAÓ</strong><small>Uma jornada através do tempo</small></div></div>
                         </div>
@@ -2133,15 +2140,28 @@
         function renderCampaignMap() {
             const host = document.getElementById('campaign-map-pins');
             if (!host) return;
+            const positions = [
+                [9,28],[17,43],[25,29],[32,17],[39,34],[47,23],[55,39],[64,27],[73,17],[82,30],
+                [90,45],[81,57],[70,68],[59,57],[49,73],[38,62],[27,75],[17,62],[10,82],[31,47],
+                [43,13],[53,17],[61,12],[72,31],[84,43],[92,62]
+            ];
+            const routes = document.getElementById('campaign-map-routes');
+            if (routes) {
+                const points = positions.map(([x,y]) => [x*10,y*6]);
+                const links = points.slice(0,-1).map((p,i) => `<path d="M${p[0]} ${p[1]} L${points[i+1][0]} ${points[i+1][1]}"/>`).join('');
+                const branches = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[19,20],[20,21],[21,22],[22,23],[23,24],[24,25]];
+                routes.innerHTML = branches.map(([a,b]) => {
+                    const p=positions[a],q=positions[b];
+                    return `<path d="M${p[0]*10} ${p[1]*6} L${q[0]*10} ${q[1]*6}"/>`;
+                }).join('');
+            }
             host.innerHTML = STORY_CHAPTERS_CONFIG.map((chapter, index) => {
                 const unlocked = isChapterUnlocked(chapter);
                 const completed = isChapterCompleted(chapter.id);
                 const selected = chapter.id === storyState.currentChapterId;
-                const angle = (-150 + index * 19.2) * Math.PI / 180;
-                const x = 50 + Math.cos(angle) * (index < 13 ? 34 : 28);
-                const y = 50 + Math.sin(angle) * 34;
+                const [x,y] = positions[index] || [50,50];
                 const stateClass = completed ? 'completed' : unlocked ? 'available' : 'locked';
-                return `<button class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${Math.max(8,Math.min(92,x))}%;top:${Math.max(10,Math.min(88,y))}%" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="selectChapter('${chapter.id}')">${chapter.numero}</button>`;
+                return `<button class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${x}%;top:${y}%" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="selectChapter('${chapter.id}')">${chapter.numero}</button>`;
             }).join('');
         }
 
