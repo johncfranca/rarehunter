@@ -172,6 +172,11 @@
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../basededados/supabase-client.js?v=player-mode-20261220s-20261217"></script>
+<style>html.rh-story-auth-check body{visibility:hidden}</style>
+<script>
+document.documentElement.classList.add('rh-story-auth-check');
+(async()=>{try{const {data,error}=await window.RH_SUPABASE.auth.getUser();if(error||data?.user?.id!=='9ff25bba-6e8d-44f4-9207-6ca80cdb7317'){location.replace('home.html');return;}document.documentElement.classList.remove('rh-story-auth-check');}catch(e){console.warn('[RH História] Acesso restrito.',e);location.replace('home.html');}})();
+</script>
 </head>
 <body class="text-slate-200 antialiased selection:bg-gold-500 selection:text-obsidian-950 flex flex-col lg:flex-row min-h-screen">
 
