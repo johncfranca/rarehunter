@@ -398,7 +398,7 @@
 <script src="menu-global.js?v=20261223"></script>
 <script src="menu-global.js?v=20261223"></script>
 <script>
-(async()=>{const card=document.querySelector('a[href="historia.html"].relic-card');if(!card)return;card.hidden=true;try{const {data,error}=await window.RH_SUPABASE.auth.getUser();if(!error&&data?.user?.id==='9ff25bba-6e8d-44f4-9207-6ca80cdb7317')card.hidden=false;}catch(e){console.warn('[RH home] Acesso ao Modo História não validado.',e);}})();
+(async()=>{const card=document.querySelector('a[href="historia.html"].relic-card');if(!card)return;card.style.display='none';try{const {data,error}=await window.RH_SUPABASE.auth.getUser();if(!error&&data?.user?.id==='9ff25bba-6e8d-44f4-9207-6ca80cdb7317')card.style.display='';}catch(e){console.warn('[RH home] Acesso ao Modo História não validado.',e);}})();
 </script>
 </body>
 </html>
