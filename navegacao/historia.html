@@ -1842,7 +1842,7 @@
                 localStorage.setItem(CURRENT_MATCH_KEY, JSON.stringify(matchPayload));
             } catch (e) {}
 
-            const duelUrl = `./duelo.html?mode=freeduel&storyChapter=${encodeURIComponent(chapter.id)}&duelist=${encodeURIComponent(drops.duelistaId)}`;
+            const duelUrl = `./duelo.html?storyChapter=${encodeURIComponent(chapter.id)}&duelist=${encodeURIComponent(drops.duelistaId)}`;
             showFeedback('info', `Preparando duelo contra ${chapter.oponente} (${chapter.titulo})...`);
             setTimeout(() => {
                 window.location.href = duelUrl;
