@@ -1984,7 +1984,7 @@
             const portraitId = getStoryPortraitId(chapter);
             const label = chapter?.oponente || 'Duelista';
             const safeLabel = String(label).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-            const initials = safeLabel.split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+            const initials = safeLabel.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
             return `<div class="story-portrait ${extraClass}" title="${safeLabel}">
                 <img src="../imagens/oponentes/${portraitId}.png" alt="Retrato de ${safeLabel}" loading="lazy"
                      onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')">
