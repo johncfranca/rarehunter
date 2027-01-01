@@ -295,7 +295,7 @@
 
   function loadProfiles() {
     const defaults = {
-      account: { name: "[CBK] JOHN", level: 19, hp: 8000, avatar: "" },
+      account: { name: "Duelista", level: 1, hp: 8000, avatar: "" },
       opponent: { name: "[CDZ] OPONENTE", level: 7, hp: 8000, avatar: "" }
     };
 
