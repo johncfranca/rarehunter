@@ -161,7 +161,7 @@
         },
         {
           "attribute": 0,
-          "label": "Monstro de atributo LUZ"
+          "label": "Atributo LUZ"
         }
       ]
     },
@@ -172,8 +172,7 @@
       "materials": [
         {
           "type": 3,
-          "maxAtk": 2799,
-          "label": "Tipo Guerreiro · até 2799 ATK"
+          "label": "Tipo Guerreiro"
         },
         {
           "cardId": 337,
@@ -188,13 +187,11 @@
       "materials": [
         {
           "type": 9,
-          "maxAtk": 1899,
-          "label": "Tipo Inseto · até 1899 ATK"
+          "label": "Tipo Inseto"
         },
         {
           "type": 7,
-          "maxAtk": 1899,
-          "label": "Tipo Demônio · até 1899 ATK"
+          "label": "Tipo Demônio"
         }
       ]
     },
@@ -209,8 +206,7 @@
         },
         {
           "type": 18,
-          "maxAtk": 2799,
-          "label": "Tipo Rocha · até 2799 ATK"
+          "label": "Tipo Rocha"
         }
       ]
     }
