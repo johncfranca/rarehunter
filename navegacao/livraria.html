@@ -553,6 +553,7 @@
         .library-card.not-owned .library-card-art::before { content:''; position:absolute; inset:7%; border:2px solid #d49a42; border-radius:5px; background:repeating-radial-gradient(ellipse at 50% 50%,#6e3b16 0 2px,#1b100a 3px 6px,#a66b2b 7px 8px); box-shadow:inset 0 0 22px #000; }
         .library-card.not-owned .library-card-art::after { content:'RH'; position:absolute; z-index:2; font:800 24px Cinzel,serif; color:#f4c86b; text-shadow:0 2px 8px #000,0 0 12px #b87925; }
         .library-card.not-owned .library-card-art img, .library-card.not-owned .rh-rarity-ribbon { display:none !important; }
+        .library-card.not-owned .library-card-meta { display:none !important; }
         .library-card.is-owned .library-card-art img { filter:none; }
         .library-card-fallback { color:#64748b; font-size:1.5rem; }
         @media (max-width: 639px) {
@@ -1208,14 +1209,14 @@ async function rhRenderCardDropSources(cardId,targetId){const target=document.ge
                             ${chestQty ? (() => { const r = getCardRarityInfo(card); return `<span class="rh-rarity-ribbon ${r.cls.replace('rarity-','')}" title="${r.label}">${r.code === 'EX' ? '✧' : r.code}</span>`; })() : ''}
                             ${chestQty ? `<img src="${imageCandidates[0]}" alt="${card.Name}" loading="lazy" data-image-index="0" data-image-candidates='${JSON.stringify(imageCandidates)}' onerror="handleLibraryCardImageError(this)"><div class="hidden library-card-fallback"><i class="fa-solid fa-image"></i></div>` : ''}
                         </div>
-                        ${chestQty ? `<div class="library-card-meta">
-                            <div class="flex items-center justify-between gap-1 mt-2">` : ''}
+                        <div class="library-card-meta">
+                            <div class="flex items-center justify-between gap-1 mt-2">
                                 <span class="font-mono font-bold text-[10px] text-gold-400">${formattedId}</span>
                                 <span class="text-[9px] text-slate-400 truncate">${typeName}</span>
                             </div>
                             <h3 class="font-display font-bold text-xs text-slate-100 group-hover:text-gold-400 line-clamp-1 mt-1" title="${card.Name}">${card.Name}</h3>
                             <p class="text-[10px] text-slate-400 mt-1">${isSpellOrTrap ? 'Carta Especial' : `ATK ${card.AttackDisplay ?? card.Attack} / DEF ${card.DefenseDisplay ?? card.Defense}`}</p>
-                        </div>` : ''}
+                        </div>
                     </article>
                 `;
             }).join('');
