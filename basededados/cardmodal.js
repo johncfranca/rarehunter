@@ -180,7 +180,7 @@
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: 92px 16px 16px;
         overflow-y: auto;
         overscroll-behavior: contain;
         background: rgba(3, 6, 12, 0.82);
@@ -193,7 +193,7 @@
       .ygo-cim-dialog {
         width: 100%;
         max-width: 780px;
-        max-height: calc(100dvh - 32px);
+        max-height: calc(100dvh - 108px);
         display: flex;
         flex-direction: column;
         background: linear-gradient(180deg, rgba(16, 23, 35, 0.98) 0%, rgba(9, 13, 21, 0.99) 100%);
