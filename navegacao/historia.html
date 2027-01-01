@@ -428,10 +428,10 @@
                     <div>
                         <h3 class="font-display font-bold text-base sm:text-lg text-gold-400 flex items-center gap-2">
                             <i class="fa-solid fa-map-location-dot text-sm"></i>
-                            <span id="chapters-section-heading">SAGA COMPLETA — DO INÍCIO AO CHEFE FINAL</span>
+                            <span id="chapters-section-heading">CAMPANHA — YU-GI-OH! FORBIDDEN MEMORIES</span>
                         </h3>
                         <p class="text-[11px] text-slate-400">
-                            Do Egito Antigo e o Portal do Tempo até o retorno ao presente, os 5 Magos, Seto, o Faraó e Nitemare / Heishin.
+                            Enfrente os duelistas na sequência da jornada original, usando os decks oficiais do Free Duel.
                         </p>
                     </div>
 
@@ -617,162 +617,891 @@
         // BLOCO 1: SAGA COMPLETA DO FORBIDDEN MEMORIES
         // ===================================================================
         const STORY_CHAPTERS_CONFIG = [
+    {
+        "id": "cap_01",
+        "numero": 1,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "O conselho de Simon",
+        "local": "Templo Real • Antigo Egito",
+        "oponente": "Simon Muran",
+        "duelistaId": "simon_muran",
+        "preDuel": [
             {
-                id: 'cap_01',
-                numero: 1,
-                ato: 'ATO I — EGITO ANTIGO',
-                titulo: 'O Tesouro Proibido dos Feiticeiros Antigos',
-                local: 'Templo do Faraó • Antigo Egito',
-                oponente: 'Sacerdote das Sombras',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-01-sacerdote-reliquia.png', artHint: 'Sacerdote egípcio erguendo a relíquia brilhante no salão do templo', text: 'O tesouro proibido dos feiticeiros antigos...' },
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-02-hieroglifos.png', artHint: 'Paredes de pedra com hieróglifos e gravuras de monstros antigos', text: 'Nas câmaras esquecidas do Egito, placas de pedra guardam o segredo das criaturas e das fusões que moldaram o destino do reino.' },
-                    { speaker: 'Sacerdote das Sombras', role: 'rival', sceneBg: '../imagens/historia/cena-03-feiticeiro-sombrio.png', artHint: 'Close dramático do feiticeiro das trevas com manto roxo e dourado', text: 'Hahahahaha... Hahahahaha!!! Você ousa pisar nestas ruínas sem compreender o poder que desperta?' },
-                    { speaker: 'Caçador Raro', role: 'player', sceneBg: '../imagens/historia/cena-01-sacerdote-reliquia.png', artHint: 'Salão antigo iluminado pela luz dourada da relíquia', text: 'Não importa o quanto você ria nas sombras. Meu Deck está pronto para provar a força das minhas cartas!' }
-                ],
-                postDuel: [
-                    { speaker: 'Sacerdote das Sombras', role: 'rival', sceneBg: '../imagens/historia/cena-03-feiticeiro-sombrio.png', artHint: 'Feiticeiro das trevas recuando após a derrota no duelo', text: 'Impossível... a luz do duelo superou as trevas desta câmara. O mistério do antigo Egito apenas começou.' }
-                ]
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Simon Muran",
+                "text": "Simon testa o príncipe e apresenta os primeiros segredos das cartas."
             },
             {
-                id: 'cap_02',
-                numero: 2,
-                ato: 'ATO I — EGITO ANTIGO',
-                titulo: 'O Orgulho do Jovem Seto',
-                local: 'Salão das Colunas • Antigo Egito',
-                oponente: 'Jovem Seto',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-02-hieroglifos.png', artHint: 'Salão de pedra com colunas e relevos do Egito antigo', text: 'Mais adiante no templo, um jovem de olhar altivo observa as inscrições enquanto aguarda um desafiante.' },
-                    { speaker: 'Jovem Seto', role: 'rival', sceneBg: '../imagens/historia/cena-04-seto-templo.png', artHint: 'Jovem Seto em postura imponente no templo egípcio', text: 'Se você veio atrás de poder absoluto, mostre o que sabe fazer em campo sem hesitar.' },
-                    { speaker: 'Caçador Raro', role: 'player', sceneBg: '../imagens/historia/cena-04-seto-templo.png', artHint: 'Confronto no salão das colunas do templo', text: 'Orgulho nenhum vence um duelo sozinho, Seto. Vamos ver quem dita o ritmo desta batalha!' }
-                ],
-                postDuel: [
-                    { speaker: 'Jovem Seto', role: 'rival', sceneBg: '../imagens/historia/cena-04-seto-templo.png', artHint: 'Jovem Seto após o duelo, reconhecendo a estratégia do jogador', text: 'Você segurou o duelo até o fim... mas o verdadeiro teste de força ainda está por vir.' }
-                ]
-            },
-            {
-                id: 'cap_03',
-                numero: 3,
-                ato: 'ATO I — EGITO ANTIGO',
-                titulo: 'A Tempestade de Dois Dragões',
-                local: 'Alta Muralha • Antigo Egito',
-                oponente: 'Guardião da Tempestade',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-05-tempestade-ruinas.png', artHint: 'Ruínas antigas sob céu carregado com raios e tempestade', text: 'Sobre as muralhas do templo, trovões ecoam entre as pedras antigas anunciando uma prova de estratégia.' },
-                    { speaker: 'Guardião da Tempestade', role: 'rival', sceneBg: '../imagens/historia/cena-05-tempestade-ruinas.png', artHint: 'Guardião diante das ruínas sob tempestade mística', text: 'Apenas quem domina as fusões e lê as Estrelas da Guardiã atravessa este portão sem ser fulminado!' }
-                ],
-                postDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-02-hieroglifos.png', artHint: 'Inscrições egípcias revelando o caminho para as câmaras profundas', text: 'A tempestade se dissipa e revela o acesso às câmaras mais profundas do santuário.' }
-                ]
-            },
-            {
-                id: 'cap_04',
-                numero: 4,
-                ato: 'ATO II — PORTAL & PRESENTE',
-                titulo: 'O Despertar do Portal',
-                local: 'Câmara do Portal • Ruínas do Egito',
-                oponente: 'Guardião do Portal',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-06-portal-despertar.png', artHint: 'Anel de pedra ancestral brilhando com energia mística na câmara', text: 'No centro da câmara, um antigo portal de pedra desperta, ligando o passado egípcio a outros tempos.' },
-                    { speaker: 'Guardião do Portal', role: 'rival', sceneBg: '../imagens/historia/cena-06-portal-despertar.png', artHint: 'Guardião protegendo a abertura do portal ancestral', text: 'O portal só responde a quem tem pulso firme no duelo. Prove que você merece atravessá-lo!' }
-                ],
-                postDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-07-viagem-tempo.png', artHint: 'Luzes e runas girando enquanto o tempo se dobra', text: 'O portal se abre por completo e arrasta o duelo através das eras!' }
-                ]
-            },
-            {
-                id: 'cap_05',
-                numero: 5,
-                ato: 'ATO II — PORTAL & PRESENTE',
-                titulo: 'A Travessia do Tempo',
-                local: 'Corredor Temporal • Entre Eras',
-                oponente: 'Viajante das Eras',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-07-viagem-tempo.png', artHint: 'Fluxo temporal com fragmentos de templos e luzes estelares', text: 'Entre o passado esquecido e o mundo moderno, um guardião do fluxo temporal testa a memória das cartas.' },
-                    { speaker: 'Viajante das Eras', role: 'rival', sceneBg: '../imagens/historia/cena-07-viagem-tempo.png', artHint: 'Duelista encapuzado no fluxo luminoso do tempo', text: 'As eras se cruzam, mas a essência de um grande duelista permanece. Mostre o seu valor!' }
-                ],
-                postDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-08-cidade-moderna.png', artHint: 'Horizonte da cidade moderna sob o céu ao entardecer', text: 'A travessia termina no mundo moderno, onde novas pistas sobre o milênio aguardam.' }
-                ]
-            },
-            {
-                id: 'cap_06',
-                numero: 6,
-                ato: 'ATO II — PORTAL & PRESENTE',
-                titulo: 'Sombras na Cidade Moderna',
-                local: 'Distrito Central • Mundo Moderno',
-                oponente: 'Caçador das Sombras',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-08-cidade-moderna.png', artHint: 'Ruas e edifícios da cidade moderna com clima de tensão', text: 'Mesmo na cidade moderna, ecos da magia antiga surgem onde menos se espera.' },
-                    { speaker: 'Caçador das Sombras', role: 'rival', sceneBg: '../imagens/historia/cena-08-cidade-moderna.png', artHint: 'Rival sombrio aguardando o duelo no centro urbano', text: 'Você achou que tinha deixado os antigos mistérios para trás? O duelo começa agora!' }
-                ],
-                postDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-06-portal-despertar.png', artHint: 'O portal reabrindo o caminho de volta ao Egito', text: 'Com a pista revelada, o portal se reacende para o retorno decisivo ao Egito.' }
-                ]
-            },
-            {
-                id: 'cap_07',
-                numero: 7,
-                ato: 'ATO III — OS 5 MAGOS & SETO',
-                titulo: 'O Retorno e os Cinco Magos',
-                local: 'Salão dos Cinco Magos • Antigo Egito',
-                oponente: 'Conselho dos Cinco Magos',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-09-cinco-magos.png', artHint: 'Cinco magos/sacerdotes reunidos em círculo místico no templo', text: 'De volta ao Egito, os cinco mestres da magia ancestral se reúnem para testar quem ousa avançar rumo ao trono.' },
-                    { speaker: 'Conselho dos Cinco Magos', role: 'rival', sceneBg: '../imagens/historia/cena-09-cinco-magos.png', artHint: 'Mestres mágicos erguendo seus cajados e cartas rituais', text: 'A magia antiga exige sabedoria e coragem. Enfrente nossa provação se busca o coração do reino!' }
-                ],
-                postDuel: [
-                    { speaker: 'Conselho dos Cinco Magos', role: 'rival', sceneBg: '../imagens/historia/cena-09-cinco-magos.png', artHint: 'Os cinco magos abrindo passagem após o duelo', text: 'Você superou o conselho mágico. O caminho até Seto e o Faraó está aberto.' }
-                ]
-            },
-            {
-                id: 'cap_08',
-                numero: 8,
-                ato: 'ATO III — OS 5 MAGOS & SETO',
-                titulo: 'Duelo de Rivalidade com Seto',
-                local: 'Arena de Pedra • Antigo Egito',
-                oponente: 'Seto',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-10-duelo-seto.png', artHint: 'Arena egípcia iluminada com Seto em posição de duelo', text: 'Diante da arena sagrada, Seto aguarda com um olhar que mistura rivalidade e determinação.' },
-                    { speaker: 'Seto', role: 'rival', sceneBg: '../imagens/historia/cena-10-duelo-seto.png', artHint: 'Seto preparando sua jogada decisiva na arena', text: 'Desta vez não há espaço para meio-termo. Vamos ver de verdade quem merece chegar ao Faraó!' }
-                ],
-                postDuel: [
-                    { speaker: 'Seto', role: 'rival', sceneBg: '../imagens/historia/cena-10-duelo-seto.png', artHint: 'Seto reconhecendo a vitória do jogador após o duelo', text: 'Hmph... você realmente evoluiu. Vá em frente, o Faraó espera.' }
-                ]
-            },
-            {
-                id: 'cap_09',
-                numero: 9,
-                ato: 'ATO IV — FARAÓ & CHEFE FINAL',
-                titulo: 'O Trono do Faraó',
-                local: 'Salão do Faraó • Templo Real',
-                oponente: 'Faraó',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-11-trono-farao.png', artHint: 'Salão dourado monumental com o trono real do Faraó', text: 'No salão dourado do templo, o Faraó aguarda em postura solene para a prova suprema antes do confronto final.' },
-                    { speaker: 'Faraó', role: 'rival', sceneBg: '../imagens/historia/cena-11-trono-farao.png', artHint: 'Faraó diante do trono dourado iniciando o duelo real', text: 'Você atravessou provações antigas com coragem. Empunhe suas cartas e mostre o espírito de um verdadeiro duelista!' }
-                ],
-                postDuel: [
-                    { speaker: 'Faraó', role: 'rival', sceneBg: '../imagens/historia/cena-11-trono-farao.png', artHint: 'Faraó saudando o vencedor após o duelo real', text: 'Um duelo memorável... agora você está pronto para enfrentar a ameaça final nas sombras.' }
-                ]
-            },
-            {
-                id: 'cap_10',
-                numero: 10,
-                ato: 'ATO IV — FARAÓ & CHEFE FINAL',
-                titulo: 'A Batalha Final Contra o Senhor das Trevas',
-                local: 'Altar das Sombras • Santuário Final',
-                oponente: 'Nitemare (Heishin — Chefe Final)',
-                preDuel: [
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'Altar sombrio com raios roxos e dourados onde aguarda o chefe final', text: 'Nas profundezas do santuário, a sombra suprema se ergue para decidir o destino de todas as memórias e relíquias.' },
-                    { speaker: 'Nitemare (Chefe Final)', role: 'rival', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'Chefe final em pose imponente diante do altar das trevas', text: 'Todas as suas vitórias até aqui culminam neste instante. Nenhuma carta sua escapará do meu domínio!' },
-                    { speaker: 'Caçador Raro', role: 'player', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'O jogador encarando o chefe final no altar decisivo', text: 'Chegamos até aqui juntos, carta por carta. Este é o duelo definitivo!' }
-                ],
-                postDuel: [
-                    { speaker: 'Nitemare (Chefe Final)', role: 'rival', sceneBg: '../imagens/historia/cena-12-chefe-final.png', artHint: 'As sombras se dissipando após a derrota do chefe final', text: 'Impossível... a luz do seu Deck rompeu até a última sombra...' },
-                    { speaker: 'Narrador', role: 'narrator', sceneBg: '../imagens/historia/cena-13-amanhecer-lenda.png', artHint: 'Amanhecer dourado sobre o templo egípcio encerrando a saga', text: 'Fim da jornada! Você derrotou o chefe final e concluiu toda a história do Forbidden Memories no RARE HUNTERS.' }
-                ]
+                "speaker": "Simon Muran",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Simon Muran",
+                "text": "Sou Simon Muran. Se deseja avançar, terá de me vencer em um duelo!"
             }
-        ];
+        ],
+        "postDuel": [
+            {
+                "speaker": "Simon Muran",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Simon Muran após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_02",
+        "numero": 2,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "O desafio de Jono",
+        "local": "Pátio do Palácio • Antigo Egito",
+        "oponente": "Jono",
+        "duelistaId": "jono",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Jono",
+                "text": "Jono, amigo de infância, desafia o príncipe em um duelo amistoso."
+            },
+            {
+                "speaker": "Jono",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Jono",
+                "text": "Sou Jono. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Jono",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Jono após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_03",
+        "numero": 3,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "Teana e o príncipe",
+        "local": "Jardins do Palácio • Antigo Egito",
+        "oponente": "Teana",
+        "duelistaId": "teana",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Teana",
+                "text": "Teana acompanha a jornada e demonstra sua habilidade no duelo."
+            },
+            {
+                "speaker": "Teana",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Teana",
+                "text": "Sou Teana. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Teana",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Teana após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_04",
+        "numero": 4,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "O primeiro confronto com Seto",
+        "local": "Salão Real • Antigo Egito",
+        "oponente": "Seto",
+        "duelistaId": "seto",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Seto",
+                "text": "Seto observa o poder do príncipe e deixa clara sua ambição."
+            },
+            {
+                "speaker": "Seto",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Seto",
+                "text": "Sou Seto. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Seto",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Seto após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_05",
+        "numero": 5,
+        "ato": "ATO I — EGITO ANTIGO",
+        "titulo": "A invasão de Heishin",
+        "local": "Palácio Real • Antigo Egito",
+        "oponente": "Heishin",
+        "duelistaId": "heishin",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Heishin",
+                "text": "Heishin invade o palácio e dá início à tragédia do reino."
+            },
+            {
+                "speaker": "Heishin",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Heishin",
+                "text": "Sou Heishin. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Heishin",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Heishin após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_06",
+        "numero": 6,
+        "ato": "ATO II — O RETORNO",
+        "titulo": "O retorno ao Egito",
+        "local": "Vila • Antigo Egito",
+        "oponente": "Jono 2nd",
+        "duelistaId": "jono_2nd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Jono 2nd",
+                "text": "O príncipe desperta em um Egito dominado e reencontra Jono."
+            },
+            {
+                "speaker": "Jono 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Jono 2nd",
+                "text": "Sou Jono 2nd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Jono 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Jono 2nd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_07",
+        "numero": 7,
+        "ato": "ATO II — O RETORNO",
+        "titulo": "O reencontro com Teana",
+        "local": "Vila • Antigo Egito",
+        "oponente": "Teana 2",
+        "duelistaId": "teana_2",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Teana 2",
+                "text": "Teana ajuda a orientar o caminho para libertar o reino."
+            },
+            {
+                "speaker": "Teana 2",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Teana 2",
+                "text": "Sou Teana 2. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Teana 2",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Teana 2 após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_08",
+        "numero": 8,
+        "ato": "ATO II — O RETORNO",
+        "titulo": "O soldado dos Magos",
+        "local": "Posto de Guarda • Antigo Egito",
+        "oponente": "Mage Soldier",
+        "duelistaId": "mage_soldier",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Mage Soldier",
+                "text": "Um soldado dos Magos bloqueia a passagem para as regiões sagradas."
+            },
+            {
+                "speaker": "Mage Soldier",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Mage Soldier",
+                "text": "Sou Mage Soldier. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Mage Soldier",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Mage Soldier após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_09",
+        "numero": 9,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião do oceano",
+        "local": "Santuário do Oceano • Antigo Egito",
+        "oponente": "Ocean Mage",
+        "duelistaId": "ocean_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Ocean Mage",
+                "text": "O primeiro guardião elemental protege o caminho dos santuários."
+            },
+            {
+                "speaker": "Ocean Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Ocean Mage",
+                "text": "Sou Ocean Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Ocean Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Ocean Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_10",
+        "numero": 10,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago da Água",
+        "local": "Santuário do Oceano • Antigo Egito",
+        "oponente": "High Mage Secmeton",
+        "duelistaId": "high_mage_secmeton",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Secmeton",
+                "text": "Secmeton, um dos Cinco Altos Magos, defende sua relíquia."
+            },
+            {
+                "speaker": "High Mage Secmeton",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Secmeton",
+                "text": "Sou High Mage Secmeton. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Secmeton",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Secmeton após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_11",
+        "numero": 11,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião da floresta",
+        "local": "Santuário da Floresta • Antigo Egito",
+        "oponente": "Forest Mage",
+        "duelistaId": "forest_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Forest Mage",
+                "text": "A trilha pela floresta leva a outro guardião dos poderes antigos."
+            },
+            {
+                "speaker": "Forest Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Forest Mage",
+                "text": "Sou Forest Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Forest Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Forest Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_12",
+        "numero": 12,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago da Floresta",
+        "local": "Santuário da Floresta • Antigo Egito",
+        "oponente": "High Mage Anubisius",
+        "duelistaId": "high_mage_anubisius",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Anubisius",
+                "text": "Anubisius protege o santuário e a relíquia sob seu domínio."
+            },
+            {
+                "speaker": "High Mage Anubisius",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Anubisius",
+                "text": "Sou High Mage Anubisius. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Anubisius",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Anubisius após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_13",
+        "numero": 13,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião da montanha",
+        "local": "Santuário da Montanha • Antigo Egito",
+        "oponente": "Mountain Mage",
+        "duelistaId": "mountain_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Mountain Mage",
+                "text": "A passagem montanhosa é protegida por um mago poderoso."
+            },
+            {
+                "speaker": "Mountain Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Mountain Mage",
+                "text": "Sou Mountain Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Mountain Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Mountain Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_14",
+        "numero": 14,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago da Montanha",
+        "local": "Santuário da Montanha • Antigo Egito",
+        "oponente": "High Mage Atenza",
+        "duelistaId": "high_mage_atenza",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Atenza",
+                "text": "Atenza coloca à prova a força do príncipe."
+            },
+            {
+                "speaker": "High Mage Atenza",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Atenza",
+                "text": "Sou High Mage Atenza. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Atenza",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Atenza após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_15",
+        "numero": 15,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião do deserto",
+        "local": "Santuário do Deserto • Antigo Egito",
+        "oponente": "Desert Mage",
+        "duelistaId": "desert_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Desert Mage",
+                "text": "O deserto esconde mais uma defesa dos Magos Supremos."
+            },
+            {
+                "speaker": "Desert Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Desert Mage",
+                "text": "Sou Desert Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Desert Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Desert Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_16",
+        "numero": 16,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago do Deserto",
+        "local": "Santuário do Deserto • Antigo Egito",
+        "oponente": "High Mage Martis",
+        "duelistaId": "high_mage_martis",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Martis",
+                "text": "Martis protege a relíquia e tenta impedir o avanço."
+            },
+            {
+                "speaker": "High Mage Martis",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Martis",
+                "text": "Sou High Mage Martis. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Martis",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Martis após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_17",
+        "numero": 17,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O guardião dos campos",
+        "local": "Santuário dos Campos • Antigo Egito",
+        "oponente": "Meadow Mage",
+        "duelistaId": "meadow_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Meadow Mage",
+                "text": "O último caminho elemental conduz ao santuário final."
+            },
+            {
+                "speaker": "Meadow Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Meadow Mage",
+                "text": "Sou Meadow Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Meadow Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Meadow Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_18",
+        "numero": 18,
+        "ato": "ATO III — OS SANTUÁRIOS",
+        "titulo": "O Alto Mago dos Campos",
+        "local": "Santuário dos Campos • Antigo Egito",
+        "oponente": "High Mage Kepura",
+        "duelistaId": "high_mage_kepura",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: High Mage Kepura",
+                "text": "Kepura é o último dos Cinco Altos Magos a proteger sua relíquia."
+            },
+            {
+                "speaker": "High Mage Kepura",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de High Mage Kepura",
+                "text": "Sou High Mage Kepura. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "High Mage Kepura",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "High Mage Kepura após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_19",
+        "numero": 19,
+        "ato": "ATO IV — A TRAIÇÃO DE SETO",
+        "titulo": "O labirinto e o resgate",
+        "local": "Grande Labirinto • Antigo Egito",
+        "oponente": "Labyrinth Mage",
+        "duelistaId": "labyrinth_mage",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Labyrinth Mage",
+                "text": "O labirinto guarda o caminho para Teana e para o confronto decisivo."
+            },
+            {
+                "speaker": "Labyrinth Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Labyrinth Mage",
+                "text": "Sou Labyrinth Mage. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Labyrinth Mage",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Labyrinth Mage após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_20",
+        "numero": 20,
+        "ato": "ATO IV — A TRAIÇÃO DE SETO",
+        "titulo": "A traição de Seto",
+        "local": "Câmara do Palácio • Antigo Egito",
+        "oponente": "Seto 2nd",
+        "duelistaId": "seto_2nd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Seto 2nd",
+                "text": "Seto revela sua verdadeira lealdade e desafia o príncipe novamente."
+            },
+            {
+                "speaker": "Seto 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Seto 2nd",
+                "text": "Sou Seto 2nd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Seto 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Seto 2nd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_21",
+        "numero": 21,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O guardião Sebek",
+        "local": "Templo das Relíquias • Antigo Egito",
+        "oponente": "Guardian Sebek",
+        "duelistaId": "guardian_sebek",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Guardian Sebek",
+                "text": "Sebek protege a entrada para o confronto com Heishin."
+            },
+            {
+                "speaker": "Guardian Sebek",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Guardian Sebek",
+                "text": "Sou Guardian Sebek. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Guardian Sebek",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Guardian Sebek após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_22",
+        "numero": 22,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O guardião Neku",
+        "local": "Templo das Relíquias • Antigo Egito",
+        "oponente": "Guardian Neku",
+        "duelistaId": "guardian_neku",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Guardian Neku",
+                "text": "Neku é a última barreira antes de Heishin."
+            },
+            {
+                "speaker": "Guardian Neku",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Guardian Neku",
+                "text": "Sou Guardian Neku. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Guardian Neku",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Guardian Neku após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_23",
+        "numero": 23,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O confronto com Heishin",
+        "local": "Santuário de Heishin • Antigo Egito",
+        "oponente": "Heishin 2nd",
+        "duelistaId": "heishin_2nd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Heishin 2nd",
+                "text": "Heishin tenta impedir que o príncipe recupere o poder do Milênio."
+            },
+            {
+                "speaker": "Heishin 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Heishin 2nd",
+                "text": "Sou Heishin 2nd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Heishin 2nd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Heishin 2nd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_24",
+        "numero": 24,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O duelo final com Seto",
+        "local": "Santuário Proibido • Antigo Egito",
+        "oponente": "Seto 3rd",
+        "duelistaId": "seto_3rd",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: Seto 3rd",
+                "text": "Seto encara o príncipe pela última vez e revela o alcance de sua ambição."
+            },
+            {
+                "speaker": "Seto 3rd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de Seto 3rd",
+                "text": "Sou Seto 3rd. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "Seto 3rd",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Seto 3rd após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_25",
+        "numero": 25,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "O poder proibido",
+        "local": "Altar das Sombras • Antigo Egito",
+        "oponente": "DarkNite",
+        "duelistaId": "darknite",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: DarkNite",
+                "text": "A força proibida desperta e ameaça consumir o reino."
+            },
+            {
+                "speaker": "DarkNite",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de DarkNite",
+                "text": "Sou DarkNite. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "DarkNite",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "DarkNite após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    },
+    {
+        "id": "cap_26",
+        "numero": 26,
+        "ato": "ATO V — O FIM DA PROFECIA",
+        "titulo": "A batalha derradeira",
+        "local": "Santuário Final • Antigo Egito",
+        "oponente": "NiteMare",
+        "duelistaId": "nitemare",
+        "preDuel": [
+            {
+                "speaker": "Narrador",
+                "role": "narrator",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Cena da campanha: NiteMare",
+                "text": "O destino do Egito será decidido no duelo contra NiteMare."
+            },
+            {
+                "speaker": "NiteMare",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "Retrato de NiteMare",
+                "text": "Sou NiteMare. Se deseja avançar, terá de me vencer em um duelo!"
+            }
+        ],
+        "postDuel": [
+            {
+                "speaker": "NiteMare",
+                "role": "rival",
+                "sceneBg": "../imagens/historia/cena-09-cinco-magos.png",
+                "artHint": "NiteMare após a batalha",
+                "text": "Você venceu este duelo. Siga em frente, mas os desafios restantes serão ainda maiores."
+            }
+        ]
+    }
+];
 
         // ===================================================================
         // BLOCO 2: SESSÃO, PROGRESSO DA HISTÓRIA, BAÚ E BANCO DE CARTAS
@@ -1055,18 +1784,17 @@
             renderDialogueBox();
         }
 
-        function buildOpponentDeckForChapter(chapter, drops) {
-            const poolIds = [
-                ...(drops.recompensaCartas || []),
-                ...((drops.dropPool || []).map(d => d.cardId)),
-                drops.cartaDestaqueId
-            ].map(Number).filter(Boolean);
-
-            const uniquePool = poolIds.length > 0 ? poolIds : [17, 21, 14];
-            return Array.from({ length: 30 }, (_, i) => uniquePool[i % uniquePool.length]);
+        let storyOpponentsPromise = null;
+        async function getStoryOpponent(duelistId) {
+            if (!storyOpponentsPromise) storyOpponentsPromise = fetch('../basededados/decksoponentes.json').then(r => { if (!r.ok) throw new Error('Não foi possível carregar os duelistas.'); return r.json(); }).then(data => data.oponentes || []);
+            const list = await storyOpponentsPromise;
+            const opponent = list.find(o => o.id === duelistId);
+            if (!opponent || !Array.isArray(opponent.deck) || opponent.deck.length !== 40) throw new Error('Deck oficial não encontrado para '+duelistId+'.');
+            return opponent;
         }
+        function buildOpponentDeckForChapter(chapter, drops, officialOpponent) { return officialOpponent.deck.slice(); }
 
-        function startChapterDuel() {
+        async function startChapterDuel() {
             const chapter = getChapterById(storyState.currentChapterId);
             const drops = getChapterDropsConfig(chapter.id);
             const playerDeck = getActivePlayerDeckCards();
@@ -1074,7 +1802,10 @@
                 showFeedback('error', 'Seu Deck ativo não está disponível ou não possui 40 cartas. Vá até Decks, ative o deck desejado e tente novamente.');
                 return;
             }
-            const enemyDeck = buildOpponentDeckForChapter(chapter, drops);
+            let officialOpponent;
+            try { officialOpponent = await getStoryOpponent(drops.duelistaId); }
+            catch (error) { showFeedback('error', error.message || 'Falha ao carregar duelista.'); return; }
+            const enemyDeck = buildOpponentDeckForChapter(chapter, drops, officialOpponent);
 
             const storyContext = {
                 chapterId: chapter.id,
@@ -1093,8 +1824,11 @@
                 playerDeck,
                 opponent: {
                     id: drops.duelistaId,
-                    nome: chapter.oponente,
-                    tier: Math.max(1, Math.min(10, chapter.numero)),
+                    nome: officialOpponent.nome,
+                    tier: officialOpponent.tier || Math.max(1, Math.min(10, chapter.numero)),
+                    dificuldade: officialOpponent.dificuldade,
+                    ace_card_id: officialOpponent.ace_card_id,
+                    descricao: officialOpponent.descricao,
                     deck: enemyDeck,
                     dropPool: drops.dropPool || [],
                     rewardStars: drops.recompensaStars,
@@ -1108,7 +1842,7 @@
                 localStorage.setItem(CURRENT_MATCH_KEY, JSON.stringify(matchPayload));
             } catch (e) {}
 
-            const duelUrl = `./duelo.html?storyChapter=${encodeURIComponent(chapter.id)}&duelist=${encodeURIComponent(drops.duelistaId)}`;
+            const duelUrl = `./duelo.html?mode=freeduel&storyChapter=${encodeURIComponent(chapter.id)}&duelist=${encodeURIComponent(drops.duelistaId)}`;
             showFeedback('info', `Preparando duelo contra ${chapter.oponente} (${chapter.titulo})...`);
             setTimeout(() => {
                 window.location.href = duelUrl;
