@@ -144,6 +144,19 @@
         .campaign-map-pin.available { border-color:#49d6bd; box-shadow:0 0 0 2px #39bda955,0 0 16px #42d9b988; }
         .campaign-map-pin.selected { width:60px; height:60px; border-color:#f5d36e; box-shadow:0 0 0 3px #f5d36e55,0 0 22px #f5d36e; }
         .campaign-map-pin.locked { opacity:.72; filter:grayscale(.85); }
+        /* Permite que o cartão flutuante ultrapasse os limites do mapa e do painel. */
+        .campaign-map-panel { overflow:visible !important; position:relative; z-index:20; }
+        .campaign-map { overflow:visible !important; isolation:auto !important; }
+        .campaign-map-pin { z-index:6; }
+        .campaign-map-pin:hover,.campaign-map-pin:focus-visible { z-index:60 !important; }
+        .campaign-map-pin .campaign-pin-preview { z-index:9999 !important; }
+        .campaign-map-pin:hover .campaign-pin-preview,
+        .campaign-map-pin:focus .campaign-pin-preview,
+        .campaign-map-pin:focus-visible .campaign-pin-preview { display:flex !important; opacity:1 !important; visibility:visible !important; pointer-events:none !important; transform:translate(-50%,0) scale(1) !important; }
+        @media (hover:hover) and (pointer:fine) {
+            .campaign-map-pin { cursor:pointer; }
+            .campaign-map-pin:hover .campaign-pin-preview { transition-delay:.08s; }
+        }
         /* Cartão de duelista exibido ao passar o mouse ou focar um ponto */
         .campaign-map-pin { overflow:visible; }
         .campaign-map-pin .story-portrait img { object-position:50% 16%; }
