@@ -144,6 +144,24 @@
         .campaign-map-pin.available { border-color:#49d6bd; box-shadow:0 0 0 2px #39bda955,0 0 16px #42d9b988; }
         .campaign-map-pin.selected { width:60px; height:60px; border-color:#f5d36e; box-shadow:0 0 0 3px #f5d36e55,0 0 22px #f5d36e; }
         .campaign-map-pin.locked { opacity:.72; filter:grayscale(.85); }
+        /* Cartão de duelista exibido ao passar o mouse ou focar um ponto */
+        .campaign-map-pin { overflow:visible; }
+        .campaign-map-pin .story-portrait img { object-position:50% 16%; }
+        .campaign-map-pin .campaign-pin-preview { position:absolute; left:50%; bottom:calc(100% + 13px); z-index:30; display:flex; align-items:center; gap:12px; width:286px; padding:11px; border:1px solid #d9bd70; border-radius:13px; color:#edf4ff; text-align:left; white-space:normal; background:linear-gradient(145deg,#10233d,#071323 78%); box-shadow:0 12px 32px #000b,0 0 0 3px #1b3553aa; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,8px) scale(.96); transform-origin:bottom center; transition:opacity .16s ease,transform .16s ease,visibility .16s; }
+        .campaign-map-pin:hover .campaign-pin-preview,.campaign-map-pin:focus-visible .campaign-pin-preview { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0) scale(1); }
+        .campaign-pin-preview-face { display:block; flex:0 0 82px; width:82px; height:104px; overflow:hidden; border:2px solid #d9bd70; border-radius:9px; background:#132744; box-shadow:0 0 0 3px #203b5b; }
+        .campaign-pin-preview-face .story-portrait { width:100%; height:100%; border:0; border-radius:0; }
+        .campaign-pin-preview-face .story-portrait img { object-fit:cover; object-position:50% 14%; }
+        .campaign-pin-preview-info { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; }
+        .campaign-pin-preview-info strong { color:#f5d36e; font:700 16px Georgia,serif; line-height:1.15; }
+        .campaign-pin-preview-info small { color:#b7c5d8; font-size:10px; line-height:1.3; }
+        .campaign-pin-preview-info .campaign-pin-description { color:#8fa5bd; }
+        .campaign-pin-preview-actions { display:flex; gap:6px; margin-top:6px; }
+        .campaign-pin-preview-actions span { flex:1; padding:7px 5px; border:1px solid #415975; border-radius:7px; color:#e4edf8; background:#132b48; text-align:center; font-size:9px; font-weight:800; letter-spacing:.04em; }
+        .campaign-pin-preview-actions span:last-child { border-color:#e2c36b; color:#201809; background:linear-gradient(#f8df8a,#c99a31); }
+        .campaign-map-pin.locked .campaign-pin-preview { filter:none; }
+        @media(max-width:700px) { .campaign-map-pin .campaign-pin-preview { display:none; } }
+
         .campaign-duelist-dialog { width:min(430px,calc(100vw - 28px)); padding:14px; border:1px solid #c6a85c; border-radius:18px; background:linear-gradient(155deg,#10213a,#071426 70%); box-shadow:0 24px 80px #000c; }
         .campaign-duelist-dialog .campaign-panel-heading { padding:4px 4px 12px; border:0; }
         .campaign-modal-profile { position:relative; display:flex; flex-direction:column; align-items:center; padding:14px 10px 10px; border:1px solid #476078; border-radius:14px; background:linear-gradient(180deg,#10213a,#081322); }
@@ -2277,8 +2295,39 @@
                 const selected = chapter.id === storyState.currentChapterId;
                 const [x,y] = positions[index] || [50,50];
                 const stateClass = completed ? 'completed' : unlocked ? 'available' : 'locked';
-                return `<button type="button" class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${x}%;top:${y}%" aria-label="Capítulo ${chapter.numero}: ${chapter.oponente}" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="openCampaignDuelist('${chapter.id}')">${getStoryPortraitMarkup(chapter, 'campaign-pin-portrait')}<span class="map-pin-number">${chapter.numero}</span></button>`;
+                const duelistaId = getChapterDropsConfig(chapter.id).duelistaId || getStoryPortraitId(chapter);
+                return `<button type="button" class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" data-duelist-id="${duelistaId}" style="left:${x}%;top:${y}%" aria-label="Capítulo ${chapter.numero}: ${chapter.oponente}" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="openCampaignDuelist('${chapter.id}')">
+                    ${getStoryPortraitMarkup(chapter, 'campaign-pin-portrait')}
+                    <span class="map-pin-number">${chapter.numero}</span>
+                    <span class="campaign-pin-preview">
+                        <span class="campaign-pin-preview-face">${getStoryPortraitMarkup(chapter, 'campaign-preview-portrait')}</span>
+                        <span class="campaign-pin-preview-info">
+                            <strong>${chapter.oponente}</strong>
+                            <small class="campaign-pin-subtitle">${chapter.titulo}</small>
+                            <small class="campaign-pin-description">${chapter.local || 'Antigo Egito'}</small>
+                            <span class="campaign-pin-preview-actions"><span>♙ PERFIL</span><span>⚔ DUELAR</span></span>
+                        </span>
+                    </span>
+                </button>`;
             }).join('');
+            hydrateCampaignPinPreviews();
+        }
+
+        async function hydrateCampaignPinPreviews() {
+            const pins = Array.from(document.querySelectorAll('#campaign-map-pins .campaign-map-pin[data-duelist-id]'));
+            await Promise.all(pins.map(async pin => {
+                try {
+                    const opponent = await getStoryOpponent(pin.dataset.duelistId);
+                    const subtitle = pin.querySelector('.campaign-pin-subtitle');
+                    const description = pin.querySelector('.campaign-pin-description');
+                    if (subtitle && opponent.titulo) subtitle.textContent = opponent.titulo;
+                    if (description && opponent.descricao) description.textContent = opponent.descricao;
+                    pin.dataset.difficulty = opponent.dificuldade || '';
+                    pin.dataset.tier = String(opponent.tier || '');
+                } catch (error) {
+                    console.warn('[Rare Hunter Campanha] Dados do duelista indisponíveis:', pin.dataset.duelistId, error);
+                }
+            }));
         }
 
         function renderCampaignDuelist() {
