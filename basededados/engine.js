@@ -30,18 +30,6 @@
     24: "Besta Divina"
   };
 
-  const NUMERIC_ATTRIBUTE_MAP = {
-    0: "Light",
-    1: "Dark",
-    2: "Earth",
-    3: "Water",
-    4: "Fire",
-    5: "Wind",
-    6: "Magic/Equip/Ritual",
-    7: "Trap",
-    8: "Divine"
-  };
-
   const MAGIC_TYPE_IDS = new Set([20]);
   const TRAP_TYPE_IDS = new Set([21]);
   const RITUAL_TYPE_IDS = new Set([22]);
@@ -143,13 +131,6 @@
     const raw = card?.Type ?? card?.CardType ?? card?.type;
     const num = toFiniteNumber(raw);
     if (num !== null) return NUMERIC_TYPE_MAP[num] || `Tipo ${num}`;
-    return String(raw || "");
-  }
-
-  function normalizeAttributeLabel(card) {
-    const raw = card?.Attribute ?? card?.attribute;
-    const num = toFiniteNumber(raw);
-    if (num !== null) return NUMERIC_ATTRIBUTE_MAP[num] || `Atributo ${num}`;
     return String(raw || "");
   }
 
@@ -1831,10 +1812,6 @@
     return Array.isArray(entry?.effects) && entry.effects.some((effect) =>
       effect && effect.trigger === "on_attack" && effect.action === action
     );
-  }
-
-  function getAttackDamageMultiplier(card) {
-    return hasCardEffect(card, "piercing_double_damage") ? 2 : 1;
   }
 
   function executeDirectAttack(attackerZone) {
