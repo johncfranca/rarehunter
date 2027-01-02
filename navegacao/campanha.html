@@ -337,6 +337,22 @@
             visibility: visible !important;
             transform: translate(-50%,0) scale(1) !important;
         }
+
+        /* Hover e modal: camadas explícitas para evitar bloqueio por estilos globais. */
+        #campaign-duelist-modal { position:fixed !important; inset:0 !important; z-index:999999 !important; display:none; align-items:center; justify-content:center; }
+        #campaign-duelist-modal.open { display:flex !important; }
+        #campaign-duelist-modal .campaign-duelist-dialog { position:relative; z-index:1; }
+        #campaign-map-pins .campaign-map-pin { position:absolute !important; pointer-events:auto !important; }
+        #campaign-map-pins .campaign-map-pin .campaign-pin-preview { display:flex; opacity:0; visibility:hidden; }
+        #campaign-map-pins .campaign-map-pin:hover .campaign-pin-preview,
+        #campaign-map-pins .campaign-map-pin:focus .campaign-pin-preview,
+        #campaign-map-pins .campaign-map-pin.is-preview-open .campaign-pin-preview {
+            display:flex !important; opacity:1 !important; visibility:visible !important;
+            transform:translate(-50%,0) scale(1) !important;
+        }
+        #campaign-map-pins .campaign-map-pin.is-preview-open { z-index:9999 !important; }
+        #campaign-map-pins .campaign-map-pin .campaign-pin-preview { pointer-events:none !important; }
+        #campaign-modal-duelist .campaign-modal-duel:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(1); }
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -1959,17 +1975,38 @@
 
         function openCampaignDuelist(chapterId) {
             const chapter = getChapterById(chapterId);
-            if (!isChapterUnlocked(chapter)) {
-                showFeedback('error', `Conclua o capítulo anterior para desbloquear "${chapter.titulo}".`);
+            if (!chapter) {
+                console.error('[Rare Hunter Campanha] Capítulo não encontrado:', chapterId);
                 return;
             }
-            selectChapter(chapterId);
+            const unlocked = isChapterUnlocked(chapter);
+            // Permite abrir o perfil de qualquer personagem; somente o duelo respeita o desbloqueio.
+            if (unlocked) {
+                storyState.currentChapterId = chapter.id;
+                storyState.sceneMode = isChapterCompleted(chapter.id) ? 'postDuel' : 'preDuel';
+                storyState.dialogueIndex = 0;
+            }
             renderCampaignDuelist();
             const source = document.getElementById('campaign-duelist-card');
             const modal = document.getElementById('campaign-duelist-modal');
-            document.getElementById('campaign-modal-duelist').innerHTML = source ? source.innerHTML : '';
-            document.getElementById('campaign-modal-reward').textContent = document.getElementById('campaign-duelist-reward').textContent;
+            const target = document.getElementById('campaign-modal-duelist');
+            if (!modal || !target || !source) {
+                console.error('[Rare Hunter Campanha] Elementos do perfil não encontrados.', {modal:!!modal,target:!!target,source:!!source});
+                showFeedback('error', 'Não foi possível abrir o perfil deste duelista.');
+                return;
+            }
+            target.innerHTML = source.innerHTML;
+            const reward = document.getElementById('campaign-duelist-reward');
+            const rewardTarget = document.getElementById('campaign-modal-reward');
+            if (reward && rewardTarget) rewardTarget.textContent = reward.textContent;
+            const duelButton = target.querySelector('.campaign-modal-duel');
+            if (duelButton) {
+                duelButton.disabled = !unlocked;
+                duelButton.textContent = unlocked ? '⚔ DUELAR' : '🔒 BLOQUEADO';
+                duelButton.title = unlocked ? 'Iniciar duelo' : 'Conclua o capítulo anterior para desbloquear';
+            }
             modal.classList.add('open');
+            modal.setAttribute('aria-hidden','false');
             document.body.style.overflow = 'hidden';
         }
 
@@ -1980,7 +2017,9 @@
         }
 
         function closeCampaignDuelist() {
-            document.getElementById('campaign-duelist-modal')?.classList.remove('open');
+            const modal = document.getElementById('campaign-duelist-modal');
+            modal?.classList.remove('open');
+            modal?.setAttribute('aria-hidden','true');
             document.body.style.overflow = '';
         }
 
@@ -2357,7 +2396,35 @@
                     </span>
                 </button>`;
             }).join('');
+            bindCampaignPinInteractions();
             hydrateCampaignPinPreviews();
+        }
+
+        function bindCampaignPinInteractions() {
+            const host = document.getElementById('campaign-map-pins');
+            if (!host || host.dataset.hoverBound === '1') return;
+            host.dataset.hoverBound = '1';
+            host.addEventListener('pointerover', event => {
+                const pin = event.target.closest('.campaign-map-pin');
+                if (!pin || !host.contains(pin)) return;
+                host.querySelectorAll('.campaign-map-pin.is-preview-open').forEach(node => {
+                    if (node !== pin) node.classList.remove('is-preview-open');
+                });
+                pin.classList.add('is-preview-open');
+            });
+            host.addEventListener('pointerout', event => {
+                const pin = event.target.closest('.campaign-map-pin');
+                if (!pin || pin.contains(event.relatedTarget)) return;
+                pin.classList.remove('is-preview-open');
+            });
+            host.addEventListener('focusin', event => {
+                const pin = event.target.closest('.campaign-map-pin');
+                if (pin) pin.classList.add('is-preview-open');
+            });
+            host.addEventListener('focusout', event => {
+                const pin = event.target.closest('.campaign-map-pin');
+                if (pin && !pin.contains(event.relatedTarget)) pin.classList.remove('is-preview-open');
+            });
         }
 
         async function hydrateCampaignPinPreviews() {
