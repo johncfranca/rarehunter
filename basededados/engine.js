@@ -334,7 +334,6 @@
     enemyHand: 5,
     enemyHandCards: [],
     npcDiagnostics: [],
-    enemyHandDisplayCount: 0,
     enemyDeckDisplayBonus: 0,
     enemyDrawPile: [],
     configuredEnemyDeck: [],
@@ -2450,7 +2449,6 @@
     state.playerGy = [];
     state.enemyGy = [];
     state.enemyHandCards = [];
-    state.enemyHandDisplayCount = 0;
     state.enemyDeckDisplayBonus = 0;
     state.enemyDrawPile = [...state.configuredEnemyDeck].sort(() => Math.random() - 0.5);
     state.npcDiagnostics = [];
