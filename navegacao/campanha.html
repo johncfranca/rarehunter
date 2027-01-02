@@ -353,6 +353,44 @@
         #campaign-map-pins .campaign-map-pin.is-preview-open { z-index:9999 !important; }
         #campaign-map-pins .campaign-map-pin .campaign-pin-preview { pointer-events:none !important; }
         #campaign-modal-duelist .campaign-modal-duel:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(1); }
+
+        .campaign-duelist-dialog { width:min(980px,calc(100vw - 36px)) !important; max-height:88vh !important; overflow:auto !important; padding:30px !important; border:1px solid #a88f55 !important; border-radius:20px !important; background:#09182a !important; }
+        #campaign-modal-duelist { color:#e5edf7; }
+        .campaign-duelist-header { display:flex; align-items:center; gap:20px; padding:0 0 22px; border-bottom:1px solid #26384d; }
+        .campaign-duelist-face { flex:0 0 142px; width:142px; height:142px; border:2px solid #e2c66e; border-radius:16px; overflow:hidden; background:#10233c; }
+        .campaign-duelist-face .story-portrait { width:100%;height:100%;border:0;border-radius:0; }
+        .campaign-duelist-face .story-portrait img { object-fit:cover;object-position:50% 12%; }
+        .campaign-duelist-heading { flex:1;min-width:0; }
+        .campaign-duelist-heading>small { color:#f3d36e;font-size:12px;letter-spacing:.05em; }
+        .campaign-duelist-heading h2 { margin:2px 0 5px;color:#f3d36e;font:700 clamp(25px,4vw,38px) Georgia,serif;text-transform:uppercase; }
+        .campaign-duelist-tabs { display:flex;gap:9px;margin-top:12px; }
+        .campaign-duelist-tabs button { padding:9px 18px;border:1px solid #34465d;border-radius:9px;background:#10223a;color:#d8e2ef;font-weight:700; }
+        .campaign-duelist-tabs button.active { border-color:#d7b95f;background:#263044;color:#f3d36e; }
+        .campaign-tab-panel { padding-top:20px; }
+        .campaign-tab-panel h3 { margin:0 0 14px;color:#f1d474;font-size:13px;font-weight:800;letter-spacing:.07em; }
+        .campaign-active-deck { padding:16px;border:1px solid #34465e;border-radius:13px;background:#102139;color:#d9e4f1; }
+        .campaign-active-deck strong { color:#f3d36e; }
+        .campaign-duel-modes { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px; }
+        .campaign-duel-modes button { min-height:56px;border-radius:13px;font-weight:900; }
+        .campaign-manual-duel { color:#1c1608;border:1px solid #f3d36e;background:linear-gradient(#f8df8b,#c99a30); }
+        .campaign-idle-duel { color:#f3d36e;border:1px solid #8e783f;background:#102b31; }
+        .campaign-duel-modes button:disabled { opacity:.4;cursor:not-allowed; }
+        .campaign-locked-note { margin-top:12px;color:#e6a6a6;font-size:12px; }
+        .campaign-profile-tab table { width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #30445c;border-radius:12px; }
+        .campaign-profile-tab th,.campaign-profile-tab td { padding:12px 14px;text-align:left;background:#10233d;border-bottom:1px solid #293b52; }
+        .campaign-profile-tab th { color:#f1d474; }
+        .campaign-profile-tab .wins { color:#57d7b2;font-weight:800; }
+        .campaign-profile-tab h3:not(:first-child) { margin-top:22px; }
+        .campaign-drops-tab { max-height:55vh;overflow:auto; }
+        .campaign-drop-search { width:100%;padding:12px 14px;margin-bottom:14px;border:1px solid #34465e;border-radius:10px;background:#102139;color:#e5edf7; }
+        .campaign-drop-grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px; }
+        .campaign-drop-grid article { min-width:0;padding:8px;border:1px solid #2c4058;border-radius:10px;background:#102139;text-align:center; }
+        .campaign-drop-grid article[hidden] { display:none; }
+        .campaign-drop-card-art { height:120px;overflow:hidden;border-radius:7px;background:#071321; }
+        .campaign-drop-card-art img { width:100%;height:100%;object-fit:cover; }
+        .campaign-drop-grid strong { display:block;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px; }
+        .campaign-drop-grid small { color:#d7b95f;font-size:10px; }
+        @media(max-width:650px) { .campaign-duelist-dialog {padding:18px !important}.campaign-duelist-header{align-items:flex-start;gap:12px}.campaign-duelist-face{flex-basis:90px;width:90px;height:110px}.campaign-drop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-duel-modes{grid-template-columns:1fr}.campaign-duelist-tabs button{padding:8px 12px} }
 </style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
@@ -1973,49 +2011,95 @@
             }
         }
 
+        let campaignDuelistTab = 'duel';
+        let campaignSelectedOpponent = null;
         function openCampaignDuelist(chapterId) {
             const chapter = getChapterById(chapterId);
-            if (!chapter) {
-                console.error('[Rare Hunter Campanha] Capítulo não encontrado:', chapterId);
-                return;
-            }
+            if (!chapter) return;
             const unlocked = isChapterUnlocked(chapter);
-            // Permite abrir o perfil de qualquer personagem; somente o duelo respeita o desbloqueio.
-            if (unlocked) {
-                storyState.currentChapterId = chapter.id;
-                storyState.sceneMode = isChapterCompleted(chapter.id) ? 'postDuel' : 'preDuel';
-                storyState.dialogueIndex = 0;
-            }
+            storyState.currentChapterId = chapter.id;
+            storyState.sceneMode = isChapterCompleted(chapter.id) ? 'postDuel' : 'preDuel';
+            storyState.dialogueIndex = 0;
+            campaignSelectedOpponent = null;
             renderCampaignDuelist();
-            const source = document.getElementById('campaign-duelist-card');
             const modal = document.getElementById('campaign-duelist-modal');
-            const target = document.getElementById('campaign-modal-duelist');
-            if (!modal || !target || !source) {
-                console.error('[Rare Hunter Campanha] Elementos do perfil não encontrados.', {modal:!!modal,target:!!target,source:!!source});
-                showFeedback('error', 'Não foi possível abrir o perfil deste duelista.');
-                return;
-            }
-            target.innerHTML = source.innerHTML;
-            const reward = document.getElementById('campaign-duelist-reward');
-            const rewardTarget = document.getElementById('campaign-modal-reward');
-            if (reward && rewardTarget) rewardTarget.textContent = reward.textContent;
-            const duelButton = target.querySelector('.campaign-modal-duel');
-            if (duelButton) {
-                duelButton.disabled = !unlocked;
-                duelButton.textContent = unlocked ? '⚔ DUELAR' : '🔒 BLOQUEADO';
-                duelButton.title = unlocked ? 'Iniciar duelo' : 'Conclua o capítulo anterior para desbloquear';
-            }
+            if (!modal) return;
             modal.classList.add('open');
             modal.setAttribute('aria-hidden','false');
             document.body.style.overflow = 'hidden';
+            showCampaignDuelistTab('duel');
+            getStoryOpponent(getChapterDropsConfig(chapter.id).duelistaId).then(opponent => {
+                campaignSelectedOpponent = opponent;
+                if (modal.classList.contains('open')) showCampaignDuelistTab(campaignDuelistTab);
+            }).catch(error => console.warn('[Rare Hunter Campanha] Dados oficiais indisponíveis:', error));
         }
 
-        function showCampaignOpponentProfile() {
-            const details = document.getElementById('campaign-opponent-details');
-            if (!details) return;
-            details.hidden = !details.hidden;
+        function showCampaignDuelistTab(tab) {
+            campaignDuelistTab = tab;
+            const chapter = getChapterById(storyState.currentChapterId);
+            const drops = getChapterDropsConfig(chapter.id);
+            const unlocked = isChapterUnlocked(chapter);
+            const opponent = campaignSelectedOpponent;
+            const content = document.getElementById('campaign-modal-duelist');
+            if (!content) return;
+            const portrait = getStoryPortraitMarkup(chapter, 'campaign-tab-portrait');
+            const difficulty = opponent?.dificuldade || chapter.dificuldade || (chapter.numero <= 5 ? '1/5' : chapter.numero <= 12 ? '2/5' : chapter.numero <= 19 ? '3/5' : '4/5');
+            const tabs = `<div class="campaign-duelist-tabs">
+                <button class="${tab==='duel'?'active':''}" onclick="showCampaignDuelistTab('duel')">Duelar</button>
+                <button class="${tab==='profile'?'active':''}" onclick="showCampaignDuelistTab('profile')">Perfil</button>
+                <button class="${tab==='drops'?'active':''}" onclick="showCampaignDuelistTab('drops')">Drops</button>
+            </div>`;
+            let panel = '';
+            if (tab === 'duel') {
+                panel = `<section class="campaign-tab-panel">
+                    <h3>ESCOLHA SEU MODO DE DUELO</h3>
+                    <div class="campaign-active-deck">Deck ativo: <strong id="campaign-active-deck-label">Carregando deck...</strong></div>
+                    <div class="campaign-duel-modes">
+                        <button class="campaign-manual-duel" ${unlocked?'':'disabled'} onclick="startChapterDuel()">⚔ DUELAR (MANUAL)</button>
+                        <button class="campaign-idle-duel" disabled title="Modo Idle não disponível para a campanha">ϟ DUELAR (IDLE)</button>
+                    </div>
+                    ${unlocked?'':'<p class="campaign-locked-note">Conclua o capítulo anterior para liberar este confronto.</p>'}
+                </section>`;
+            } else if (tab === 'profile') {
+                panel = `<section class="campaign-tab-panel campaign-profile-tab">
+                    <h3>HISTÓRICO DE DUELOS</h3>
+                    <table><thead><tr><th>Período</th><th>Concluídos</th><th>Vitórias</th><th>Derrotas</th></tr></thead>
+                    <tbody><tr><td>Campanha</td><td>${isChapterCompleted(chapter.id)?'1':'0'}</td><td class="wins">${isChapterCompleted(chapter.id)?'1':'0'}</td><td>0</td></tr></tbody></table>
+                    <h3>INFORMAÇÕES DO DUELISTA</h3>
+                    <p>${opponent?.descricao || chapter.descricao || 'Dados do duelista do Free Duel.'}</p>
+                    <p><strong>Tier:</strong> ${opponent?.tier ?? '—'} · <strong>Dificuldade:</strong> ${difficulty}</p>
+                    <p><strong>Local:</strong> ${chapter.local || 'Antigo Egito'}</p>
+                </section>`;
+            } else {
+                const ids = [...new Set([...(opponent?.drops?.spow||[]),...(opponent?.drops?.stec||[]),...(opponent?.drops?.bcd||[]),...(drops.dropPool||[]).map(item=>Number(item.cardId))])];
+                panel = `<section class="campaign-tab-panel campaign-drops-tab">
+                    <input class="campaign-drop-search" placeholder="Filtrar cartas deste duelista..." oninput="filterCampaignDrops(this.value)">
+                    <div class="campaign-drop-grid" id="campaign-drop-grid">${ids.length ? ids.map(id=>`<article data-card-name="${String(getMasterCardName(id)||'').toLowerCase()}"><div class="campaign-drop-card-art">${getCampaignDropArt(id)}</div><strong>${getMasterCardName(id)||('Carta #'+id)}</strong><small>Drop possível</small></article>`).join('') : '<p>Lista de drops não disponível.</p>'}</div>
+                </section>`;
+            }
+            content.innerHTML = `<div class="campaign-duelist-header">
+                <div class="campaign-duelist-face">${portrait}</div>
+                <div class="campaign-duelist-heading"><small>DIFICULDADE ${difficulty}</small><h2>${chapter.oponente}</h2><div class="campaign-modal-rating">★<span>★★★★</span></div>${tabs}</div>
+            </div>${panel}`;
+            const deckLabel = document.getElementById('campaign-active-deck-label');
+            if (deckLabel) {
+                const deck = getActivePlayerDeckCards();
+                deckLabel.textContent = deck?.name ? `${deck.name} (${deck.cards?.length||0} cartas no Main Deck)` : `${deck?.cards?.length||0} cartas no Main Deck`;
+            }
         }
 
+        function getMasterCardName(id) {
+            const list = window.MASTER_CARDS || window.masterCards || window.CARDS || [];
+            const card = Array.isArray(list) ? list.find(item=>Number(item.Id??item.id)===Number(id)) : null;
+            return card?.Name || card?.name || card?.Nome || '';
+        }
+        function getCampaignDropArt(id) {
+            return `<img src="../imagens/cartas/${id}.webp" alt="" loading="lazy" onerror="this.onerror=null;this.src='../imagens/cartas/${id}.jpg'">`;
+        }
+        function filterCampaignDrops(query) {
+            const q=String(query||'').toLowerCase();
+            document.querySelectorAll('#campaign-drop-grid article').forEach(card=>card.hidden=!card.dataset.cardName.includes(q));
+        }
         function closeCampaignDuelist() {
             const modal = document.getElementById('campaign-duelist-modal');
             modal?.classList.remove('open');
@@ -2448,30 +2532,9 @@
             const chapter = getChapterById(storyState.currentChapterId);
             const drops = getChapterDropsConfig(chapter.id);
             const host = document.getElementById('campaign-duelist-card');
-            if (!host) return;
-            const opponent = chapter.oponente || 'Duelista';
-            const description = chapter.descricao || `Duelista de ${chapter.ato.toLowerCase()}, aguardando seu desafio.`;
-            const difficulty = chapter.dificuldade || (chapter.numero <= 5 ? '1/5' : chapter.numero <= 12 ? '2/5' : chapter.numero <= 19 ? '3/5' : '4/5');
-            host.innerHTML = `
-                <div class="campaign-modal-profile">
-                    <button type="button" class="campaign-modal-favorite" aria-label="Favorito" onclick="this.classList.toggle('active');this.innerHTML=this.classList.contains('active')?'♥':'♡'">♡</button>
-                    ${getStoryPortraitMarkup(chapter, 'campaign-duelist-avatar')}
-                    <h2>${opponent}</h2>
-                    <div class="campaign-modal-rating" aria-label="Dificuldade ${difficulty}">★<span style="opacity:.35">★★★★</span></div>
-                    <div class="campaign-modal-profile-actions">
-                        <button type="button" onclick="showCampaignOpponentProfile()">♙ Ver perfil</button>
-                        <button type="button" class="campaign-modal-duel" onclick="startChapterDuel()">⚔ DUELAR</button>
-                    </div>
-                </div>
-                <div id="campaign-opponent-details" class="campaign-modal-detail" hidden>
-                    <h3>${opponent}</h3>
-                    <p><strong>Local:</strong> ${chapter.local || 'Antigo Egito'}</p>
-                    <p><strong>Capítulo:</strong> ${chapter.titulo}</p>
-                    <p>${description}</p>
-                    <p><strong>Dificuldade:</strong> ${difficulty}</p>
-                </div>
-            `;
-            document.getElementById('campaign-duelist-reward').textContent = `+${drops.recompensaStars} ★`;
+            if (host) host.innerHTML = getStoryPortraitMarkup(chapter, 'campaign-duelist-avatar');
+            const reward = document.getElementById('campaign-duelist-reward');
+            if (reward) reward.textContent = `+${drops.recompensaStars} ★`;
         }
 
         function renderChaptersGrid() {
