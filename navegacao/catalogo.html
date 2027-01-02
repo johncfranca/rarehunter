@@ -74,6 +74,7 @@
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../basededados/supabase-client.js?v=player-mode-20261220"></script>
+<script src="../basededados/card-drop-sources.js?v=20270102"></script>
 </head>
 <body>
 <div class="max-w-6xl mx-auto px-4 pt-3 flex justify-end">
@@ -281,7 +282,6 @@ function toggleFavorite(cardId){
  try{localStorage.setItem(FAVORITES_STORAGE_KEY,JSON.stringify([...favoriteCardIds]));}catch(error){console.warn('[Catálogo] Não foi possível salvar favoritos:',error);}
  page=1;render();
 }
-<script src="../basededados/card-drop-sources.js?v=20270102"></script>
 function findFusionRecipes(cardId){
  const found=[];
  const seen=new Set();
