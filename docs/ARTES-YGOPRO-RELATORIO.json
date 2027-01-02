@@ -1,0 +1,5412 @@
+{
+  "source": "YGOPRODeck API v7",
+  "matching_policy": "Exact normalized card name AND exact ATK/DEF; no fuzzy matching; no replacement of existing local art.",
+  "total_registered": 798,
+  "already_local_before_run": 427,
+  "checked_missing": 371,
+  "recovered": 350,
+  "skipped_no_exact_match": 21,
+  "download_failures": 0,
+  "recovered_cards": [
+    {
+      "id": 201,
+      "name": "Frenzied Panda",
+      "ygoprodeck_id": 98818516,
+      "matched_name": "Frenzied Panda",
+      "attack": 1200,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/98818516.jpg",
+      "file": "imagens/cartas/0201.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 110036
+    },
+    {
+      "id": 203,
+      "name": "Phantom Ghost",
+      "ygoprodeck_id": 61201220,
+      "matched_name": "Phantom Ghost",
+      "attack": 600,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/61201220.jpg",
+      "file": "imagens/cartas/0203.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136668
+    },
+    {
+      "id": 204,
+      "name": "Mabarrel",
+      "ygoprodeck_id": 98795934,
+      "matched_name": "Mabarrel",
+      "attack": 1700,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/98795934.jpg",
+      "file": "imagens/cartas/0204.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 152778
+    },
+    {
+      "id": 205,
+      "name": "Dorover",
+      "ygoprodeck_id": 24194033,
+      "matched_name": "Dorover",
+      "attack": 900,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/24194033.jpg",
+      "file": "imagens/cartas/0205.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139652
+    },
+    {
+      "id": 206,
+      "name": "Twin Long Rods #1",
+      "ygoprodeck_id": 60589682,
+      "matched_name": "Twin Long Rods #1",
+      "attack": 900,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/60589682.jpg",
+      "file": "imagens/cartas/0206.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 130478
+    },
+    {
+      "id": 207,
+      "name": "Droll Bird",
+      "ygoprodeck_id": 97973387,
+      "matched_name": "Droll Bird",
+      "attack": 600,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/97973387.jpg",
+      "file": "imagens/cartas/0207.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140120
+    },
+    {
+      "id": 209,
+      "name": "Winged Cleaver",
+      "ygoprodeck_id": 39175982,
+      "matched_name": "Winged Cleaver",
+      "attack": 700,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/39175982.jpg",
+      "file": "imagens/cartas/0209.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125584
+    },
+    {
+      "id": 210,
+      "name": "Hinotama Soul",
+      "ygoprodeck_id": 96851799,
+      "matched_name": "Hinotama Soul",
+      "attack": 600,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/96851799.jpg",
+      "file": "imagens/cartas/0210.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 115110
+    },
+    {
+      "id": 213,
+      "name": "Aqua Madoor",
+      "ygoprodeck_id": 85639257,
+      "matched_name": "Aqua Madoor",
+      "attack": 1200,
+      "defense": 2000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/85639257.jpg",
+      "file": "imagens/cartas/0213.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 153426
+    },
+    {
+      "id": 214,
+      "name": "Kagemusha of the Blue Flame",
+      "ygoprodeck_id": 15401633,
+      "matched_name": "Kagemusha of the Blue Flame",
+      "attack": 800,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/15401633.jpg",
+      "file": "imagens/cartas/0214.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 138496
+    },
+    {
+      "id": 215,
+      "name": "Flame Ghost",
+      "ygoprodeck_id": 58528964,
+      "matched_name": "Flame Ghost",
+      "attack": 1000,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/58528964.jpg",
+      "file": "imagens/cartas/0215.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 112800
+    },
+    {
+      "id": 218,
+      "name": "Two-mouth Darkruler",
+      "ygoprodeck_id": 57305373,
+      "matched_name": "Two-Mouth Darkruler",
+      "attack": 900,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/57305373.jpg",
+      "file": "imagens/cartas/0218.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147040
+    },
+    {
+      "id": 219,
+      "name": "Solitude",
+      "ygoprodeck_id": 84794011,
+      "matched_name": "Solitude",
+      "attack": 1050,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/84794011.jpg",
+      "file": "imagens/cartas/0219.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131598
+    },
+    {
+      "id": 220,
+      "name": "Masked Sorcerer",
+      "ygoprodeck_id": 10189126,
+      "matched_name": "Masked Sorcerer",
+      "attack": 900,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10189126.jpg",
+      "file": "imagens/cartas/0220.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 173966
+    },
+    {
+      "id": 221,
+      "name": "Kumootoko",
+      "ygoprodeck_id": 56283725,
+      "matched_name": "Kumootoko",
+      "attack": 700,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/56283725.jpg",
+      "file": "imagens/cartas/0221.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142082
+    },
+    {
+      "id": 222,
+      "name": "Midnight Fiend",
+      "ygoprodeck_id": 83678433,
+      "matched_name": "Midnight Fiend",
+      "attack": 800,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/83678433.jpg",
+      "file": "imagens/cartas/0222.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 113680
+    },
+    {
+      "id": 224,
+      "name": "Trap Master",
+      "ygoprodeck_id": 46461247,
+      "matched_name": "Trap Master",
+      "attack": 500,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46461247.jpg",
+      "file": "imagens/cartas/0224.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 165912
+    },
+    {
+      "id": 225,
+      "name": "Fiend Sword",
+      "ygoprodeck_id": 22855882,
+      "matched_name": "Fiend Sword",
+      "attack": 1400,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/22855882.jpg",
+      "file": "imagens/cartas/0225.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123882
+    },
+    {
+      "id": 226,
+      "name": "Skull Stalker",
+      "ygoprodeck_id": 54844990,
+      "matched_name": "Skull Stalker",
+      "attack": 900,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/54844990.jpg",
+      "file": "imagens/cartas/0226.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151084
+    },
+    {
+      "id": 227,
+      "name": "Hitodenchak",
+      "ygoprodeck_id": 46718686,
+      "matched_name": "Hitodenchak",
+      "attack": 600,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46718686.jpg",
+      "file": "imagens/cartas/0227.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 152182
+    },
+    {
+      "id": 228,
+      "name": "Wood Remains",
+      "ygoprodeck_id": 17733394,
+      "matched_name": "Wood Remains",
+      "attack": 1000,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17733394.jpg",
+      "file": "imagens/cartas/0228.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135296
+    },
+    {
+      "id": 229,
+      "name": "Hourglass of Life",
+      "ygoprodeck_id": 8783685,
+      "matched_name": "Hourglass of Life",
+      "attack": 700,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/8783685.jpg",
+      "file": "imagens/cartas/0229.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132686
+    },
+    {
+      "id": 230,
+      "name": "Rare Fish",
+      "ygoprodeck_id": 80516007,
+      "matched_name": "Rare Fish",
+      "attack": 1500,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/80516007.jpg",
+      "file": "imagens/cartas/0230.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 138898
+    },
+    {
+      "id": 231,
+      "name": "Wood Clown",
+      "ygoprodeck_id": 17511156,
+      "matched_name": "Wood Clown",
+      "attack": 800,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17511156.jpg",
+      "file": "imagens/cartas/0231.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 148078
+    },
+    {
+      "id": 232,
+      "name": "Madjinn Gunn",
+      "ygoprodeck_id": 43905751,
+      "matched_name": "Madjinn Gunn",
+      "attack": 600,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/43905751.jpg",
+      "file": "imagens/cartas/0232.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135660
+    },
+    {
+      "id": 233,
+      "name": "Dark Titan of Terror",
+      "ygoprodeck_id": 89494469,
+      "matched_name": "Dark Titan of Terror",
+      "attack": 1300,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/89494469.jpg",
+      "file": "imagens/cartas/0233.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 154426
+    },
+    {
+      "id": 234,
+      "name": "Beautiful Headhuntress",
+      "ygoprodeck_id": 16899564,
+      "matched_name": "Beautiful Headhuntress",
+      "attack": 1600,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/16899564.jpg",
+      "file": "imagens/cartas/0234.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 175974
+    },
+    {
+      "id": 235,
+      "name": "Wodan the Resident of the Forest",
+      "ygoprodeck_id": 42883273,
+      "matched_name": "Wodan the Resident of the Forest",
+      "attack": 900,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/42883273.jpg",
+      "file": "imagens/cartas/0235.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 173302
+    },
+    {
+      "id": 236,
+      "name": "Guardian of the Labyrinth",
+      "ygoprodeck_id": 89272878,
+      "matched_name": "Guardian of the Labyrinth",
+      "attack": 1000,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/89272878.jpg",
+      "file": "imagens/cartas/0236.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 148684
+    },
+    {
+      "id": 238,
+      "name": "Yashinoki",
+      "ygoprodeck_id": 41061625,
+      "matched_name": "Yashinoki",
+      "attack": 800,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/41061625.jpg",
+      "file": "imagens/cartas/0238.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147010
+    },
+    {
+      "id": 239,
+      "name": "Vishwar Randi",
+      "ygoprodeck_id": 78556320,
+      "matched_name": "Vishwar Randi",
+      "attack": 900,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/78556320.jpg",
+      "file": "imagens/cartas/0239.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 129106
+    },
+    {
+      "id": 240,
+      "name": "The Drdek",
+      "ygoprodeck_id": 8944575,
+      "matched_name": "The Drdek",
+      "attack": 700,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/8944575.jpg",
+      "file": "imagens/cartas/0240.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124804
+    },
+    {
+      "id": 241,
+      "name": "Dark Assailant",
+      "ygoprodeck_id": 41949033,
+      "matched_name": "Dark Assailant",
+      "attack": 1200,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/41949033.jpg",
+      "file": "imagens/cartas/0241.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134286
+    },
+    {
+      "id": 242,
+      "name": "Candle of Fate",
+      "ygoprodeck_id": 47695416,
+      "matched_name": "Candle of Fate",
+      "attack": 600,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/47695416.jpg",
+      "file": "imagens/cartas/0242.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 111358
+    },
+    {
+      "id": 243,
+      "name": "Water Element",
+      "ygoprodeck_id": 3732747,
+      "matched_name": "Water Element",
+      "attack": 900,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/3732747.jpg",
+      "file": "imagens/cartas/0243.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134224
+    },
+    {
+      "id": 244,
+      "name": "Dissolverock",
+      "ygoprodeck_id": 40826495,
+      "matched_name": "Dissolverock",
+      "attack": 900,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/40826495.jpg",
+      "file": "imagens/cartas/0244.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132016
+    },
+    {
+      "id": 245,
+      "name": "Meda Bat",
+      "ygoprodeck_id": 76211194,
+      "matched_name": "Meda Bat",
+      "attack": 800,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/76211194.jpg",
+      "file": "imagens/cartas/0245.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123054
+    },
+    {
+      "id": 246,
+      "name": "One Who Hunts Souls",
+      "ygoprodeck_id": 3606209,
+      "matched_name": "One Who Hunts Souls",
+      "attack": 1100,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/3606209.jpg",
+      "file": "imagens/cartas/0246.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142716
+    },
+    {
+      "id": 247,
+      "name": "Root Water",
+      "ygoprodeck_id": 39004808,
+      "matched_name": "Root Water",
+      "attack": 900,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/39004808.jpg",
+      "file": "imagens/cartas/0247.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 162838
+    },
+    {
+      "id": 248,
+      "name": "Master & Expert",
+      "ygoprodeck_id": 75499502,
+      "matched_name": "Master & Expert",
+      "attack": 1200,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/75499502.jpg",
+      "file": "imagens/cartas/0248.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 145696
+    },
+    {
+      "id": 249,
+      "name": "Water Omotics",
+      "ygoprodeck_id": 2483611,
+      "matched_name": "Water Omotics",
+      "attack": 1400,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/2483611.jpg",
+      "file": "imagens/cartas/0249.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134898
+    },
+    {
+      "id": 250,
+      "name": "Hyo",
+      "ygoprodeck_id": 38982356,
+      "matched_name": "Hyo",
+      "attack": 800,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/38982356.jpg",
+      "file": "imagens/cartas/0250.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127744
+    },
+    {
+      "id": 251,
+      "name": "Enchanting Mermaid",
+      "ygoprodeck_id": 75376965,
+      "matched_name": "Enchanting Mermaid",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/75376965.jpg",
+      "file": "imagens/cartas/0251.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140080
+    },
+    {
+      "id": 252,
+      "name": "Nekogal #1",
+      "ygoprodeck_id": 1761063,
+      "matched_name": "Nekogal #1",
+      "attack": 1100,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/1761063.jpg",
+      "file": "imagens/cartas/0252.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132210
+    },
+    {
+      "id": 254,
+      "name": "Embryonic Beast",
+      "ygoprodeck_id": 64154377,
+      "matched_name": "Embryonic Beast",
+      "attack": 500,
+      "defense": 750,
+      "source_url": "https://images.ygoprodeck.com/images/cards/64154377.jpg",
+      "file": "imagens/cartas/0254.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 111060
+    },
+    {
+      "id": 255,
+      "name": "Prevent Rat",
+      "ygoprodeck_id": 549481,
+      "matched_name": "Prevent Rat",
+      "attack": 500,
+      "defense": 2000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/549481.jpg",
+      "file": "imagens/cartas/0255.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 169540
+    },
+    {
+      "id": 257,
+      "name": "Stone Armadiller",
+      "ygoprodeck_id": 63432835,
+      "matched_name": "Stone Armadiller",
+      "attack": 800,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/63432835.jpg",
+      "file": "imagens/cartas/0257.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144848
+    },
+    {
+      "id": 259,
+      "name": "Ancient Sorcerer",
+      "ygoprodeck_id": 36821538,
+      "matched_name": "Ancient Sorcerer",
+      "attack": 1000,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/36821538.jpg",
+      "file": "imagens/cartas/0259.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 164386
+    },
+    {
+      "id": 260,
+      "name": "Lunar Queen Elzaim",
+      "ygoprodeck_id": 62210247,
+      "matched_name": "Lunar Queen Elzaim",
+      "attack": 750,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/62210247.jpg",
+      "file": "imagens/cartas/0260.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147628
+    },
+    {
+      "id": 262,
+      "name": "The Little Swordsman of Aile",
+      "ygoprodeck_id": 25109950,
+      "matched_name": "The Little Swordsman of Aile",
+      "attack": 800,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/25109950.jpg",
+      "file": "imagens/cartas/0262.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 165392
+    },
+    {
+      "id": 263,
+      "name": "Rock Ogre Grotto #2",
+      "ygoprodeck_id": 62193699,
+      "matched_name": "Rock Ogre Grotto #2",
+      "attack": 700,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/62193699.jpg",
+      "file": "imagens/cartas/0263.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123736
+    },
+    {
+      "id": 264,
+      "name": "Wing Egg Elf",
+      "ygoprodeck_id": 98582704,
+      "matched_name": "Wing Egg Elf",
+      "attack": 500,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/98582704.jpg",
+      "file": "imagens/cartas/0264.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136202
+    },
+    {
+      "id": 265,
+      "name": "The Furious Sea King",
+      "ygoprodeck_id": 18710707,
+      "matched_name": "The Furious Sea King",
+      "attack": 800,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/18710707.jpg",
+      "file": "imagens/cartas/0265.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144292
+    },
+    {
+      "id": 267,
+      "name": "Unknown Warrior of Fiend",
+      "ygoprodeck_id": 97360116,
+      "matched_name": "Unknown Warrior of Fiend",
+      "attack": 1000,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/97360116.jpg",
+      "file": "imagens/cartas/0267.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 161028
+    },
+    {
+      "id": 268,
+      "name": "Sectarian of Secrets",
+      "ygoprodeck_id": 15507080,
+      "matched_name": "Sectarian of Secrets",
+      "attack": 700,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/15507080.jpg",
+      "file": "imagens/cartas/0268.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 149680
+    },
+    {
+      "id": 270,
+      "name": "Wetha",
+      "ygoprodeck_id": 96643568,
+      "matched_name": "Wetha",
+      "attack": 1000,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/96643568.jpg",
+      "file": "imagens/cartas/0270.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 141464
+    },
+    {
+      "id": 271,
+      "name": "Megirus Light",
+      "ygoprodeck_id": 23032273,
+      "matched_name": "Megirus Light",
+      "attack": 900,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/23032273.jpg",
+      "file": "imagens/cartas/0271.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 157416
+    },
+    {
+      "id": 272,
+      "name": "Mavelus",
+      "ygoprodeck_id": 59036972,
+      "matched_name": "Mavelus",
+      "attack": 1300,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/59036972.jpg",
+      "file": "imagens/cartas/0272.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147882
+    },
+    {
+      "id": 273,
+      "name": "Ancient Tree of Enlightenment",
+      "ygoprodeck_id": 86421986,
+      "matched_name": "Ancient Tree of Enlightenment",
+      "attack": 600,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/86421986.jpg",
+      "file": "imagens/cartas/0273.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155996
+    },
+    {
+      "id": 274,
+      "name": "Green Phantom King",
+      "ygoprodeck_id": 22910685,
+      "matched_name": "Green Phantom King",
+      "attack": 500,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/22910685.jpg",
+      "file": "imagens/cartas/0274.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 175552
+    },
+    {
+      "id": 275,
+      "name": "Ground Attacker Bugroth",
+      "ygoprodeck_id": 58314394,
+      "matched_name": "Ground Attacker Bugroth",
+      "attack": 1500,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/58314394.jpg",
+      "file": "imagens/cartas/0275.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 141694
+    },
+    {
+      "id": 276,
+      "name": "Ray & Temperature",
+      "ygoprodeck_id": 85309439,
+      "matched_name": "Ray & Temperature",
+      "attack": 1000,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/85309439.jpg",
+      "file": "imagens/cartas/0276.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151748
+    },
+    {
+      "id": 277,
+      "name": "Gorgon Egg",
+      "ygoprodeck_id": 11793047,
+      "matched_name": "Gorgon Egg",
+      "attack": 300,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/11793047.jpg",
+      "file": "imagens/cartas/0277.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 198014
+    },
+    {
+      "id": 279,
+      "name": "King Fog",
+      "ygoprodeck_id": 84686841,
+      "matched_name": "King Fog",
+      "attack": 1000,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/84686841.jpg",
+      "file": "imagens/cartas/0279.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 111970
+    },
+    {
+      "id": 280,
+      "name": "Protector of the Throne",
+      "ygoprodeck_id": 10071456,
+      "matched_name": "Protector of the Throne",
+      "attack": 800,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10071456.jpg",
+      "file": "imagens/cartas/0280.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 163808
+    },
+    {
+      "id": 281,
+      "name": "Mystic Clown",
+      "ygoprodeck_id": 47060154,
+      "matched_name": "Mystic Clown",
+      "attack": 1500,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/47060154.jpg",
+      "file": "imagens/cartas/0281.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135698
+    },
+    {
+      "id": 282,
+      "name": "Mystical Sheep #2",
+      "ygoprodeck_id": 83464209,
+      "matched_name": "Mystical Sheep #2",
+      "attack": 800,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/83464209.jpg",
+      "file": "imagens/cartas/0282.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 120244
+    },
+    {
+      "id": 283,
+      "name": "Holograh",
+      "ygoprodeck_id": 10859908,
+      "matched_name": "Holograh",
+      "attack": 1100,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10859908.jpg",
+      "file": "imagens/cartas/0283.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 114484
+    },
+    {
+      "id": 284,
+      "name": "Tao the Chanter",
+      "ygoprodeck_id": 46247516,
+      "matched_name": "Tao the Chanter",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46247516.jpg",
+      "file": "imagens/cartas/0284.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147742
+    },
+    {
+      "id": 285,
+      "name": "Serpent Marauder",
+      "ygoprodeck_id": 82742611,
+      "matched_name": "Serpent Marauder",
+      "attack": 700,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/82742611.jpg",
+      "file": "imagens/cartas/0285.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127652
+    },
+    {
+      "id": 286,
+      "name": "Gatekeeper",
+      "ygoprodeck_id": 19737320,
+      "matched_name": "Gatekeeper",
+      "attack": 1500,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/19737320.jpg",
+      "file": "imagens/cartas/0286.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140274
+    },
+    {
+      "id": 287,
+      "name": "Ogre of the Black Shadow",
+      "ygoprodeck_id": 45121025,
+      "matched_name": "Ogre of the Black Shadow",
+      "attack": 1200,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/45121025.jpg",
+      "file": "imagens/cartas/0287.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 150488
+    },
+    {
+      "id": 288,
+      "name": "Dark Artist",
+      "ygoprodeck_id": 72520073,
+      "matched_name": "Dark Artist",
+      "attack": 600,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72520073.jpg",
+      "file": "imagens/cartas/0288.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 160158
+    },
+    {
+      "id": 289,
+      "name": "Change Slime",
+      "ygoprodeck_id": 18914778,
+      "matched_name": "Change Slime",
+      "attack": 400,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/18914778.jpg",
+      "file": "imagens/cartas/0289.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 158620
+    },
+    {
+      "id": 290,
+      "name": "Moon Envoy",
+      "ygoprodeck_id": 45909477,
+      "matched_name": "Moon Envoy",
+      "attack": 1100,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/45909477.jpg",
+      "file": "imagens/cartas/0290.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144450
+    },
+    {
+      "id": 291,
+      "name": "Fireyarou",
+      "ygoprodeck_id": 71407486,
+      "matched_name": "Fireyarou",
+      "attack": 1300,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/71407486.jpg",
+      "file": "imagens/cartas/0291.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 152712
+    },
+    {
+      "id": 292,
+      "name": "Psychic Kappa",
+      "ygoprodeck_id": 7892180,
+      "matched_name": "Psychic Kappa",
+      "attack": 400,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7892180.jpg",
+      "file": "imagens/cartas/0292.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144324
+    },
+    {
+      "id": 293,
+      "name": "Masaki the Legendary Swordsman",
+      "ygoprodeck_id": 44287299,
+      "matched_name": "Masaki the Legendary Swordsman",
+      "attack": 1100,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/44287299.jpg",
+      "file": "imagens/cartas/0293.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136934
+    },
+    {
+      "id": 294,
+      "name": "Dragoness the Wicked Knight",
+      "ygoprodeck_id": 70681994,
+      "matched_name": "Dragoness the Wicked Knight",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/70681994.jpg",
+      "file": "imagens/cartas/0294.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 128770
+    },
+    {
+      "id": 295,
+      "name": "Bio Plant",
+      "ygoprodeck_id": 7670542,
+      "matched_name": "Bio Plant",
+      "attack": 600,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7670542.jpg",
+      "file": "imagens/cartas/0295.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 166834
+    },
+    {
+      "id": 296,
+      "name": "One-eyed Shield Dragon",
+      "ygoprodeck_id": 33064647,
+      "matched_name": "One-Eyed Shield Dragon",
+      "attack": 700,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/33064647.jpg",
+      "file": "imagens/cartas/0296.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140452
+    },
+    {
+      "id": 297,
+      "name": "Cyber Soldier of Darkworld",
+      "ygoprodeck_id": 75559356,
+      "matched_name": "Cyber Soldier of Darkworld",
+      "attack": 1400,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/75559356.jpg",
+      "file": "imagens/cartas/0297.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 164408
+    },
+    {
+      "id": 298,
+      "name": "Wicked Dragon with the Ersatz Head",
+      "ygoprodeck_id": 2957055,
+      "matched_name": "Wicked Dragon with the Ersatz Head",
+      "attack": 900,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/2957055.jpg",
+      "file": "imagens/cartas/0298.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147676
+    },
+    {
+      "id": 299,
+      "name": "Sonic Maid",
+      "ygoprodeck_id": 38942059,
+      "matched_name": "Sonic Maid",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/38942059.jpg",
+      "file": "imagens/cartas/0299.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 169638
+    },
+    {
+      "id": 300,
+      "name": "Kurama",
+      "ygoprodeck_id": 85705804,
+      "matched_name": "Kurama",
+      "attack": 800,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/85705804.jpg",
+      "file": "imagens/cartas/0300.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127286
+    },
+    {
+      "id": 301,
+      "name": "Legendary Sword",
+      "ygoprodeck_id": 61854111,
+      "matched_name": "Legendary Sword",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/61854111.jpg",
+      "file": "imagens/cartas/0301.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 110814
+    },
+    {
+      "id": 303,
+      "name": "Dark Energy",
+      "ygoprodeck_id": 4614116,
+      "matched_name": "Dark Energy",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/4614116.jpg",
+      "file": "imagens/cartas/0303.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124192
+    },
+    {
+      "id": 304,
+      "name": "Axe of Despair",
+      "ygoprodeck_id": 40619825,
+      "matched_name": "Axe of Despair",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/40619825.jpg",
+      "file": "imagens/cartas/0304.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 165362
+    },
+    {
+      "id": 305,
+      "name": "Laser Cannon Armor",
+      "ygoprodeck_id": 77007920,
+      "matched_name": "Laser Cannon Armor",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/77007920.jpg",
+      "file": "imagens/cartas/0305.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119538
+    },
+    {
+      "id": 306,
+      "name": "Insect Armor with Laser Cannon",
+      "ygoprodeck_id": 3492538,
+      "matched_name": "Insect Armor with Laser Cannon",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/3492538.jpg",
+      "file": "imagens/cartas/0306.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 138652
+    },
+    {
+      "id": 307,
+      "name": "Elf's Light",
+      "ygoprodeck_id": 39897277,
+      "matched_name": "Elf's Light",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/39897277.jpg",
+      "file": "imagens/cartas/0307.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139174
+    },
+    {
+      "id": 308,
+      "name": "Beast Fangs",
+      "ygoprodeck_id": 46009906,
+      "matched_name": "Beast Fangs",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46009906.jpg",
+      "file": "imagens/cartas/0308.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127766
+    },
+    {
+      "id": 309,
+      "name": "Steel Shell",
+      "ygoprodeck_id": 2370081,
+      "matched_name": "Steel Shell",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/2370081.jpg",
+      "file": "imagens/cartas/0309.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122260
+    },
+    {
+      "id": 310,
+      "name": "Vile Germs",
+      "ygoprodeck_id": 39774685,
+      "matched_name": "Vile Germs",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/39774685.jpg",
+      "file": "imagens/cartas/0310.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 112030
+    },
+    {
+      "id": 311,
+      "name": "Black Pendant",
+      "ygoprodeck_id": 65169794,
+      "matched_name": "Black Pendant",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/65169794.jpg",
+      "file": "imagens/cartas/0311.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 113662
+    },
+    {
+      "id": 312,
+      "name": "Silver Bow and Arrow",
+      "ygoprodeck_id": 1557499,
+      "matched_name": "Silver Bow and Arrow",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/1557499.jpg",
+      "file": "imagens/cartas/0312.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 108562
+    },
+    {
+      "id": 313,
+      "name": "Horn of Light",
+      "ygoprodeck_id": 38552107,
+      "matched_name": "Horn of Light",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/38552107.jpg",
+      "file": "imagens/cartas/0313.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122578
+    },
+    {
+      "id": 315,
+      "name": "Dragon Treasure",
+      "ygoprodeck_id": 1435851,
+      "matched_name": "Dragon Treasure",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/1435851.jpg",
+      "file": "imagens/cartas/0315.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123284
+    },
+    {
+      "id": 316,
+      "name": "Electro-whip",
+      "ygoprodeck_id": 37820550,
+      "matched_name": "Electro-Whip",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/37820550.jpg",
+      "file": "imagens/cartas/0316.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124254
+    },
+    {
+      "id": 317,
+      "name": "Cyber Shield",
+      "ygoprodeck_id": 63224564,
+      "matched_name": "Cyber Shield",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/63224564.jpg",
+      "file": "imagens/cartas/0317.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136216
+    },
+    {
+      "id": 318,
+      "name": "Elegant Egotist",
+      "ygoprodeck_id": 90219263,
+      "matched_name": "Elegant Egotist",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/90219263.jpg",
+      "file": "imagens/cartas/0318.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 160404
+    },
+    {
+      "id": 320,
+      "name": "Stop Defense",
+      "ygoprodeck_id": 63102017,
+      "matched_name": "Stop Defense",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/63102017.jpg",
+      "file": "imagens/cartas/0320.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134100
+    },
+    {
+      "id": 321,
+      "name": "Malevolent Nuzzler",
+      "ygoprodeck_id": 99597615,
+      "matched_name": "Malevolent Nuzzler",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/99597615.jpg",
+      "file": "imagens/cartas/0321.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124266
+    },
+    {
+      "id": 322,
+      "name": "Violet Crystal",
+      "ygoprodeck_id": 15052462,
+      "matched_name": "Violet Crystal",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/15052462.jpg",
+      "file": "imagens/cartas/0322.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 117552
+    },
+    {
+      "id": 324,
+      "name": "Invigoration",
+      "ygoprodeck_id": 98374133,
+      "matched_name": "Invigoration",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/98374133.jpg",
+      "file": "imagens/cartas/0324.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122052
+    },
+    {
+      "id": 325,
+      "name": "Machine Conversion Factory",
+      "ygoprodeck_id": 25769732,
+      "matched_name": "Machine Conversion Factory",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/25769732.jpg",
+      "file": "imagens/cartas/0325.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 116696
+    },
+    {
+      "id": 326,
+      "name": "Raise Body Heat",
+      "ygoprodeck_id": 51267887,
+      "matched_name": "Raise Body Heat",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/51267887.jpg",
+      "file": "imagens/cartas/0326.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 114986
+    },
+    {
+      "id": 327,
+      "name": "Follow Wind",
+      "ygoprodeck_id": 98252586,
+      "matched_name": "Follow Wind",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/98252586.jpg",
+      "file": "imagens/cartas/0327.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 108164
+    },
+    {
+      "id": 328,
+      "name": "Power of Kaishin",
+      "ygoprodeck_id": 77027445,
+      "matched_name": "Power of Kaishin",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/77027445.jpg",
+      "file": "imagens/cartas/0328.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 111078
+    },
+    {
+      "id": 329,
+      "name": "Dragon Capture Jar",
+      "ygoprodeck_id": 50045299,
+      "matched_name": "Dragon Capture Jar",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/50045299.jpg",
+      "file": "imagens/cartas/0329.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 129404
+    },
+    {
+      "id": 333,
+      "name": "Sogen",
+      "ygoprodeck_id": 86318356,
+      "matched_name": "Sogen",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/86318356.jpg",
+      "file": "imagens/cartas/0333.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134602
+    },
+    {
+      "id": 335,
+      "name": "Yami",
+      "ygoprodeck_id": 59197169,
+      "matched_name": "Yami",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/59197169.jpg",
+      "file": "imagens/cartas/0335.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 87478
+    },
+    {
+      "id": 337,
+      "name": "Raigeki",
+      "ygoprodeck_id": 12580477,
+      "matched_name": "Raigeki",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/12580477.jpg",
+      "file": "imagens/cartas/0337.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 96910
+    },
+    {
+      "id": 338,
+      "name": "Mooyan Curry",
+      "ygoprodeck_id": 58074572,
+      "matched_name": "Mooyan Curry",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/58074572.jpg",
+      "file": "imagens/cartas/0338.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 108124
+    },
+    {
+      "id": 339,
+      "name": "Red Medicine",
+      "ygoprodeck_id": 38199696,
+      "matched_name": "Red Medicine",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/38199696.jpg",
+      "file": "imagens/cartas/0339.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 82944
+    },
+    {
+      "id": 340,
+      "name": "Goblin's Secret Remedy",
+      "ygoprodeck_id": 11868825,
+      "matched_name": "Goblin's Secret Remedy",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/11868825.jpg",
+      "file": "imagens/cartas/0340.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 121872
+    },
+    {
+      "id": 341,
+      "name": "Soul of the Pure",
+      "ygoprodeck_id": 47852924,
+      "matched_name": "Soul of the Pure",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/47852924.jpg",
+      "file": "imagens/cartas/0341.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139976
+    },
+    {
+      "id": 343,
+      "name": "Sparks",
+      "ygoprodeck_id": 76103675,
+      "matched_name": "Sparks",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/76103675.jpg",
+      "file": "imagens/cartas/0343.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 105412
+    },
+    {
+      "id": 344,
+      "name": "Hinotama",
+      "ygoprodeck_id": 46130346,
+      "matched_name": "Hinotama",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46130346.jpg",
+      "file": "imagens/cartas/0344.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 99342
+    },
+    {
+      "id": 345,
+      "name": "Final Flame",
+      "ygoprodeck_id": 73134082,
+      "matched_name": "Final Flame",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/73134082.jpg",
+      "file": "imagens/cartas/0345.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 181154
+    },
+    {
+      "id": 346,
+      "name": "Ookazi",
+      "ygoprodeck_id": 19523799,
+      "matched_name": "Ookazi",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/19523799.jpg",
+      "file": "imagens/cartas/0346.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 149300
+    },
+    {
+      "id": 347,
+      "name": "Tremendous Fire",
+      "ygoprodeck_id": 46918794,
+      "matched_name": "Tremendous Fire",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46918794.jpg",
+      "file": "imagens/cartas/0347.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142340
+    },
+    {
+      "id": 348,
+      "name": "Swords of Revealing Light",
+      "ygoprodeck_id": 72302403,
+      "matched_name": "Swords of Revealing Light",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72302403.jpg",
+      "file": "imagens/cartas/0348.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 118654
+    },
+    {
+      "id": 349,
+      "name": "Spellbinding Circle",
+      "ygoprodeck_id": 18807109,
+      "matched_name": "Spellbinding Circle",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/18807109.jpg",
+      "file": "imagens/cartas/0349.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 165348
+    },
+    {
+      "id": 350,
+      "name": "Dark-piercing Light",
+      "ygoprodeck_id": 45895206,
+      "matched_name": "Dark-Piercing Light",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/45895206.jpg",
+      "file": "imagens/cartas/0350.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 100612
+    },
+    {
+      "id": 351,
+      "name": "Yaranzo",
+      "ygoprodeck_id": 71280811,
+      "matched_name": "Yaranzo",
+      "attack": 1300,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/71280811.jpg",
+      "file": "imagens/cartas/0351.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 116472
+    },
+    {
+      "id": 353,
+      "name": "Takriminos",
+      "ygoprodeck_id": 44073668,
+      "matched_name": "Takriminos",
+      "attack": 1500,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/44073668.jpg",
+      "file": "imagens/cartas/0353.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127260
+    },
+    {
+      "id": 354,
+      "name": "Stuffed Animal",
+      "ygoprodeck_id": 71068263,
+      "matched_name": "Stuffed Animal",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/71068263.jpg",
+      "file": "imagens/cartas/0354.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131046
+    },
+    {
+      "id": 355,
+      "name": "Megasonic Eye",
+      "ygoprodeck_id": 7562372,
+      "matched_name": "Megasonic Eye",
+      "attack": 1500,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7562372.jpg",
+      "file": "imagens/cartas/0355.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 161428
+    },
+    {
+      "id": 361,
+      "name": "Flying Penguin",
+      "ygoprodeck_id": 5628232,
+      "matched_name": "Flying Penguin",
+      "attack": 1200,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/5628232.jpg",
+      "file": "imagens/cartas/0361.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144604
+    },
+    {
+      "id": 363,
+      "name": "Fairy's Gift",
+      "ygoprodeck_id": 68401546,
+      "matched_name": "Fairy's Gift",
+      "attack": 1400,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/68401546.jpg",
+      "file": "imagens/cartas/0363.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139380
+    },
+    {
+      "id": 376,
+      "name": "Monster Tamer",
+      "ygoprodeck_id": 97612389,
+      "matched_name": "Monster Tamer",
+      "attack": 1800,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/97612389.jpg",
+      "file": "imagens/cartas/0376.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142820
+    },
+    {
+      "id": 381,
+      "name": "Toon Alligator",
+      "ygoprodeck_id": 59383041,
+      "matched_name": "Toon Alligator",
+      "attack": 800,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/59383041.jpg",
+      "file": "imagens/cartas/0381.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 117532
+    },
+    {
+      "id": 382,
+      "name": "Rude Kaiser",
+      "ygoprodeck_id": 26378150,
+      "matched_name": "Rude Kaiser",
+      "attack": 1800,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/26378150.jpg",
+      "file": "imagens/cartas/0382.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 145352
+    },
+    {
+      "id": 384,
+      "name": "Dark Rabbit",
+      "ygoprodeck_id": 99261403,
+      "matched_name": "Dark Rabbit",
+      "attack": 1100,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/99261403.jpg",
+      "file": "imagens/cartas/0384.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131152
+    },
+    {
+      "id": 388,
+      "name": "Pendulum Machine",
+      "ygoprodeck_id": 24433920,
+      "matched_name": "Pendulum Machine",
+      "attack": 1750,
+      "defense": 2000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/24433920.jpg",
+      "file": "imagens/cartas/0388.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 138138
+    },
+    {
+      "id": 389,
+      "name": "Giltia the D. Knight",
+      "ygoprodeck_id": 51828629,
+      "matched_name": "Giltia the D. Knight",
+      "attack": 1850,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/51828629.jpg",
+      "file": "imagens/cartas/0389.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 133752
+    },
+    {
+      "id": 394,
+      "name": "Steel Scorpion",
+      "ygoprodeck_id": 13599884,
+      "matched_name": "Steel Scorpion",
+      "attack": 250,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/13599884.jpg",
+      "file": "imagens/cartas/0394.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155628
+    },
+    {
+      "id": 395,
+      "name": "Dancing Elf",
+      "ygoprodeck_id": 59983499,
+      "matched_name": "Dancing Elf",
+      "attack": 300,
+      "defense": 200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/59983499.jpg",
+      "file": "imagens/cartas/0395.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155098
+    },
+    {
+      "id": 396,
+      "name": "Ocubeam",
+      "ygoprodeck_id": 86088138,
+      "matched_name": "Ocubeam",
+      "attack": 1550,
+      "defense": 1650,
+      "source_url": "https://images.ygoprodeck.com/images/cards/86088138.jpg",
+      "file": "imagens/cartas/0396.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119776
+    },
+    {
+      "id": 397,
+      "name": "Leghul",
+      "ygoprodeck_id": 12472242,
+      "matched_name": "Leghul",
+      "attack": 300,
+      "defense": 350,
+      "source_url": "https://images.ygoprodeck.com/images/cards/12472242.jpg",
+      "file": "imagens/cartas/0397.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 118552
+    },
+    {
+      "id": 398,
+      "name": "Ooguchi",
+      "ygoprodeck_id": 58861941,
+      "matched_name": "Ooguchi",
+      "attack": 300,
+      "defense": 250,
+      "source_url": "https://images.ygoprodeck.com/images/cards/58861941.jpg",
+      "file": "imagens/cartas/0398.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136816
+    },
+    {
+      "id": 400,
+      "name": "Emperor of the Land and Sea",
+      "ygoprodeck_id": 11250655,
+      "matched_name": "Emperor of the Land and Sea",
+      "attack": 1800,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/11250655.jpg",
+      "file": "imagens/cartas/0400.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135290
+    },
+    {
+      "id": 403,
+      "name": "Leogun",
+      "ygoprodeck_id": 10538007,
+      "matched_name": "Leogun",
+      "attack": 1750,
+      "defense": 1550,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10538007.jpg",
+      "file": "imagens/cartas/0403.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 153744
+    },
+    {
+      "id": 404,
+      "name": "Tatsunootoshigo",
+      "ygoprodeck_id": 47922711,
+      "matched_name": "Tatsunootoshigo",
+      "attack": 1350,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/47922711.jpg",
+      "file": "imagens/cartas/0404.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 128552
+    },
+    {
+      "id": 406,
+      "name": "Yaiba Robo",
+      "ygoprodeck_id": 10315429,
+      "matched_name": "Yaiba Robo",
+      "attack": 1000,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10315429.jpg",
+      "file": "imagens/cartas/0406.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124968
+    },
+    {
+      "id": 408,
+      "name": "Giant Mech-soldier",
+      "ygoprodeck_id": 72299832,
+      "matched_name": "Giant Mech-Soldier",
+      "attack": 1750,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72299832.jpg",
+      "file": "imagens/cartas/0408.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137580
+    },
+    {
+      "id": 411,
+      "name": "Bat",
+      "ygoprodeck_id": 72076281,
+      "matched_name": "Bat",
+      "attack": 300,
+      "defense": 350,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72076281.jpg",
+      "file": "imagens/cartas/0411.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 112082
+    },
+    {
+      "id": 412,
+      "name": "Giga-tech Wolf",
+      "ygoprodeck_id": 8471389,
+      "matched_name": "Giga-Tech Wolf",
+      "attack": 1200,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/8471389.jpg",
+      "file": "imagens/cartas/0412.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135650
+    },
+    {
+      "id": 413,
+      "name": "Cyber Soldier",
+      "ygoprodeck_id": 44865098,
+      "matched_name": "Cyber Soldier",
+      "attack": 1500,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/44865098.jpg",
+      "file": "imagens/cartas/0413.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 121704
+    },
+    {
+      "id": 414,
+      "name": "Shovel Crusher",
+      "ygoprodeck_id": 71950093,
+      "matched_name": "Shovel Crusher",
+      "attack": 900,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/71950093.jpg",
+      "file": "imagens/cartas/0414.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 212052
+    },
+    {
+      "id": 416,
+      "name": "Blocker",
+      "ygoprodeck_id": 34743446,
+      "matched_name": "Blocker",
+      "attack": 850,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/34743446.jpg",
+      "file": "imagens/cartas/0416.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126136
+    },
+    {
+      "id": 418,
+      "name": "Golgoil",
+      "ygoprodeck_id": 7526150,
+      "matched_name": "Golgoil",
+      "attack": 900,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7526150.jpg",
+      "file": "imagens/cartas/0418.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 116108
+    },
+    {
+      "id": 419,
+      "name": "Giganto",
+      "ygoprodeck_id": 33621868,
+      "matched_name": "Giganto",
+      "attack": 1700,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/33621868.jpg",
+      "file": "imagens/cartas/0419.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 138452
+    },
+    {
+      "id": 420,
+      "name": "Cyber-Stein",
+      "ygoprodeck_id": 69015963,
+      "matched_name": "Cyber-Stein",
+      "attack": 700,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/69015963.jpg",
+      "file": "imagens/cartas/0420.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 141874
+    },
+    {
+      "id": 422,
+      "name": "Jinzo #7",
+      "ygoprodeck_id": 32809211,
+      "matched_name": "Jinzo #7",
+      "attack": 500,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/32809211.jpg",
+      "file": "imagens/cartas/0422.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 138426
+    },
+    {
+      "id": 423,
+      "name": "Dice Armadillo",
+      "ygoprodeck_id": 69893315,
+      "matched_name": "Dice Armadillo",
+      "attack": 1650,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/69893315.jpg",
+      "file": "imagens/cartas/0423.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127826
+    },
+    {
+      "id": 424,
+      "name": "Sky Dragon",
+      "ygoprodeck_id": 95288024,
+      "matched_name": "Sky Dragon",
+      "attack": 1900,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95288024.jpg",
+      "file": "imagens/cartas/0424.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 150186
+    },
+    {
+      "id": 428,
+      "name": "Magician of Faith",
+      "ygoprodeck_id": 31560081,
+      "matched_name": "Magician of Faith",
+      "attack": 300,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/31560081.jpg",
+      "file": "imagens/cartas/0428.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 129618
+    },
+    {
+      "id": 429,
+      "name": "Goddess of Whim",
+      "ygoprodeck_id": 67959180,
+      "matched_name": "Goddess of Whim",
+      "attack": 950,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/67959180.jpg",
+      "file": "imagens/cartas/0429.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 143682
+    },
+    {
+      "id": 430,
+      "name": "Water Magician",
+      "ygoprodeck_id": 93343894,
+      "matched_name": "Water Magician",
+      "attack": 1400,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93343894.jpg",
+      "file": "imagens/cartas/0430.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127486
+    },
+    {
+      "id": 431,
+      "name": "Ice Water",
+      "ygoprodeck_id": 20848593,
+      "matched_name": "Ice Water",
+      "attack": 1150,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/20848593.jpg",
+      "file": "imagens/cartas/0431.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123574
+    },
+    {
+      "id": 432,
+      "name": "Waterdragon Fairy",
+      "ygoprodeck_id": 66836598,
+      "matched_name": "Waterdragon Fairy",
+      "attack": 1100,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/66836598.jpg",
+      "file": "imagens/cartas/0432.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155790
+    },
+    {
+      "id": 433,
+      "name": "Ancient Elf",
+      "ygoprodeck_id": 93221206,
+      "matched_name": "Ancient Elf",
+      "attack": 1450,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93221206.jpg",
+      "file": "imagens/cartas/0433.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 146446
+    },
+    {
+      "id": 434,
+      "name": "Beautiful Beast Trainer",
+      "ygoprodeck_id": 29616941,
+      "matched_name": "Beautiful Beast Trainer",
+      "attack": 1750,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29616941.jpg",
+      "file": "imagens/cartas/0434.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139728
+    },
+    {
+      "id": 435,
+      "name": "Water Girl",
+      "ygoprodeck_id": 55014050,
+      "matched_name": "Water Girl",
+      "attack": 1250,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55014050.jpg",
+      "file": "imagens/cartas/0435.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135228
+    },
+    {
+      "id": 436,
+      "name": "White Dolphin",
+      "ygoprodeck_id": 92409659,
+      "matched_name": "White Dolphin",
+      "attack": 500,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/92409659.jpg",
+      "file": "imagens/cartas/0436.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132496
+    },
+    {
+      "id": 438,
+      "name": "Metal Fish",
+      "ygoprodeck_id": 55998462,
+      "matched_name": "Metal Fish",
+      "attack": 1600,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55998462.jpg",
+      "file": "imagens/cartas/0438.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 109680
+    },
+    {
+      "id": 439,
+      "name": "Bottom Dweller",
+      "ygoprodeck_id": 81386177,
+      "matched_name": "Bottom Dweller",
+      "attack": 1650,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81386177.jpg",
+      "file": "imagens/cartas/0439.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137606
+    },
+    {
+      "id": 440,
+      "name": "7 Colored Fish",
+      "ygoprodeck_id": 23771716,
+      "matched_name": "7 Colored Fish",
+      "attack": 1800,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/23771716.jpg",
+      "file": "imagens/cartas/0440.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 129550
+    },
+    {
+      "id": 441,
+      "name": "Mech Bass",
+      "ygoprodeck_id": 50176820,
+      "matched_name": "Mech Bass",
+      "attack": 1800,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/50176820.jpg",
+      "file": "imagens/cartas/0441.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122812
+    },
+    {
+      "id": 444,
+      "name": "Turu-Purun",
+      "ygoprodeck_id": 59053232,
+      "matched_name": "Turu-Purun",
+      "attack": 450,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/59053232.jpg",
+      "file": "imagens/cartas/0444.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122946
+    },
+    {
+      "id": 446,
+      "name": "Aqua Snake",
+      "ygoprodeck_id": 12436646,
+      "matched_name": "Aqua Snake",
+      "attack": 1050,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/12436646.jpg",
+      "file": "imagens/cartas/0446.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 141912
+    },
+    {
+      "id": 447,
+      "name": "Giant Red Seasnake",
+      "ygoprodeck_id": 58831685,
+      "matched_name": "Giant Red Seasnake",
+      "attack": 1800,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/58831685.jpg",
+      "file": "imagens/cartas/0447.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 143324
+    },
+    {
+      "id": 448,
+      "name": "Spike Seadra",
+      "ygoprodeck_id": 85326399,
+      "matched_name": "Spike Seadra",
+      "attack": 1600,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/85326399.jpg",
+      "file": "imagens/cartas/0448.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127018
+    },
+    {
+      "id": 450,
+      "name": "Kappa Avenger",
+      "ygoprodeck_id": 48109103,
+      "matched_name": "Kappa Avenger",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/48109103.jpg",
+      "file": "imagens/cartas/0450.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 162460
+    },
+    {
+      "id": 451,
+      "name": "Kanikabuto",
+      "ygoprodeck_id": 84103702,
+      "matched_name": "Kanikabuto",
+      "attack": 650,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/84103702.jpg",
+      "file": "imagens/cartas/0451.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119988
+    },
+    {
+      "id": 452,
+      "name": "Zarigun",
+      "ygoprodeck_id": 10598400,
+      "matched_name": "Zarigun",
+      "attack": 600,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10598400.jpg",
+      "file": "imagens/cartas/0452.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 115972
+    },
+    {
+      "id": 454,
+      "name": "Destroyer Golem",
+      "ygoprodeck_id": 73481154,
+      "matched_name": "Destroyer Golem",
+      "attack": 1500,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/73481154.jpg",
+      "file": "imagens/cartas/0454.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137868
+    },
+    {
+      "id": 455,
+      "name": "Barrel Rock",
+      "ygoprodeck_id": 10476868,
+      "matched_name": "Barrel Rock",
+      "attack": 1000,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10476868.jpg",
+      "file": "imagens/cartas/0455.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155216
+    },
+    {
+      "id": 456,
+      "name": "Minomushi Warrior",
+      "ygoprodeck_id": 46864967,
+      "matched_name": "Minomushi Warrior",
+      "attack": 1300,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46864967.jpg",
+      "file": "imagens/cartas/0456.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 141398
+    },
+    {
+      "id": 457,
+      "name": "Stone Ghost",
+      "ygoprodeck_id": 72269672,
+      "matched_name": "Stone Ghost",
+      "attack": 1200,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72269672.jpg",
+      "file": "imagens/cartas/0457.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144520
+    },
+    {
+      "id": 458,
+      "name": "Kaminari Attack",
+      "ygoprodeck_id": 9653271,
+      "matched_name": "Kaminari Attack",
+      "attack": 1900,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/9653271.jpg",
+      "file": "imagens/cartas/0458.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136190
+    },
+    {
+      "id": 462,
+      "name": "The Immortal of Thunder",
+      "ygoprodeck_id": 84926738,
+      "matched_name": "The Immortal of Thunder",
+      "attack": 1500,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/84926738.jpg",
+      "file": "imagens/cartas/0462.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 152046
+    },
+    {
+      "id": 463,
+      "name": "Electric Snake",
+      "ygoprodeck_id": 11324436,
+      "matched_name": "Electric Snake",
+      "attack": 800,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/11324436.jpg",
+      "file": "imagens/cartas/0463.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 143864
+    },
+    {
+      "id": 464,
+      "name": "Wing Eagle",
+      "ygoprodeck_id": 47319141,
+      "matched_name": "Wing Eagle",
+      "attack": 1800,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/47319141.jpg",
+      "file": "imagens/cartas/0464.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142930
+    },
+    {
+      "id": 465,
+      "name": "Punished Eagle",
+      "ygoprodeck_id": 74703140,
+      "matched_name": "Punished Eagle",
+      "attack": 2100,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/74703140.jpg",
+      "file": "imagens/cartas/0465.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 118586
+    },
+    {
+      "id": 466,
+      "name": "Skull Red Bird",
+      "ygoprodeck_id": 10202894,
+      "matched_name": "Skull Red Bird",
+      "attack": 1550,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10202894.jpg",
+      "file": "imagens/cartas/0466.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 133462
+    },
+    {
+      "id": 468,
+      "name": "Queen Bird",
+      "ygoprodeck_id": 73081602,
+      "matched_name": "Queen Bird",
+      "attack": 1200,
+      "defense": 2000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/73081602.jpg",
+      "file": "imagens/cartas/0468.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122694
+    },
+    {
+      "id": 469,
+      "name": "Armed Ninja",
+      "ygoprodeck_id": 9076207,
+      "matched_name": "Armed Ninja",
+      "attack": 300,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/9076207.jpg",
+      "file": "imagens/cartas/0469.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155272
+    },
+    {
+      "id": 470,
+      "name": "Magical Ghost",
+      "ygoprodeck_id": 46474915,
+      "matched_name": "Magical Ghost",
+      "attack": 1300,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46474915.jpg",
+      "file": "imagens/cartas/0470.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 157794
+    },
+    {
+      "id": 473,
+      "name": "Vermillion Sparrow",
+      "ygoprodeck_id": 35752363,
+      "matched_name": "Vermillion Sparrow",
+      "attack": 1900,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/35752363.jpg",
+      "file": "imagens/cartas/0473.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125168
+    },
+    {
+      "id": 474,
+      "name": "Sea Kamen",
+      "ygoprodeck_id": 71746462,
+      "matched_name": "Sea Kamen",
+      "attack": 1100,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/71746462.jpg",
+      "file": "imagens/cartas/0474.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 159254
+    },
+    {
+      "id": 475,
+      "name": "Sinister Serpent",
+      "ygoprodeck_id": 8131171,
+      "matched_name": "Sinister Serpent",
+      "attack": 300,
+      "defense": 250,
+      "source_url": "https://images.ygoprodeck.com/images/cards/8131171.jpg",
+      "file": "imagens/cartas/0475.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 148282
+    },
+    {
+      "id": 477,
+      "name": "Alinsection",
+      "ygoprodeck_id": 70924884,
+      "matched_name": "Alinsection",
+      "attack": 950,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/70924884.jpg",
+      "file": "imagens/cartas/0477.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119086
+    },
+    {
+      "id": 478,
+      "name": "Insect Soldiers of the Sky",
+      "ygoprodeck_id": 7019529,
+      "matched_name": "Insect Soldiers of the Sky",
+      "attack": 1000,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7019529.jpg",
+      "file": "imagens/cartas/0478.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125510
+    },
+    {
+      "id": 479,
+      "name": "Cockroach Knight",
+      "ygoprodeck_id": 33413638,
+      "matched_name": "Cockroach Knight",
+      "attack": 800,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/33413638.jpg",
+      "file": "imagens/cartas/0479.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123852
+    },
+    {
+      "id": 481,
+      "name": "Burglar",
+      "ygoprodeck_id": 6297941,
+      "matched_name": "Burglar",
+      "attack": 850,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/6297941.jpg",
+      "file": "imagens/cartas/0481.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 115700
+    },
+    {
+      "id": 482,
+      "name": "Pragtical",
+      "ygoprodeck_id": 33691040,
+      "matched_name": "Pragtical",
+      "attack": 1900,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/33691040.jpg",
+      "file": "imagens/cartas/0482.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140590
+    },
+    {
+      "id": 484,
+      "name": "Ameba",
+      "ygoprodeck_id": 95174353,
+      "matched_name": "Ameba",
+      "attack": 300,
+      "defense": 350,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95174353.jpg",
+      "file": "imagens/cartas/0484.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124174
+    },
+    {
+      "id": 486,
+      "name": "Boo Koo",
+      "ygoprodeck_id": 68963107,
+      "matched_name": "Boo Koo",
+      "attack": 650,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/68963107.jpg",
+      "file": "imagens/cartas/0486.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131380
+    },
+    {
+      "id": 487,
+      "name": "Flower Wolf",
+      "ygoprodeck_id": 95952802,
+      "matched_name": "Flower Wolf",
+      "attack": 1800,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95952802.jpg",
+      "file": "imagens/cartas/0487.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 121096
+    },
+    {
+      "id": 488,
+      "name": "Rainbow Flower",
+      "ygoprodeck_id": 21347810,
+      "matched_name": "Rainbow Flower",
+      "attack": 400,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/21347810.jpg",
+      "file": "imagens/cartas/0488.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132764
+    },
+    {
+      "id": 489,
+      "name": "Barrel Lily",
+      "ygoprodeck_id": 67841515,
+      "matched_name": "Barrel Lily",
+      "attack": 1100,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/67841515.jpg",
+      "file": "imagens/cartas/0489.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 129294
+    },
+    {
+      "id": 490,
+      "name": "Needle Ball",
+      "ygoprodeck_id": 94230224,
+      "matched_name": "Needle Ball",
+      "attack": 750,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/94230224.jpg",
+      "file": "imagens/cartas/0490.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 159870
+    },
+    {
+      "id": 493,
+      "name": "Maha Vailo",
+      "ygoprodeck_id": 93013676,
+      "matched_name": "Maha Vailo",
+      "attack": 1550,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93013676.jpg",
+      "file": "imagens/cartas/0493.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137246
+    },
+    {
+      "id": 494,
+      "name": "Rainbow Marine Mermaid",
+      "ygoprodeck_id": 29402771,
+      "matched_name": "Rainbow Marine Mermaid",
+      "attack": 1550,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29402771.jpg",
+      "file": "imagens/cartas/0494.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132934
+    },
+    {
+      "id": 496,
+      "name": "Wilmee",
+      "ygoprodeck_id": 92391084,
+      "matched_name": "Wilmee",
+      "attack": 1000,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/92391084.jpg",
+      "file": "imagens/cartas/0496.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 116602
+    },
+    {
+      "id": 497,
+      "name": "Yado Karu",
+      "ygoprodeck_id": 29380133,
+      "matched_name": "Yado Karu",
+      "attack": 900,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29380133.jpg",
+      "file": "imagens/cartas/0497.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 162384
+    },
+    {
+      "id": 498,
+      "name": "Morinphen",
+      "ygoprodeck_id": 55784832,
+      "matched_name": "Morinphen",
+      "attack": 1550,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55784832.jpg",
+      "file": "imagens/cartas/0498.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132806
+    },
+    {
+      "id": 499,
+      "name": "Kattapillar",
+      "ygoprodeck_id": 81179446,
+      "matched_name": "Kattapillar",
+      "attack": 250,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81179446.jpg",
+      "file": "imagens/cartas/0499.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119450
+    },
+    {
+      "id": 501,
+      "name": "Man-eater Bug",
+      "ygoprodeck_id": 54652250,
+      "matched_name": "Man-Eater Bug",
+      "attack": 450,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/54652250.jpg",
+      "file": "imagens/cartas/0501.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 114544
+    },
+    {
+      "id": 502,
+      "name": "D. Human",
+      "ygoprodeck_id": 81057959,
+      "matched_name": "D. Human",
+      "attack": 1300,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81057959.jpg",
+      "file": "imagens/cartas/0502.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142872
+    },
+    {
+      "id": 503,
+      "name": "Turtle Raccoon",
+      "ygoprodeck_id": 17441953,
+      "matched_name": "Turtle Raccoon",
+      "attack": 700,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17441953.jpg",
+      "file": "imagens/cartas/0503.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126712
+    },
+    {
+      "id": 504,
+      "name": "Fungi of the Musk",
+      "ygoprodeck_id": 53830602,
+      "matched_name": "Fungi of the Musk",
+      "attack": 400,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/53830602.jpg",
+      "file": "imagens/cartas/0504.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147942
+    },
+    {
+      "id": 505,
+      "name": "Prisman",
+      "ygoprodeck_id": 80234301,
+      "matched_name": "Prisman",
+      "attack": 800,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/80234301.jpg",
+      "file": "imagens/cartas/0505.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134164
+    },
+    {
+      "id": 506,
+      "name": "Gale Dogra",
+      "ygoprodeck_id": 16229315,
+      "matched_name": "Gale Dogra",
+      "attack": 650,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/16229315.jpg",
+      "file": "imagens/cartas/0506.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 152338
+    },
+    {
+      "id": 507,
+      "name": "Crazy Fish",
+      "ygoprodeck_id": 53713014,
+      "matched_name": "Crazy Fish",
+      "attack": 1600,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/53713014.jpg",
+      "file": "imagens/cartas/0507.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137112
+    },
+    {
+      "id": 508,
+      "name": "Cyber Saurus",
+      "ygoprodeck_id": 89112729,
+      "matched_name": "Cyber Saurus",
+      "attack": 1800,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/89112729.jpg",
+      "file": "imagens/cartas/0508.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132982
+    },
+    {
+      "id": 510,
+      "name": "Laughing Flower",
+      "ygoprodeck_id": 42591472,
+      "matched_name": "Laughing Flower",
+      "attack": 900,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/42591472.jpg",
+      "file": "imagens/cartas/0510.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125584
+    },
+    {
+      "id": 511,
+      "name": "Bean Soldier",
+      "ygoprodeck_id": 84990171,
+      "matched_name": "Bean Soldier",
+      "attack": 1400,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/84990171.jpg",
+      "file": "imagens/cartas/0511.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 116372
+    },
+    {
+      "id": 513,
+      "name": "Guardian of the Throne Room",
+      "ygoprodeck_id": 47879985,
+      "matched_name": "Guardian of the Throne Room",
+      "attack": 1650,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/47879985.jpg",
+      "file": "imagens/cartas/0513.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135564
+    },
+    {
+      "id": 514,
+      "name": "Brave Scizzar",
+      "ygoprodeck_id": 74277583,
+      "matched_name": "Brave Scizzar",
+      "attack": 1300,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/74277583.jpg",
+      "file": "imagens/cartas/0514.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125402
+    },
+    {
+      "id": 515,
+      "name": "The Statue of Easter Island",
+      "ygoprodeck_id": 10262698,
+      "matched_name": "The Statue of Easter Island",
+      "attack": 1100,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/10262698.jpg",
+      "file": "imagens/cartas/0515.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126030
+    },
+    {
+      "id": 516,
+      "name": "Muka Muka",
+      "ygoprodeck_id": 46657337,
+      "matched_name": "Muka Muka",
+      "attack": 600,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46657337.jpg",
+      "file": "imagens/cartas/0516.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 128322
+    },
+    {
+      "id": 517,
+      "name": "Sand Stone",
+      "ygoprodeck_id": 73051941,
+      "matched_name": "Sand Stone",
+      "attack": 1300,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/73051941.jpg",
+      "file": "imagens/cartas/0517.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151994
+    },
+    {
+      "id": 518,
+      "name": "Boulder Tortoise",
+      "ygoprodeck_id": 9540040,
+      "matched_name": "Boulder Tortoise",
+      "attack": 1450,
+      "defense": 2200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/9540040.jpg",
+      "file": "imagens/cartas/0518.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144132
+    },
+    {
+      "id": 519,
+      "name": "Fire Kraken",
+      "ygoprodeck_id": 46534755,
+      "matched_name": "Fire Kraken",
+      "attack": 1600,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/46534755.jpg",
+      "file": "imagens/cartas/0519.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151902
+    },
+    {
+      "id": 520,
+      "name": "Turtle Bird",
+      "ygoprodeck_id": 72929454,
+      "matched_name": "Turtle Bird",
+      "attack": 1900,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72929454.jpg",
+      "file": "imagens/cartas/0520.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 141678
+    },
+    {
+      "id": 521,
+      "name": "Skullbird",
+      "ygoprodeck_id": 8327462,
+      "matched_name": "Skullbird",
+      "attack": 1900,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/8327462.jpg",
+      "file": "imagens/cartas/0521.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125714
+    },
+    {
+      "id": 523,
+      "name": "The Bistro Butcher",
+      "ygoprodeck_id": 71107816,
+      "matched_name": "The Bistro Butcher",
+      "attack": 1800,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/71107816.jpg",
+      "file": "imagens/cartas/0523.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 144098
+    },
+    {
+      "id": 525,
+      "name": "Spirit of the Mountain",
+      "ygoprodeck_id": 34690519,
+      "matched_name": "Spirit of the Mountain",
+      "attack": 1300,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/34690519.jpg",
+      "file": "imagens/cartas/0525.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132850
+    },
+    {
+      "id": 526,
+      "name": "Neck Hunter",
+      "ygoprodeck_id": 70084224,
+      "matched_name": "Neck Hunter",
+      "attack": 1750,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/70084224.jpg",
+      "file": "imagens/cartas/0526.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137466
+    },
+    {
+      "id": 527,
+      "name": "Milus Radiant",
+      "ygoprodeck_id": 7489323,
+      "matched_name": "Milus Radiant",
+      "attack": 300,
+      "defense": 250,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7489323.jpg",
+      "file": "imagens/cartas/0527.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140948
+    },
+    {
+      "id": 528,
+      "name": "Togex",
+      "ygoprodeck_id": 33878931,
+      "matched_name": "Togex",
+      "attack": 1600,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/33878931.jpg",
+      "file": "imagens/cartas/0528.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 130606
+    },
+    {
+      "id": 530,
+      "name": "Eldeen",
+      "ygoprodeck_id": 6367785,
+      "matched_name": "Eldeen",
+      "attack": 950,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/6367785.jpg",
+      "file": "imagens/cartas/0530.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 130586
+    },
+    {
+      "id": 532,
+      "name": "Gemini Elf",
+      "ygoprodeck_id": 69140098,
+      "matched_name": "Gemini Elf",
+      "attack": 1900,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/69140098.jpg",
+      "file": "imagens/cartas/0532.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 145210
+    },
+    {
+      "id": 533,
+      "name": "Kwagar Hercules",
+      "ygoprodeck_id": 95144193,
+      "matched_name": "Kwagar Hercules",
+      "attack": 1900,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95144193.jpg",
+      "file": "imagens/cartas/0533.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137530
+    },
+    {
+      "id": 534,
+      "name": "Minar",
+      "ygoprodeck_id": 32539892,
+      "matched_name": "Minar",
+      "attack": 850,
+      "defense": 750,
+      "source_url": "https://images.ygoprodeck.com/images/cards/32539892.jpg",
+      "file": "imagens/cartas/0534.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134528
+    },
+    {
+      "id": 535,
+      "name": "Kamakiriman",
+      "ygoprodeck_id": 68928540,
+      "matched_name": "Kamakiriman",
+      "attack": 1150,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/68928540.jpg",
+      "file": "imagens/cartas/0535.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 129866
+    },
+    {
+      "id": 536,
+      "name": "Mechaleon",
+      "ygoprodeck_id": 94412545,
+      "matched_name": "Mechaleon",
+      "attack": 800,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/94412545.jpg",
+      "file": "imagens/cartas/0536.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136612
+    },
+    {
+      "id": 537,
+      "name": "Mega Thunderball",
+      "ygoprodeck_id": 21817254,
+      "matched_name": "Mega Thunderball",
+      "attack": 750,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/21817254.jpg",
+      "file": "imagens/cartas/0537.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142442
+    },
+    {
+      "id": 538,
+      "name": "Niwatori",
+      "ygoprodeck_id": 7805359,
+      "matched_name": "Niwatori",
+      "attack": 900,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7805359.jpg",
+      "file": "imagens/cartas/0538.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 118032
+    },
+    {
+      "id": 539,
+      "name": "Corroding Shark",
+      "ygoprodeck_id": 34290067,
+      "matched_name": "Corroding Shark",
+      "attack": 1100,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/34290067.jpg",
+      "file": "imagens/cartas/0539.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 128796
+    },
+    {
+      "id": 540,
+      "name": "Skelengel",
+      "ygoprodeck_id": 60694662,
+      "matched_name": "Skelengel",
+      "attack": 900,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/60694662.jpg",
+      "file": "imagens/cartas/0540.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124206
+    },
+    {
+      "id": 541,
+      "name": "Hane-Hane",
+      "ygoprodeck_id": 7089711,
+      "matched_name": "Hane-Hane",
+      "attack": 450,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7089711.jpg",
+      "file": "imagens/cartas/0541.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 155908
+    },
+    {
+      "id": 542,
+      "name": "Misairuzame",
+      "ygoprodeck_id": 33178416,
+      "matched_name": "Misairuzame",
+      "attack": 1400,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/33178416.jpg",
+      "file": "imagens/cartas/0542.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131258
+    },
+    {
+      "id": 543,
+      "name": "Tongyo",
+      "ygoprodeck_id": 69572024,
+      "matched_name": "Tongyo",
+      "attack": 1350,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/69572024.jpg",
+      "file": "imagens/cartas/0543.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123780
+    },
+    {
+      "id": 544,
+      "name": "Dharma Cannon",
+      "ygoprodeck_id": 96967123,
+      "matched_name": "Dharma Cannon",
+      "attack": 900,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/96967123.jpg",
+      "file": "imagens/cartas/0544.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 133620
+    },
+    {
+      "id": 545,
+      "name": "Skelgon",
+      "ygoprodeck_id": 32355828,
+      "matched_name": "Skelgon",
+      "attack": 1700,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/32355828.jpg",
+      "file": "imagens/cartas/0545.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 143272
+    },
+    {
+      "id": 546,
+      "name": "Wow Warrior",
+      "ygoprodeck_id": 69750536,
+      "matched_name": "Wow Warrior",
+      "attack": 1250,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/69750536.jpg",
+      "file": "imagens/cartas/0546.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151520
+    },
+    {
+      "id": 547,
+      "name": "Griggle",
+      "ygoprodeck_id": 95744531,
+      "matched_name": "Griggle",
+      "attack": 350,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95744531.jpg",
+      "file": "imagens/cartas/0547.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147906
+    },
+    {
+      "id": 548,
+      "name": "Bone Mouse",
+      "ygoprodeck_id": 21239280,
+      "matched_name": "Bone Mouse",
+      "attack": 400,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/21239280.jpg",
+      "file": "imagens/cartas/0548.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 115170
+    },
+    {
+      "id": 550,
+      "name": "Behegon",
+      "ygoprodeck_id": 94022093,
+      "matched_name": "Behegon",
+      "attack": 1350,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/94022093.jpg",
+      "file": "imagens/cartas/0550.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 130700
+    },
+    {
+      "id": 553,
+      "name": "Mushroom Man #2",
+      "ygoprodeck_id": 93900406,
+      "matched_name": "Mushroom Man #2",
+      "attack": 1250,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93900406.jpg",
+      "file": "imagens/cartas/0553.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 154408
+    },
+    {
+      "id": 554,
+      "name": "Lava Battleguard",
+      "ygoprodeck_id": 20394040,
+      "matched_name": "Lava Battleguard",
+      "attack": 1550,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/20394040.jpg",
+      "file": "imagens/cartas/0554.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127566
+    },
+    {
+      "id": 555,
+      "name": "Tyhone #2",
+      "ygoprodeck_id": 56789759,
+      "matched_name": "Tyhone #2",
+      "attack": 1700,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/56789759.jpg",
+      "file": "imagens/cartas/0555.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123750
+    },
+    {
+      "id": 556,
+      "name": "The Wandering Doomed",
+      "ygoprodeck_id": 93788854,
+      "matched_name": "The Wandering Doomed",
+      "attack": 800,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93788854.jpg",
+      "file": "imagens/cartas/0556.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122128
+    },
+    {
+      "id": 557,
+      "name": "Steel Ogre Grotto #1",
+      "ygoprodeck_id": 29172562,
+      "matched_name": "Steel Ogre Grotto #1",
+      "attack": 1400,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29172562.jpg",
+      "file": "imagens/cartas/0557.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126198
+    },
+    {
+      "id": 558,
+      "name": "Pot the Trick",
+      "ygoprodeck_id": 55567161,
+      "matched_name": "Pot the Trick",
+      "attack": 400,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55567161.jpg",
+      "file": "imagens/cartas/0558.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 117264
+    },
+    {
+      "id": 559,
+      "name": "Oscillo Hero",
+      "ygoprodeck_id": 82065276,
+      "matched_name": "Oscillo Hero",
+      "attack": 1250,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/82065276.jpg",
+      "file": "imagens/cartas/0559.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 114970
+    },
+    {
+      "id": 560,
+      "name": "Invader from Another Dimension",
+      "ygoprodeck_id": 28450915,
+      "matched_name": "Invader from Another Dimension",
+      "attack": 950,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/28450915.jpg",
+      "file": "imagens/cartas/0560.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137234
+    },
+    {
+      "id": 561,
+      "name": "Lesser Dragon",
+      "ygoprodeck_id": 55444629,
+      "matched_name": "Lesser Dragon",
+      "attack": 1200,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55444629.jpg",
+      "file": "imagens/cartas/0561.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 118522
+    },
+    {
+      "id": 562,
+      "name": "Needle Worm",
+      "ygoprodeck_id": 81843628,
+      "matched_name": "Needle Worm",
+      "attack": 750,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81843628.jpg",
+      "file": "imagens/cartas/0562.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122852
+    },
+    {
+      "id": 563,
+      "name": "Wretched Ghost of the Attic",
+      "ygoprodeck_id": 17238333,
+      "matched_name": "Wretched Ghost of the Attic",
+      "attack": 550,
+      "defense": 400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17238333.jpg",
+      "file": "imagens/cartas/0563.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122244
+    },
+    {
+      "id": 566,
+      "name": "Yormungarde",
+      "ygoprodeck_id": 17115745,
+      "matched_name": "Yormungarde",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17115745.jpg",
+      "file": "imagens/cartas/0566.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131710
+    },
+    {
+      "id": 567,
+      "name": "Darkworld Thorns",
+      "ygoprodeck_id": 43500484,
+      "matched_name": "Darkworld Thorns",
+      "attack": 1200,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/43500484.jpg",
+      "file": "imagens/cartas/0567.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137560
+    },
+    {
+      "id": 568,
+      "name": "Anthrosaurus",
+      "ygoprodeck_id": 89904598,
+      "matched_name": "Anthrosaurus",
+      "attack": 1000,
+      "defense": 850,
+      "source_url": "https://images.ygoprodeck.com/images/cards/89904598.jpg",
+      "file": "imagens/cartas/0568.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137438
+    },
+    {
+      "id": 569,
+      "name": "Drooling Lizard",
+      "ygoprodeck_id": 16353197,
+      "matched_name": "Drooling Lizard",
+      "attack": 900,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/16353197.jpg",
+      "file": "imagens/cartas/0569.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123134
+    },
+    {
+      "id": 574,
+      "name": "Witch of the Black Forest",
+      "ygoprodeck_id": 78010363,
+      "matched_name": "Witch of the Black Forest",
+      "attack": 1100,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/78010363.jpg",
+      "file": "imagens/cartas/0574.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 178512
+    },
+    {
+      "id": 575,
+      "name": "Ancient One of the Deep Forest",
+      "ygoprodeck_id": 14015067,
+      "matched_name": "Ancient One of the Deep Forest",
+      "attack": 1800,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/14015067.jpg",
+      "file": "imagens/cartas/0575.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151012
+    },
+    {
+      "id": 576,
+      "name": "Giant Scorpion of the Tundra",
+      "ygoprodeck_id": 41403766,
+      "matched_name": "Giant Scorpion of the Tundra",
+      "attack": 1100,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/41403766.jpg",
+      "file": "imagens/cartas/0576.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 130568
+    },
+    {
+      "id": 577,
+      "name": "Crow Goblin",
+      "ygoprodeck_id": 77998771,
+      "matched_name": "Crow Goblin",
+      "attack": 1850,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/77998771.jpg",
+      "file": "imagens/cartas/0577.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124876
+    },
+    {
+      "id": 578,
+      "name": "Leo Wizard",
+      "ygoprodeck_id": 4392470,
+      "matched_name": "Leo Wizard",
+      "attack": 1350,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/4392470.jpg",
+      "file": "imagens/cartas/0578.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 121604
+    },
+    {
+      "id": 580,
+      "name": "Patrol Robo",
+      "ygoprodeck_id": 76775123,
+      "matched_name": "Patrol Robo",
+      "attack": 1100,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/76775123.jpg",
+      "file": "imagens/cartas/0580.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 133824
+    },
+    {
+      "id": 581,
+      "name": "Takuhee",
+      "ygoprodeck_id": 3170832,
+      "matched_name": "Takuhee",
+      "attack": 1450,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/3170832.jpg",
+      "file": "imagens/cartas/0581.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 161330
+    },
+    {
+      "id": 583,
+      "name": "Weather Report",
+      "ygoprodeck_id": 72053645,
+      "matched_name": "Weather Report",
+      "attack": 950,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/72053645.jpg",
+      "file": "imagens/cartas/0583.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139502
+    },
+    {
+      "id": 584,
+      "name": "Binding Chain",
+      "ygoprodeck_id": 8058240,
+      "matched_name": "Binding Chain",
+      "attack": 1000,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/8058240.jpg",
+      "file": "imagens/cartas/0584.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 132176
+    },
+    {
+      "id": 585,
+      "name": "Mechanical Snail",
+      "ygoprodeck_id": 34442949,
+      "matched_name": "Mechanical Snail",
+      "attack": 800,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/34442949.jpg",
+      "file": "imagens/cartas/0585.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126892
+    },
+    {
+      "id": 586,
+      "name": "Greenkappa",
+      "ygoprodeck_id": 61831093,
+      "matched_name": "Greenkappa",
+      "attack": 650,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/61831093.jpg",
+      "file": "imagens/cartas/0586.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124236
+    },
+    {
+      "id": 587,
+      "name": "Mon Larvas",
+      "ygoprodeck_id": 7225792,
+      "matched_name": "Mon Larvas",
+      "attack": 1300,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/7225792.jpg",
+      "file": "imagens/cartas/0587.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 118796
+    },
+    {
+      "id": 588,
+      "name": "Living Vase",
+      "ygoprodeck_id": 34320307,
+      "matched_name": "Living Vase",
+      "attack": 900,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/34320307.jpg",
+      "file": "imagens/cartas/0588.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 120186
+    },
+    {
+      "id": 589,
+      "name": "Tentacle Plant",
+      "ygoprodeck_id": 60715406,
+      "matched_name": "Tentacle Plant",
+      "attack": 500,
+      "defense": 600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/60715406.jpg",
+      "file": "imagens/cartas/0589.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135500
+    },
+    {
+      "id": 590,
+      "name": "Beaked Snake",
+      "ygoprodeck_id": 6103114,
+      "matched_name": "Beaked Snake",
+      "attack": 800,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/6103114.jpg",
+      "file": "imagens/cartas/0590.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 124382
+    },
+    {
+      "id": 592,
+      "name": "Muse-A",
+      "ygoprodeck_id": 69992868,
+      "matched_name": "Muse-A",
+      "attack": 850,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/69992868.jpg",
+      "file": "imagens/cartas/0592.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122014
+    },
+    {
+      "id": 593,
+      "name": "Giant Turtle Who Feeds on Flames",
+      "ygoprodeck_id": 96981563,
+      "matched_name": "Giant Turtle Who Feeds on Flames",
+      "attack": 1400,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/96981563.jpg",
+      "file": "imagens/cartas/0593.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122278
+    },
+    {
+      "id": 596,
+      "name": "Ghoul with an Appetite",
+      "ygoprodeck_id": 95265975,
+      "matched_name": "Ghoul with an Appetite",
+      "attack": 1600,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95265975.jpg",
+      "file": "imagens/cartas/0596.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 115752
+    },
+    {
+      "id": 599,
+      "name": "Violent Rain",
+      "ygoprodeck_id": 94042337,
+      "matched_name": "Violent Rain",
+      "attack": 1550,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/94042337.jpg",
+      "file": "imagens/cartas/0599.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 110496
+    },
+    {
+      "id": 600,
+      "name": "Key Mace #2",
+      "ygoprodeck_id": 20541432,
+      "matched_name": "Key Mace #2",
+      "attack": 1050,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/20541432.jpg",
+      "file": "imagens/cartas/0600.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 112118
+    },
+    {
+      "id": 601,
+      "name": "Tenderness",
+      "ygoprodeck_id": 57935140,
+      "matched_name": "Tenderness",
+      "attack": 700,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/57935140.jpg",
+      "file": "imagens/cartas/0601.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125242
+    },
+    {
+      "id": 602,
+      "name": "Penguin Soldier",
+      "ygoprodeck_id": 93920745,
+      "matched_name": "Penguin Soldier",
+      "attack": 750,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93920745.jpg",
+      "file": "imagens/cartas/0602.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122422
+    },
+    {
+      "id": 604,
+      "name": "Obese Marmot of Nefariousness",
+      "ygoprodeck_id": 56713552,
+      "matched_name": "Obese Marmot of Nefariousness",
+      "attack": 750,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/56713552.jpg",
+      "file": "imagens/cartas/0604.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 120826
+    },
+    {
+      "id": 605,
+      "name": "Liquid Beast",
+      "ygoprodeck_id": 93108297,
+      "matched_name": "Liquid Beast",
+      "attack": 950,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/93108297.jpg",
+      "file": "imagens/cartas/0605.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 122846
+    },
+    {
+      "id": 606,
+      "name": "Twin Long Rods #2",
+      "ygoprodeck_id": 29692206,
+      "matched_name": "Twin Long Rods #2",
+      "attack": 850,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29692206.jpg",
+      "file": "imagens/cartas/0606.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 113812
+    },
+    {
+      "id": 607,
+      "name": "Great Bill",
+      "ygoprodeck_id": 55691901,
+      "matched_name": "Great Bill",
+      "attack": 1250,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55691901.jpg",
+      "file": "imagens/cartas/0607.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 116616
+    },
+    {
+      "id": 608,
+      "name": "Shining Friendship",
+      "ygoprodeck_id": 82085619,
+      "matched_name": "Shining Friendship",
+      "attack": 1300,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/82085619.jpg",
+      "file": "imagens/cartas/0608.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 125016
+    },
+    {
+      "id": 609,
+      "name": "Bladefly",
+      "ygoprodeck_id": 28470714,
+      "matched_name": "Bladefly",
+      "attack": 600,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/28470714.jpg",
+      "file": "imagens/cartas/0609.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134120
+    },
+    {
+      "id": 611,
+      "name": "Hiro's Shadow Scout",
+      "ygoprodeck_id": 81863068,
+      "matched_name": "Hiro's Shadow Scout",
+      "attack": 650,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81863068.jpg",
+      "file": "imagens/cartas/0611.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127640
+    },
+    {
+      "id": 612,
+      "name": "Lady of Faith",
+      "ygoprodeck_id": 17358176,
+      "matched_name": "Lady of Faith",
+      "attack": 1100,
+      "defense": 800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17358176.jpg",
+      "file": "imagens/cartas/0612.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 149970
+    },
+    {
+      "id": 614,
+      "name": "Hunter Spider",
+      "ygoprodeck_id": 80141480,
+      "matched_name": "Hunter Spider",
+      "attack": 1600,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/80141480.jpg",
+      "file": "imagens/cartas/0614.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135996
+    },
+    {
+      "id": 615,
+      "name": "Armored Starfish",
+      "ygoprodeck_id": 17535588,
+      "matched_name": "Armored Starfish",
+      "attack": 850,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17535588.jpg",
+      "file": "imagens/cartas/0615.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 147156
+    },
+    {
+      "id": 616,
+      "name": "Hourglass of Courage",
+      "ygoprodeck_id": 43530283,
+      "matched_name": "Hourglass of Courage",
+      "attack": 1100,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/43530283.jpg",
+      "file": "imagens/cartas/0616.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140472
+    },
+    {
+      "id": 617,
+      "name": "Marine Beast",
+      "ygoprodeck_id": 29929832,
+      "matched_name": "Marine Beast",
+      "attack": 1700,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29929832.jpg",
+      "file": "imagens/cartas/0617.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 136126
+    },
+    {
+      "id": 619,
+      "name": "Rock Spirit",
+      "ygoprodeck_id": 82818645,
+      "matched_name": "Rock Spirit",
+      "attack": 1650,
+      "defense": 1900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/82818645.jpg",
+      "file": "imagens/cartas/0619.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 111778
+    },
+    {
+      "id": 620,
+      "name": "Snakeyashi",
+      "ygoprodeck_id": 29802344,
+      "matched_name": "Snakeyashi",
+      "attack": 1000,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29802344.jpg",
+      "file": "imagens/cartas/0620.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 164620
+    },
+    {
+      "id": 621,
+      "name": "Succubus Knight",
+      "ygoprodeck_id": 55291359,
+      "matched_name": "Succubus Knight",
+      "attack": 1650,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/55291359.jpg",
+      "file": "imagens/cartas/0621.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 128970
+    },
+    {
+      "id": 622,
+      "name": "Ill Witch",
+      "ygoprodeck_id": 81686058,
+      "matched_name": "Ill Witch",
+      "attack": 1600,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81686058.jpg",
+      "file": "imagens/cartas/0622.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123276
+    },
+    {
+      "id": 623,
+      "name": "The Thing That Hides in the Mud",
+      "ygoprodeck_id": 18180762,
+      "matched_name": "The Thing That Hides in the Mud",
+      "attack": 1200,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/18180762.jpg",
+      "file": "imagens/cartas/0623.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 130300
+    },
+    {
+      "id": 624,
+      "name": "High Tide Gyojin",
+      "ygoprodeck_id": 54579801,
+      "matched_name": "High Tide Gyojin",
+      "attack": 1650,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/54579801.jpg",
+      "file": "imagens/cartas/0624.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142134
+    },
+    {
+      "id": 625,
+      "name": "Fairy of the Fountain",
+      "ygoprodeck_id": 81563416,
+      "matched_name": "Fairy of the Fountain",
+      "attack": 1600,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/81563416.jpg",
+      "file": "imagens/cartas/0625.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 145710
+    },
+    {
+      "id": 626,
+      "name": "Amazon of the Seas",
+      "ygoprodeck_id": 17968114,
+      "matched_name": "Amazon of the Seas",
+      "attack": 1300,
+      "defense": 1400,
+      "source_url": "https://images.ygoprodeck.com/images/cards/17968114.jpg",
+      "file": "imagens/cartas/0626.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140998
+    },
+    {
+      "id": 627,
+      "name": "Nekogal #2",
+      "ygoprodeck_id": 43352213,
+      "matched_name": "Nekogal #2",
+      "attack": 1900,
+      "defense": 2000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/43352213.jpg",
+      "file": "imagens/cartas/0627.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 135486
+    },
+    {
+      "id": 628,
+      "name": "Witch's Apprentice",
+      "ygoprodeck_id": 80741828,
+      "matched_name": "Witch's Apprentice",
+      "attack": 550,
+      "defense": 500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/80741828.jpg",
+      "file": "imagens/cartas/0628.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 168982
+    },
+    {
+      "id": 629,
+      "name": "Armored Rat",
+      "ygoprodeck_id": 16246527,
+      "matched_name": "Armored Rat",
+      "attack": 950,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/16246527.jpg",
+      "file": "imagens/cartas/0629.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 131466
+    },
+    {
+      "id": 630,
+      "name": "Ancient Lizard Warrior",
+      "ygoprodeck_id": 43230671,
+      "matched_name": "Ancient Lizard Warrior",
+      "attack": 1400,
+      "defense": 1100,
+      "source_url": "https://images.ygoprodeck.com/images/cards/43230671.jpg",
+      "file": "imagens/cartas/0630.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 140092
+    },
+    {
+      "id": 631,
+      "name": "Maiden of the Moonlight",
+      "ygoprodeck_id": 79629370,
+      "matched_name": "Maiden of the Moonlight",
+      "attack": 1500,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/79629370.jpg",
+      "file": "imagens/cartas/0631.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 179450
+    },
+    {
+      "id": 632,
+      "name": "Stone Ogre Grotto",
+      "ygoprodeck_id": 15023985,
+      "matched_name": "Stone Ogre Grotto",
+      "attack": 1600,
+      "defense": 1500,
+      "source_url": "https://images.ygoprodeck.com/images/cards/15023985.jpg",
+      "file": "imagens/cartas/0632.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134790
+    },
+    {
+      "id": 633,
+      "name": "Winged Egg of New Life",
+      "ygoprodeck_id": 42418084,
+      "matched_name": "Winged Egg of New Life",
+      "attack": 1400,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/42418084.jpg",
+      "file": "imagens/cartas/0633.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137712
+    },
+    {
+      "id": 634,
+      "name": "Night Lizard",
+      "ygoprodeck_id": 78402798,
+      "matched_name": "Night Lizard",
+      "attack": 1150,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/78402798.jpg",
+      "file": "imagens/cartas/0634.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123348
+    },
+    {
+      "id": 635,
+      "name": "Queen's Double",
+      "ygoprodeck_id": 5901497,
+      "matched_name": "Queen's Double",
+      "attack": 350,
+      "defense": 300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/5901497.jpg",
+      "file": "imagens/cartas/0635.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 162702
+    },
+    {
+      "id": 636,
+      "name": "Blue-winged Crown",
+      "ygoprodeck_id": 41396436,
+      "matched_name": "Blue-Winged Crown",
+      "attack": 1600,
+      "defense": 1200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/41396436.jpg",
+      "file": "imagens/cartas/0636.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 152412
+    },
+    {
+      "id": 637,
+      "name": "Trent",
+      "ygoprodeck_id": 78780140,
+      "matched_name": "Trent",
+      "attack": 1500,
+      "defense": 1800,
+      "source_url": "https://images.ygoprodeck.com/images/cards/78780140.jpg",
+      "file": "imagens/cartas/0637.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 145082
+    },
+    {
+      "id": 639,
+      "name": "Amphibious Bugroth",
+      "ygoprodeck_id": 40173854,
+      "matched_name": "Amphibious Bugroth",
+      "attack": 1850,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/40173854.jpg",
+      "file": "imagens/cartas/0639.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127182
+    },
+    {
+      "id": 640,
+      "name": "Acid Crawler",
+      "ygoprodeck_id": 77568553,
+      "matched_name": "Acid Crawler",
+      "attack": 900,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/77568553.jpg",
+      "file": "imagens/cartas/0640.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 120242
+    },
+    {
+      "id": 641,
+      "name": "Invader of the Throne",
+      "ygoprodeck_id": 3056267,
+      "matched_name": "Invader of the Throne",
+      "attack": 1350,
+      "defense": 1700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/3056267.jpg",
+      "file": "imagens/cartas/0641.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 158536
+    },
+    {
+      "id": 643,
+      "name": "Disk Magician",
+      "ygoprodeck_id": 76446915,
+      "matched_name": "Disk Magician",
+      "attack": 1350,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/76446915.jpg",
+      "file": "imagens/cartas/0643.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134212
+    },
+    {
+      "id": 644,
+      "name": "Flame Viper",
+      "ygoprodeck_id": 2830619,
+      "matched_name": "Flame Viper",
+      "attack": 400,
+      "defense": 450,
+      "source_url": "https://images.ygoprodeck.com/images/cards/2830619.jpg",
+      "file": "imagens/cartas/0644.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119176
+    },
+    {
+      "id": 645,
+      "name": "Royal Guard",
+      "ygoprodeck_id": 39239728,
+      "matched_name": "Royal Guard",
+      "attack": 1900,
+      "defense": 2200,
+      "source_url": "https://images.ygoprodeck.com/images/cards/39239728.jpg",
+      "file": "imagens/cartas/0645.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 119874
+    },
+    {
+      "id": 646,
+      "name": "Gruesome Goo",
+      "ygoprodeck_id": 65623423,
+      "matched_name": "Gruesome Goo",
+      "attack": 1300,
+      "defense": 700,
+      "source_url": "https://images.ygoprodeck.com/images/cards/65623423.jpg",
+      "file": "imagens/cartas/0646.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 162474
+    },
+    {
+      "id": 647,
+      "name": "Hyosube",
+      "ygoprodeck_id": 2118022,
+      "matched_name": "Hyosube",
+      "attack": 1500,
+      "defense": 900,
+      "source_url": "https://images.ygoprodeck.com/images/cards/2118022.jpg",
+      "file": "imagens/cartas/0647.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 142196
+    },
+    {
+      "id": 648,
+      "name": "Machine Attacker",
+      "ygoprodeck_id": 38116136,
+      "matched_name": "Machine Attacker",
+      "attack": 1600,
+      "defense": 1300,
+      "source_url": "https://images.ygoprodeck.com/images/cards/38116136.jpg",
+      "file": "imagens/cartas/0648.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 139936
+    },
+    {
+      "id": 649,
+      "name": "Hibikime",
+      "ygoprodeck_id": 64501875,
+      "matched_name": "Hibikime",
+      "attack": 1450,
+      "defense": 1000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/64501875.jpg",
+      "file": "imagens/cartas/0649.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 143204
+    },
+    {
+      "id": 650,
+      "name": "Whiptail Crow",
+      "ygoprodeck_id": 91996584,
+      "matched_name": "Whiptail Crow",
+      "attack": 1650,
+      "defense": 1600,
+      "source_url": "https://images.ygoprodeck.com/images/cards/91996584.jpg",
+      "file": "imagens/cartas/0650.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 123514
+    },
+    {
+      "id": 651,
+      "name": "Kunai with Chain",
+      "ygoprodeck_id": 37390589,
+      "matched_name": "Kunai with Chain",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/37390589.jpg",
+      "file": "imagens/cartas/0651.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 156836
+    },
+    {
+      "id": 652,
+      "name": "Magical Labyrinth",
+      "ygoprodeck_id": 64389297,
+      "matched_name": "Magical Labyrinth",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/64389297.jpg",
+      "file": "imagens/cartas/0652.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 154190
+    },
+    {
+      "id": 653,
+      "name": "Warrior Elimination",
+      "ygoprodeck_id": 90873992,
+      "matched_name": "Warrior Elimination",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/90873992.jpg",
+      "file": "imagens/cartas/0653.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 120152
+    },
+    {
+      "id": 654,
+      "name": "Salamandra",
+      "ygoprodeck_id": 32268901,
+      "matched_name": "Salamandra",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/32268901.jpg",
+      "file": "imagens/cartas/0654.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 134626
+    },
+    {
+      "id": 656,
+      "name": "Eternal Rest",
+      "ygoprodeck_id": 95051344,
+      "matched_name": "Eternal Rest",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/95051344.jpg",
+      "file": "imagens/cartas/0656.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 137250
+    },
+    {
+      "id": 658,
+      "name": "Metalmorph",
+      "ygoprodeck_id": 68540059,
+      "matched_name": "Metalmorph",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/68540059.jpg",
+      "file": "imagens/cartas/0658.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 167114
+    },
+    {
+      "id": 662,
+      "name": "Eradicating Aerosol",
+      "ygoprodeck_id": 94716515,
+      "matched_name": "Eradicating Aerosol",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/94716515.jpg",
+      "file": "imagens/cartas/0662.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126518
+    },
+    {
+      "id": 663,
+      "name": "Breath of Light",
+      "ygoprodeck_id": 20101223,
+      "matched_name": "Breath of Light",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/20101223.jpg",
+      "file": "imagens/cartas/0663.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 106434
+    },
+    {
+      "id": 669,
+      "name": "Shadow Spell",
+      "ygoprodeck_id": 29267084,
+      "matched_name": "Shadow Spell",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/29267084.jpg",
+      "file": "imagens/cartas/0669.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 168412
+    },
+    {
+      "id": 681,
+      "name": "House of Adhesive Tape",
+      "ygoprodeck_id": 15083728,
+      "matched_name": "House of Adhesive Tape",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/15083728.jpg",
+      "file": "imagens/cartas/0681.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 150162
+    },
+    {
+      "id": 686,
+      "name": "Widespread Ruin",
+      "ygoprodeck_id": 77754944,
+      "matched_name": "Widespread Ruin",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/77754944.jpg",
+      "file": "imagens/cartas/0686.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 126426
+    },
+    {
+      "id": 687,
+      "name": "Goblin Fan",
+      "ygoprodeck_id": 4149689,
+      "matched_name": "Goblin Fan",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/4149689.jpg",
+      "file": "imagens/cartas/0687.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 127000
+    },
+    {
+      "id": 688,
+      "name": "Bad Reaction to Simochi",
+      "ygoprodeck_id": 40633297,
+      "matched_name": "Bad Reaction to Simochi",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/40633297.jpg",
+      "file": "imagens/cartas/0688.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 133742
+    },
+    {
+      "id": 689,
+      "name": "Reverse Trap",
+      "ygoprodeck_id": 77622396,
+      "matched_name": "Reverse Trap",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/77622396.jpg",
+      "file": "imagens/cartas/0689.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 146716
+    },
+    {
+      "id": 690,
+      "name": "Fake Trap",
+      "ygoprodeck_id": 3027001,
+      "matched_name": "Fake Trap",
+      "attack": 0,
+      "defense": 0,
+      "source_url": "https://images.ygoprodeck.com/images/cards/3027001.jpg",
+      "file": "imagens/cartas/0690.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 151474
+    },
+    {
+      "id": 712,
+      "name": "Meteor Dragon",
+      "ygoprodeck_id": 64271667,
+      "matched_name": "Meteor Dragon",
+      "attack": 1800,
+      "defense": 2000,
+      "source_url": "https://images.ygoprodeck.com/images/cards/64271667.jpg",
+      "file": "imagens/cartas/0712.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 145800
+    },
+    {
+      "id": 719,
+      "name": "Dokurorider",
+      "ygoprodeck_id": 99721536,
+      "matched_name": "Dokurorider",
+      "attack": 1900,
+      "defense": 1850,
+      "source_url": "https://images.ygoprodeck.com/images/cards/99721536.jpg",
+      "file": "imagens/cartas/0719.webp",
+      "source_dimensions": [
+        813,
+        1185
+      ],
+      "webp_bytes": 156550
+    }
+  ],
+  "skipped_cards": [
+    {
+      "id": 202,
+      "name": "Air Marmot of Nefariousness",
+      "attack": 400,
+      "defense": 600,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 216,
+      "name": "Dryad",
+      "attack": 1200,
+      "defense": 1400,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 253,
+      "name": "Angelwitch",
+      "attack": 800,
+      "defense": 1000,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 256,
+      "name": "Dimensional Warrior",
+      "attack": 1200,
+      "defense": 1000,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 261,
+      "name": "Wicked Mirror",
+      "attack": 700,
+      "defense": 600,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 379,
+      "name": "La Jinn the Mystical Genie",
+      "attack": 1800,
+      "defense": 1000,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 399,
+      "name": "Swordsman from a Foreign Land",
+      "attack": 250,
+      "defense": 250,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 405,
+      "name": "Saber Slasher",
+      "attack": 1450,
+      "defense": 1500,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 410,
+      "name": "Mechanical Spider",
+      "attack": 400,
+      "defense": 500,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 445,
+      "name": "Guardian of the Sea",
+      "attack": 1300,
+      "defense": 1000,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 480,
+      "name": "Kuwagata a",
+      "attack": 1250,
+      "defense": 1000,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 552,
+      "name": "Winged Dragon #2",
+      "attack": 1200,
+      "defense": 1000,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 570,
+      "name": "Trakadon",
+      "attack": 1300,
+      "defense": 800,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 595,
+      "name": "Fiend Refrection #1",
+      "attack": 1300,
+      "defense": 1400,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 655,
+      "name": "Cursebreaker",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 659,
+      "name": "Winged Trumpeter",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 660,
+      "name": "Stain Storm",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 661,
+      "name": "Crush Card",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 664,
+      "name": "Eternal Draught",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 683,
+      "name": "Bear Trap",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    },
+    {
+      "id": 684,
+      "name": "Invisible Wire",
+      "attack": 0,
+      "defense": 0,
+      "reason": "Sem correspondência exata de nome + ATK/DEF no YGOPRODeck"
+    }
+  ],
+  "failed_downloads": []
+}
