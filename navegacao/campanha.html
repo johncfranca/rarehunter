@@ -125,6 +125,42 @@
         .campaign-map-pin.completed { background:#164c36; border-color:#9bd5a2; }
         .campaign-map-pin.locked { opacity:.72; filter:saturate(.55); }
         .campaign-map-pin.selected { width:58px; height:58px; border:3px solid #fff0a8; box-shadow:0 0 0 5px #f4d36d55,0 0 25px #f4d36d; }
+        /* Visual da campanha inspirado no mapa clássico de Yu-Gi-Oh! BAM */
+        .campaign-map { background-color:#76502c; background-image:linear-gradient(180deg,rgba(27,18,11,.12),rgba(32,20,10,.18)),url('/imagens/historia/mapa-deserto-campanha.svg'); background-size:cover; background-position:center; border-radius:18px; overflow:hidden; }
+        .campaign-map:after { content:""; position:absolute; inset:0; pointer-events:none; z-index:0; background:radial-gradient(ellipse at 50% 48%,transparent 20%,rgba(35,20,8,.25) 100%); }
+        .map-network { z-index:1; }
+        .map-network path { stroke:#f7dc7d; stroke-width:4; opacity:.98; filter:drop-shadow(0 0 4px #8b632d); }
+        #campaign-map-pins { z-index:4; }
+        .campaign-map-pin { width:54px; height:54px; padding:3px; border:2px solid rgba(255,225,142,.72); border-radius:15px; clip-path:polygon(25% 2%,75% 2%,98% 25%,98% 75%,75% 98%,25% 98%,2% 75%,2% 25%); background:linear-gradient(145deg,#34302a,#171a20); box-shadow:0 4px 10px #1c100b99,inset 0 0 0 1px #fff2; transform:translate(-50%,-50%); }
+        .campaign-map-pin:hover { transform:translate(-50%,-50%) scale(1.12); z-index:8; }
+        .campaign-map-pin .story-portrait { border-radius:10px; background:linear-gradient(145deg,#17304b,#0b1424); }
+        .campaign-map-pin .story-portrait img { object-position:center 22%; }
+        .campaign-map-pin .story-portrait-fallback { border-radius:8px; background:radial-gradient(circle at 50% 38%,#24466a 0 44%,#0b1930 45%); color:#f5d36e; }
+        .campaign-map-pin .story-portrait-fallback span { display:none; }
+        .campaign-map-pin .story-portrait-fallback:before { content:""; width:25px; height:25px; border-radius:50% 50% 42% 42%; background:linear-gradient(#f4d16b 0 28%,#e8c76c 29% 100%); border:2px solid #9a7834; box-shadow:0 0 0 5px #172c4a; }
+        .campaign-map-pin .story-portrait-fallback:after { content:""; position:absolute; width:19px; height:8px; margin-top:8px; border-radius:5px; background:#101a2b; box-shadow:inset 5px 0 #47c7e8,inset -5px 0 #47c7e8; }
+        .campaign-map-pin .story-portrait-fallback small { display:none; }
+        .campaign-map-pin .map-pin-number { right:-7px; bottom:-7px; width:19px; height:19px; font-size:9px; background:#10243b; border-color:#f5d36e; }
+        .campaign-map-pin.available { border-color:#49d6bd; box-shadow:0 0 0 2px #39bda955,0 0 16px #42d9b988; }
+        .campaign-map-pin.selected { width:60px; height:60px; border-color:#f5d36e; box-shadow:0 0 0 3px #f5d36e55,0 0 22px #f5d36e; }
+        .campaign-map-pin.locked { opacity:.72; filter:grayscale(.85); }
+        .campaign-duelist-dialog { width:min(430px,calc(100vw - 28px)); padding:14px; border:1px solid #c6a85c; border-radius:18px; background:linear-gradient(155deg,#10213a,#071426 70%); box-shadow:0 24px 80px #000c; }
+        .campaign-duelist-dialog .campaign-panel-heading { padding:4px 4px 12px; border:0; }
+        .campaign-modal-profile { position:relative; display:flex; flex-direction:column; align-items:center; padding:14px 10px 10px; border:1px solid #476078; border-radius:14px; background:linear-gradient(180deg,#10213a,#081322); }
+        .campaign-modal-profile .story-portrait { width:116px; height:116px; border-radius:50%; border:3px solid #d9bb69; box-shadow:0 0 0 7px #203a5b; }
+        .campaign-modal-profile .story-portrait-fallback { border-radius:50%; }
+        .campaign-modal-profile h2 { margin:12px 0 2px; color:#f6d77b; font:700 24px Georgia,serif; text-transform:uppercase; text-align:center; }
+        .campaign-modal-rating { color:#f5ce61; letter-spacing:5px; font-size:15px; margin:4px 0 12px; }
+        .campaign-modal-favorite { position:absolute; right:12px; top:12px; width:34px; height:34px; border:1px solid #718096; border-radius:10px; color:#fff; background:#07111f; }
+        .campaign-modal-profile-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; }
+        .campaign-modal-profile-actions button { padding:10px 8px; border:1px solid #344a63; border-radius:9px; color:#e5edf8; background:#10233d; font-size:12px; font-weight:700; }
+        .campaign-modal-profile-actions .campaign-modal-duel { grid-column:1/-1; color:#1b1608; border-color:#f5d36e; background:linear-gradient(#f9e28f,#c99a2e); }
+        .campaign-modal-detail { margin-top:12px; padding:12px; border:1px solid #2b4059; border-radius:10px; background:#0b1a2d; color:#cbd5e1; font-size:12px; line-height:1.5; }
+        .campaign-modal-detail h3 { margin:0 0 8px; color:#f5d36e; font:700 17px Georgia,serif; }
+        .campaign-modal-detail table { width:100%; border-collapse:collapse; }
+        .campaign-modal-detail th,.campaign-modal-detail td { padding:7px; border-bottom:1px solid #263a52; text-align:left; }
+        @media(max-width:700px) { .campaign-map-pin { width:43px; height:43px; }.campaign-map-pin.selected { width:50px;height:50px; }.campaign-map { min-height:430px;height:62vh; } }
+
         .campaign-map:before { opacity:.12; background-image:linear-gradient(rgba(91,67,35,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(91,67,35,.16) 1px,transparent 1px); background-size:32px 32px; }
         .map-continent { opacity:.16; background:radial-gradient(ellipse at 18% 30%,#6c5838 0 16%,transparent 16.5%),radial-gradient(ellipse at 76% 28%,#6c5838 0 19%,transparent 19.5%),radial-gradient(ellipse at 50% 78%,#6c5838 0 22%,transparent 22.5%); }
         .map-nile { opacity:.72; }
@@ -1872,6 +1908,12 @@
             document.body.style.overflow = 'hidden';
         }
 
+        function showCampaignOpponentProfile() {
+            const details = document.getElementById('campaign-opponent-details');
+            if (!details) return;
+            details.hidden = !details.hidden;
+        }
+
         function closeCampaignDuelist() {
             document.getElementById('campaign-duelist-modal')?.classList.remove('open');
             document.body.style.overflow = '';
@@ -2210,9 +2252,10 @@
             const host = document.getElementById('campaign-map-pins');
             if (!host) return;
             const positions = [
-                [8,26],[15,42],[23,30],[30,17],[37,34],[44,22],[52,39],[60,26],[68,16],[77,29],
-                [87,43],[80,57],[70,69],[60,56],[50,75],[40,62],[29,76],[19,62],[10,82],[27,47],
-                [40,13],[50,17],[59,12],[69,31],[80,43],[90,62]
+                [8,22],[22,20],[36,18],[50,22],[64,28],[78,25],[91,34],
+                [84,49],[70,53],[56,51],[42,50],[28,52],[14,59],
+                [23,73],[37,75],[51,73],[65,72],[79,73],[90,84],
+                [72,90],[56,90],[40,90],[25,90],[12,82],[47,12],[61,12]
             ];
             const routes = document.getElementById('campaign-map-routes');
             if (routes) {
@@ -2234,7 +2277,7 @@
                 const selected = chapter.id === storyState.currentChapterId;
                 const [x,y] = positions[index] || [50,50];
                 const stateClass = completed ? 'completed' : unlocked ? 'available' : 'locked';
-                return `<button class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${x}%;top:${y}%" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="openCampaignDuelist('${chapter.id}')">${getStoryPortraitMarkup(chapter, 'campaign-pin-portrait')}<span class="map-pin-number">${chapter.numero}</span></button>`;
+                return `<button type="button" class="campaign-map-pin ${stateClass} ${selected ? 'selected' : ''}" style="left:${x}%;top:${y}%" aria-label="Capítulo ${chapter.numero}: ${chapter.oponente}" title="Capítulo ${chapter.numero}: ${chapter.oponente}" onclick="openCampaignDuelist('${chapter.id}')">${getStoryPortraitMarkup(chapter, 'campaign-pin-portrait')}<span class="map-pin-number">${chapter.numero}</span></button>`;
             }).join('');
         }
 
@@ -2243,12 +2286,27 @@
             const drops = getChapterDropsConfig(chapter.id);
             const host = document.getElementById('campaign-duelist-card');
             if (!host) return;
-            const description = `Duelista do ${chapter.ato.toLowerCase()}, pronto para enfrentar o príncipe.`;
+            const opponent = chapter.oponente || 'Duelista';
+            const description = chapter.descricao || `Duelista de ${chapter.ato.toLowerCase()}, aguardando seu desafio.`;
+            const difficulty = chapter.dificuldade || (chapter.numero <= 5 ? '1/5' : chapter.numero <= 12 ? '2/5' : chapter.numero <= 19 ? '3/5' : '4/5');
             host.innerHTML = `
-                ${getStoryPortraitMarkup(chapter, 'campaign-duelist-avatar')}
-                <h2>${chapter.oponente}</h2>
-                <p>${chapter.titulo}<br>${chapter.local}</p>
-                <p class="mt-2 text-amber-200/80">${description}</p>
+                <div class="campaign-modal-profile">
+                    <button type="button" class="campaign-modal-favorite" aria-label="Favorito" onclick="this.classList.toggle('active');this.innerHTML=this.classList.contains('active')?'♥':'♡'">♡</button>
+                    ${getStoryPortraitMarkup(chapter, 'campaign-duelist-avatar')}
+                    <h2>${opponent}</h2>
+                    <div class="campaign-modal-rating" aria-label="Dificuldade ${difficulty}">★<span style="opacity:.35">★★★★</span></div>
+                    <div class="campaign-modal-profile-actions">
+                        <button type="button" onclick="showCampaignOpponentProfile()">♙ Ver perfil</button>
+                        <button type="button" class="campaign-modal-duel" onclick="startChapterDuel()">⚔ DUELAR</button>
+                    </div>
+                </div>
+                <div id="campaign-opponent-details" class="campaign-modal-detail" hidden>
+                    <h3>${opponent}</h3>
+                    <p><strong>Local:</strong> ${chapter.local || 'Antigo Egito'}</p>
+                    <p><strong>Capítulo:</strong> ${chapter.titulo}</p>
+                    <p>${description}</p>
+                    <p><strong>Dificuldade:</strong> ${difficulty}</p>
+                </div>
             `;
             document.getElementById('campaign-duelist-reward').textContent = `+${drops.recompensaStars} ★`;
         }
