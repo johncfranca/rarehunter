@@ -370,7 +370,7 @@
         .campaign-tab-panel h3 { margin:0 0 14px;color:#f1d474;font-size:13px;font-weight:800;letter-spacing:.07em; }
         .campaign-active-deck { padding:16px;border:1px solid #34465e;border-radius:13px;background:#102139;color:#d9e4f1; }
         .campaign-active-deck strong { color:#f3d36e; }
-        .campaign-duel-modes { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px; }
+        .campaign-duel-modes { display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px; }
         .campaign-duel-modes button { min-height:56px;border-radius:13px;font-weight:900; }
         .campaign-manual-duel { color:#1c1608;border:1px solid #f3d36e;background:linear-gradient(#f8df8b,#c99a30); }
         .campaign-idle-duel { color:#f3d36e;border:1px solid #8e783f;background:#102b31; }
@@ -384,12 +384,12 @@
         .campaign-drops-tab { max-height:55vh;overflow:auto; }
         .campaign-drop-search { width:100%;padding:12px 14px;margin-bottom:14px;border:1px solid #34465e;border-radius:10px;background:#102139;color:#e5edf7; }
         .campaign-drop-grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px; }
-        .campaign-drop-grid article { min-width:0;padding:8px;border:1px solid #2c4058;border-radius:10px;background:#102139;text-align:center; }
-        .campaign-drop-grid article[hidden] { display:none; }
-        .campaign-drop-card-art { height:120px;overflow:hidden;border-radius:7px;background:#071321; }
-        .campaign-drop-card-art img { width:100%;height:100%;object-fit:cover; }
-        .campaign-drop-grid strong { display:block;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px; }
-        .campaign-drop-grid small { color:#d7b95f;font-size:10px; }
+        .campaign-drop-grid button { min-width:0;padding:8px;border:1px solid #2c4058;border-radius:10px;background:#102139;text-align:center;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:border-color .15s,transform .15s; }
+        .campaign-drop-grid button:hover { border-color:#d7b95f;transform:translateY(-2px); }
+        .campaign-drop-grid button[hidden] { display:none; }
+        .campaign-drop-grid img { width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:7px;background:#071321; }
+        .campaign-drop-grid strong { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px; }
+        .campaign-drop-grid small { color:#d7b95f;font-size:10px;font-weight:800; }
         @media(max-width:650px) { .campaign-duelist-dialog {padding:18px !important}.campaign-duelist-header{align-items:flex-start;gap:12px}.campaign-duelist-face{flex-basis:90px;width:90px;height:110px}.campaign-drop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-duel-modes{grid-template-columns:1fr}.campaign-duelist-tabs button{padding:8px 12px} }
 </style>
 
@@ -2056,7 +2056,7 @@
                     <div class="campaign-active-deck">Deck ativo: <strong id="campaign-active-deck-label">Carregando deck...</strong></div>
                     <div class="campaign-duel-modes">
                         <button class="campaign-manual-duel" ${unlocked?'':'disabled'} onclick="startChapterDuel()">⚔ DUELAR (MANUAL)</button>
-                        <button class="campaign-idle-duel" disabled title="Modo Idle não disponível para a campanha">ϟ DUELAR (IDLE)</button>
+
                     </div>
                     ${unlocked?'':'<p class="campaign-locked-note">Conclua o capítulo anterior para liberar este confronto.</p>'}
                 </section>`;
@@ -2071,16 +2071,35 @@
                     <p><strong>Local:</strong> ${chapter.local || 'Antigo Egito'}</p>
                 </section>`;
             } else {
-                const ids = [...new Set([...(opponent?.drops?.spow||[]),...(opponent?.drops?.stec||[]),...(opponent?.drops?.bcd||[]),...(drops.dropPool||[]).map(item=>Number(item.cardId))])];
+                const ids = [...new Set([...(opponent?.drops?.spow || []), ...(opponent?.drops?.stec || []), ...(opponent?.drops?.bcd || [])].map(Number).filter(Number.isFinite))];
+                const weights = opponent?.drops?.weights || {};
+                const totalWeight = ids.reduce((sum, id) => sum + (Number(weights[id]) || 0), 0);
                 panel = `<section class="campaign-tab-panel campaign-drops-tab">
                     <input class="campaign-drop-search" placeholder="Filtrar cartas deste duelista..." oninput="filterCampaignDrops(this.value)">
-                    <div class="campaign-drop-grid" id="campaign-drop-grid">${ids.length ? ids.map(id=>`<article data-card-name="${String(getMasterCardName(id)||'').toLowerCase()}"><div class="campaign-drop-card-art">${getCampaignDropArt(id)}</div><strong>${getMasterCardName(id)||('Carta #'+id)}</strong><small>Drop possível</small></article>`).join('') : '<p>Lista de drops não disponível.</p>'}</div>
+                    <div class="campaign-drop-grid" id="campaign-drop-grid">${ids.length ? ids.map(id => {
+                        const card = masterCardsMap.get(id) || { Id:id, Name:'Carta '+id, CardCode:0 };
+                        const safeName = String(card.Name || ('Carta '+id)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+                        const chance = totalWeight > 0 ? ((Number(weights[id]) || 0) / totalWeight) * 100 : (ids.length ? 100 / ids.length : 0);
+                        const chanceLabel = chance.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%';
+                        return `<button type="button" data-card-name="${safeName.toLowerCase()}" data-card-id="${id}" title="${safeName} — chance de drop: ${chanceLabel}" onclick="abrirInfoCarta(${id})">
+                            <img data-campaign-drop-card="${id}" alt="${safeName}" loading="lazy" decoding="async">
+                            <strong>${safeName}</strong><small>${chanceLabel}</small>
+                        </button>`;
+                    }).join('') : '<p>Nenhum drop cadastrado.</p>'}</div>
                 </section>`;
             }
             content.innerHTML = `<div class="campaign-duelist-header">
                 <div class="campaign-duelist-face">${portrait}</div>
                 <div class="campaign-duelist-heading"><small>DIFICULDADE ${difficulty}</small><h2>${chapter.oponente}</h2><div class="campaign-modal-rating">★<span>★★★★</span></div>${tabs}</div>
             </div>${panel}`;
+            if (tab === 'drops') {
+                content.querySelectorAll('img[data-campaign-drop-card]').forEach(img => {
+                    const id = Number(img.dataset.campaignDropCard);
+                    const card = masterCardsMap.get(id);
+                    if (window.RHCardArt) window.RHCardArt.load(img, id, Number(card?.CardCode || 0));
+                    else img.src = `../imagens/cartas/${id}.jpg`;
+                });
+            }
             const deckLabel = document.getElementById('campaign-active-deck-label');
             if (deckLabel) {
                 const deck = getActivePlayerDeckCards();
@@ -2098,7 +2117,7 @@
         }
         function filterCampaignDrops(query) {
             const q=String(query||'').toLowerCase();
-            document.querySelectorAll('#campaign-drop-grid article').forEach(card=>card.hidden=!card.dataset.cardName.includes(q));
+            document.querySelectorAll('#campaign-drop-grid button').forEach(card=>card.hidden=!card.dataset.cardName.includes(q));
         }
         function closeCampaignDuelist() {
             const modal = document.getElementById('campaign-duelist-modal');
