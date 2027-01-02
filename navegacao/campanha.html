@@ -303,7 +303,41 @@
         .animate-fade {
             animation: fadeIn 0.22s ease-out forwards;
         }
-    </style>
+    
+        /* Override final: regras antigas do painel/mapa estavam recortando o hover. */
+        .campaign-dashboard .campaign-map-panel,
+        .campaign-dashboard .campaign-map {
+            overflow: visible !important;
+        }
+        .campaign-dashboard .campaign-map-panel {
+            position: relative !important;
+            z-index: 30 !important;
+        }
+        .campaign-dashboard .campaign-map {
+            isolation: auto !important;
+        }
+        .campaign-dashboard #campaign-map-pins {
+            z-index: 40 !important;
+            pointer-events: none !important;
+        }
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin {
+            pointer-events: auto !important;
+            overflow: visible !important;
+        }
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin:hover,
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin:focus,
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin:focus-visible {
+            z-index: 1000 !important;
+        }
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin:hover > .campaign-pin-preview,
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin:focus > .campaign-pin-preview,
+        .campaign-dashboard #campaign-map-pins .campaign-map-pin:focus-visible > .campaign-pin-preview {
+            display: flex !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translate(-50%,0) scale(1) !important;
+        }
+</style>
 
 <link rel="stylesheet" href="tema-global.css?v=1">
     <script src="../basededados/card-art.js?v=20261220-god-art-cache-bust"></script>
